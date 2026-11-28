@@ -85,6 +85,26 @@ describe('preferences', () => {
     expect(JSON.parse(window.localStorage.getItem('hopwatch.addedStops')!)).toEqual({ 'si:1': [kranj] });
   });
 
+  it('keeps the time zone of an added stop for the next start, and only a text one', () => {
+    const kranj = { id: 'si:7', name: 'Kranj', lat: 46.2389, lon: 14.3556, modes: [] };
+    window.localStorage.setItem(
+      'hopwatch.addedStops',
+      JSON.stringify({
+        'si:1': [
+          { ...kranj, time_zone: 'Europe/Ljubljana' },
+          { ...kranj, id: 'si:8', time_zone: 1 },
+        ],
+      }),
+    );
+
+    expect(freshStore().addedStops).toEqual({
+      'si:1': [
+        { ...kranj, time_zone: 'Europe/Ljubljana' },
+        { ...kranj, id: 'si:8' },
+      ],
+    });
+  });
+
   it.each(['not json', '[]', '{"si:1": "si:2"}', '{"si:1": [{"id": "si:2"}]}'])(
     'ignores the unusable stored added stops %s',
     (stored) => {

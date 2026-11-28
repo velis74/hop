@@ -569,6 +569,28 @@ describe('HomePage views', () => {
       expect(document.querySelector('.search-summary-text')?.textContent).toBe('Ljubljana → Koper, leave now');
     });
 
+    it('summarises a journey at a chosen time in the zone of From', async () => {
+      const browserZone = process.env.TZ;
+      process.env.TZ = 'Europe/Ljubljana';
+      try {
+        vi.setSystemTime(new Date('2026-11-27T09:41:00Z'));
+        mockNearby([{ ...LJUBLJANA, time_zone: 'Europe/London' }]);
+        mockApi('get', '/stops', [KOPER]);
+        mockApi('get', '/journeys', journeysPage([itinerary()]));
+        await renderApp();
+        await pickStop('To', 'Koper');
+
+        document.querySelector<HTMLInputElement>('input[type="radio"][value="depart"]')!.click();
+        await settle();
+        button('Find journeys').click();
+        await settle();
+
+        expect(document.querySelector('.search-summary-text')?.textContent).toBe('Ljubljana → Koper, depart Fri 09:41');
+      } finally {
+        process.env.TZ = browserZone;
+      }
+    });
+
     it('shows the details alone, and returns to the list with the browser Back', async () => {
       const { router } = await renderApp();
       button('Show departures').click();

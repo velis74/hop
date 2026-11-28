@@ -35,6 +35,9 @@ All notable changes to this project are documented in this file. The format is b
   with browser Back; ride and journey details with a stop timeline, transfers and walks.
 - Web app: the main navigation in a side drawer: a rail of icons on wide screens, a drawer opened from the "Menu"
   button in the app bar on narrow screens.
+- API: the IANA time zone of every stop found by name or nearby.
+- Web app: "Depart at" and "Arrive by" in the time zone of the stop, with a hint when its time differs from the
+  device's.
 
 ### Changed
 

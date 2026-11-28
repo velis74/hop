@@ -6,6 +6,7 @@ import {
   clearStop,
   departuresBoard,
   DESTINATION,
+  escapeRegExp,
   expectNoSeriousViolations,
   expectStopShown,
   inServiceHours,
@@ -15,9 +16,11 @@ import {
   ljubljanaParts,
   NEAR_LJUBLJANA,
   NEAREST_STOP,
+  OTHER_STOP,
   STOP_IDS,
   stopField,
   stopFieldText,
+  tabTo,
 } from './support';
 
 const JOURNEYS = '/api/v1/journeys';
@@ -71,7 +74,7 @@ async function setTime(page: Page, mode: 'Depart at' | 'Arrive by', target: Date
 
 /** The time part of the date and time field shown for `mode`. */
 function timeInput(page: Page, mode: 'Depart at' | 'Arrive by') {
-  return page.getByRole('textbox', { name: `${mode} Time`, exact: true });
+  return page.getByRole('combobox', { name: `${mode} Time`, exact: true });
 }
 
 /** A moment a few hours from now on the same Ljubljana day, or null late in the evening. */
@@ -275,4 +278,256 @@ test('clearing "To" returns to the departures board', async ({ page }) => {
   await expect(page.getByRole('group', { name: 'Nearby stops', exact: true })).toBeVisible();
   await expectStopShown(page, 'From', NEAREST_STOP);
   if (inServiceHours()) await expect(departuresBoard(page)).toBeVisible();
+});
+
+test('"Clear To" is reached with Tab and empties "To", returning to the departures board', async ({ page }) => {
+  await planToDestination(page);
+  // One clear control per field.
+  await expect(page.getByRole('button', { name: /^clear\b.*\bTo$/i })).toHaveCount(1);
+  const clear = page.getByRole('button', { name: 'Clear To', exact: true });
+
+  await stopField(page, 'From').focus();
+  await tabTo(page, clear);
+  await expect(clear).toBeFocused();
+  await page.keyboard.press('Enter');
+
+  const to = stopField(page, 'To');
+  await expect(to).toHaveValue('');
+  await expect.poll(() => stopFieldText(to)).not.toContain(DESTINATION);
+  await expect(page.getByRole('heading', { name: 'Journeys', exact: true })).toHaveCount(0);
+  await expect(page.getByRole('group', { name: 'Nearby stops', exact: true })).toBeVisible();
+  await expectStopShown(page, 'From', NEAREST_STOP);
+  if (inServiceHours()) await expect(departuresBoard(page)).toBeVisible();
+});
+
+test('the stop chosen in "From" and in "To" describes its field', async ({ page }) => {
+  const contains = (name: string) => new RegExp(escapeRegExp(name));
+  await expectStopShown(page, 'From', NEAREST_STOP);
+  await expect(stopField(page, 'From')).toHaveAccessibleDescription(contains(NEAREST_STOP));
+
+  await chooseStop(page, 'From', OTHER_STOP);
+  await expect(stopField(page, 'From')).toHaveAccessibleDescription(contains(OTHER_STOP));
+
+  await planToDestination(page);
+  await expect(stopField(page, 'To')).toHaveAccessibleDescription(contains(DESTINATION));
+});
+
+const STOP_ZONE = 'Europe/Ljubljana';
+
+/** UTC offset of `zone` at `at`, in minutes. */
+function offsetMinutes(zone: string, at: Date): number {
+  const name =
+    new Intl.DateTimeFormat('en-GB', {
+      timeZone: zone,
+      timeZoneName: 'longOffset',
+    })
+      .formatToParts(at)
+      .find((part) => part.type === 'timeZoneName')?.value ?? 'GMT';
+  const match = /^GMT([+-])(\d{1,2})(?::(\d{2}))?$/.exec(name);
+  if (!match) return 0;
+  return (match[1] === '-' ? -1 : 1) * (Number(match[2]) * 60 + Number(match[3] ?? 0));
+}
+
+/** Offset of an ISO 8601 time with offset, in minutes; null without one. */
+function isoOffsetMinutes(iso: string): number | null {
+  if (iso.endsWith('Z')) return 0;
+  const match = /([+-])(\d{2}):(\d{2})$/.exec(iso);
+  if (!match) return null;
+  return (match[1] === '-' ? -1 : 1) * (Number(match[2]) * 60 + Number(match[3]));
+}
+
+function zoneParts(zone: string, at: Date): { day: string; hour: number; minute: number; weekday: string } {
+  const parts = new Intl.DateTimeFormat('en-GB', {
+    timeZone: zone,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    weekday: 'short',
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23',
+  }).formatToParts(at);
+  const value = (type: string) => parts.find((part) => part.type === type)?.value ?? '';
+  return {
+    day: `${value('year')}-${value('month')}-${value('day')}`,
+    hour: Number(value('hour')),
+    minute: Number(value('minute')),
+    weekday: value('weekday'),
+  };
+}
+
+/** Pattern of a 24-hour clock time, with or without a leading zero. */
+function clockPattern(hour: number, minute: number): string {
+  return `0?${hour}:${String(minute).padStart(2, '0')}`;
+}
+
+/** "1 h", "30 min", "5 h 30 min". */
+function differenceText(minutes: number): string {
+  const absolute = Math.abs(minutes);
+  const hours = Math.floor(absolute / 60);
+  const rest = absolute % 60;
+  return [hours ? `${hours} h` : '', rest ? `${rest} min` : ''].filter(Boolean).join(' ');
+}
+
+/** The hint under the time field that compares the stop's time with the browser's. */
+function timeHint(page: Page) {
+  return page.getByText(/^\s*Time at /);
+}
+
+/** Asserts the hint for a stop in Europe/Ljubljana and the time `at`, with the browser in `browserZone`. */
+async function expectTimeHint(page: Page, stop: string, at: Date, browserZone: string): Promise<void> {
+  const difference = offsetMinutes(STOP_ZONE, at) - offsetMinutes(browserZone, at);
+  expect(difference, 'the browser zone has another offset than the stop').not.toBe(0);
+  const there = zoneParts(STOP_ZONE, at);
+  const here = zoneParts(browserZone, at);
+  const pattern = new RegExp(
+    `^\\s*Time at ${escapeRegExp(stop)}: ${differenceText(difference)} ${difference > 0 ? 'ahead of' : 'behind'} ` +
+      `yours\\. ${clockPattern(there.hour, there.minute)} there is (.+) for you\\.\\s*$`,
+  );
+  const hint = timeHint(page);
+  await expect(hint).toHaveCount(1);
+  await expect(hint).toBeVisible();
+  await expect(hint).toHaveText(pattern);
+
+  const local = pattern.exec(await hint.innerText())![1];
+  const localClock = clockPattern(here.hour, here.minute);
+  expect(local, 'the time for the browser').toMatch(new RegExp(`(^|\\D)${localClock}($|\\D)`));
+  if (here.day === there.day) {
+    expect(local, 'the same day shows only the time').toMatch(new RegExp(`^${localClock}$`));
+  } else {
+    const dayOfMonth = String(Number(here.day.slice(8)));
+    expect(local, 'another day shows the weekday or the date').toMatch(
+      new RegExp(`${here.weekday}|(^|\\D)0?${dayOfMonth}(\\D|$)`),
+    );
+  }
+}
+
+async function chooseWhen(page: Page, mode: 'Leave now' | 'Depart at' | 'Arrive by'): Promise<void> {
+  await page.getByRole('radiogroup', { name: 'When', exact: true }).getByRole('radio', { name: mode }).check();
+}
+
+test('with the browser in the stop\'s time zone "Depart at" and "Arrive by" show no time hint', async ({ page }) => {
+  // "From" is in Europe/Belgrade, the browser in Europe/Ljubljana: other zone name, same offset.
+  await planToDestination(page);
+  await chooseWhen(page, 'Depart at');
+  await expect(timeInput(page, 'Depart at')).toBeVisible();
+  await expect(timeHint(page)).toHaveCount(0);
+  await chooseWhen(page, 'Arrive by');
+  await expect(timeInput(page, 'Arrive by')).toBeVisible();
+  await expect(timeHint(page)).toHaveCount(0);
+});
+
+test.describe('with the browser in Europe/Belgrade', () => {
+  test.use({ timezoneId: 'Europe/Belgrade' });
+
+  test('"Arrive by" in the time of "To" (Europe/Ljubljana) shows no time hint, the offsets being equal', async ({
+    page,
+  }) => {
+    await planToDestination(page);
+    await chooseWhen(page, 'Arrive by');
+    await expect(timeInput(page, 'Arrive by')).toBeVisible();
+    await expect(timeHint(page)).toHaveCount(0);
+  });
+});
+
+test.describe('with the browser in America/New_York', () => {
+  const BROWSER_ZONE = 'America/New_York';
+  test.use({ timezoneId: BROWSER_ZONE });
+
+  test('"Depart at" starts at the current time of "From" and shows how it differs from the browser\'s', async ({
+    page,
+  }) => {
+    await planToDestination(page);
+    await chooseWhen(page, 'Depart at');
+    const time = timeInput(page, 'Depart at');
+    await expect(time).toBeVisible();
+    const shown = /^(\d{1,2}):(\d{2})/.exec(await time.inputValue());
+    expect(shown, 'Time shows hours and minutes').not.toBeNull();
+    const now = ljubljanaParts(new Date());
+    expect(
+      Math.abs(Number(shown![1]) * 60 + Number(shown![2]) - (now.hour * 60 + now.minute)),
+      "the time is Ljubljana's current time",
+    ).toBeLessThanOrEqual(2);
+    await expect(timeHint(page)).toBeVisible();
+    await expectNoSeriousViolations(page);
+  });
+
+  test('"Depart at" with a time typed in the time of "From" asks for journeys from that time, with the hint', async ({
+    page,
+  }) => {
+    const target = laterToday(2);
+    test.skip(target === null, 'two hours from now is tomorrow in Ljubljana');
+    await planToDestination(page);
+    await chooseWhen(page, 'Depart at');
+
+    const { hour } = ljubljanaParts(target!);
+    const answer = journeysResponse(page, (url) => {
+      const value = url.searchParams.get('time');
+      return !isArriveBy(url) && !!value && ljubljanaParts(new Date(value)).hour === hour;
+    });
+    await setTime(page, 'Depart at', target!);
+    const response = await answer;
+    const requested = new URL(response.url()).searchParams.get('time')!;
+    expect(ljubljanaParts(new Date(requested))).toEqual(ljubljanaParts(target!));
+    expect(isoOffsetMinutes(requested), `offset of ${requested}`).toBe(offsetMinutes(STOP_ZONE, target!));
+    await expect(timeInput(page, 'Depart at')).toHaveValue(
+      new RegExp(`^${clockPattern(ljubljanaParts(target!).hour, ljubljanaParts(target!).minute)}`),
+    );
+
+    // The hint stays after the field loses focus.
+    await expect(timeInput(page, 'Depart at')).not.toBeFocused();
+    await expectTimeHint(page, NEAREST_STOP, target!, BROWSER_ZONE);
+    await expectNoSeriousViolations(page);
+  });
+
+  test('switching from "Depart at" to "Arrive by" keeps the chosen time', async ({ page }) => {
+    const target = laterToday(3);
+    test.skip(target === null, 'three hours from now is tomorrow in Ljubljana');
+    await planToDestination(page);
+    await chooseWhen(page, 'Depart at');
+    await setTime(page, 'Depart at', target!);
+    await expectTimeHint(page, NEAREST_STOP, target!, BROWSER_ZONE);
+
+    const answer = journeysResponse(page, (url) => {
+      const value = url.searchParams.get('time');
+      return isArriveBy(url) && !!value;
+    });
+    await chooseWhen(page, 'Arrive by');
+    const requested = new URL((await answer).url()).searchParams.get('time')!;
+    expect(ljubljanaParts(new Date(requested))).toEqual(ljubljanaParts(target!));
+
+    const { hour, minute } = ljubljanaParts(target!);
+    await expect(timeInput(page, 'Arrive by')).toHaveValue(new RegExp(`^${clockPattern(hour, minute)}`));
+    await expectTimeHint(page, DESTINATION, target!, BROWSER_ZONE);
+  });
+});
+
+test.describe('with the browser in Asia/Kolkata', () => {
+  const BROWSER_ZONE = 'Asia/Kolkata';
+  test.use({ timezoneId: BROWSER_ZONE });
+
+  test('"Arrive by" edits the time of "To" and the hint gives the difference in hours and minutes', async ({
+    page,
+  }) => {
+    const target = laterToday(3);
+    test.skip(target === null, 'three hours from now is tomorrow in Ljubljana');
+    await planToDestination(page);
+    await chooseWhen(page, 'Arrive by');
+
+    const { hour } = ljubljanaParts(target!);
+    const answer = journeysResponse(page, (url) => {
+      const value = url.searchParams.get('time');
+      return isArriveBy(url) && !!value && ljubljanaParts(new Date(value)).hour === hour;
+    });
+    await setTime(page, 'Arrive by', target!);
+    const response = await answer;
+    const requested = new URL(response.url()).searchParams.get('time')!;
+    expect(ljubljanaParts(new Date(requested))).toEqual(ljubljanaParts(target!));
+    expect(isoOffsetMinutes(requested), `offset of ${requested}`).toBe(offsetMinutes(STOP_ZONE, target!));
+    await expect(timeInput(page, 'Arrive by')).toHaveValue(
+      new RegExp(`^${clockPattern(ljubljanaParts(target!).hour, ljubljanaParts(target!).minute)}`),
+    );
+    await expectTimeHint(page, DESTINATION, target!, BROWSER_ZONE);
+    await expectNoSeriousViolations(page);
+  });
 });

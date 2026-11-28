@@ -1,6 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { toOffsetIso } from '../composables/local-time';
 import { useTripDetailsStore } from '../stores/trip-details';
 import { itinerary, journeysPage } from '../test-journeys';
 import { flushPromises, HttpResponse, mockApi, mountApp } from '../test-utils';
@@ -43,8 +42,11 @@ function params(request: { url: URL }) {
   return Object.fromEntries(request.url.searchParams);
 }
 
+/** The buttons with `text`, without the copies in the grid's hidden measuring grid. */
 function button(wrapper: Awaited<ReturnType<typeof render>>, text: string) {
-  return wrapper.findAll('button').filter((candidate) => candidate.text() === text);
+  return wrapper
+    .findAll('button')
+    .filter((candidate) => candidate.text() === text && !candidate.element.closest('.df-grid-shadow-clip'));
 }
 
 describe('JourneyResults', () => {
@@ -68,10 +70,10 @@ describe('JourneyResults', () => {
     ['arrive', { arrive_by: 'true' }],
   ])('sends the chosen time for %s', async (timeMode, extra) => {
     const requests = mockApi('get', '/journeys', journeysPage([itinerary()]));
-    await render({ timeMode, time: '2026-11-27T18:30' });
+    await render({ timeMode, time: '2026-11-27T18:30:00+01:00' });
 
     expect(requests.map(params)).toEqual([
-      { from_stop_id: 'si:1', to_stop_id: 'si:2', time: toOffsetIso('2026-11-27T18:30'), ...extra },
+      { from_stop_id: 'si:1', to_stop_id: 'si:2', time: '2026-11-27T18:30:00+01:00', ...extra },
     ]);
   });
 

@@ -1,33 +1,19 @@
 <template>
   <div ref="root" class="stop-search">
-    <!-- aria-description: the input announces the chosen stop, which df-select shows only as a chip. -->
     <df-select
       :model-value="model?.id ?? null"
       :label="label"
       :hint="t('departures.findStopHint')"
       variant="filled"
-      :allow-null="false"
+      :allow-null="clearable"
       :fetch-choices="fetchChoices"
       :fetch-debounce="SEARCH_DEBOUNCE_MS"
       :min-query-length="MIN_QUERY_LENGTH"
       :min-query-text="t('departures.findStopHint')"
       :no-data-text="t('departures.noStopsFound')"
-      :passthrough-attrs="{ 'no-filter': true, 'prepend-inner-icon': 'mdi-magnify', 'aria-description': model?.name }"
+      :passthrough-attrs="{ 'no-filter': true, 'prepend-inner-icon': 'mdi-magnify' }"
       @update:model-value="choose"
-    >
-      <template v-if="clearable && model" #append-inner>
-        <!-- A button of its own: Vuetify's clear icon is not in the tab order. -->
-        <button
-          type="button"
-          class="stop-search-clear"
-          :aria-label="t('departures.clearStop', { field: label })"
-          @click.stop="clear"
-          @mousedown.stop
-        >
-          <v-icon icon="mdi-close-circle" aria-hidden="true" />
-        </button>
-      </template>
-    </df-select>
+    />
   </div>
 </template>
 
@@ -97,29 +83,12 @@ function choose(id: string | null) {
   model.value = id == null ? null : (known.get(id) ?? null);
 }
 
-function clear() {
-  model.value = null;
-}
-
 onMounted(() => {
   if (props.autofocus) root.value?.querySelector('input')?.focus();
 });
 </script>
 
 <style scoped>
-.stop-search-clear {
-  display: inline-flex;
-  min-width: 24px;
-  min-height: 24px;
-  align-items: center;
-  justify-content: center;
-  border-radius: 50%;
-}
-
-.stop-search-clear:focus-visible {
-  outline: 2px solid rgb(var(--v-theme-primary));
-}
-
 /* The chosen stop's chip shows its name only. */
 .stop-search :deep(.v-chip .stop-search-modes) {
   display: none;

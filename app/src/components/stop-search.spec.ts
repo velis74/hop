@@ -107,19 +107,25 @@ describe('StopSearch', () => {
   });
 
   it('describes the chosen stop to screen readers', async () => {
-    const { wrapper, input } = await render({ modelValue: LJUBLJANA });
-    expect(input.attributes('aria-description')).toBe('Ljubljana');
+    const { wrapper } = await render({ modelValue: LJUBLJANA });
+    const described = () =>
+      (wrapper.get('input').attributes('aria-describedby') ?? '')
+        .split(' ')
+        .map((id) => document.getElementById(id)?.textContent?.trim());
+    // The chip shows the name only; its modes are hidden by CSS, which jsdom does not apply to textContent.
+    expect(described().some((text) => text?.startsWith('Ljubljana'))).toBe(true);
 
     await wrapper.setProps({ modelValue: null });
+    await flushPromises();
 
-    expect(wrapper.get('input').attributes('aria-description')).toBeUndefined();
+    expect(described().some((text) => text?.startsWith('Ljubljana'))).toBe(false);
   });
 
   it('can be cleared with a button in the tab order when asked to', async () => {
     const { wrapper } = await render({ modelValue: LJUBLJANA, clearable: true });
 
     const clear = wrapper.get('button[aria-label="Clear From"]');
-    expect(clear.attributes('tabindex')).toBeUndefined();
+    expect(clear.attributes('tabindex')).not.toBe('-1');
     await clear.trigger('click');
 
     expect(wrapper.emitted('update:modelValue')?.at(-1)).toEqual([null]);
@@ -130,8 +136,10 @@ describe('StopSearch', () => {
     expect(wrapper.find('button[aria-label="Clear From"]').exists()).toBe(false);
 
     await wrapper.setProps({ modelValue: null, clearable: true });
+    await flushPromises();
 
-    expect(wrapper.find('button[aria-label="Clear From"]').exists()).toBe(false);
+    const clear = wrapper.find('button[aria-label="Clear From"]');
+    expect(clear.exists() && clear.isVisible()).toBe(false);
   });
 
   it('says so when no stop matches', async () => {

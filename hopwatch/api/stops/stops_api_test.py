@@ -20,7 +20,7 @@ def test_search_lists_stops_whose_words_start_with_the_query(api, motis):
 
     assert response.status_code == 200
     assert [stop["name"] for stop in response.json()] == ["Ljubljana Vič"]
-    assert set(response.json()[0]) == {"id", "name", "lat", "lon", "modes"}
+    assert set(response.json()[0]) == {"id", "name", "lat", "lon", "modes", "time_zone"}
     (request,) = motis.requests_to("/api/v1/geocode")
     assert request.url.params["text"] == "lj vic"
     assert request.url.params["type"] == "STOP"
@@ -77,6 +77,38 @@ def test_nearby_lists_the_kinds_of_vehicle_of_each_stop(api, motis):
         "ijpp_1167300": [],
         "ijpp_1168813": ["bus"],
     }
+
+
+def test_search_and_nearby_give_each_stop_its_time_zone(api, motis):
+    matches = sample("geocode.json")
+    matches[0]["tz"] = "America/New_York"
+    for match in matches[1:]:
+        match.pop("tz", None)
+    places = sample("map-stops.json")
+    for place in places:
+        if place["stopId"] == "ijpp_1167300":
+            place["tz"] = "Not/A_Zone"
+    motis.answer("/api/v1/geocode", matches)
+    motis.answer("/api/v6/map/stops", places)
+
+    found = api.get("/api/v1/stops", params={"q": "ljub"}).json()
+    nearby = api.get("/api/v1/stops/nearby", params={"lat": LAT, "lon": LON, "radius_m": 150}).json()
+
+    assert [stop["time_zone"] for stop in found] == ["America/New_York", "UTC", "UTC"]
+    assert {stop["id"]: stop["time_zone"] for stop in nearby} == {
+        "ijpp_1122804": "Europe/Belgrade",
+        "ijpp_1167300": "UTC",
+    }
+
+
+def test_stop_time_zone_is_documented(api):
+    schema = api.get("/api/openapi.json").json()["components"]["schemas"]
+
+    for name in ("Stop", "NearbyStop"):
+        field = schema[name]["properties"]["time_zone"]
+        assert field["type"] == "string"
+        assert "IANA time zone" in field["description"]
+        assert "time_zone" in schema[name]["required"]
 
 
 def test_nearby_asks_motis_for_the_box_around_the_position(api, motis):

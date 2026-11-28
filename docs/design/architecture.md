@@ -102,7 +102,14 @@ Requests for permission ask for redistribution through the public API, not only 
 ## User interface
 
 - The start screen has a journey form: "From" (filled with the nearest stop), "To", a swap button and the time
-  choice "Leave now", "Depart at" or "Arrive by".
+  choice "Leave now", "Depart at" or "Arrive by". A chosen time starts at the current instant and is local time in
+  the stop's time zone: "Depart at" in the zone of "From", "Arrive by" in the zone of "To", or of "From" when "To"
+  has none, else in the device's zone. Every stop of the API carries its IANA time zone (`time_zone`, UTC when the
+  timetable names none or an unknown one); a stop kept on the device without one has none. The form keeps the time as
+  an instant (ISO 8601 with the offset), so a change of the mode or of the stops keeps it. When the zone's offset from
+  UTC at that instant differs from the device's, a hint under the field names the stop, the difference and both times
+  ("Time at Ljubljana: 1 h ahead of yours. 14:30 there is 13:30 for you."), the device's time with the day of the week
+  when it falls on another day. The summary of the search shows the time in the same zone.
 - Without "To" the start screen lists departures from the "From" stop in the next 60 minutes. Other stops within
   300 m are filter chips (mode icons, name, distance; screen readers get checkboxes) that add their departures to the
   list; the settings choose the modes whose nearby stops are checked by default. "Add a stop" finds any other stop
