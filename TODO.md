@@ -104,17 +104,12 @@ semantics (see below).
 
 2026-11-27, session 1164b4e8-b9fc-4415-a3b0-91e0f3dba77a.
 
-- `@dynamicforms/vue-grid` (workarounds in `departures-list.vue`, `journey-list.vue`, `app/src/test-setup.ts`): the
-  `#item` slot replaces the row card (measuring ref, `even` / `odd`, `state-*` classes), so the lists draw their own
-  card; the responsive layout is measured without the `#item` slot (own 720 px breakpoint); no height that follows
-  the content up to a maximum; no visually hidden header row; the shadow grid retries `getComputedStyle` every frame
-  while `grid-template-columns` is `none`, also after unmount; added records render after the 100 ms windowing
-  throttle.
-- `@dynamicforms/vuetify-inputs` `df-select` (workarounds in `stop-search.vue`, `nearby-stops.vue`): the clear button
-  is not in the tab order (own "Clear" button); no separate chip text (CSS hides the modes in the chip); no option
-  accessible name (hidden ", " in the content); the chosen chip is not announced on focus (`aria-description`);
-  `minQueryLength` counts untrimmed text (own check). `df-date-time` has no local value format without an offset
-  (conversion in `journey-form.vue`).
+- `@dynamicforms/vue-grid` (workarounds in `departures-list.vue`, `journey-list.vue` and their specs): no height that
+  follows the content up to a maximum (`--departures-list-content-height`); no visually hidden header row (own CSS);
+  added records render after the 100 ms windowing throttle (the specs wait for it).
+- `@dynamicforms/vuetify-inputs` `df-select` (workarounds in `stop-search.vue`, `nearby-stops.vue`): no separate chip
+  text (CSS hides the modes in the chip); no option accessible name (hidden ", " in the content); `minQueryLength`
+  counts untrimmed text (own check).
 - `dynamicforms-fastapi-viewsets`: the `ApiErrorBody` and `ApiFieldError` schema descriptions name Django and
   pydantic; let the application replace them or word them neutrally. `hopwatch/api/main_test.py` exempts the two
   schemas from the infrastructure check until then.

@@ -86,6 +86,7 @@ import JourneyForm, { type TimeMode } from '../components/journey-form.vue';
 import JourneyResults from '../components/journey-results.vue';
 import NearbyStops from '../components/nearby-stops.vue';
 import StopMap from '../components/stop-map.vue';
+import { timeZoneStop } from '../composables/time-zone';
 import { currentPosition } from '../composables/use-geolocation';
 import { formatTime } from '../composables/use-time-format';
 import { readDeviceValue, writeDeviceValue } from '../device-storage';
@@ -193,6 +194,7 @@ watch(
         lat: from.value.lat,
         lon: from.value.lon,
         modes: from.value.modes,
+        time_zone: from.value.time_zone,
       }),
     );
     if (from.value.id !== restoredFromId) locationMessage.value = '';
@@ -253,7 +255,10 @@ function backToList(): void {
 
 const whenText = computed(() => {
   if (timeMode.value === 'now' || !time.value) return t('home.whenNow');
-  const formatted = formatTime(LOCALE_TAGS[locale.value as SupportedLocale], time.value, null, { weekday: true });
+  const zone = timeZoneStop(timeMode.value, from.value, to.value)?.time_zone;
+  const formatted = formatTime(LOCALE_TAGS[locale.value as SupportedLocale], new Date(time.value), zone, {
+    weekday: true,
+  });
   return t(timeMode.value === 'arrive' ? 'home.whenArrive' : 'home.whenDepart', { time: formatted });
 });
 

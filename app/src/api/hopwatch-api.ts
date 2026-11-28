@@ -14,6 +14,8 @@ export interface Stop {
   lon: number;
   /** Modes of the services calling at the stop; empty when unknown. */
   modes: TransportMode[];
+  /** IANA time zone of the stop; absent on a stop kept on the device without one. */
+  time_zone?: string;
 }
 
 export interface NearbyStop extends Stop {

@@ -56,6 +56,7 @@ function storedAddedStops(): Record<string, Stop[]> {
       lat: stop.lat,
       lon: stop.lon,
       modes: Array.isArray(stop.modes) ? TRANSPORT_MODES.filter((mode) => stop.modes.includes(mode)) : [],
+      ...(typeof stop.time_zone === 'string' ? { time_zone: stop.time_zone } : {}),
     }));
     if (valid.length) result[fromId] = valid;
   }

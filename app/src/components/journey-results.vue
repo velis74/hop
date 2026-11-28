@@ -23,7 +23,6 @@ import { useI18n } from 'vue-i18n';
 import { useRouter } from 'vue-router';
 
 import { type Itinerary, type Journeys, journeys as fetchJourneys, type Stop } from '../api/hopwatch-api';
-import { toOffsetIso } from '../composables/local-time';
 import { useRefreshScheduler } from '../composables/use-refresh-scheduler';
 import { useTimeFormat } from '../composables/use-time-format';
 import { useTripDetailsStore } from '../stores/trip-details';
@@ -51,7 +50,7 @@ const page = ref<{ query: string; cursor: string } | null>(null);
 let sequence = 0;
 
 const query = computed(() => {
-  const time = props.timeMode === 'now' ? undefined : (toOffsetIso(props.time) ?? undefined);
+  const time = props.timeMode === 'now' ? undefined : props.time || undefined;
   return { fromStopId: props.from.id, toStopId: props.to.id, time, arriveBy: props.timeMode === 'arrive' };
 });
 const queryKey = computed(() => JSON.stringify(query.value));
