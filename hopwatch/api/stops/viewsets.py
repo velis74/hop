@@ -11,7 +11,7 @@ from fastapi_viewsets.list_query import ListQuery
 from fastapi_viewsets.mixins import ListMixin
 from pydantic import BaseModel, Field
 
-from hopwatch.api.departures.mapping import place_modes, TransportMode
+from hopwatch.api.departures.mapping import place_modes, stop_zone, TransportMode
 from hopwatch.api.stops.matching import matches_word_prefixes
 from hopwatch.motis import get_motis, JsonObject, MOTIS_UNAVAILABLE_RESPONSE
 
@@ -32,6 +32,12 @@ class Stop(BaseModel):
     lon: float = Field(description="Longitude (WGS 84).")
     modes: list[TransportMode] = Field(
         description="Kinds of vehicle that serve the stop, in the order rail, bus, tram, other; empty when unknown."
+    )
+    time_zone: str = Field(
+        description=(
+            "IANA time zone of the stop (`Europe/Ljubljana`), in which times at the stop are local time; `UTC` when "
+            "the timetable names no known zone."
+        )
     )
 
 
@@ -88,6 +94,7 @@ def nearby_stops(places: list[JsonObject], lat: float, lon: float, radius_m: int
                 lat=place["lat"],
                 lon=place["lon"],
                 modes=place_modes(place.get("modes")),
+                time_zone=stop_zone(place.get("tz")).key,
                 distance_m=round(distance),
             )
     return sorted(stops.values(), key=lambda stop: stop.distance_m)[:NEARBY_LIMIT]
@@ -107,6 +114,7 @@ def matching_stops(matches: list[JsonObject], query: str) -> list[Stop]:
                 lat=match["lat"],
                 lon=match["lon"],
                 modes=place_modes(match.get("modes")),
+                time_zone=stop_zone(match.get("tz")).key,
             )
     return list(stops.values())[:SEARCH_LIMIT]
 
