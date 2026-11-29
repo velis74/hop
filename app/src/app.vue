@@ -86,7 +86,7 @@
             />
           </li>
         </ul>
-        <template #append>
+        <template v-if="!native" #append>
           <ul class="app-navigation-list">
             <template v-if="session.loggedIn">
               <li>
@@ -172,7 +172,10 @@ import ExperienceDialog from './components/experience-dialog.vue';
 import ReminderBanners from './components/reminder-banners.vue';
 import { useActiveJourneyLive, useActiveJourneyScheduler } from './composables/active-journey';
 import { useReminderEngine } from './composables/reminder-engine';
+import { addNativeTapListener } from './native/notifications';
+import { isNative } from './native/platform';
 import { usePreferencesStore } from './stores/preferences';
+import { useReminderBannersStore } from './stores/reminder-banners';
 import { useSessionStore } from './stores/session';
 
 const { t, locale } = useI18n();
@@ -181,6 +184,8 @@ const router = useRouter();
 const route = useRoute();
 const session = useSessionStore();
 const preferences = usePreferencesStore();
+/** The native app has no account menu: login there needs the app client flow. */
+const native = isNative();
 
 const simple = computed(() => preferences.effectiveExperience === 'simple');
 /** Below Vuetify `md` the navigation is a temporary drawer opened from the app bar; from `md` up a rail. */
@@ -285,6 +290,15 @@ function closeEndedBanner(): void {
 
 /* "Get moving" reminders: scheduling and delivery while the app is open. */
 useReminderEngine();
+
+/* A tapped notification of the native app (also the one that started it) opens its page and stops its alarm. */
+if (native) {
+  const reminderBanners = useReminderBannersStore();
+  addNativeTapListener(({ reminderId, path }) => {
+    if (reminderId) reminderBanners.stopAlarmsFor(reminderId);
+    if (router.currentRoute.value.path !== path) void router.push(path);
+  });
+}
 </script>
 
 <style scoped>

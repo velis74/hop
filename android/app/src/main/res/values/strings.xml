@@ -1,0 +1,6 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <!-- app_name and title_activity_main come from resValue in app/build.gradle (HOPWATCH_APP_NAME). -->
+    <string name="package_name">net.hopwatch.app</string>
+    <string name="custom_url_scheme">net.hopwatch.app</string>
+</resources>

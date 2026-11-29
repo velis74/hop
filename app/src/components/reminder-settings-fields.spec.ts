@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import i18n from '../i18n';
 import { audioState } from '../reminders/alarm-sound';
@@ -181,5 +181,17 @@ describe('reminder-settings-fields', () => {
     expect(input('minutesBefore').disabled).toBe(true);
     expect(input('useLocation').disabled).toBe(true);
     expect(playButton().disabled).toBe(true);
+  });
+
+  it.each([
+    ['android', 'The notification sounds once at alarm volume, also when the ringer is silent.'],
+    ['ios', 'The notification is time-sensitive and can come through a Focus.'],
+  ] as const)('gives the "Loud alarm" hint of the %s app', async (platform, hint) => {
+    vi.stubGlobal('Capacitor', { isNativePlatform: () => true, getPlatform: () => platform });
+    const { wrapper } = await mountApp(ReminderSettingsFields, {
+      props: { fields: createReminderSettingsFields(DEFAULTS) },
+    });
+    expect(wrapper.text()).toContain(hint);
+    expect(wrapper.text()).not.toContain('Plays the alarm sound until you stop it');
   });
 });

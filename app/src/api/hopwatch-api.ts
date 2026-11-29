@@ -1,7 +1,9 @@
 import axios from 'axios';
 
-/** The axios instance for the Hopwatch API at `/api/v1`. */
-export const api = axios.create({ baseURL: '/api/v1', withCredentials: true });
+import { apiBaseUrl } from '../native/platform';
+
+/** The axios instance for the Hopwatch API: `/api/v1` on the web, on the configured server when native. */
+export const api = axios.create({ baseURL: apiBaseUrl(), withCredentials: true });
 
 export type TransportMode = 'rail' | 'bus' | 'tram' | 'other';
 export const TRANSPORT_MODES: readonly TransportMode[] = ['rail', 'bus', 'tram', 'other'];

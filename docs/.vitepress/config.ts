@@ -27,6 +27,7 @@ export default defineConfig({
       { text: 'Home', link: '/' },
       { text: 'My routes', link: '/guide/my-routes' },
       { text: 'Get moving reminders', link: '/guide/get-moving' },
+      { text: 'Android and iOS app', link: '/guide/android-ios-app' },
       { text: 'Local development', link: '/guide/local-development' },
       { text: 'Contributing', link: '/contributing' },
     ],

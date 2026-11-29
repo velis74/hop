@@ -91,7 +91,19 @@ All notable changes to this project are documented in this file. The format is b
 - Web app: "Get moving" reminders for a route card's next connection and for every ride of a journey: a notification
   (or a banner on the page) when it is time to set off, from the expected departure, the walking time from your
   position (opt-in), a reserve and the minutes before; rescheduled when the delay or your position changes; optional
-  loud alarm with a choice of sound; defaults in Settings; only while the app is open.
+  loud alarm with a choice of sound; defaults in Settings; in the browser, only while the app is open.
+- Android and iOS app: the web app in a Capacitor shell (`android/`, `ios/`, no signing data), with the app id, app
+  name and API URL set at build time (`HOPWATCH_APP_ID`, `HOPWATCH_APP_NAME`, `HOPWATCH_API_URL`); no login in this
+  version.
+- Android and iOS app: "Get moving" reminders as local notifications that come also while the app is closed or in the
+  background, at the last worked-out set-off time, moved when the app recomputes them; tapping one opens the ride.
+- Android and iOS app: the loud alarm on its own Android notification channel at alarm volume, and as a
+  time-sensitive notification on iOS.
+- Android app: exact alarms with "Alarms & reminders" (`SCHEDULE_EXACT_ALARM`), allowed through "Allow exact alarms";
+  without it reminders come as inexact notifications.
+- Android app: "Set the alarm in the clock app instead" in the reminder dialog.
+- Android and iOS app: the position through the native location service, only while in use.
+- Android and iOS app: "Share CSV" in the journey report opens the system share sheet with the CSV file.
 
 ### Changed
 

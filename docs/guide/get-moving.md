@@ -4,7 +4,8 @@ A "Get moving" reminder tells you when it is time to set off for a train or bus.
 departure at your boarding stop: the time you need to walk there, a reserve for a slower walk, and the minutes you want
 to be at the stop before the departure. When the ride is delayed, or you move, the reminder moves with it.
 
-Reminders work only while Hopwatch is open in your browser (see [While Hopwatch is open](#while-hopwatch-is-open)).
+In the browser, reminders work only while Hopwatch is open (see [While Hopwatch is open](#while-hopwatch-is-open)).
+The [Android and iOS app](./android-ios-app) also reminds you while it is closed.
 
 ## Where the bell is
 
@@ -106,7 +107,8 @@ press Escape, or click the notification.
 
 ## While Hopwatch is open
 
-Reminders work only while Hopwatch is open in this browser:
+In the browser, reminders work only while Hopwatch is open (for the app, see
+[Reminders while Hopwatch is closed](./android-ios-app#reminders-while-hopwatch-is-closed)):
 
 - On a computer, a reminder in a background tab may be up to a minute late.
 - On a phone, the reminder comes only while Hopwatch is on screen. When you return to it after the set-off time, the

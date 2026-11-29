@@ -13,6 +13,8 @@ export default [
       'app/dist/*',
       'test-results/*',
       'playwright-report/*',
+      'android/*',
+      'ios/*',
     ],
   },
   {

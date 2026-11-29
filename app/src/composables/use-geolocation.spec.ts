@@ -1,8 +1,14 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { nativeCurrentPosition, nativeWatchPosition } from '../native/geolocation';
 import { mockGeolocation } from '../test-utils';
 
 import { currentPosition, watchPosition } from './use-geolocation';
+
+vi.mock('../native/geolocation', () => ({
+  nativeCurrentPosition: vi.fn(async () => ({ coords: { lat: 46.1, lon: 14.6 } })),
+  nativeWatchPosition: vi.fn(() => () => undefined),
+}));
 
 describe('currentPosition', () => {
   afterEach(() => vi.unstubAllGlobals());
@@ -133,5 +139,43 @@ describe('watchPosition', () => {
     stopped();
     await Promise.resolve();
     expect(failures).toEqual(['unsupported', 'insecure']);
+  });
+});
+
+describe('in the native app', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.mocked(nativeCurrentPosition).mockClear();
+    vi.mocked(nativeWatchPosition).mockClear();
+  });
+
+  function stubNative(): void {
+    vi.stubGlobal('Capacitor', { isNativePlatform: () => true, getPlatform: () => 'android' });
+  }
+
+  it('reads the position through the plugin, also where the WebView is not a secure context', async () => {
+    stubNative();
+    const geolocation = mockGeolocation({ lat: 46, lon: 14 });
+    vi.stubGlobal('isSecureContext', false);
+
+    await expect(currentPosition(5000)).resolves.toEqual({ coords: { lat: 46.1, lon: 14.6 } });
+    expect(nativeCurrentPosition).toHaveBeenCalledWith(5000);
+    expect(geolocation.requests).toEqual([]);
+  });
+
+  it('watches through the plugin', () => {
+    stubNative();
+    const onPosition = vi.fn();
+    const onFailure = vi.fn();
+    watchPosition(onPosition, onFailure);
+    expect(nativeWatchPosition).toHaveBeenCalledWith(onPosition, onFailure);
+  });
+
+  it('keeps the browser geolocation on the web', async () => {
+    mockGeolocation({ lat: 46, lon: 14 });
+    await expect(currentPosition()).resolves.toEqual({ coords: { lat: 46, lon: 14 } });
+    watchPosition(vi.fn(), vi.fn())();
+    expect(nativeCurrentPosition).not.toHaveBeenCalled();
+    expect(nativeWatchPosition).not.toHaveBeenCalled();
   });
 });

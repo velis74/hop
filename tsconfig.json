@@ -1,12 +1,14 @@
 {
   "extends": "./node_modules/eslint-config-velis/tsconfig.json",
   "compilerOptions": {
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
     "allowJs": true,
     "checkJs": false,
     "noEmit": true,
     "skipLibCheck": true,
     "types": ["node"]
   },
-  "include": ["eslint.config.js", "vitest.config.ts", "scripts/**/*"],
-  "exclude": [".venv", "dist", "coverage", "node_modules", "docs", "hopwatch"]
+  "include": ["eslint.config.js", "vitest.config.ts", "capacitor.config.ts", "scripts/**/*"],
+  "exclude": [".venv", "dist", "coverage", "node_modules", "docs", "hopwatch", "android", "ios"]
 }

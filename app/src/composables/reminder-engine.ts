@@ -10,7 +10,16 @@ import {
 } from '../api/hopwatch-api';
 import i18n from '../i18n';
 import { distanceM } from '../journeys/model';
-import { notifyReminder, reminderRide, reminderTime } from '../reminders/notify';
+import {
+  type NativeNotice,
+  type NativeReminderEvents,
+  type NativeReminderRef,
+  planNativeReminders,
+  reconcileNativeReminders,
+  startNativeReminders,
+} from '../native/notifications';
+import { isNative } from '../native/platform';
+import { notifyReminder, reminderPath, reminderRide, reminderTexts, reminderTime } from '../reminders/notify';
 import {
   AT_STOP_M,
   departureFromStatus,
@@ -45,6 +54,22 @@ const RUNNING_GAP_MS = 5000;
 /** Failures after which the watch reads no position. */
 const NO_POSITION: ReadonlySet<LocationFailure> = new Set(['unsupported', 'insecure', 'denied']);
 
+/** The scheduled notifications of the native app, as the engine uses them. */
+export interface NativeReminderDelivery {
+  /** Makes the scheduled notifications follow the last computed state. */
+  plan(notices: NativeNotice[]): void;
+  /** Reconciles the scheduled notifications with the stored reminders; resolves to the delivered reminders' ids. */
+  reconcile(reminders: readonly NativeReminderRef[]): Promise<string[]>;
+  /** Listens for arrived notifications and the app's state; returns the function that stops it. */
+  start(events: NativeReminderEvents): () => void;
+}
+
+const nativeDelivery: NativeReminderDelivery = {
+  plan: planNativeReminders,
+  reconcile: reconcileNativeReminders,
+  start: startNativeReminders,
+};
+
 export interface ReminderEngineOptions {
   clock?: RefreshClock;
   planJourneys?: (query: JourneyQuery) => Promise<Journeys>;
@@ -58,6 +83,8 @@ export interface ReminderEngineOptions {
   announce?: (text: string) => void;
   /** Whether the page is visible. */
   visible?: () => boolean;
+  /** The scheduled notifications; by default those of the native app when native, none on the web. */
+  native?: NativeReminderDelivery | null;
 }
 
 export interface ReminderEngine {
@@ -108,6 +135,10 @@ function defaultAnnounce(text: string): void {
  * Runs the "Get moving" reminders while the page is open: computes each reminder's set-off moment from the ride
  * status, the walk from the position (inside the location window only) and its settings, notifies once when it is due,
  * and removes reminders that ended. Started once by the app; stops with the calling scope.
+ *
+ * In the native app each reminder also has a notification scheduled at S, which comes while the app is closed. The
+ * engine checks only while the app is in the foreground, and each time it comes there it first reconciles the
+ * scheduled notifications: a reminder whose notification was delivered meanwhile counts as notified.
  */
 export function useReminderEngine(options: ReminderEngineOptions = {}): ReminderEngine {
   const clock = options.clock ?? systemClock;
@@ -117,6 +148,7 @@ export function useReminderEngine(options: ReminderEngineOptions = {}): Reminder
   const notify = options.notify ?? notifyReminder;
   const announce = options.announce ?? defaultAnnounce;
   const visible = options.visible ?? (() => typeof document === 'undefined' || document.visibilityState !== 'hidden');
+  const native = options.native === undefined ? (isNative() ? nativeDelivery : null) : options.native;
   const store = useRemindersStore();
 
   const statuses = new Map<string, StatusEntry>();
@@ -134,6 +166,11 @@ export function useReminderEngine(options: ReminderEngineOptions = {}): Reminder
   let stopped = false;
   /** Time of the previous check; null before the first. */
   let lastCheck: number | null = null;
+  /** Native: the scheduled notifications are reconciled and the app is in the foreground. */
+  let ready = !native;
+  let reconciling = false;
+  /** Native: the app is in the foreground. */
+  let active = visible();
 
   function startWatch(): void {
     if (stopWatch) return;
@@ -312,7 +349,7 @@ export function useReminderEngine(options: ReminderEngineOptions = {}): Reminder
   }
 
   function check(): void {
-    if (stopped) return;
+    if (stopped || !ready) return;
     const now = clock.now();
     const previousCheck = lastCheck;
     lastCheck = now;
@@ -396,11 +433,92 @@ export function useReminderEngine(options: ReminderEngineOptions = {}): Reminder
     else endWatch();
     const reading = stopWatch !== null && !(positionFailure && NO_POSITION.has(positionFailure));
     store.setLocationIds(reading ? windowIds : []);
+    if (native) native.plan(nativeNotices());
+  }
+
+  /**
+   * The notification each reminder should have: at S with the "Get moving" texts; none for a cancelled ride. S is
+   * provisional while the position is pending or the ride status has not been loaded in this run.
+   */
+  function nativeNotices(): NativeNotice[] {
+    const notices: NativeNotice[] = [];
+    for (const reminder of store.reminders) {
+      const state = store.states[reminder.id];
+      if (!state || state.cancelled) continue;
+      const texts = reminderTexts(reminder, state, 'getMoving');
+      const key = statusKey(reminder);
+      notices.push({
+        reminderId: reminder.id,
+        at: state.setOff,
+        title: texts.title,
+        body: texts.body,
+        loud: reminder.loudAlarm,
+        path: reminderPath(reminder),
+        notified: state.notified || store.isNotified(reminder),
+        provisional: state.walkReason === 'pending' || (key !== null && !statuses.get(key)?.status),
+      });
+    }
+    return notices;
+  }
+
+  /** Marks the reminders whose native notification was delivered as notified, without a second notice. */
+  async function markDelivered(ids: readonly string[]): Promise<void> {
+    await Promise.all(
+      ids.map(async (id) => {
+        const reminder = store.reminders.find((entry) => entry.id === id);
+        if (!reminder || store.isNotified(reminder)) return;
+        await store.markNotified(id);
+        const current = store.states[id];
+        if (current) store.setState(id, { ...current, notified: true });
+      }),
+    );
+  }
+
+  /** Native: reconciles the scheduled notifications, then checks; no check runs before it ends. */
+  function reconcile(): void {
+    if (!native || stopped) return;
+    ready = false;
+    if (reconciling) return;
+    reconciling = true;
+    const reminders = store.reminders.map((reminder) => ({ id: reminder.id, path: reminderPath(reminder) }));
+    void native
+      .reconcile(reminders)
+      .then(markDelivered)
+      .catch(() => undefined)
+      .finally(() => {
+        reconciling = false;
+        if (stopped) return;
+        ready = active;
+        if (ready) check();
+      });
+  }
+
+  /** Native: the scheduled "Get moving" notification of a reminder arrived. */
+  function onReceived(id: string): void {
+    const reminder = store.reminders.find((entry) => entry.id === id);
+    if (!reminder || store.isNotified(reminder)) return;
+    const state = store.states[id];
+    // In the foreground the notice runs as in the browser (a loud alarm's banner and sound); the notification is it.
+    if (ready && visible() && state) deliver(reminder, state, 'getMoving');
+    else void markDelivered([id]);
+  }
+
+  /** Native: in the foreground the engine reconciles and runs; in the background it reads no position. */
+  function onActive(foreground: boolean): void {
+    active = foreground;
+    if (foreground) {
+      reconcile();
+      return;
+    }
+    ready = false;
+    endWatch();
+    store.setLocationIds([]);
   }
 
   const stopTimer = clock.every(CHECK_INTERVAL_MS, check);
   const onVisible = (): void => {
-    if (visible()) check();
+    if (native) onActive(visible());
+    else if (visible()) check();
   };
   const events = ['pageshow', 'focus'] as const;
   if (typeof window !== 'undefined') {
@@ -412,12 +530,15 @@ export function useReminderEngine(options: ReminderEngineOptions = {}): Reminder
     () => store.reminders,
     () => check(),
   );
-  check();
+  const stopNative = native?.start({ onReceived, onActive }) ?? null;
+  if (native) reconcile();
+  else check();
 
   onScopeDispose(() => {
     stopped = true;
     stopTimer();
     stopWatching();
+    stopNative?.();
     endWatch();
     store.setLocationIds([]);
     if (typeof window !== 'undefined') {

@@ -19,16 +19,20 @@
       <div class="journey-report-export mb-6">
         <v-btn
           variant="outlined"
-          prepend-icon="mdi-download-outline"
+          :prepend-icon="native ? 'mdi-share-variant' : 'mdi-download-outline'"
           :disabled="!fileName"
+          :loading="sharing"
           :aria-describedby="fileName ? undefined : noRidesId"
           data-report-export
           @click="exportCsv"
         >
-          {{ t('journeyReport.exportCsv') }}
+          {{ native ? t('journeyReport.shareCsv') : t('journeyReport.exportCsv') }}
         </v-btn>
         <span v-if="!fileName" :id="noRidesId" class="text-body-2 text-medium-emphasis">
           {{ t('journeyReport.noRides') }}
+        </span>
+        <span v-if="shareFailed" role="alert" class="text-body-2 text-error" data-report-share-failed>
+          {{ t('journeyReport.shareFailed') }}
         </span>
       </div>
 
@@ -94,7 +98,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, useId } from 'vue';
+import { computed, ref, useId } from 'vue';
 import { useRoute } from 'vue-router';
 
 import { usePageTitle } from '../composables/page-title';
@@ -103,6 +107,8 @@ import { exportFileName, exportRides, journeyCsv } from '../journeys/csv';
 import { routeSections, routeStays } from '../journeys/model';
 import { reportSummary, type ReportSum } from '../journeys/report';
 import type { Journey } from '../journeys/types';
+import { isNative } from '../native/platform';
+import { shareTextFile } from '../native/share';
 import { alternativeDisplayName, useJourneysStore } from '../stores/journeys';
 
 const RIDE_COLUMNS = [
@@ -128,6 +134,9 @@ const store = useJourneysStore();
 const summaryCaptionId = `${useId()}-summary`;
 const ridesCaptionId = `${useId()}-rides`;
 const noRidesId = `${useId()}-no-rides`;
+const native = isNative();
+const sharing = ref(false);
+const shareFailed = ref(false);
 
 const journey = computed<Journey | null>(() => store.journeyById(String(route.params.journeyId ?? '')));
 
@@ -280,12 +289,16 @@ const rideRows = computed(() => {
   });
 });
 
-/** Downloads the journey's CSV file (H items 91–93). */
+/** Downloads the journey's CSV file (H items 91–93); in the native app opens the share sheet with it. */
 function exportCsv(): void {
   const current = journey.value;
   const name = fileName.value;
   if (!current || !name) return;
   const text = journeyCsv(current, (alternative) => alternativeDisplayName(current, alternative));
+  if (native) {
+    void shareCsv(name, text);
+    return;
+  }
   const blob = new Blob([text], { type: 'text/csv;charset=utf-8' });
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
@@ -296,6 +309,20 @@ function exportCsv(): void {
   link.click();
   link.remove();
   setTimeout(() => URL.revokeObjectURL(url), 0);
+}
+
+/** Shares the CSV file through the system share sheet; a dismissed sheet shows nothing. */
+async function shareCsv(name: string, text: string): Promise<void> {
+  if (sharing.value) return;
+  sharing.value = true;
+  shareFailed.value = false;
+  try {
+    await shareTextFile({ fileName: name, text });
+  } catch {
+    shareFailed.value = true;
+  } finally {
+    sharing.value = false;
+  }
 }
 </script>
 
