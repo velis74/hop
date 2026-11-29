@@ -50,3 +50,8 @@ All notable changes to this project are documented in this file. The format is b
 
 - Delays are labelled by the dataset of the trip: estimates for IJPP, whose real-time feed predicts them from vehicle
   positions, official for the other real-time feeds.
+
+### Fixed
+
+- API: stop search and nearby stops list a station published by several timetables once, under the id of the dataset
+  listed first in the feed manifest (IJPP for Slovenian stations), so stop ids do not depend on the datasets imported.

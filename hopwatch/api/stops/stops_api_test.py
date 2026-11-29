@@ -15,6 +15,7 @@ def raises(error_type: type[httpx.TransportError]):
 
 def test_search_lists_stops_whose_words_start_with_the_query(api, motis):
     motis.answer("/api/v1/geocode", sample("geocode.json"))
+    motis.answer("/api/v6/map/stops", [])
 
     response = api.get("/api/v1/stops", params={"q": "lj vic"})
 
@@ -29,6 +30,7 @@ def test_search_lists_stops_whose_words_start_with_the_query(api, motis):
 
 def test_search_lists_the_kinds_of_vehicle_of_each_stop(api, motis):
     motis.answer("/api/v1/geocode", sample("geocode.json"))
+    motis.answer("/api/v6/map/stops", [])
 
     stops = api.get("/api/v1/stops", params={"q": "ljub"}).json()
 
@@ -38,6 +40,7 @@ def test_search_lists_the_kinds_of_vehicle_of_each_stop(api, motis):
 
 def test_search_in_motis_order_each_stop_once(api, motis):
     motis.answer("/api/v1/geocode", sample("geocode.json") * 2)
+    motis.answer("/api/v6/map/stops", [])
 
     response = api.get("/api/v1/stops", params={"q": "ljub"})
 
@@ -99,6 +102,87 @@ def test_search_and_nearby_give_each_stop_its_time_zone(api, motis):
         "ijpp_1122804": "Europe/Belgrade",
         "ijpp_1167300": "UTC",
     }
+
+
+# Ljubljana railway station as IJPP and DELFI publish it, 20 m apart, and the IJPP bus station 150 m away.
+IJPP_STATION = {
+    "name": "Ljubljana",
+    "stopId": "ijpp_1122804",
+    "lat": 46.058509,
+    "lon": 14.512924,
+    "tz": "Europe/Ljubljana",
+    "modes": ["REGIONAL_RAIL", "BUS"],
+}
+DELFI_STATION = {
+    "name": "Ljubljana Hbf",
+    "stopId": "de-delfi_000007900003",
+    "lat": 46.058691,
+    "lon": 14.512937,
+    "tz": "Europe/Ljubljana",
+    "modes": ["LONG_DISTANCE"],
+}
+IJPP_BUS_STATION = {
+    "name": "Ljubljana AP",
+    "stopId": "ijpp_1168813",
+    "lat": 46.057944,
+    "lon": 14.514695,
+    "tz": "Europe/Ljubljana",
+    "modes": ["BUS"],
+}
+
+
+def geocode_match(place: dict) -> dict:
+    return {"type": "STOP", "id": place["stopId"], **{key: place[key] for key in ("name", "lat", "lon", "tz", "modes")}}
+
+
+def test_search_lists_a_station_of_several_timetables_once_by_its_first_dataset(api, motis):
+    motis.answer("/api/v1/geocode", [geocode_match(DELFI_STATION), geocode_match(IJPP_STATION)])
+    motis.answer("/api/v6/map/stops", [DELFI_STATION, IJPP_STATION])
+
+    stops = api.get("/api/v1/stops", params={"q": "ljub"}).json()
+
+    assert stops == [
+        {
+            "id": "ijpp_1122804",
+            "name": "Ljubljana",
+            "lat": 46.058509,
+            "lon": 14.512924,
+            "modes": ["rail", "bus"],
+            "time_zone": "Europe/Ljubljana",
+        }
+    ]
+    for request in motis.requests_to("/api/v6/map/stops"):
+        lat_min, _ = map(float, request.url.params["min"].split(","))
+        lat_max, _ = map(float, request.url.params["max"].split(","))
+        assert lat_max - lat_min == pytest.approx(0.0018, abs=0.0001)
+
+
+def test_search_keeps_a_stop_whose_surroundings_motis_does_not_answer(api, motis):
+    motis.answer("/api/v1/geocode", [geocode_match(DELFI_STATION)])
+    motis.answer("/api/v6/map/stops", httpx.Response(503, text="maintenance"))
+
+    stops = api.get("/api/v1/stops", params={"q": "ljub"}).json()
+
+    assert [stop["id"] for stop in stops] == ["de-delfi_000007900003"]
+
+
+def test_nearby_lists_a_station_of_several_timetables_once(api, motis):
+    motis.answer("/api/v6/map/stops", [DELFI_STATION, IJPP_STATION, IJPP_BUS_STATION])
+
+    stops = api.get("/api/v1/stops/nearby", params={"lat": LAT, "lon": LON, "radius_m": 300}).json()
+
+    assert [(stop["id"], stop["name"], stop["modes"]) for stop in stops] == [
+        ("ijpp_1122804", "Ljubljana", ["rail", "bus"]),
+        ("ijpp_1168813", "Ljubljana AP", ["bus"]),
+    ]
+    assert stops[0]["distance_m"] == 21
+
+
+def test_search_and_nearby_document_one_stop_per_station(api):
+    paths = api.get("/api/openapi.json").json()["paths"]
+
+    for path in ("/api/v1/stops", "/api/v1/stops/nearby"):
+        assert "A station published by several timetables is listed once." in paths[path]["get"]["description"]
 
 
 def test_stop_time_zone_is_documented(api):

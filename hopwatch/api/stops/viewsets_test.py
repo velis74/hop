@@ -34,9 +34,9 @@ def test_nearby_stops_within_radius():
 
 def test_nearby_stops_at_most_ten_each_once():
     place = sample("map-stops.json")[0]
-    places = [dict(place, stopId=f"s{index}", lat=place["lat"] + index * 1e-5) for index in range(15)]
+    places = [dict(place, stopId=f"ijpp_{index}", lat=place["lat"] + index * 1e-5) for index in range(15)]
     stops = nearby_stops(places + places, place["lat"], place["lon"], 1000)
-    assert [stop.id for stop in stops] == [f"s{index}" for index in range(10)]
+    assert [stop.id for stop in stops] == [f"ijpp_{index}" for index in range(10)]
 
 
 def test_bounding_box_contains_the_circle():

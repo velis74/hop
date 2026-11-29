@@ -94,6 +94,7 @@ def motis(monkeypatch) -> FakeMotis:
     import hopwatch.motis
 
     from hopwatch.api.departures import mapping
+    from hopwatch.api.stops import viewsets as stops
 
     fake = FakeMotis()
     transport = httpx.MockTransport(fake.handle)
@@ -105,6 +106,11 @@ def motis(monkeypatch) -> FakeMotis:
         mapping.trip_stops_cache,
         "cache",
         hopwatch.motis.TtlCache(mapping.TRIP_STOPS_TTL_SECONDS, mapping.TRIP_STOPS_MAX_ENTRIES),
+    )
+    monkeypatch.setattr(
+        stops,
+        "linked_stops_cache",
+        hopwatch.motis.TtlCache(stops.LINKED_STOPS_TTL_SECONDS, stops.LINKED_STOPS_MAX_ENTRIES),
     )
     yield fake
     if fake.unanswered:

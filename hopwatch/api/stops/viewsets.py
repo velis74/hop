@@ -1,5 +1,6 @@
 """Stop search (`/stops`) and nearby stops (`/stops/nearby`), read from MOTIS."""
 
+import asyncio
 import math
 
 from typing import Any
@@ -12,15 +13,24 @@ from fastapi_viewsets.mixins import ListMixin
 from pydantic import BaseModel, Field
 
 from hopwatch.api.departures.mapping import place_modes, stop_zone, TransportMode
+from hopwatch.api.stops.linking import distance_m, LINK_DISTANCE_M, linked_groups, METRES_PER_DEGREE_LAT
 from hopwatch.api.stops.matching import matches_word_prefixes
-from hopwatch.motis import get_motis, JsonObject, MOTIS_UNAVAILABLE_RESPONSE
+from hopwatch.motis import (
+    get_motis,
+    JsonObject,
+    MOTIS_UNAVAILABLE_RESPONSE,
+    MotisClient,
+    MotisUnavailableError,
+    TtlCache,
+)
 
-EARTH_RADIUS_M = 6_371_000
-METRES_PER_DEGREE_LAT = 111_320
 NEARBY_LIMIT = 10
 SEARCH_LIMIT = 20
 # Candidates asked from MOTIS's fuzzy search before the word-prefix match narrows them to SEARCH_LIMIT.
 SEARCH_CANDIDATES = 100
+LINKED_STOPS_TTL_SECONDS = 300
+LINKED_STOPS_MAX_ENTRIES = 5000
+ONE_STOP_PER_STATION = "A station published by several timetables is listed once."
 
 
 class Stop(BaseModel):
@@ -63,15 +73,6 @@ class StopSearchFilter(BaseModel):
     )
 
 
-def distance_m(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
-    """Great-circle distance in metres (haversine)."""
-    phi1, phi2 = math.radians(lat1), math.radians(lat2)
-    d_phi = phi2 - phi1
-    d_lambda = math.radians(lon2 - lon1)
-    h = math.sin(d_phi / 2) ** 2 + math.cos(phi1) * math.cos(phi2) * math.sin(d_lambda / 2) ** 2
-    return 2 * EARTH_RADIUS_M * math.asin(min(1.0, math.sqrt(h)))
-
-
 def bounding_box(lat: float, lon: float, radius_m: float) -> tuple[float, float, float, float]:
     """`(lat_min, lon_min, lat_max, lon_max)` of a box that contains the circle of `radius_m` around the position."""
     d_lat = radius_m / METRES_PER_DEGREE_LAT
@@ -79,25 +80,33 @@ def bounding_box(lat: float, lon: float, radius_m: float) -> tuple[float, float,
     return max(lat - d_lat, -90.0), max(lon - d_lon, -180.0), min(lat + d_lat, 90.0), min(lon + d_lon, 180.0)
 
 
+def group_modes(group: list[JsonObject]) -> list[TransportMode]:
+    """Kinds of vehicle that serve any stop of the group."""
+    return place_modes([mode for place in group for mode in place.get("modes") or []])
+
+
 def nearby_stops(places: list[JsonObject], lat: float, lon: float, radius_m: int) -> list[NearbyStop]:
-    """MOTIS map stops within `radius_m` of the position, nearest first, at most `NEARBY_LIMIT`."""
-    stops: dict[str, NearbyStop] = {}
-    for place in places:
-        stop_id = place.get("stopId")
-        if not stop_id or stop_id in stops:
-            continue
+    """
+    MOTIS map stops within `radius_m` of the position, one per station (`linked_groups`), nearest first, at most
+    `NEARBY_LIMIT`.
+    """
+    stops: list[NearbyStop] = []
+    for group in linked_groups(places):
+        place = group[0]
         distance = distance_m(lat, lon, place["lat"], place["lon"])
         if distance <= radius_m:
-            stops[stop_id] = NearbyStop(
-                id=stop_id,
-                name=place["name"],
-                lat=place["lat"],
-                lon=place["lon"],
-                modes=place_modes(place.get("modes")),
-                time_zone=stop_zone(place.get("tz")).key,
-                distance_m=round(distance),
+            stops.append(
+                NearbyStop(
+                    id=place["stopId"],
+                    name=place["name"],
+                    lat=place["lat"],
+                    lon=place["lon"],
+                    modes=group_modes(group),
+                    time_zone=stop_zone(place.get("tz")).key,
+                    distance_m=round(distance),
+                )
             )
-    return sorted(stops.values(), key=lambda stop: stop.distance_m)[:NEARBY_LIMIT]
+    return sorted(stops, key=lambda stop: stop.distance_m)[:NEARBY_LIMIT]
 
 
 def matching_stops(matches: list[JsonObject], query: str) -> list[Stop]:
@@ -119,11 +128,54 @@ def matching_stops(matches: list[JsonObject], query: str) -> list[Stop]:
     return list(stops.values())[:SEARCH_LIMIT]
 
 
+def station_stop(stop: Stop, places: list[JsonObject]) -> Stop:
+    """
+    The stop of `stop`'s station among the MOTIS map stops around it (`linked_groups`): the stop of the dataset that
+    comes first in the manifest, with the kinds of vehicle of the whole station and `stop`'s time zone (map stops
+    name another zone of the same offset).
+    """
+    found = {"stopId": stop.id, "lat": stop.lat, "lon": stop.lon}
+    group = next(group for group in linked_groups([found, *places]) if any(p["stopId"] == stop.id for p in group))
+    found_modes = set(stop.modes) | set(group_modes(group))
+    modes = [mode for mode in TransportMode if mode in found_modes]
+    kept = group[0]
+    if kept is found:
+        return stop.model_copy(update={"modes": modes})
+    return stop.model_copy(
+        update={"id": kept["stopId"], "name": kept["name"], "lat": kept["lat"], "lon": kept["lon"], "modes": modes}
+    )
+
+
+linked_stops_cache = TtlCache(LINKED_STOPS_TTL_SECONDS, LINKED_STOPS_MAX_ENTRIES)
+"""MOTIS map stops within `LINK_DISTANCE_M` of a stop, by stop id."""
+
+
+async def station_stops(motis: MotisClient, stops: list[Stop]) -> list[Stop]:
+    """Every stop replaced by `station_stop`, each stop once; a stop whose surroundings MOTIS does not answer stays."""
+
+    async def resolve(stop: Stop) -> Stop:
+        try:
+            places = await linked_stops_cache.get_or_load(
+                stop.id, lambda: motis.stops_in_box(*bounding_box(stop.lat, stop.lon, LINK_DISTANCE_M))
+            )
+        except MotisUnavailableError:
+            return stop
+        return station_stop(stop, places)
+
+    unique: dict[str, Stop] = {}
+    for stop in await asyncio.gather(*(resolve(stop) for stop in stops)):
+        unique.setdefault(stop.id, stop)
+    return list(unique.values())
+
+
 @endpoint_docs(
     {
         "list_items": {
             "summary": "Stops near a position",
-            "description": f"Stops within `radius_m` of the position, nearest first, at most {NEARBY_LIMIT}.",
+            "description": (
+                f"Stops within `radius_m` of the position, nearest first, at most {NEARBY_LIMIT}. "
+                f"{ONE_STOP_PER_STATION}"
+            ),
             "response_description": "The stops, nearest first.",
             "parameters": {"sort": "Ordering; nearest first when omitted."},
             "responses": MOTIS_UNAVAILABLE_RESPONSE,
@@ -147,7 +199,7 @@ class NearbyStopsViewSet(ListMixin[NearbyStop, NearbyStopsFilter]):
             "summary": "Search stops by name",
             "description": (
                 f"Stops whose name matches `q`, best match first, at most {SEARCH_LIMIT}. Used to choose a stop or "
-                "a destination."
+                f"a destination. {ONE_STOP_PER_STATION}"
             ),
             "response_description": "The matching stops, best match first.",
             "parameters": {"sort": "Ordering; best match first when omitted."},
@@ -163,7 +215,8 @@ class StopsViewSet(ListMixin[Stop, StopSearchFilter]):
 
     async def get_list(self, context: Context, query: ListQuery) -> Any:
         fltr: StopSearchFilter = query.fltr
-        matches = await get_motis().geocode_stops(fltr.q, SEARCH_CANDIDATES)
-        records = matching_stops(matches, fltr.q)
+        motis = get_motis()
+        matches = await motis.geocode_stops(fltr.q, SEARCH_CANDIDATES)
+        records = await station_stops(motis, matching_stops(matches, fltr.q))
         records = await self.apply_sort(context, query, records)
         return await self.apply_pagination(context, query, records)
