@@ -105,6 +105,22 @@ function departureOf(itinerary: Itinerary): string {
   return itinerary.expected_departure ?? itinerary.scheduled_departure;
 }
 
+/** The connections departing at `cutoff` (ms since the epoch) or later, earliest first, as a card orders them. */
+function connectionsFrom(itineraries: Itinerary[], cutoff: number): Itinerary[] {
+  return itineraries
+    .filter((itinerary) => Date.parse(departureOf(itinerary)) >= cutoff)
+    .sort((a, b) => Date.parse(departureOf(a)) - Date.parse(departureOf(b)));
+}
+
+/** `itineraries` with `first` first, without the connections departing before it. */
+function keepFirst(itineraries: Itinerary[], first: Itinerary): Itinerary[] {
+  const departure = Date.parse(departureOf(first));
+  return [first, ...itineraries.filter((other) => other !== first && Date.parse(departureOf(other)) >= departure)];
+}
+
+/** Margin (ms) that keeps the connections of a test from departing while it runs. */
+const DEPARTURE_MARGIN_MS = 3 * 60_000;
+
 /** Fails the test on an uncaught error of the page. */
 function failOnPageError(page: Page): () => string[] {
   const errors: string[] = [];
@@ -1191,9 +1207,10 @@ test.describe('with location', () => {
 
     test('a connection of a favourite operator is tagged "Favourite"', async ({ page }) => {
       const journeys = await journeysBetween(page.request, STOPS.ljubljana, STOPS.kranj);
-      const operator = journeys.itineraries
-        .flatMap((itinerary) => rides(itinerary))
-        .find((leg) => leg.operator)?.operator;
+      // The card gets the test's own connections without those departing soon, which it could drop as departed.
+      const upcoming = connectionsFrom(journeys.itineraries, Date.now() + DEPARTURE_MARGIN_MS);
+      const shown = upcoming.slice(0, 3);
+      const operator = shown.flatMap((itinerary) => rides(itinerary)).find((leg) => leg.operator)?.operator;
       test.skip(!operator, 'no suitable departure found');
       await seed(page, {
         [ROUTES_KEY]: stored([R1]),
@@ -1202,15 +1219,18 @@ test.describe('with location', () => {
           [operator!.id]: operator!.name,
         }),
       });
+      await page.route(
+        (url) => isJourneysFrom(url.href, STOPS.ljubljana.id),
+        (route) => route.fulfill({ json: { ...journeys, itineraries: upcoming } }),
+      );
       await openStart(page);
       const list = connectionsList(card(page, 'Ljubljana to Kranj'));
       await expect(list).toBeVisible();
       const tagged = list.getByRole('listitem').filter({ has: page.getByText('Favourite', { exact: true }) });
-      const ofOperator = journeys.itineraries
-        .slice(0, 3)
-        .some((itinerary) => rides(itinerary).some((leg) => leg.operator?.id === operator!.id));
-      test.skip(!ofOperator, 'the operator runs none of the next connections');
-      await expect(tagged.first()).toBeVisible();
+      const ofOperator = shown.filter((itinerary) =>
+        rides(itinerary).some((leg) => leg.operator?.id === operator!.id),
+      ).length;
+      await expect(tagged).toHaveCount(ofOperator);
     });
 
     test('the cards read the position once per visit of the start page and never watch it', async ({ page }) => {
@@ -1257,6 +1277,22 @@ test.describe('with location', () => {
     }) => {
       await seedRoutes(page, [R1]);
       let phase = 0;
+      /** The cut-off of the connections answered, set by the first request; ms since the epoch. */
+      let cutoff: number | null = null;
+      /** The first connection of phase 0, by its first ride and scheduled departure. */
+      let firstKey: string | null = null;
+      /** Whether the answer of phase 1 has a connection after the first one. */
+      let hasNext = false;
+      const keyOf = (itinerary: Itinerary) => `${rides(itinerary)[0]?.trip_id ?? ''}|${itinerary.scheduled_departure}`;
+      const setDelay = (itinerary: Itinerary | undefined, minutes: number) => {
+        const first = itinerary && rides(itinerary)[0];
+        if (!itinerary || !first) return;
+        first.delay_minutes = minutes;
+        first.delay_source = first.delay_source ?? 'official';
+        const expected = new Date(Date.parse(first.from.scheduled) + minutes * 60_000).toISOString();
+        first.from.expected = expected;
+        if (itinerary.legs[0] === first) itinerary.expected_departure = expected;
+      };
       await page.route(
         (url) => isJourneysFrom(url.href, STOPS.ljubljana.id),
         async (route) => {
@@ -1264,22 +1300,26 @@ test.describe('with location', () => {
           const response = await route.fetch().catch(() => null);
           if (!response) return;
           const journeys = (await response.json()) as Journeys;
-          const setDelay = (itinerary: Itinerary | undefined, minutes: number) => {
-            const first = itinerary && rides(itinerary)[0];
-            if (!itinerary || !first) return;
-            first.delay_minutes = minutes;
-            first.delay_source = first.delay_source ?? 'official';
-            const expected = new Date(Date.parse(first.from.scheduled) + minutes * 60_000).toISOString();
-            first.from.expected = expected;
-            if (itinerary.legs[0] === first) itinerary.expected_departure = expected;
-          };
-          if (phase === 0) setDelay(journeys.itineraries[0], 0);
-          else if (phase === 1) setDelay(journeys.itineraries[0], 7);
-          else {
-            journeys.itineraries.shift();
-            setDelay(journeys.itineraries[0], 4);
+          // No connection of the answers departs while the test runs, and the delayed one stays the first.
+          cutoff ??= Date.parse(new URL(route.request().url()).searchParams.get('time')!) + DEPARTURE_MARGIN_MS;
+          let itineraries = connectionsFrom(journeys.itineraries, cutoff);
+          if (phase === 0) {
+            firstKey = itineraries[0] ? keyOf(itineraries[0]) : null;
+            setDelay(itineraries[0], 0);
+          } else if (phase === 1) {
+            const first = itineraries.find((itinerary) => keyOf(itinerary) === firstKey);
+            hasNext = itineraries.some((itinerary) => itinerary !== first);
+            if (first) {
+              setDelay(first, 7);
+              itineraries = keepFirst(itineraries, first);
+            }
+          } else {
+            // The previous first connection has departed.
+            itineraries = itineraries.filter((itinerary) => keyOf(itinerary) !== firstKey);
+            setDelay(itineraries[0], 4);
+            if (itineraries[0]) itineraries = keepFirst(itineraries, itineraries[0]);
           }
-          await route.fulfill({ response, json: journeys });
+          await route.fulfill({ response, json: { ...journeys, itineraries } });
         },
       );
       await page.clock.install();
@@ -1315,9 +1355,11 @@ test.describe('with location', () => {
       const once = (await announcements()).match(new RegExp(announced.source, 'gu'))?.length ?? 0;
       expect(once).toBe(1);
 
-      test.skip((await buttons.count()) < 2, 'only one connection');
+      test.skip(!hasNext, 'only one connection');
+      const delayed = await buttons.first().getAttribute('aria-label');
       phase = 2;
       await page.clock.runFor(31_000);
+      await expect(buttons.first()).not.toHaveAttribute('aria-label', delayed!, { timeout: 20_000 });
       await page.clock.runFor(1000);
       expect(await announcements()).not.toMatch(/delay now \+4 min/u);
     });

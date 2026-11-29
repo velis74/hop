@@ -78,14 +78,21 @@ function missedButton(scope: Page | Locator): Locator {
 async function startMissedButton(page: Page): Promise<Locator> {
   await openForm(page);
   const cards = await Promise.all((await cardNames(page)).map((name) => card(page, name).elementHandle()));
-  for (const button of await missedButton(page).all()) {
-    const inCard = await button.evaluate(
-      (element, regions) => regions.some((region) => region?.contains(element)),
-      cards,
-    );
-    if (!inCard) return button;
-  }
-  throw new Error('no "Did I miss it?" button outside the route cards');
+  let found: Locator | undefined;
+  await expect(async () => {
+    for (const button of await missedButton(page).all()) {
+      const inCard = await button.evaluate(
+        (element, regions) => regions.some((region) => region?.contains(element)),
+        cards,
+      );
+      if (!inCard) {
+        found = button;
+        return;
+      }
+    }
+    throw new Error('no "Did I miss it?" button outside the route cards');
+  }).toPass();
+  return found!;
 }
 
 function missedDialog(page: Page): Locator {
