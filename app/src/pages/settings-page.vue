@@ -20,6 +20,25 @@
         @update:model-value="toggleNearbyMode(mode, $event)"
       />
     </fieldset>
+    <fieldset class="settings-fieldset mb-4" aria-describedby="route-radius-hint">
+      <legend id="route-radius-legend" class="text-subtitle-1">{{ t('settings.routeRadiusLegend') }}</legend>
+      <p id="route-radius-hint" class="text-body-2 text-medium-emphasis">{{ t('settings.routeRadiusHint') }}</p>
+      <v-radio-group
+        :model-value="preferences.routeRadius"
+        aria-labelledby="route-radius-legend"
+        hide-details
+        @update:model-value="(value: RouteRadius | null) => value && preferences.setRouteRadius(value)"
+      >
+        <v-radio
+          v-for="radius in ROUTE_RADII"
+          :key="radius"
+          :value="radius"
+          :label="
+            radius === 'nearest' ? t('settings.routeRadius.nearest') : t('settings.routeRadius.within', { km: radius })
+          "
+        />
+      </v-radio-group>
+    </fieldset>
     <fieldset class="settings-fieldset mb-4" aria-describedby="favourite-operators-hint">
       <legend class="text-subtitle-1">{{ t('settings.favouritesLegend') }}</legend>
       <p id="favourite-operators-hint" class="text-body-2 text-medium-emphasis">{{ t('settings.favouritesHint') }}</p>
@@ -48,7 +67,7 @@ import { useI18n } from 'vue-i18n';
 import { type Operator, operators, TRANSPORT_MODES, type TransportMode } from '../api/hopwatch-api';
 import ExperienceChoice from '../components/experience-choice.vue';
 import { LANGUAGE_NAMES, LOCALE_TAGS, setLocale, SUPPORTED_LOCALES, type SupportedLocale } from '../i18n';
-import { type Experience, usePreferencesStore } from '../stores/preferences';
+import { type Experience, ROUTE_RADII, type RouteRadius, usePreferencesStore } from '../stores/preferences';
 
 const { t, locale: currentLocale } = useI18n();
 const preferences = usePreferencesStore();

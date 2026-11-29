@@ -5,6 +5,7 @@ import { defineComponent, h } from 'vue';
 import { type Router, RouterView } from 'vue-router';
 
 import type { Departure } from '../api/hopwatch-api';
+import { CARD_POSITION_WAIT_MS } from '../composables/route-cards';
 import { usePreferencesStore } from '../stores/preferences';
 import { useTripDetailsStore } from '../stores/trip-details';
 import { itinerary, journeysPage, trip } from '../test-journeys';
@@ -66,6 +67,7 @@ function departure(overrides: Partial<Departure> = {}): Departure {
     delay_source: 'official',
     platform: '3',
     next_stops: [],
+    cancelled: false,
     ...overrides,
   };
 }
@@ -653,5 +655,147 @@ describe('HomePage views', () => {
 
       expect(router.currentRoute.value.fullPath).toBe('/?view=list');
     });
+  });
+
+  it('shows the route cards above the journey form with the position read once', async () => {
+    const kranj = { id: 'si:4', name: 'Kranj', lat: 46.24, lon: 14.35, modes: ['rail'] };
+    window.localStorage.setItem(
+      'hopwatch.routes',
+      JSON.stringify({ version: 1, routes: [{ id: 'r1', name: 'Kranj – Ljubljana', from: kranj, to: LJUBLJANA }] }),
+    );
+    const geolocation = mockGeolocation(HERE);
+    mockNearby();
+    mockApi('get', '/departures', [departure()]);
+    const journeys = mockApi('get', '/journeys', journeysPage([]));
+    const { wrapper } = await render();
+
+    expect(geolocation.requests).toHaveLength(1);
+    const section = wrapper.get('section.route-cards');
+    expect(section.get('h2').text()).toBe('My routes');
+    expect(section.get('h3').text()).toBe('Ljubljana to Kranj');
+    expect(journeys[0].url.searchParams.get('from_stop_id')).toBe('si:1');
+    const form = wrapper.get('form.journey-form').element;
+    expect(section.element.compareDocumentPosition(form) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it('shows the route cards without a position while the device does not answer in time', async () => {
+    const kranj = { id: 'si:4', name: 'Kranj', lat: 46.24, lon: 14.35, modes: ['rail'] };
+    window.localStorage.setItem(
+      'hopwatch.routes',
+      JSON.stringify({ version: 1, routes: [{ id: 'r1', name: 'Kranj – Ljubljana', from: kranj, to: LJUBLJANA }] }),
+    );
+    const realSetTimeout = globalThis.setTimeout;
+    let positionWait: (() => void) | undefined;
+    const timeouts = vi.spyOn(globalThis, 'setTimeout').mockImplementation(((
+      handler: () => void,
+      ms?: number,
+      ...args: unknown[]
+    ) => {
+      if (ms !== CARD_POSITION_WAIT_MS) return realSetTimeout(handler, ms, ...args);
+      positionWait = handler;
+      return 0;
+    }) as typeof setTimeout);
+    try {
+      const geolocation = mockGeolocation('pending');
+      mockNearby();
+      mockApi('get', '/departures', [departure()]);
+      mockApi('get', '/journeys', journeysPage([]));
+      const { wrapper } = await render();
+
+      const section = () => wrapper.get('section.route-cards');
+      expect(section().text()).toContain('Choosing your route cards by your location…');
+      expect(section().findAll('h3')).toHaveLength(0);
+
+      positionWait!();
+      await settle();
+      expect(section().text()).not.toContain('Choosing your route cards by your location…');
+      expect(section().get('h3').text()).toBe('Kranj to Ljubljana');
+
+      geolocation.resolve(HERE);
+      await settle();
+      expect(section().get('h3').text()).toBe('Ljubljana to Kranj');
+    } finally {
+      timeouts.mockRestore();
+    }
+  });
+
+  it('searches "Did I miss it?" from a route card at the card\'s start stop', async () => {
+    const kranj = { id: 'si:4', name: 'Kranj', lat: 46.24, lon: 14.35, modes: ['rail'] };
+    window.localStorage.setItem(
+      'hopwatch.routes',
+      JSON.stringify({ version: 1, routes: [{ id: 'r1', name: 'Kranj – Ljubljana', from: kranj, to: LJUBLJANA }] }),
+    );
+    mockGeolocation(HERE);
+    mockNearby();
+    const searches = mockApi('get', '/departures', [departure()]);
+    const boarding = {
+      id: 'si:1',
+      name: 'Ljubljana',
+      lat: LJUBLJANA.lat,
+      lon: LJUBLJANA.lon,
+      scheduled_arrival: null,
+      expected_arrival: null,
+      scheduled_departure: '2026-11-27T10:05:00+01:00',
+      expected_departure: null,
+      time_zone: 'Europe/Ljubljana',
+      delay_minutes: 2,
+      delay_source: 'official',
+      platform: '3',
+      cancelled: false,
+      passed: false,
+    };
+    const statuses = mockApi('get', '/trips/:id/status', {
+      trip_id: 'trip-1',
+      state: 'upcoming',
+      cancelled: false,
+      real_time: true,
+      ticket_url: null,
+      boarding,
+      exit: { ...boarding, id: 'si:9', name: 'Koper', scheduled_departure: null },
+    });
+    mockApi('get', '/journeys', journeysPage([]));
+    const { wrapper } = await render();
+
+    const card = wrapper.get('section.route-card');
+    const missed = card.findAll('button').find((candidate) => candidate.text() === 'Did I miss it?');
+    expect(missed).toBeDefined();
+    await missed!.trigger('click');
+    await settle();
+    const input = document.body.querySelector<HTMLInputElement>('.v-overlay--active input');
+    input!.value = 'IC 502';
+    input!.dispatchEvent(new Event('input'));
+    await settle();
+    [...document.body.querySelectorAll<HTMLButtonElement>('.v-overlay--active button')]
+      .find((candidate) => candidate.textContent?.trim() === 'Search')!
+      .click();
+    await settle();
+
+    const search = searches.find((request) => request.url.searchParams.get('include_cancelled') === 'true');
+    expect(search?.url.searchParams.getAll('stop_id')).toEqual(['si:1']);
+    expect(search?.url.searchParams.get('line')).toBe('IC 502');
+    expect(statuses.at(-1)?.url.searchParams.get('from_stop_id')).toBe('si:1');
+    expect(card.find('.missed-panel h4').text()).toBe('Did I miss it?');
+  });
+
+  it('offers "Did I miss it?" for From and the checked nearby stops only while To is empty', async () => {
+    mockGeolocation(HERE);
+    mockNearby([LJUBLJANA], [LJUBLJANA, LJUBLJANA_AP]);
+    mockApi('get', '/departures', [departure()]);
+    mockApi('get', '/stops', [KOPER]);
+    mockApi('get', '/journeys', journeysPage([]));
+    const { wrapper } = await render();
+
+    const context = () => {
+      const opener = wrapper.findAll('button').find((candidate) => candidate.text() === 'Did I miss it?');
+      return opener && wrapper.get(`[id="${opener.attributes('aria-describedby')}"]`).text();
+    };
+    expect(context()).toBe('Departures from Ljubljana');
+
+    await wrapper.get('fieldset [role="checkbox"]').trigger('click');
+    await settle();
+    expect(context()).toBe('Departures from Ljubljana, Ljubljana AP');
+
+    await pickStop('To', 'Koper');
+    expect(context()).toBeUndefined();
   });
 });

@@ -14,9 +14,10 @@ sources read with the operator's permission provide delays that other journey pl
 | Component | Repository | Licence | Role |
 | --- | --- | --- | --- |
 | Core (`hopwatch`, Python) | `velis74/hopwatch` | MIT | source adapter interface, open adapters, rider position matching, public API |
-| App (Vue, Capacitor) | `velis74/hopwatch` | MIT | mobile app for Android and iOS |
+| App (Vue, Capacitor) | `velis74/hopwatch` | MIT | app for the web, Android and iOS, native shell and build-time configuration |
 | Routing engine | MOTIS (upstream) | MIT | timetables, journey planning, real-time updates |
-| Server (`hopwatch-server`) | `velis-doo/hopwatch-server` (private) | proprietary | adapters for sources used with permission, deployment |
+| Release pipeline (`hopwatch-app`) | `velis-doo/hopwatch-app` (private) | proprietary | signing, store metadata, production configuration |
+| Server (`hopwatch-server`) | `velis-doo/hopwatch-server` (private) | proprietary | adapters for sources used with permission, purchase receipts and supporter rights, update server, deployment |
 
 The server package depends on the core and registers its adapters through Python entry points. The core finds
 every installed adapter; only Velis d.o.o. servers have the server package installed. The adapter interface is
@@ -55,6 +56,22 @@ keys come from environment variables.
   manifest), otherwise `official`; the dataset is the one in the trip id, so a merged trip is labelled by the dataset
   MOTIS names it after.
 
+### Repositories and distribution
+
+- `velis74/hopwatch` holds the whole working app, the native Capacitor shell included: every screen, the
+  "Support this project" purchase screen, and the build-time configuration (API URL, app id, in-app purchase
+  product ids, update server URL). Anyone can build and run the app from this repository against their own
+  server.
+- `velis-doo/hopwatch-app` (private) holds the release pipeline: signing, store metadata and the production
+  configuration of the published app.
+- `velis-doo/hopwatch-server` (private) validates in-app purchase receipts and keeps the supporter rights (with
+  allowances), and runs the self-hosted Capgo update server.
+- Closed client code, where it is needed, is added at build time through an entry point of the app; the app loads
+  no third-party plugins at run time.
+- The MIT licence covers the code; the use of the name "Hopwatch" and of the logo follows `TRADEMARKS.md`. The logo
+  files (`app/src/assets/logo.svg` and the icons made from it) are excluded from the MIT grant, as `TRADEMARKS.md`
+  states.
+
 ## Data layers
 
 | Layer | Licence of the data | Available through |
@@ -72,7 +89,10 @@ Requests for permission ask for redistribution through the public API, not only 
 
 - Sharing is one opt-in for the whole app, revocable in the settings at any time. The app works fully without
   it.
-- Positions are sent only while the app is in the foreground. The app does not request background location.
+- Positions are sent only while the app is in the foreground. The app requests background location only for a
+  "Get moving" reminder (a later PR; opt-in per reminder, revocable by turning the reminder off or in the system
+  settings), and only while that reminder is active; those positions reschedule the reminder, stay on the device and
+  are never shared.
 - The device matches its position to a vehicle (trip and stop sequence) and sends only the trip, the position
   and the time, without a user identity. The start and the end of a journey are not sent.
 - With approximate location (Android coarse, iOS reduced accuracy) the app neither matches nor shares; the
@@ -108,20 +128,21 @@ Requests for permission ask for redistribution through the public API, not only 
   the standards do not: rider reports and subscriptions to a trip or a stop.
 - Access requires an API key. A free key has a quota above the use of one phone; higher quotas are paid and
   managed with allowances.
-- Third-party applications use the public API. The app does not load third-party plugins.
+- Third-party applications use the public API.
 
 ## App
 
 - The Vue code is compiled into the app. A newer bundle downloads in the background and becomes active on the
-  next start; a bundle that does not confirm a successful start is rolled back. Capgo
-  (`@capgo/capacitor-updater`, self-hosted) is the first candidate.
+  next start; a bundle that does not confirm a successful start is rolled back. The updater is Capgo
+  (`@capgo/capacitor-updater`) with the self-hosted update server of `hopwatch-server`.
 - Versions: the bundle declares the minimum native shell version it needs, and the server offers each shell the
   newest compatible bundle. The API supports a window of older bundle versions, because a bundle stays in use
   until the app restarts. The API, the bundle and the native shell each follow semantic versioning.
 - Offline: when a journey is planned, the app stores its stops, timetable, route shape, transfers and map tiles
   for the corridor. Without a connection the device's GPS and the stored route give the position, the time to
   the destination and the time to a transfer. The delay of a connecting vehicle is shown as the last known value
-  with its age. Rider reports collected offline are sent when the connection returns.
+  with its age. Rider reports collected offline are sent when the connection returns. A saved journey (Journeys) stores
+  its corridor in the same way.
 
 ## User interface
 
@@ -145,24 +166,25 @@ Requests for permission ask for redistribution through the public API, not only 
   on the left and the map on the right, sticky and as high as the viewport below the app bar. Narrow screens have one
   column with the map below the list or the details.
 - Navigation: the app bar holds the logo and the title, a link to the start page. The main navigation (`nav` landmark
-  "Main navigation") is a Vuetify navigation drawer with Departures and Settings and, at the bottom, the logged-in
-  email with "Log out", or "Log in"; the current page is marked with `aria-current="page"`. From `md` up it is a rail
-  of icons that widens over the page on hover and while it holds keyboard focus. Below `md` it is a temporary drawer
-  opened by the "Menu" button in the app bar (`aria-expanded`, `aria-controls`): opening moves focus to its first
-  item and keeps Tab inside; navigation, Escape and the scrim close it, and focus returns to the button unless the
-  new page has taken it.
+  "Main navigation") is a Vuetify navigation drawer with Departures, My routes, Settings and About and, at the bottom,
+  the logged-in email with "Log out", or "Log in"; the current page is marked with `aria-current="page"`. From `md` up
+  it is a rail of icons that widens over the page on hover and while it holds keyboard focus. Below `md` it is a
+  temporary drawer opened by the "Menu" button in the app bar (`aria-expanded`, `aria-controls`): opening moves focus
+  to its first item and keeps Tab inside; navigation, Escape and the scrim close it, and focus returns to the button
+  unless the new page has taken it.
 - Narrow screens show the views in succession: form, list, details. The form's submit button ("Show departures",
   "Find journeys") opens the list (`/?view=list`) with the form collapsed to a one-line summary and a "Change"
   button; a departure or a journey's "Details" opens its details. The browser Back returns to the list, then to the
   form. Wide screens show the details in place of the list, beside the form and the map, with "Back to the list"; a
-  changed search closes them. On every view change focus moves to the heading of the new view and a live region
-  announces it.
+  changed search closes them. A page change moves focus to the main region; a view change within a page moves it to
+  the heading of the new view, and a live region announces it.
 - Details are child routes of the start page, which keeps the search and the list while they are open:
   `/ride/:tripId` (query `from` and `to`: the stop ids where the rider boards and gets off; `at`: the scheduled
   departure at the boarding stop, which picks the visit of a stop the ride calls at more than once and the boarding
   stop when `from` is a station the ride calls at by another stop id; without them the ride from its first to its
   last stop) and `/journey` (query `id`: the itinerary chosen in the journeys list, kept in a
-  store for the browser tab and replaced by its newer version on every refresh of the list).
+  store for the browser tab and replaced by its newer version on every refresh of the list). A route card's refresh
+  replaces the itineraries of its connections in the details store in the same way.
 - Ride details (`GET /api/v1/trips/{trip_id}`): mode, line and headsign, the operator with the favourite toggle, the
   boarding stop with time, expected time, delay and platform, the exit stop, the travel time, a timeline of every stop
   between them with its times (passed stops dimmed and marked "Passed"), the amenities that are known (bicycles,
@@ -181,8 +203,268 @@ Requests for permission ask for redistribution through the public API, not only 
   (`TIMETABLE_FEEDS`, re-read when a file changes) and adds every operator an answer named since the process started.
 - The app learns frequent stop, time and destination combinations on the device and offers them as one-tap
   filters. This data does not leave the device.
-- When the device moves along a vehicle's route, the start screen shows the journey: time to the destination,
-  time to a transfer and the state of the connection.
+
+### Departures from a chosen start
+
+- `GET /api/v1/departures` takes `start` (ISO 8601 with an offset; now when omitted; a time without an offset is a
+  422 field error) and lists the departures whose expected departure (the scheduled one without real-time data) lies
+  from `start` to `start` plus `window_minutes` (1 to 240). A cancelled departure counts by its scheduled departure.
+  `start` may lie in the past. Both bounds are applied to the timetable's answer, which can hold departures before
+  `start`.
+- MOTIS keeps real-time data only for trips that the real-time feed still covers, which ends when a trip has
+  arrived. A departure of a trip still running keeps its expected times, delay and source. A departure of a trip
+  that has arrived carries its scheduled times without real-time data.
+- `line` keeps only the departures of that line or train. A departure matches when its line equals `line` ignoring
+  case and spaces (`lpv2418` matches `LPV 2418`). A `line` of digits only also matches the last word of the line when
+  that word is a number (`2418` matches `LPV 2418`, `210` matches `RG 210`, `48` matches `48` but not `148`). No match
+  is an empty list.
+- `include_cancelled` (false by default) keeps cancelled departures; every departure carries `cancelled` (a
+  cancelled ride, or a ride that no longer calls at the stop). The departures list of the start screen leaves them
+  out; only "Did I miss it?" asks for them.
+
+### Trip status
+
+- `GET /api/v1/trips/{trip_id}/status` answers the state of one ride between two stops without the path: query
+  `from_stop_id` (required), `to_stop_id` (the last stop when omitted) and `at` (the scheduled departure at
+  `from_stop_id`, ISO 8601 with an offset). The boarding stop is the call at `from_stop_id` scheduled to depart at
+  `at`, else the first call there; without a call at `from_stop_id`, the call scheduled to depart at `at` (a station
+  whose platforms have their own stop ids), as the query `from` and `at` of the ride details pick it. The exit stop is
+  the first call at `to_stop_id` after the boarding stop, matched by id only. The path parameter is `pk` in the
+  OpenAPI schema, as in `/trips/{trip_id}`. One ride per request. The app requests the status of the ride a "Did I
+  miss it?" answer names, and (Journeys) of journey rides near their departure.
+- The answer (`RideStatus`) has `trip_id` (the requested id, also for a through-running train whose leg has another
+  id), `state` (`upcoming`, `departed`, `arrived` or `cancelled`), `cancelled` (the whole ride), `real_time` (whether
+  real-time data covers the ride), `ticket_url` (as in `/trips/{trip_id}`), and `boarding` and `exit`, each a stop as
+  in `/trips/{trip_id}` (times in the stop's zone, `delay_minutes`, `delay_source`, `platform`, `cancelled`,
+  `passed`).
+- `state` is `cancelled` when the ride or the boarding stop is cancelled, else `arrived` when the expected (else
+  scheduled) arrival at the exit stop is not after now, else `departed` when that departure at the boarding stop is
+  not after now, else `upcoming`. A cancelled exit stop does not change the state; `exit.cancelled` carries it and
+  an active journey shows "Your stop is cancelled" (Journeys).
+- A trip that has arrived answers with its scheduled times and `real_time` false; the trip of an earlier service
+  day resolves as long as the timetable holds it.
+- Errors:
+  - 404 `hopwatch.trip_not_found` (`detail_params.trip_id`): an unknown or malformed trip id. This includes the id of
+    a service day the ride does not run on and any id of a timetable that has been replaced.
+  - 404 `hopwatch.stop_not_on_trip` (`detail_params.trip_id`, `detail_params.stop_id`): the ride neither calls at
+    `from_stop_id` nor departs anywhere at `at`, does not call at `to_stop_id`, or calls at `to_stop_id` only before
+    the boarding stop.
+  - 422 `fastapi-viewsets.validation_failed`: a missing `from_stop_id` or an `at` without an offset.
+  - 502 `hopwatch.timetable_unavailable`: the timetable service does not answer.
+- The OpenAPI schema describes every parameter, every `RideStatus` field and each error with an example.
+
+### My routes
+
+- A route is a pair of stops kept on the device, for example Lesce-Bled – Salzburg Hbf, and holds for both
+  directions. The stops are stored in the direction in which the route was saved ("saved direction").
+- "Save route" is in the journey form while "From" and "To" are both chosen and are different stops, on every
+  journey of the journey results and in the journey details. On a journey it saves the journey's first and last stop
+  (the first leg's `from`, the last leg's `to`) and is hidden when either has no stop id or both are the same stop. A
+  status message (`role="status"`) under the button gives the result: "Route saved: Ljubljana – Kranj.", "This route
+  is already in My routes." (the same two stops in either direction; nothing changes) or "My routes is full (50
+  routes). Remove a route first." A duplicate is reported before a full list. A new route is named "<from> – <to>"
+  and comes first in the list.
+- "My routes" (`/routes`, in the main navigation after Departures) lists the routes in the stored order. A row shows
+  the name, the two stops when the name differs from "<a> – <b>" in either order of the two stops, and the buttons
+  "Rename" and "Remove", whose accessible names add the route's name ("Rename Ljubljana – Kranj"). Without routes the
+  page says "No saved routes yet. Choose From and To in the planner and press Save route."
+- "Rename" opens a modal-form-kit dialog "Rename route" with the field "Name" and the actions "Save" and "Cancel".
+  The field is trimmed before validation, so a name of spaces only is empty. It is required ("This field is
+  required.") and holds at most 60 characters ("Enter at most 60 characters."), validated with vue-forms. Focus
+  returns to the row's "Rename" button.
+- "Remove" asks in a dialog "Remove route?" ("Remove Ljubljana – Kranj from My routes?", "Yes" and "No"). After
+  removal focus moves to the "Rename" button of the next row, else of the previous row, else to the page heading.
+- Storage: one device value `hopwatch.routes`, read and written through `app/src/device-storage.ts`:
+  `{"version": 1, "routes": [{"id", "name", "from", "to"}]}`. `from` and `to` are stops with `id`, `name`, `lat`,
+  `lon`, `modes` and an optional `time_zone`. A stop taken from a journey has no modes and is stored with `modes: []`.
+- On reading:
+  - an entry without a non-empty `id` and `name` is dropped;
+  - an entry with a stop without a non-empty `id` and `name` or without finite `lat` and `lon` is dropped; a missing
+    or malformed `modes` reads as `[]`;
+  - a route whose two stops have the same id is dropped;
+  - a route whose pair of stop ids (in either order) an earlier entry already has is dropped;
+  - entries after the 50th are dropped;
+  - unparseable JSON, a value that is not an object, or a `version` that is not a number reads as no routes.
+- A `version` above 1 is shown and never written. "Save route", "Rename", "Remove" and "Swap direction" are disabled
+  with the notice "These routes were saved by a newer version of Hopwatch and cannot be changed here."
+- Every change re-reads the value, applies the change and writes the result. A `storage` event reloads the value,
+  so tabs do not overwrite each other's changes. Without device storage the routes last for the page load.
+
+### Route cards on the start screen
+
+- When at least one route is saved, the start screen shows a section "My routes" (heading level 2) above the journey
+  form; on narrow screens it is part of the form view. It holds route cards, chosen as below.
+- The setting is a radio group "Route cards on the start screen" in Settings: "Within 10 km", "Within 30 km"
+  (default), "Within 100 km" and "Nearest route only". It is stored as the device value `hopwatch.routeRadius`
+  through `app/src/device-storage.ts`, a raw string `10`, `30`, `100` or `nearest`; any other value reads as 30 km.
+- The position is the one the start screen reads for the nearest stop, once per opening of the page while the app is
+  open. While it is read, the section says "Choosing your route cards by your location…". After 10 seconds without an
+  answer (an unanswered permission prompt keeps the request open), the cards are chosen as without a position until
+  the position arrives. A route's distance is the great-circle distance from the position to the nearer of its
+  two stops, from the stored coordinates.
+- With a limit in km a route qualifies when its distance is at most the limit. "Nearest route only" has no limit and
+  shows only the nearest route. Qualifying routes are shown nearest first, at most 3; equal distances keep the stored
+  order. A card's direction is from the nearer stop to the other one: at Kranj the route Lesce-Bled – Salzburg Hbf
+  reads Lesce-Bled → Salzburg Hbf, near Wolfgangsee Salzburg Hbf → Lesce-Bled.
+- When no route qualifies, the section says "None of your routes has a stop within 30 km of you." (the chosen limit)
+  with the button "Show all my routes". It shows a card for every route in the saved direction and moves focus to the
+  first card's heading. The section returns to the chosen cards when the position, the setting or the set of saved
+  routes changes.
+- Without a position (location refused, unsupported, insecure page, no fix, timeout) the section shows a card for every
+  route, in the stored order and in the saved direction.
+- A card is a region named by its heading (level 3) "<from> to <to>". The route's name follows the heading when it
+  differs from "<a> – <b>" in either order of the two stops.
+- The card lists the next 3 connections from the journeys API (`from_stop_id`, `to_stop_id`, `time` the device's
+  current time) as the list "Next connections". Each connection is a button showing the departure and arrival time in
+  the zones of the stops, the transfers, the departure delay ("+3 min", "On time" with real-time data, nothing
+  without), the platform of the first ride, and the mode and line of each ride with the "Favourite" tag of a
+  favourite operator. Walks are not listed.
+- A departure whose calendar date in the "from" stop's zone is not the device's date there carries the date ("Mon 30
+  Nov 05:12"). An arrival whose calendar date in the "to" stop's zone differs from the departure's carries its date
+  too.
+- A connection button's accessible name is the departure and arrival time joined by " – ", then, separated by ", ",
+  the transfers ("No transfers", "1 transfer", "<n> transfers"), the delay when there is one, "Platform <p>" when the
+  first ride has one, and each ride as "Train <line>" or "Bus <line>", followed by "Favourite" for a favourite
+  operator; for example "05:12 – 05:40, No transfers, +3 min, Train LPV 2418". The times carry their dates as above.
+- Pressing a connection opens its journey details (`/journey?id=`, the itinerary handed to the details store). "Back
+  to the list" and the browser Back return to the start page.
+- The card shows "Finding connections…" while its first load runs, "No connections found." for an empty answer, and
+  "Connections are not available right now." when a load fails while no connections are shown. A failed refresh keeps
+  the connections shown; the stale notice appears after two minutes without an update.
+- A card loads and refreshes its connections only while it is within the viewport (IntersectionObserver). A card
+  outside it keeps its last connections and loads when it scrolls in.
+- "Swap direction" reverses the card and loads its connections; focus stays on the button. With a position the swap
+  lasts until the start page is left or reloaded. Without one, and for the cards of "Show all my routes", it is stored
+  as the saved direction. A stored swap also renames a route whose name is the default "<from> – <to>" to the new
+  default.
+- "Did I miss it?" on the card searches the card's "from" stop (below).
+- Cards refresh like the lists (every 30 seconds while the page is visible, the stale notice after two minutes). The
+  cards' list has no live region of its own. A changed departure delay of a card's first connection is announced once
+  through the polite live region: "<from> to <to>, <time>: delay now +N min.", "<from> to <to>, <time>: now N min
+  early." or "<from> to <to>, <time>: now on time." The cards' stale notices are not live regions. The delay is
+  compared with the previous load of the same connection (same first trip and scheduled departure); a new first
+  connection is not announced.
+- A "Get moving" reminder (a later PR) attaches to a route card's next connection and to every ride of a journey.
+
+### Did I miss it?
+
+- "Did I miss it?" is a button on the start screen with "From" and without "To", searching the stops of the
+  departures list, and on every route card, searching the card's "from" stop. It opens a dialog "Did I miss it?" with
+  one field, "Train, line or time", and the actions "Search" and "Cancel". The field is trimmed before validation and
+  is required ("This field is required.").
+- A time is written `14:30`, `14.30` or `9:05`. It means that local time in the zone of the searched stop on the day
+  that puts it nearest to now (at 00:30, `23:50` is yesterday). Anything else, digits only included (`LPV 2418`,
+  `A6375`, `2418`, `1430`), is a line or train number searched with `line`.
+- The search reads the departures of the searched stops from 2 hours before now to 2 hours after it
+  (`start` now − 2 h, `window_minutes` 240, `include_cancelled`). A time matches the departures scheduled at that
+  minute. Without one, the departures scheduled within 15 minutes of it are offered as the closest; a single one is
+  answered at once. A time that occurs twice on the day of a change to standard time offers both occurrences; a time
+  that does not exist on the day of a change to summer time offers the closest departures.
+- One answer panel is shown at a time; a new search closes the previous panel. The panel is a region "Did I miss it?"
+  above the departures list, or inside the card whose button started the search. Its heading is level 3 on the start
+  screen and level 4 in a card; a view change of the start page focuses the list's heading, never the panel's.
+- The panel names the ride and the stop and says "Departs in 5 min", "Departs in 5 min (3 min late)", "Departs in 5
+  min (1 min early)", "Departs now", "Departed 7 min ago" or "Cancelled". "Departs now" holds while the expected
+  departure is less than one minute before or after now. Minutes are counted from the expected departure on the
+  device's clock and rounded down; the trip status `state` decides only "Cancelled" and an arrived ride. Without
+  real-time data a departed ride says "Departed 7 min ago according to the timetable".
+- No match says "No departure of LPV 2418 from Ljubljana between 12:54 and 16:54" for a line, and "No departure at
+  09:00 from Ljubljana between 12:54 and 16:54" for a time with no departure within 15 minutes or outside the search
+  window. Several searched stops are named joined with ", ".
+- Several matches are offered as a list of buttons (line, headsign, scheduled time), and choosing one answers for it.
+- The panel refreshes the chosen ride every 30 seconds with one trip status request (`from_stop_id` the stop, `at`
+  the scheduled departure) and offers "Details" (the ride details) and "Close".
+- The panel's visible text updates on every refresh. A separate visually hidden polite live region (`role="status"`)
+  in the panel holds the announcement: it is set once when the answer appears and replaced only when the state,
+  delay, platform or cancellation changes.
+- Closing the dialog with an answer moves focus to the panel's heading. Escape or "Cancel" closes it and returns
+  focus to the button. "Close" removes the panel and returns focus to the button.
+- With an active journey the button also shows on the start screen of the journey and opens the answer for the
+  current ride at once. The panel then offers "Search another train", whose dialog searches the boarding stops of the
+  journey's rides still ahead. This part belongs to Journeys (a later PR).
+
+### Limits
+
+- At most 50 routes; at most 3 route cards with a position, a card for every route without one; at most 3
+  connections per card.
+- Route card distance: 10 km, 30 km (default) or 100 km, or "Nearest route only".
+- Route cards wait 10 seconds for the position, then show as without one until it arrives.
+- Departures, journeys, details, cards and the "Did I miss it?" panel refresh every 30 seconds while the page is
+  visible; data older than two minutes carries the stale notice.
+- "Did I miss it?" searches from 2 hours before now to 2 hours after it and offers departures within 15 minutes of an
+  entered time.
+
+### Journeys
+
+The sections "Journeys", "Active journey" and "Journey report and CSV export" are the design of journeys; the app does
+not implement them yet (a later PR).
+
+- A journey is kept on the device (`hopwatch.journeys`) with a name, a currency (EUR by default) and an ordered list
+  of stays with a section between each two consecutive stays.
+- A stay is a place (name and coordinates, a stop id when it is a stop) with an arrival date and time (none for the
+  first stay), a departure date and time (none for the last), the number of nights and a list of sights entered by
+  the user.
+- A section's transport is a connection (rides with transfers, as a journey of the planner: per ride the trip id,
+  boarding and exit stop, scheduled times, line and operator), a walk or hike, or other transport entered by hand
+  (description, departure and arrival). A section without transport warns "Missing transport from X to Y" with "Find
+  a connection" (the planner with "From", "To" and "Depart at" filled from the two stays) and "Mark as walk / hike /
+  other transport".
+- Every ride has a plan (planned departure and arrival, the scheduled times when added, and an optional planned
+  price) and a realisation (used / not used, "Paid", an optional price paid, "I have a ticket", actual departure and
+  arrival). "Paid" is a flag; a price is 0 or more with at most two decimals, entered by the user in the journey's
+  currency. "Buy ticket" opens the ride's ticket link, else the operator's web page, and is hidden without either. The
+  actual times are filled from real-time data once the boarding stop is passed and the ride has arrived, and a value
+  the user entered is not overwritten.
+- Alternative routes: skipping a stay gives an alternative section from the stay before it to the stay after it;
+  adding a stay gives alternative sections to and from it. The journey map draws alternatives in another colour and
+  dashed; each has "Apply" (it replaces the sections and stays it bypasses in the main route) and "Remove".
+- The journey map is the main editor: a click on the map or a place found by name adds a stay, inserted by its
+  position along the route; the list of stays beside the map is the keyboard and screen reader equivalent, with
+  "Move up", "Move down" and "Remove" per stay. Searching for points of interest is not part of the design.
+- Journey results and journey details have "Save as my journey" (a new journey with the two stops as stays and the
+  connection as the section between them) and "Add to existing journey". A connection whose first boarding stop and
+  last exit stop are the places of two consecutive stays fills that section; otherwise a dialog asks how to classify
+  it: fills a section (chosen from the list), alternative, new stays, or unclassified (kept in the journey's list
+  "Unclassified connections").
+- The app checks that the journey lines up: a gap (a section's transport ends elsewhere than the next stay), an
+  overlap of two sections' times, or an arrival after the next stay's departure. Each is a warning on the journey and
+  on the section; while one stands, the active journey gives no delay advice.
+- Journey pages: the list of journeys (`/journeys`), a journey with its map, stays and sections
+  (`/journeys/:journeyId`), the report (`/journeys/:journeyId/report`). Rename, delete and the ride's plan and
+  realisation use modal-form-kit dialogs with vue-forms validation, errors shown once a field has been touched.
+
+### Active journey
+
+- At most one journey is active. It starts with "Start journey", or by itself while the app is open when its first
+  ride departs within 3 hours or it has a ride under way. It ends with "End journey" or 30 minutes after the arrival
+  of its last ride, and then opens its report once. An ended journey does not start by itself again.
+- The active journey follows the main route. The start screen shows the current ride (state, delay, platform, time to
+  its exit stop), then the next transfers and sections; below the current ride it lists the alternatives that leave
+  from a stay still ahead, each with its next departure and "Switch", which applies it. A banner names the journey,
+  with "All stops" (back to discovery while the journey stays active) and "Back to the journey".
+- Delay impact: with a delayed current ride the app shows the margin to every following transfer and marks the ones
+  that the delay misses. For the next ride marked "Paid" it searches a connection from the current position or the
+  current ride's exit stop to that ride's boarding stop arriving before its departure, and offers the earliest; it also
+  offers skipping a stay when an alternative catches the paid ride. When nothing catches it, the app says so.
+- Without a connection the active journey shows the stored status with its age and the stale notice.
+
+### Journey report and CSV export
+
+- The report compares the plan, which is the main route, with the realisation, which is every ride marked used
+  (alternative rides included): rides (planned, used, not used, cancelled), the time from the first departure to the
+  last arrival, the time on board, the price, and the difference of each (realisation minus plan). Values without
+  data are shown as unknown and left out of the sums, which then name how many rides they cover.
+- "Export CSV" (disabled for a journey without rides) downloads `hopwatch-<name>-<date>.csv`; the date is the first
+  departure's date in its stop's zone (`YYYY-MM-DD`). The native app shares the file instead.
+- `<name>` is the journey's name with the characters a file system forbids (`< > : " / \ | ? *` and control
+  characters) and whitespace replaced by `-`. Runs of `-` collapse into one. Trailing dots and leading and trailing
+  `-` are trimmed. The result is cut to 60 characters and trimmed again, and an empty result is `journey`.
+- The file is RFC 4180, UTF-8 with a byte order mark, comma separated, with a header row and one row per ride:
+  `journey`, `section` (number along the main route, from 1), `route` (`main` or `alternative`), `ride` (number within
+  the section, from 1), `line`, `operator`, `from`, `to`, `planned_departure`, `planned_arrival`, `actual_departure`,
+  `actual_arrival`, `departure_delay_minutes`, `arrival_delay_minutes`, `planned_price`, `price_paid`, `currency`,
+  `used`, `paid`, `has_ticket` and `trip_id`. Times are ISO 8601 with the stop's offset, amounts have a decimal point,
+  booleans are `true` or `false`, unknown values are empty cells.
 
 ## Accessibility
 

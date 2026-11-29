@@ -42,6 +42,9 @@
     },
     "about": {
       "title": "O aplikaciji Hopwatch"
+    },
+    "routes": {
+      "title": "Moje poti"
     }
   },
   "settings": {
@@ -59,7 +62,13 @@
     "favouritesHint": "Odhodi in povezave teh prevoznikov so označeni kot priljubljeni.",
     "operatorsLoading": "Nalagam prevoznike …",
     "operatorsUnavailable": "Prevozniki trenutno niso na voljo. Poskusite znova pozneje.",
-    "operatorsEmpty": "Ni še znanih prevoznikov."
+    "operatorsEmpty": "Ni še znanih prevoznikov.",
+    "routeRadiusLegend": "Kartice poti na začetnem zaslonu",
+    "routeRadiusHint": "Katere od mojih poti dobijo kartico na začetnem zaslonu, glede na razdaljo od vas do bližje postaje poti.",
+    "routeRadius": {
+      "within": "V radiu {km} km",
+      "nearest": "Samo najbližja pot"
+    }
   },
   "auth": {
     "email": "E-pošta",
@@ -94,7 +103,8 @@
   "errors": {
     "vue-forms": {
       "required": "To polje je obvezno.",
-      "compare_to": "Gesli se ne ujemata."
+      "compare_to": "Gesli se ne ujemata.",
+      "max_length": "Vnesite največ {maxLength} znakov."
     },
     "hopwatch": {
       "passwords_mismatch": "Gesli se ne ujemata."
@@ -165,6 +175,38 @@
   },
   "refresh": {
     "staleSince": "Ni posodobljeno od {time}"
+  },
+  "missed": {
+    "button": "Mi je ušel?",
+    "buttonContext": "Odhodi s postaje {stops} | Odhodi s postaj {stops}",
+    "title": "Mi je ušel?",
+    "intro": "Poiščite odhod s postaje {stops} v zadnjih dveh ali v naslednjih dveh urah. | Poiščite odhod s postaj {stops} v zadnjih dveh ali v naslednjih dveh urah.",
+    "field": "Vlak, linija ali čas",
+    "fieldHint": "Na primer LPV 2418, 6 ali 14:30",
+    "search": "Išči",
+    "cancel": "Prekliči",
+    "searching": "Iskanje odhodov …",
+    "unavailable": "Odhodi trenutno niso na voljo. Poskusite znova pozneje.",
+    "noLine": "Ni odhoda {line} s postaje {stops} med {start} in {end} | Ni odhoda {line} s postaj {stops} med {start} in {end}",
+    "noTime": "Ni odhoda ob {time} s postaje {stops} med {start} in {end} | Ni odhoda ob {time} s postaj {stops} med {start} in {end}",
+    "choose": "Ustreza več odhodov. Izberite enega:",
+    "chooseClosest": "Ob {time} ni odhoda. Najbližji odhodi:",
+    "choice": "{ride}, {time}",
+    "choiceAtStop": "{ride}, s postaje {stop}, {time}",
+    "choiceCancelled": "{choice}, odpovedan",
+    "departsIn": "Odpelje čez {minutes} min",
+    "departsInLate": "Odpelje čez {minutes} min ({delay} min zamude)",
+    "departsInEarly": "Odpelje čez {minutes} min ({delay} min prezgodaj)",
+    "departsNow": "Odpelje zdaj",
+    "departed": "Odpeljal pred {minutes} min",
+    "departedTimetable": "Po voznem redu odpeljal pred {minutes} min",
+    "cancelled": "Odpovedan",
+    "arrived": "Vožnja je že prispela na končno postajo {stop}.",
+    "statusUnavailable": "Trenutno stanje te vožnje ni na voljo.",
+    "announce": "{title} {text}",
+    "announceRide": "{title} {ride}, s postaje {stop}: {state}.",
+    "details": "Podrobnosti",
+    "close": "Zapri"
   },
   "journey": {
     "columns": {
@@ -386,5 +428,36 @@
     "appHeading": "Licenca aplikacije Hopwatch",
     "appLicence": "Hopwatch je odprtokodna programska oprema pod licenco MIT: {repository}.",
     "repository": "Izvorna koda Hopwatch na GitHubu"
+  },
+  "routes": {
+    "save": "Shrani pot",
+    "saved": "Pot shranjena: {name}.",
+    "duplicate": "Ta pot je že med mojimi potmi.",
+    "full": "Moje poti so polne ({max} poti). Najprej odstranite eno pot.",
+    "newerVersion": "Te poti je shranila novejša različica aplikacije Hopwatch, zato jih tukaj ni mogoče spreminjati.",
+    "empty": "Shranjenih poti še ni. V iskalniku izberite Od in Do ter pritisnite Shrani pot.",
+    "rename": "Preimenuj",
+    "renameLabel": "Preimenuj {name}",
+    "remove": "Odstrani",
+    "removeLabel": "Odstrani {name}",
+    "renameTitle": "Preimenuj pot",
+    "nameLabel": "Ime",
+    "renameSave": "Shrani",
+    "renameCancel": "Prekliči",
+    "removeTitle": "Odstranim pot?",
+    "removeQuestion": "Odstranim {name} iz mojih poti?",
+    "cardsTitle": "Moje poti",
+    "cardHeading": "{from} – {to}",
+    "swap": "Obrni smer",
+    "noneWithin": "Nobena od vaših poti nima postaje v radiu {km} km od vas.",
+    "showAll": "Pokaži vse moje poti",
+    "connectionsLabel": "Naslednje povezave",
+    "connectionsLoading": "Iščem povezave …",
+    "connectionsEmpty": "Ni najdenih povezav.",
+    "connectionsUnavailable": "Povezave trenutno niso na voljo.",
+    "announceDelay": "{from} – {to}, {time}: zamuda zdaj {delay}.",
+    "announceOnTime": "{from} – {to}, {time}: zdaj brez zamude.",
+    "announceEarly": "{from} – {to}, {time}: zdaj {minutes} min prezgodaj.",
+    "cardsLocating": "Kartice poti izbiram glede na vašo lokacijo …"
   }
 }

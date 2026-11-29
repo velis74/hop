@@ -14,6 +14,7 @@ from hopwatch.api.departures.mapping import (
     departure_from,
     departures,
     departures_from_stops,
+    is_line,
     place_modes,
     stop_names,
     stops_after,
@@ -41,9 +42,11 @@ class FakeMotis:
         self.stop_times_responses = {LJUBLJANA: stop_times or sample("stoptimes.json"), **(other_stops or {})}
         self.trip_calls: list[str] = []
         self.stop_time_calls: list[str] = []
+        self.starts: list[datetime] = []
 
     async def stop_times(self, stop_id, start, window_seconds):  # noqa: ARG002
         self.stop_time_calls.append(stop_id)
+        self.starts.append(start)
         if stop_id not in self.stop_times_responses:
             raise MotisNotFoundError(stop_id)
         return copy.deepcopy(self.stop_times_responses[stop_id])
@@ -120,15 +123,25 @@ def test_platform_from_track():
 
 
 @pytest.mark.parametrize("flag", ["cancelled", "tripCancelled"])
-def test_cancelled_departure_is_left_out(flag):
+def test_cancelled_departure_is_marked(flag):
     stop_time = sample("stoptimes.json")["stopTimes"][0]
     stop_time[flag] = True
-    assert departure_from(stop_time, []) is None
+    assert departure_from(stop_time, []).cancelled is True
 
 
-def test_cancelled_stop_is_left_out():
+def test_cancelled_stop_is_marked():
     stop_time = sample("stoptimes.json")["stopTimes"][0]
     stop_time["place"]["cancelled"] = True
+    assert departure_from(stop_time, []).cancelled is True
+
+
+def test_departure_that_takes_place_is_not_cancelled():
+    assert departure_from(sample("stoptimes.json")["stopTimes"][0], []).cancelled is False
+
+
+def test_departure_without_a_departure_time_is_left_out():
+    stop_time = sample("stoptimes.json")["stopTimes"][0]
+    del stop_time["place"]["scheduledDeparture"]
     assert departure_from(stop_time, []) is None
 
 
@@ -208,7 +221,8 @@ def run_departures(motis, **kwargs):
     kwargs.setdefault("destination", None)
     kwargs.setdefault("window_minutes", 60)
     kwargs.setdefault("trips", TripStops())
-    return asyncio.run(departures(motis, LJUBLJANA, now=NOW, **kwargs))
+    kwargs.setdefault("start", NOW)
+    return asyncio.run(departures(motis, LJUBLJANA, **kwargs))
 
 
 def test_departures_in_order_of_departure():
@@ -244,7 +258,7 @@ def test_blank_destination_does_not_filter():
 
 def test_unknown_stop():
     with pytest.raises(MotisNotFoundError):
-        asyncio.run(departures(FakeMotis(), "ijpp_0", destination=None, window_minutes=60, now=NOW))
+        asyncio.run(departures(FakeMotis(), "ijpp_0", destination=None, window_minutes=60, start=NOW))
 
 
 def test_later_stops_from_the_trip_when_motis_leaves_them_out():
@@ -304,9 +318,11 @@ def bus_station() -> dict:
     return response
 
 
-def run_departures_from_stops(motis, stop_ids):
+def run_departures_from_stops(motis, stop_ids, **kwargs):
     return asyncio.run(
-        departures_from_stops(motis, stop_ids, destination=None, window_minutes=60, now=NOW, trips=TripStops())
+        departures_from_stops(
+            motis, stop_ids, destination=None, window_minutes=60, start=NOW, trips=TripStops(), **kwargs
+        )
     )
 
 
@@ -381,3 +397,115 @@ def test_delays_are_estimates_only_for_datasets_whose_real_time_predicts_them():
     assert delay_source(3, "20261127_08:56_de-delfi_2489_1") is DelaySource.OFFICIAL
     assert delay_source(3, None) is DelaySource.OFFICIAL
     assert delay_source(None, "20261127_08:56_ijpp_465929") is None
+
+
+def test_departures_from_a_start():
+    start = datetime(2026, 11, 27, 10, 10, tzinfo=UTC)
+    motis = FakeMotis()
+
+    found = run_departures(motis, start=start, window_minutes=20)
+
+    assert motis.starts == [start]
+    # EC 214 is scheduled at 10:08 but expected at 10:12; LP 3211 at 10:41 is beyond the window.
+    assert [departure.line for departure in found] == ["EC 214", "MV 431"]
+
+
+def test_departures_before_the_start_are_left_out():
+    found = run_departures(FakeMotis(), start=datetime(2026, 11, 27, 10, 13, tzinfo=UTC))
+    assert [departure.line for departure in found] == ["MV 431", "LP 3211"]
+
+
+def cancelled_ec_214() -> dict:
+    """The stop times sample with EC 214 (scheduled 10:08, expected 10:12) cancelled."""
+    response = sample("stoptimes.json")
+    response["stopTimes"][0]["tripCancelled"] = True
+    return response
+
+
+def test_cancelled_departures_are_left_out_by_default():
+    found = run_departures(FakeMotis(cancelled_ec_214()))
+    assert [departure.line for departure in found] == ["MV 431", "LP 3211"]
+    assert not any(departure.cancelled for departure in found)
+
+
+def test_cancelled_departures_on_request():
+    found = run_departures(FakeMotis(cancelled_ec_214()), include_cancelled=True)
+    assert [(departure.line, departure.cancelled) for departure in found] == [
+        ("EC 214", True),
+        ("MV 431", False),
+        ("LP 3211", False),
+    ]
+
+
+def test_cancelled_departure_counts_by_its_scheduled_departure():
+    found = run_departures(
+        FakeMotis(cancelled_ec_214()),
+        include_cancelled=True,
+        start=datetime(2026, 11, 27, 10, 9, tzinfo=UTC),
+        window_minutes=60,
+    )
+    assert [departure.line for departure in found] == ["MV 431", "LP 3211"]
+    found = run_departures(FakeMotis(cancelled_ec_214()), include_cancelled=True, window_minutes=10)
+    assert [departure.line for departure in found] == ["EC 214"]
+
+
+def test_later_stops_are_read_only_for_kept_departures():
+    response = sample("stoptimes.json")
+    for stop_time in response["stopTimes"]:
+        del stop_time["nextStops"]
+    motis = FakeMotis(response)
+
+    run_departures(motis, line="MV 431")
+
+    assert motis.trip_calls == ["20261127_11:20_ijpp_453057"]
+
+
+@pytest.mark.parametrize(
+    ("line", "expected"),
+    [
+        ("MV 431", ["MV 431"]),
+        ("mv431", ["MV 431"]),
+        (" Mv  431 ", ["MV 431"]),
+        ("431", ["MV 431"]),
+        ("3211", ["LP 3211"]),
+        ("31", []),
+        ("ZZZ 99999", []),
+        ("  ", ["EC 214", "MV 431", "LP 3211"]),
+    ],
+)
+def test_departures_of_a_line(line, expected):
+    found = run_departures(FakeMotis(), line=line)
+    assert [departure.line for departure in found] == expected
+
+
+@pytest.mark.parametrize(
+    ("departure_line", "line", "expected"),
+    [
+        ("LPV 2418", "LPV 2418", True),
+        ("LPV 2418", "lpv2418", True),
+        ("LPV 2418", "2418", True),
+        ("RG 210", "210", True),
+        ("48", "48", True),
+        ("148", "48", False),
+        ("LPV 2418", "418", False),
+        ("LPV 2418", "LPV", False),
+        ("IC 502 Pohorje", "502", False),
+        ("", "48", False),
+    ],
+)
+def test_is_line(departure_line, line, expected):
+    departure = departure_from(sample("stoptimes.json")["stopTimes"][0], []).model_copy(update={"line": departure_line})
+    assert is_line(departure, line) is expected
+
+
+def test_departures_from_stops_pass_the_selection_on():
+    response = cancelled_ec_214()
+    found = run_departures_from_stops(
+        FakeMotis(response, other_stops={"ijpp_2": bus_station()}),
+        [LJUBLJANA, "ijpp_2"],
+        line="EC 214",
+        include_cancelled=True,
+    )
+    assert [(departure.stop_name, departure.line, departure.cancelled) for departure in found] == [
+        ("Ljubljana", "EC 214", True)
+    ]

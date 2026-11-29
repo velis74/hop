@@ -92,7 +92,7 @@ MOTIS_UNAVAILABLE_RESPONSE = error_entry(
 
 
 class MotisNotFoundError(Exception):
-    """MOTIS answered 404: the stop or trip it was asked about does not exist."""
+    """MOTIS answered that the stop or trip it was asked about does not exist (404, or 400 for a malformed trip id)."""
 
 
 def motis_time(moment: datetime) -> str:
@@ -152,10 +152,10 @@ class MotisClient:
 
     async def trip(self, trip_id: str) -> JsonObject:
         """
-        The trip as an itinerary (`legs[]` with `from`, `intermediateStops`, `to`). Raises `MotisNotFoundError` for an
-        unknown trip.
+        The trip as an itinerary (`legs[]` with `from`, `intermediateStops`, `to`) without the paths. Raises
+        `MotisNotFoundError` for an unknown trip and for a malformed trip id (MOTIS answers 400 to it).
         """
-        return await self._get("/api/v6/trip", {"tripId": trip_id, "detailedLegs": "false"}, not_found=(404,))
+        return await self._get("/api/v6/trip", {"tripId": trip_id, "detailedLegs": "false"}, not_found=(400, 404))
 
     async def trip_details(self, trip_id: str) -> JsonObject:
         """

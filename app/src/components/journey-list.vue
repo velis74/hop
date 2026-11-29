@@ -233,6 +233,13 @@ function actionsCell(itinerary: Itinerary): SimpleComponentDef {
       },
       t('journey.details'),
     ),
+    el('SaveRouteButton', {
+      from: itinerary.legs[0]?.from ?? null,
+      to: itinerary.legs.at(-1)?.to ?? null,
+      size: 'small',
+      describedBy,
+      class: 'ml-2 journey-save-route',
+    }),
   );
 }
 

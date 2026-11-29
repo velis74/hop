@@ -50,6 +50,15 @@
           </li>
           <li>
             <v-list-item
+              :to="{ name: 'routes' }"
+              prepend-icon="mdi-map-marker-path"
+              :title="t('pages.routes.title')"
+              :density="itemDensity"
+              rounded="lg"
+            />
+          </li>
+          <li>
+            <v-list-item
               :to="{ name: 'settings' }"
               prepend-icon="mdi-cog-outline"
               :title="t('app.settings')"

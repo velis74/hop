@@ -45,11 +45,24 @@ All notable changes to this project are documented in this file. The format is b
   licences and attribution is one manifest (`motis/feeds.json`), from which the MOTIS configuration of a region
   (`si`, `alps`, `eu`) is generated.
 - Web app: the About page lists the timetable sources by country with their attribution and licence.
+- API: departures from a chosen `start` (also in the past), of one `line` or train, and with cancelled departures
+  on request (`include_cancelled`); every departure says whether it is `cancelled`.
+- API: the state of one ride between a boarding and an exit stop (`/trips/{trip_id}/status`): upcoming, departed,
+  arrived or cancelled, with delay and platform at both stops.
+- Web app: My routes: pairs of stops saved from the planner, a journey or its details (at most 50, kept on the
+  device), renamed and removed on the page "My routes"; route cards on the start screen with the next 3
+  connections from the stop of a route nearest to you, within 10, 30 or 100 km or the nearest route only (a
+  setting), with "Swap direction", and a card for every route without a location.
+- Web app: "Did I miss it?" on the start screen and on every route card: a train, line or time searched from
+  2 hours before now to 2 hours after it, answered with the ride's countdown, delay and platform, refreshed every
+  30 seconds and announced to screen readers only when it changes.
 
 ### Changed
 
 - Delays are labelled by the dataset of the trip: estimates for IJPP, whose real-time feed predicts them from vehicle
   positions, official for the other real-time feeds.
+- Licence: the logo files are not covered by the MIT licence; the use of the Hopwatch name and the logo, also in
+  forks, is set out in `TRADEMARKS.md`.
 
 ### Fixed
 

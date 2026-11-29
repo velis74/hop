@@ -2,13 +2,14 @@
 
 from typing import Annotated, Any
 
+from fastapi.exceptions import RequestValidationError
 from fastapi_viewsets.context import Context
 from fastapi_viewsets.endpoint_docs import endpoint_docs
 from fastapi_viewsets.exceptions import DfViewSetError
 from fastapi_viewsets.list_query import ListQuery
 from fastapi_viewsets.mixins import ListMixin
 from fastapi_viewsets.response_classes import error_entry, merge_responses
-from pydantic import BaseModel, Field
+from pydantic import AwareDatetime, BaseModel, Field
 
 from hopwatch.api.departures.mapping import Departure, departures_from_stops, UnknownStopError
 from hopwatch.api.operators.mapping import known_operators
@@ -23,6 +24,7 @@ class StopNotFoundError(DfViewSetError):
 
 
 MAX_STOPS = 10
+MAX_WINDOW_MINUTES = 240
 
 
 class DeparturesFilter(BaseModel):
@@ -41,7 +43,46 @@ class DeparturesFilter(BaseModel):
             "be the start of a word of the stop's name, ignoring case and accents."
         ),
     )
-    window_minutes: int = Field(60, ge=1, le=240, description="How far ahead to list departures, in minutes.")
+    start: AwareDatetime | None = Field(
+        None,
+        description=(
+            "Start of the window: ISO 8601 time with an offset (`2026-11-29T10:00:00+01:00`); now when omitted. It "
+            "may lie in the past. A time without an offset is a validation error."
+        ),
+    )
+    window_minutes: int = Field(
+        60,
+        ge=1,
+        le=MAX_WINDOW_MINUTES,
+        description=f"Length of the window from `start`, in minutes, 1 to {MAX_WINDOW_MINUTES}.",
+    )
+    line: str | None = Field(
+        None,
+        description=(
+            "Only departures of this line or train: its `line` equals this ignoring case and spaces (`lpv2418` "
+            "matches `LPV 2418`). Digits only also match the last word of the line when that word is a number "
+            "(`2418` matches `LPV 2418`, `48` does not match `148`). No match is an empty list; blank does not filter."
+        ),
+    )
+    include_cancelled: bool = Field(
+        False,
+        description=(
+            "Whether to list cancelled departures too, with `cancelled` true. A cancelled departure counts by its "
+            "scheduled departure."
+        ),
+    )
+
+
+START_WITHOUT_OFFSET = RequestValidationError(
+    [
+        {
+            "type": "timezone_aware",
+            "loc": ("query", "start"),
+            "msg": "Input should have timezone info",
+            "input": "2026-11-29T10:00:00",
+        }
+    ]
+)
 
 
 @endpoint_docs(
@@ -49,9 +90,12 @@ class DeparturesFilter(BaseModel):
         "list_items": {
             "summary": "Departures from stops",
             "description": (
-                "Departures from the stops within `window_minutes` from now, merged in order of the expected "
-                "departure (the scheduled one where there is no real-time data). Each departure names the stop it "
-                "leaves from. Cancelled departures are left out. Public: no login needed.\n\n"
+                "Departures from the stops whose expected departure (the scheduled one where there is no real-time "
+                "data) lies from `start` (now when omitted) to `window_minutes` later, merged in order of that "
+                "departure. Each departure names the stop it leaves from. Cancelled departures are left out unless "
+                "`include_cancelled` is true; a cancelled departure counts by its scheduled departure. A departure "
+                "of a ride that has already arrived carries its scheduled times without real-time data. Public: no "
+                "login needed.\n\n"
                 f"{attribution_section(DATA_ATTRIBUTION)}"
             ),
             "response_description": "The departures, in order of departure.",
@@ -61,6 +105,15 @@ class DeparturesFilter(BaseModel):
                     404,
                     "A stop id is unknown (the first one in `detail_params.stop_id`): `hopwatch.stop_not_found`.",
                     StopNotFoundError("ijpp_0"),
+                ),
+                error_entry(
+                    422,
+                    (
+                        "A parameter is invalid: `fastapi-viewsets.validation_failed`, with the failure under the "
+                        "parameter's name in `field_errors`, e.g. `start` without an offset, `window_minutes` outside "
+                        f"1 to {MAX_WINDOW_MINUTES}, or no `stop_id` or more than {MAX_STOPS}."
+                    ),
+                    start_without_offset=START_WITHOUT_OFFSET,
                 ),
                 MOTIS_UNAVAILABLE_RESPONSE,
             ),
@@ -74,7 +127,13 @@ class DeparturesViewSet(ListMixin[Departure, DeparturesFilter]):
         fltr: DeparturesFilter = query.fltr
         try:
             records = await departures_from_stops(
-                get_motis(), fltr.stop_id, destination=fltr.destination, window_minutes=fltr.window_minutes
+                get_motis(),
+                fltr.stop_id,
+                destination=fltr.destination,
+                window_minutes=fltr.window_minutes,
+                start=fltr.start,
+                line=fltr.line,
+                include_cancelled=fltr.include_cancelled,
             )
         except UnknownStopError as error:
             raise StopNotFoundError(error.stop_id) from None

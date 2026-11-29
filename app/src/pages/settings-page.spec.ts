@@ -190,4 +190,19 @@ describe('settings-page', () => {
     expect(boxes().map(labelOf)).toContain('Avtobusni prevozi Čuk');
     expect(boxes()[1].checked).toBe(false);
   });
+
+  it('chooses which routes get a card on the start screen', async () => {
+    window.localStorage.setItem('hopwatch.routeRadius', 'everywhere');
+    await mountApp(SettingsPage);
+    await flushPromises();
+    const group = fieldset('Route cards on the start screen');
+    const radios = [...group.querySelectorAll<HTMLInputElement>('input[type="radio"]')];
+    expect(radios.map(labelOf)).toEqual(['Within 10 km', 'Within 30 km', 'Within 100 km', 'Nearest route only']);
+    expect(radios.map((input) => input.checked)).toEqual([false, true, false, false]);
+
+    radios[3].click();
+    await flushPromises();
+    expect(usePreferencesStore().routeRadius).toBe('nearest');
+    expect(window.localStorage.getItem('hopwatch.routeRadius')).toBe('nearest');
+  });
 });

@@ -8,6 +8,11 @@
     <p v-if="!itinerary" class="mb-4">{{ t('journeyDetails.notAvailable') }}</p>
 
     <template v-else>
+      <save-route-button
+        :from="itinerary.legs[0]?.from ?? null"
+        :to="itinerary.legs.at(-1)?.to ?? null"
+        class="journey-save-route mb-4"
+      />
       <dl class="journey-totals">
         <div>
           <dt>{{ t('ride.departure') }}</dt>
@@ -77,6 +82,7 @@ import { useRoute } from 'vue-router';
 
 import type { Leg } from '../api/hopwatch-api';
 import JourneyRideLeg from '../components/journey-ride-leg.vue';
+import SaveRouteButton from '../components/save-route-button.vue';
 import { itineraryRoute } from '../composables/map-route';
 import { MODE_ICONS, useRideText } from '../composables/use-ride-text';
 import { arrivalZone, departureZone, useTimeFormat } from '../composables/use-time-format';

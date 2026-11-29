@@ -53,50 +53,53 @@ Conditions:
   and processing, in `hopwatch-server` (a Velis d.o.o. service, not part of the open core);
 - reports derived from CC BY-SA data: decide how their licence follows from the sources.
 
-## My journey, "Did I miss it?" and "Interested in this ride"
+## Journeys
 
-2026-11-27, session 1164b4e8-b9fc-4415-a3b0-91e0f3dba77a. Agreed design; the next PR after the languages and
-favourites work. Uses vue-forms, vuetify-inputs and modal-form-kit; lists stay as they are until df-grid has table
-semantics (see below).
+2026-11-29, session 1164b4e8-b9fc-4415-a3b0-91e0f3dba77a.
 
-- "Did I miss it?": the user enters a train or line number (`LPV 2418`, `A6375`) or a scheduled time; the stop is
-  "From". The app finds the trip in the stop's timetable (±2 h, so the departures API needs a window that starts in
-  the past) and answers: not departed yet, departs in X min (Y min late); departed X min ago; cancelled. Several
-  matches are offered as a list.
-- "Interested in this ride": a button on every departure and journey adds the ride to "My rides" on the device. The
-  list shows the live state (delay, platform, departed). Rides are cleaned up 3 days after arrival (setting); a ride
-  marked "Keep" stays. Needs a trip status endpoint (one trip at one stop: times, delay, platform, cancelled).
-- "My journey": a named group of rides; rides in a journey are never cleaned up. Per ride a plan column (planned
-  departure and arrival, planned price) and a realisation column (actual times from real-time data, price paid,
-  used / not used, "I have a ticket", "Buy ticket" link from `ticket_url` or the operator's site). The journey report
-  sums plan and realisation (rides, time, price, difference); CSV export.
-- App state: without an active journey the home page is discovery as now. With an active journey (at most one; started
-  by "Start journey" or automatically when its first ride is due within a few hours; ended by "End journey" or after
-  the last arrival, which opens the report) the home page opens the planner with From/To of the current leg, and the
-  departures board and "Did I miss it?" are limited to the stops and rides of the plan; "All stops" switches back to
-  discovery while the journey stays active.
-- Everything stays on the device; syncing with the account is a later decision. Design goes into
-  `docs/design/architecture.md` (User interface).
+Implement the journeys as designed in `docs/design/architecture.md` (User interface: Journeys, Active journey,
+Journey report and CSV export), in one PR after "My routes":
+
+- stays and sections, a section's transport (connection, walk or hike, other transport), "Missing transport from X to
+  Y" with "Find a connection" and "Mark as walk / hike / other transport";
+- alternative routes (skip or add a stay) on the journey map with "Apply" and "Remove"; the map as the main editor
+  with stays added by click or place search;
+- "Save as my journey" and "Add to existing journey" on journey results, the classification of a connection, the
+  line-up warnings (gap, overlap, arrival after the next departure);
+- the active journey on the start screen with the alternatives and "Switch", the delay impact on transfers and the
+  search for a connection that catches the next paid ride, and the journey parts of "Did I miss it?";
+- plan and realisation per ride (planned and paid prices entered by the user, currency per journey, EUR by default),
+  the report and the CSV export.
+
+Everything stays on the device; syncing with the account is a later decision. Later, outside this work: sharing the
+CSV through the share sheet goes with the Capacitor app; storing the corridor of a saved journey for offline use goes
+with the offline mode.
+
+## Points of interest in journeys
+
+2026-11-29, session 1164b4e8-b9fc-4415-a3b0-91e0f3dba77a.
+
+The journey map (the main journey editor) adds stops by place search. Searching for sights and other points of
+interest near a stop, possibly through a travel-guide service, is a later decision; no service is chosen.
 
 ## "Get moving" reminder
 
 2026-11-28, session 1164b4e8-b9fc-4415-a3b0-91e0f3dba77a.
 
-- For a ride in "My rides" or the current leg of the active journey, the app notifies the rider when it is time to set
-  off for the boarding stop: departure (expected, with the delay) minus the time to reach the stop minus a margin
-  (setting).
+- For the next connection of a route card and for a ride of a journey section, the app notifies the rider when it is
+  time to set off for the boarding stop: departure (expected, with the delay) minus the time to reach the stop minus a
+  margin (setting).
 - Optional loud alarm for the same moment (alarm sound, also when the phone is silent where the platform allows it):
   Capacitor local notifications with an alarm channel on Android, a time-sensitive / critical alert on iOS.
 - The time to reach the stop follows the current position: MOTIS plans from coordinates (`fromPlace` as
   `lat,lon`) with the first mile on foot (`preTransitModes`), later also with public transport to the boarding stop
   (a plan from the position to the boarding stop, arriving by the departure). The reminder is rescheduled when the
   position or the delay changes.
-- UI: a bell button on every ride in "My rides" opens the reminder's settings: on / off, minutes before, reserve
-  time as a percentage of the time to the stop, loud alarm, alarm ringtone, and "set the alarm in the clock app
-  instead" (Android `AlarmClock.ACTION_SET_ALARM`; iOS has no public API for the Clock app). The bell shows whether a
-  reminder is set.
-- To decide: positions while the app is in the background. The architecture allows location only in the foreground;
-  without background location the reminder uses the last position the app saw and a scheduled refresh of the delay.
+- UI: a bell button on a route card's next connection and on every ride leg of a journey opens the reminder's
+  settings: on / off, minutes before, reserve time as a percentage of the time to the stop, loud alarm, alarm
+  ringtone, and "set the alarm in the clock app instead" (Android `AlarmClock.ACTION_SET_ALARM`; iOS has no public
+  API for the Clock app). The bell shows whether a reminder is set.
+- The web version notifies only while the app is open; Capacitor local notifications and alarms follow.
 
 ## Library work this app waits for
 

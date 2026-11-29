@@ -1,6 +1,7 @@
 """One ride of a vehicle (a trip) with all its stops, mapped from a MOTIS trip itinerary."""
 
 from datetime import datetime, UTC
+from enum import StrEnum
 from zoneinfo import ZoneInfo
 
 from pydantic import BaseModel, Field
@@ -169,4 +170,133 @@ def trip_from(trip: JsonObject, trip_id: str, now: datetime | None = None) -> Tr
         ticket_url=next((url for leg in legs if (url := (leg.get("ticketUrls") or {}).get("web"))), None),
         geometry=simplify(geometry),
         stops=stops,
+    )
+
+
+class RideState(StrEnum):
+    """Where a ride is between the boarding and the exit stop."""
+
+    UPCOMING = "upcoming"
+    DEPARTED = "departed"
+    ARRIVED = "arrived"
+    CANCELLED = "cancelled"
+
+
+class RideStatus(BaseModel):
+    """The state of one ride between a boarding and an exit stop."""
+
+    trip_id: str = Field(
+        description="The requested trip id, also for a through-running train whose part has another trip id."
+    )
+    state: RideState = Field(
+        description=(
+            "`cancelled` when the ride or the boarding stop is cancelled; else `arrived` when the expected (else "
+            "scheduled) arrival at the exit stop is not after now; else `departed` when the expected (else scheduled) "
+            "departure from the boarding stop is not after now; else `upcoming`. A cancelled exit stop does not "
+            "change it (see `exit.cancelled`)."
+        )
+    )
+    cancelled: bool = Field(description="Whether the whole ride is cancelled.")
+    real_time: bool = Field(
+        description=(
+            "Whether real-time data covers the ride; false for a ride that has arrived, which then carries its "
+            "scheduled times."
+        )
+    )
+    ticket_url: str | None = Field(description="Web page where a ticket for the ride can be bought; null when none.")
+    boarding: TripStop = Field(description="The call at the boarding stop.")
+    exit: TripStop = Field(description="The call at the exit stop.")
+
+
+class StopNotOnTripError(Exception):
+    """The ride does not call at `stop_id` (for the exit stop: not after the boarding stop)."""
+
+    def __init__(self, stop_id: str):
+        super().__init__(stop_id)
+        self.stop_id = stop_id
+
+
+def _departs_at(stop: TripStop, at: datetime) -> bool:
+    return (stop.scheduled_departure or stop.scheduled_arrival) == at
+
+
+def boarding_index(trip: Trip, stop_id: str, at: datetime | None) -> int:
+    """
+    The index of the call at `stop_id` scheduled to depart at `at`, else of the first call there (a ride may call at
+    a stop twice); without a call at `stop_id`, the call scheduled to depart at `at` (a station the ride calls at by
+    another stop id). Raises `StopNotOnTripError` when neither exists.
+    """
+    visits = [index for index, stop in enumerate(trip.stops) if stop.id == stop_id]
+    timed = [index for index, stop in enumerate(trip.stops) if at is not None and _departs_at(stop, at)]
+    if visits:
+        return ([index for index in visits if index in timed] or visits)[0]
+    if timed:
+        return timed[0]
+    raise StopNotOnTripError(stop_id)
+
+
+def exit_index(trip: Trip, stop_id: str | None, boarding: int) -> int:
+    """
+    The index of the first call at `stop_id` after `boarding`, the last stop when `stop_id` is None; matched by id
+    only. Raises `StopNotOnTripError` when the ride does not call at `stop_id` after `boarding`.
+    """
+    if stop_id is None:
+        return len(trip.stops) - 1
+    index = next((index for index in range(boarding + 1, len(trip.stops)) if trip.stops[index].id == stop_id), None)
+    if index is None:
+        raise StopNotOnTripError(stop_id)
+    return index
+
+
+def ride_state(trip: Trip, boarding: TripStop, exit_stop: TripStop, now: datetime) -> RideState:
+    """The state of the ride between `boarding` and `exit_stop` at `now` (see `RideStatus.state`)."""
+    if trip.cancelled or boarding.cancelled:
+        return RideState.CANCELLED
+    arrives = (
+        exit_stop.expected_arrival
+        or exit_stop.scheduled_arrival
+        or exit_stop.expected_departure
+        or exit_stop.scheduled_departure
+    )
+    if arrives is not None and arrives <= now:
+        return RideState.ARRIVED
+    departs = (
+        boarding.expected_departure
+        or boarding.scheduled_departure
+        or boarding.expected_arrival
+        or boarding.scheduled_arrival
+    )
+    if departs is not None and departs <= now:
+        return RideState.DEPARTED
+    return RideState.UPCOMING
+
+
+def ride_status_from(
+    trip: JsonObject,
+    trip_id: str,
+    from_stop_id: str,
+    to_stop_id: str | None = None,
+    at: datetime | None = None,
+    now: datetime | None = None,
+) -> RideStatus | None:
+    """
+    The state of the ride of a MOTIS trip itinerary from `from_stop_id` (the call departing at `at` when it calls
+    there twice or not at all, see `boarding_index`) to `to_stop_id` (the last stop when None); None for an itinerary
+    without legs. Raises `StopNotOnTripError` for a stop the ride does not call at.
+    """
+    now = now or datetime.now(UTC)
+    ride = trip_from(trip, trip_id, now)
+    if ride is None:
+        return None
+    start = boarding_index(ride, from_stop_id, at)
+    boarding = ride.stops[start]
+    exit_stop = ride.stops[exit_index(ride, to_stop_id, start)]
+    return RideStatus(
+        trip_id=trip_id,
+        state=ride_state(ride, boarding, exit_stop, now),
+        cancelled=ride.cancelled,
+        real_time=any(leg.get("realTime") for leg in trip.get("legs") or []),
+        ticket_url=ride.ticket_url,
+        boarding=boarding,
+        exit=exit_stop,
     )

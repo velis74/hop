@@ -16,7 +16,10 @@ WCAG 2.2 A/AA violations).
 | `details.e2e.ts` | ride details (stop timeline, entry and exit, travel time, amenities, ticket), journey details (rides, transfers with waiting time, walks, totals), unknown ride |
 | `about.e2e.ts` | link from the results to the About page, every data source, map and app licence link |
 | `layout.e2e.ts` | wide screens: form on top, list and sticky map side by side, details in the list column; narrow screens: filter → list → details and back, collapsed form summary |
+| `routes.e2e.ts` | "My routes" page (list, rename, remove, focus), "Save route" from the form, the journey list and the journey details, duplicates, the cap of 50 routes, stored value (malformed entries, newer version), two tabs, route cards (radius, nearest route, "Show all my routes", connections, dates after midnight, "Swap direction", refresh and "Not updated since", states, favourites, announced delays, viewport), without location, radius setting, Slovenian |
+| `missed.e2e.ts` | "Did I miss it?" dialog, line and time searches, no match, the answer panel (countdown, live region, refresh, "Details", "Close"), focus and keyboard, in route cards (one panel at a time) |
 | `support.ts` | fixture constants and shared helpers |
+| `routes-support.ts` | saved route fixtures (`hopwatch.routes`, `hopwatch.routeRadius` seeded before the page loads), card and list helpers, Ljubljana times |
 
 ## Running
 
@@ -35,7 +38,13 @@ npm run test:e2e -- --project=chromium departures        # one project, one file
 The browser is placed at 46.0584, 14.5127, about 20 m from Ljubljana railway station (MOTIS stop
 `ijpp_1122804`); the time zone is `Europe/Ljubljana`. Journeys go to "Kranj" (`ijpp_1122811`), the stop search
 uses "Ljubljana" and "Lesce-Bled", and the nearby stop is the bus station "Ljubljana AP" (`ijpp_1168813`, about
-160 m away). One scenario runs with geolocation denied.
+160 m away). Some scenarios run with geolocation denied.
+
+Route scenarios seed `localStorage['hopwatch.routes']` and `hopwatch.routeRadius` with an init script before the
+first page of the tab loads; a reload keeps what the app stored since. The fixture routes use Ljubljana, Kranj,
+Lesce-Bled, Jesenice, Celje, Koper, Maribor and Ptuj, and made-up stops about 700 km away. Scenarios that need a
+departure or a connection take it from the API first and are skipped with "no suitable departure found" when none
+fits; delays, platforms and failures are rewritten with `page.route`.
 
 The fixture needs the Slovenian datasets, which every MOTIS region includes (`si`, `alps`, `eu`; motis/README.md).
 Departures come from the imported timetable for the current time:

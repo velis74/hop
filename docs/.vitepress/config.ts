@@ -25,6 +25,7 @@ export default defineConfig({
     logo: '/hopwatch-icon.svg',
     nav: [
       { text: 'Home', link: '/' },
+      { text: 'My routes', link: '/guide/my-routes' },
       { text: 'Local development', link: '/guide/local-development' },
       { text: 'Contributing', link: '/contributing' },
     ],

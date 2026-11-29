@@ -42,6 +42,9 @@
     },
     "about": {
       "title": "Über Hopwatch"
+    },
+    "routes": {
+      "title": "Meine Strecken"
     }
   },
   "settings": {
@@ -59,7 +62,13 @@
     "favouritesHint": "Abfahrten und Verbindungen dieser Verkehrsunternehmen werden als Favoriten markiert.",
     "operatorsLoading": "Verkehrsunternehmen werden geladen…",
     "operatorsUnavailable": "Die Verkehrsunternehmen sind derzeit nicht verfügbar. Bitte versuchen Sie es später erneut.",
-    "operatorsEmpty": "Es sind noch keine Verkehrsunternehmen bekannt."
+    "operatorsEmpty": "Es sind noch keine Verkehrsunternehmen bekannt.",
+    "routeRadiusLegend": "Streckenkarten auf dem Startbildschirm",
+    "routeRadiusHint": "Welche Ihrer Strecken eine Karte auf dem Startbildschirm erhalten, nach der Entfernung von Ihnen zur näheren Haltestelle der Strecke.",
+    "routeRadius": {
+      "within": "Im Umkreis von {km} km",
+      "nearest": "Nur die nächste Strecke"
+    }
   },
   "auth": {
     "email": "E-Mail",
@@ -94,7 +103,8 @@
   "errors": {
     "vue-forms": {
       "required": "Dieses Feld ist erforderlich.",
-      "compare_to": "Die Passwörter stimmen nicht überein."
+      "compare_to": "Die Passwörter stimmen nicht überein.",
+      "max_length": "Geben Sie höchstens {maxLength} Zeichen ein."
     },
     "hopwatch": {
       "passwords_mismatch": "Die Passwörter stimmen nicht überein."
@@ -165,6 +175,38 @@
   },
   "refresh": {
     "staleSince": "Nicht aktualisiert seit {time}"
+  },
+  "missed": {
+    "button": "Verpasst?",
+    "buttonContext": "Abfahrten ab {stops}",
+    "title": "Verpasst?",
+    "intro": "Finden Sie eine Abfahrt ab {stops} in den letzten oder den nächsten 2 Stunden.",
+    "field": "Zug, Linie oder Uhrzeit",
+    "fieldHint": "Zum Beispiel LPV 2418, 6 oder 14:30",
+    "search": "Suchen",
+    "cancel": "Abbrechen",
+    "searching": "Abfahrten werden gesucht…",
+    "unavailable": "Abfahrten sind gerade nicht verfügbar. Bitte versuchen Sie es später erneut.",
+    "noLine": "Keine Abfahrt von {line} ab {stops} zwischen {start} und {end}",
+    "noTime": "Keine Abfahrt um {time} ab {stops} zwischen {start} und {end}",
+    "choose": "Mehrere Abfahrten passen. Wählen Sie eine:",
+    "chooseClosest": "Keine Abfahrt um {time}. Die nächstgelegenen Abfahrten:",
+    "choice": "{ride}, {time}",
+    "choiceAtStop": "{ride}, ab {stop}, {time}",
+    "choiceCancelled": "{choice}, fällt aus",
+    "departsIn": "Fährt in {minutes} min ab",
+    "departsInLate": "Fährt in {minutes} min ab ({delay} min Verspätung)",
+    "departsInEarly": "Fährt in {minutes} min ab ({delay} min früher)",
+    "departsNow": "Fährt jetzt ab",
+    "departed": "Vor {minutes} min abgefahren",
+    "departedTimetable": "Laut Fahrplan vor {minutes} min abgefahren",
+    "cancelled": "Fällt aus",
+    "arrived": "Die Fahrt hat ihre Endhaltestelle {stop} bereits erreicht.",
+    "statusUnavailable": "Der aktuelle Stand dieser Fahrt ist gerade nicht verfügbar.",
+    "announce": "{title} {text}",
+    "announceRide": "{title} {ride}, ab {stop}: {state}.",
+    "details": "Details",
+    "close": "Schließen"
   },
   "journey": {
     "columns": {
@@ -386,5 +428,36 @@
     "appHeading": "Lizenz von Hopwatch",
     "appLicence": "Hopwatch ist Open-Source-Software unter der MIT-Lizenz: {repository}.",
     "repository": "Quellcode von Hopwatch auf GitHub"
+  },
+  "routes": {
+    "save": "Strecke speichern",
+    "saved": "Strecke gespeichert: {name}.",
+    "duplicate": "Diese Strecke ist bereits in Meine Strecken.",
+    "full": "Meine Strecken ist voll ({max} Strecken). Entfernen Sie zuerst eine Strecke.",
+    "newerVersion": "Diese Strecken wurden von einer neueren Version von Hopwatch gespeichert und können hier nicht geändert werden.",
+    "empty": "Noch keine gespeicherten Strecken. Wählen Sie im Planer Von und Nach und drücken Sie Strecke speichern.",
+    "rename": "Umbenennen",
+    "renameLabel": "Umbenennen: {name}",
+    "remove": "Entfernen",
+    "removeLabel": "Entfernen: {name}",
+    "renameTitle": "Strecke umbenennen",
+    "nameLabel": "Name",
+    "renameSave": "Speichern",
+    "renameCancel": "Abbrechen",
+    "removeTitle": "Strecke entfernen?",
+    "removeQuestion": "{name} aus Meine Strecken entfernen?",
+    "cardsTitle": "Meine Strecken",
+    "cardHeading": "{from} nach {to}",
+    "swap": "Richtung tauschen",
+    "noneWithin": "Keine Ihrer Strecken hat eine Haltestelle im Umkreis von {km} km.",
+    "showAll": "Alle meine Strecken anzeigen",
+    "connectionsLabel": "Nächste Verbindungen",
+    "connectionsLoading": "Verbindungen werden gesucht…",
+    "connectionsEmpty": "Keine Verbindungen gefunden.",
+    "connectionsUnavailable": "Verbindungen sind gerade nicht verfügbar.",
+    "announceDelay": "{from} nach {to}, {time}: Verspätung jetzt {delay}.",
+    "announceOnTime": "{from} nach {to}, {time}: jetzt pünktlich.",
+    "announceEarly": "{from} nach {to}, {time}: jetzt {minutes} min zu früh.",
+    "cardsLocating": "Ihre Streckenkarten werden nach Ihrem Standort ausgewählt …"
   }
 }

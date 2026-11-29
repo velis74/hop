@@ -30,6 +30,7 @@ function departure(overrides: Partial<Departure> = {}): Departure {
     delay_source: 'official',
     platform: '3',
     next_stops: [],
+    cancelled: false,
     ...overrides,
   };
 }
