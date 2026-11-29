@@ -94,21 +94,23 @@ export async function navigateTo(page: Page, link: string): Promise<void> {
 }
 
 /**
- * Waits until the page's running finite animations and transitions (e.g. list items fading in) have finished. A paused
- * animation (e.g. a hidden progress bar) does not finish until it plays.
+ * Waits until the page's running finite animations and transitions (e.g. list items fading in) have finished, including
+ * those that start while others finish (nested colour transitions after a theme change). A paused animation (e.g. a
+ * hidden progress bar) does not finish until it plays.
  */
 export async function settleAnimations(page: Page): Promise<void> {
-  await page.evaluate(() =>
-    Promise.all(
-      document
+  await page.evaluate(async () => {
+    for (let round = 0; round < 20; round += 1) {
+      const running = document
         .getAnimations()
         .filter(
           (animation) =>
             animation.playState === 'running' && animation.effect?.getComputedTiming().endTime !== Infinity,
-        )
-        .map((animation) => animation.finished.catch(() => undefined)),
-    ),
-  );
+        );
+      if (!running.length) return;
+      await Promise.all(running.map((animation) => animation.finished.catch(() => undefined)));
+    }
+  });
 }
 
 /**

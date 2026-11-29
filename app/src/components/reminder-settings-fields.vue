@@ -1,5 +1,5 @@
 <template>
-  <div class="reminder-settings-fields">
+  <div ref="root" class="reminder-settings-fields">
     <df-input
       :control="fields.minutesBefore"
       input-type="number"
@@ -51,7 +51,7 @@
 <script lang="ts">
 import { Field, ValidationError, Validators } from '@dynamicforms/vue-forms';
 import { DfCheckbox, DfInput, DfSelect, type SelectChoice } from '@dynamicforms/vuetify-inputs';
-import { computed, onBeforeUnmount } from 'vue';
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 
 import { playSound, unlockAudio } from '../reminders/alarm-sound';
@@ -161,6 +161,13 @@ function spinbutton(name: 'minutesBefore' | 'reservePercent', max: number): Reco
   };
 }
 
+const root = ref<HTMLElement | null>(null);
+
+// Vuetify puts the `role` of a text field on its `.v-field` wrapper too, which is then an unnamed spin button.
+onMounted(() =>
+  root.value?.querySelectorAll('.v-field[role="spinbutton"]').forEach((field) => field.removeAttribute('role')),
+);
+
 let stopPreview: (() => void) | null = null;
 
 function preview(): void {
@@ -173,6 +180,15 @@ onBeforeUnmount(() => stopPreview?.());
 </script>
 
 <style scoped>
+/* The hints stay legible (AA contrast) while "Remind me" disables their inputs. */
+.reminder-settings-fields :deep(.v-input--disabled .v-input__details) {
+  opacity: 1;
+}
+
+.reminder-settings-fields :deep(.v-input--disabled .v-messages) {
+  opacity: var(--v-medium-emphasis-opacity);
+}
+
 .reminder-sound {
   display: flex;
   flex-wrap: wrap;

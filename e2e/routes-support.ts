@@ -173,9 +173,11 @@ export function connectionsList(cardRegion: Locator): Locator {
   });
 }
 
-/** Buttons of a card's connections, one per item. */
+/** Buttons of a card's connections, one per item; the item's reminder bell is not one of them. */
 export function connectionButtons(cardRegion: Locator): Locator {
-  return connectionsList(cardRegion).getByRole('listitem').getByRole('button');
+  return connectionsList(cardRegion)
+    .getByRole('listitem')
+    .getByRole('button', { name: /^(?!Get moving reminder for )/u });
 }
 
 export async function buttonNames(buttons: Locator): Promise<string[]> {

@@ -1736,6 +1736,7 @@ test.describe('keyboard and accessibility', () => {
       await expect(banner(page)).toBeVisible();
       for (const colorScheme of ['light', 'dark'] as const) {
         await page.emulateMedia({ colorScheme });
+        await expect(page.locator('.v-application')).toHaveClass(new RegExp(`\\bv-theme--${colorScheme}\\b`, 'u'));
         await expectNoSeriousViolations(page);
       }
     });
