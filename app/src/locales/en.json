@@ -107,7 +107,8 @@
       "max_length": "Enter at most {maxLength} characters."
     },
     "hopwatch": {
-      "passwords_mismatch": "The passwords do not match."
+      "passwords_mismatch": "The passwords do not match.",
+      "rejoins_before_leaves": "Choose a stay after the one it leaves from."
     },
     "vuetify-inputs": {
       "invalid_date": "Not a valid date.",
@@ -459,5 +460,449 @@
     "announceOnTime": "{from} to {to}, {time}: now on time.",
     "announceEarly": "{from} to {to}, {time}: now {minutes} min early.",
     "cardsLocating": "Choosing your route cards by your location…"
+  },
+  "places": {
+    "addStay": "Add a stay",
+    "hint": "Type at least two letters of a place name, or coordinates.",
+    "noPlacesFound": "No places found.",
+    "pointName": "Place at {lat}, {lon}",
+    "kinds": {
+      "stop": "Stop",
+      "place": "Town or place",
+      "address": "Address",
+      "point": "Map point"
+    }
+  },
+  "journeySave": {
+    "saveAsJourney": "Save as my journey",
+    "addToExisting": "Add to existing journey",
+    "useFor": "Use for {from} to {to}",
+    "open": "Open {name}",
+    "cancel": "Cancel",
+    "sectionName": "{from} to {to}",
+    "description": "{from} – {to}, {departure}",
+    "descriptionUntimed": "{from} – {to}",
+    "addDialog": {
+      "title": "Add to existing journey",
+      "journey": "Journey",
+      "active": "{name} (active)",
+      "add": "Add"
+    },
+    "classify": {
+      "title": "Where does this connection go?",
+      "intro": "{description} does not fill an empty section of {journey}.",
+      "useAs": "Use the connection as",
+      "section": "Transport of a section",
+      "sectionField": "Section",
+      "alternativeSection": "{alternative}: {section}",
+      "replaces": "{section} (replaces its transport)",
+      "alternative": "Alternative route",
+      "leavesFrom": "Leaves from",
+      "rejoinsAt": "Rejoins at",
+      "newStays": "New stays",
+      "newStaysDisabled": "Both ends are stays already, with other stays between them.",
+      "unclassified": "Unclassified",
+      "save": "Save"
+    },
+    "findingTransport": {
+      "region": "Finding transport",
+      "text": "Finding transport for {journey}: {from} to {to}",
+      "back": "Back to the journey"
+    },
+    "status": {
+      "saved": "Journey saved: {name}.",
+      "addedToSection": "Added to {journey}: {from} to {to}.",
+      "addedAsAlternative": "Added to {journey}: alternative {name}.",
+      "addedNewStays": "Added to {journey}: new stays {first} and {second}.",
+      "addedNewStay": "Added to {journey}: new stay {name}.",
+      "addedUnclassified": "Added to {journey}: Unclassified connections.",
+      "transportSet": "Transport of {from} to {to} set."
+    }
+  },
+  "activeJourney": {
+    "region": "Active journey",
+    "allStops": "All stops",
+    "end": "End journey",
+    "endTitle": "End journey?",
+    "endQuestion": "End {name}? Its report opens.",
+    "backToJourney": "Back to the journey",
+    "bannerText": "Journey {name} is active.",
+    "switch": "Switch",
+    "switchTo": "Switch to {name}",
+    "notAvailable": "Not available right now",
+    "stopToStop": "{exit} → {boarding}",
+    "announce": {
+      "started": "Journey {name} started.",
+      "ended": "Journey {name} ended.",
+      "switched": "Switched to {name}.",
+      "delay": "{ride} at {stop}: delay now {delay} min.",
+      "onTime": "{ride} at {stop}: now on time."
+    },
+    "status": {
+      "addedAsAlternative": "Added as alternative {name}.",
+      "markedMissed": "Marked as missed."
+    },
+    "ended": {
+      "region": "Journey ended",
+      "openReport": "Open the report",
+      "close": "Close"
+    },
+    "currentRide": {
+      "region": "Current ride",
+      "walk": "Walk from {from} to {to}",
+      "hike": "Hike from {from} to {to}",
+      "other": "{description} from {from} to {to}",
+      "arrived": "Arrived at {stop}",
+      "done": "All rides of this journey have arrived.",
+      "onBoard": "On board: arrives at {stop} in {minutes} min",
+      "startsIn": "Starts in {minutes} min",
+      "startsNow": "Starts now",
+      "endsIn": "Ends in {minutes} min",
+      "lastUpdated": "Last updated {time}",
+      "stopCancelled": "Your stop is cancelled"
+    },
+    "alternatives": {
+      "heading": "Alternatives",
+      "none": "No alternative routes ahead.",
+      "entry": "{name}: {detail}",
+      "nextDeparture": "next departure {time} from {stop}",
+      "noDeparture": "No departure found",
+      "searching": "Finding the next departure…"
+    },
+    "comingUp": {
+      "heading": "Coming up",
+      "none": "Nothing more on this journey.",
+      "transfer": "Transfer at {stop} to {ride}, {minutes} min",
+      "stay": "{name}: arrive {time}",
+      "stayNights": "{name}: arrive {time}, {count} night | {name}: arrive {time}, {count} nights",
+      "missed": "Missed"
+    },
+    "delay": {
+      "heading": "Delay impact",
+      "off": "Delay advice is off while the journey does not line up.",
+      "openJourney": "Open the journey",
+      "currentMissed": "{ride} from {stop}: missed",
+      "margin": "Transfer at {stop} to {ride}: {minutes} min margin",
+      "missedBy": "Transfer at {stop} to {ride}: missed by {minutes} min",
+      "cancelled": "Transfer at {stop} to {ride}: cancelled",
+      "dependsOnMissed": "Transfer at {stop} to {ride}: depends on a missed transfer",
+      "untimed": "Next: depends on {from} to {to}, which has no times.",
+      "paidReachable": "Your paid ride {ride} at {time} is still reachable.",
+      "paidCancelled": "Your paid ride {ride} is cancelled.",
+      "nothingCatches": "No connection catches your paid ride {ride} from {stop} at {time}.",
+      "noStop": "No stop to search to.",
+      "searching": "Looking for a way to catch your paid ride…",
+      "offer": "To catch your paid ride {ride} from {stop} at {time}: {how}{skips}",
+      "connection": "{departure} – {arrival}, {rides}",
+      "walk": "walk {minutes} min",
+      "skips": ", skips {stays}",
+      "orSkip": "Or skip a stay: {name} catches it.",
+      "add": "Add to the journey",
+      "addAndSwitch": "Add and switch"
+    },
+    "missed": {
+      "buttonContext": "{ride}, from {stop}",
+      "searchAnother": "Search another train",
+      "markMissed": "I missed it",
+      "undo": "Undo"
+    },
+    "reachable": {
+      "heading": "Still reachable",
+      "checking": "Checking the alternative routes…",
+      "none": "No alternative route is reachable.",
+      "find": "Find a connection from {from} to {to}"
+    }
+  },
+  "journeyReport": {
+    "title": "Report: {name}",
+    "back": "Back to the journey",
+    "notFoundTitle": "Journey not found",
+    "notFound": "This journey is not on this device.",
+    "myJourneys": "My journeys",
+    "exportCsv": "Export CSV",
+    "noRides": "This journey has no rides to export.",
+    "summary": {
+      "caption": "Plan and realisation",
+      "plan": "Plan",
+      "realisation": "Realisation",
+      "difference": "Difference",
+      "rides": "Rides",
+      "ridesNotUsed": "Rides not used",
+      "ridesCancelled": "Rides cancelled",
+      "travelTime": "Travel time",
+      "timeOnBoard": "Time on board",
+      "price": "Price"
+    },
+    "rides": {
+      "caption": "Rides",
+      "section": "Section",
+      "route": "Route",
+      "ride": "Ride",
+      "from": "From",
+      "to": "To",
+      "plannedDeparture": "Planned departure",
+      "actualDeparture": "Actual departure",
+      "delay": "Delay",
+      "plannedPrice": "Planned price",
+      "pricePaid": "Price paid",
+      "used": "Used",
+      "paid": "Paid"
+    },
+    "main": "Main",
+    "yes": "Yes",
+    "no": "No",
+    "unknown": "Unknown",
+    "partial": "{value} ({covered} of {total} ride) | {value} ({covered} of {total} rides)",
+    "minutesDifference": "{sign}{minutes} min",
+    "rideDifference": "{sign}{count} ride | {sign}{count} rides"
+  },
+  "myJourneys": {
+    "title": "My journeys",
+    "empty": "No journeys yet. Create one with New journey, or plan a connection and press Save as my journey.",
+    "new": "New journey",
+    "stays": "{count} stay | {count} stays",
+    "active": "Active",
+    "ended": "Ended",
+    "noDates": "No dates yet",
+    "rename": "Rename",
+    "renameLabel": "Rename {name}",
+    "delete": "Delete",
+    "deleteLabel": "Delete {name}",
+    "deleteTitle": "Delete journey?",
+    "deleteQuestion": "Delete {name}? Its stays, sections and rides are removed from this device.",
+    "dialog": {
+      "newTitle": "New journey",
+      "editTitle": "Edit journey",
+      "name": "Name",
+      "currency": "Currency",
+      "currencyError": "Enter a three-letter currency code, such as EUR.",
+      "create": "Create",
+      "save": "Save",
+      "cancel": "Cancel"
+    },
+    "status": {
+      "full": "My journeys is full ({max} journeys). Delete a journey first.",
+      "readOnly": "These journeys were saved by a newer version of Hopwatch and cannot be changed here.",
+      "noRoom": "This device has no room for the change. Delete a journey or an unclassified connection.",
+      "notFound": "This journey is not on this device.",
+      "updated": "{name} saved.",
+      "deleted": "{name} deleted.",
+      "unclassifiedFull": "A journey holds at most {max} unclassified connections. Classify or remove one first.",
+      "notStorable": "This connection cannot be saved: one of its rides is not in the timetable."
+    }
+  },
+  "journeyEditor": {
+    "notFound": {
+      "title": "Journey not found"
+    },
+    "editJourney": "Edit journey",
+    "deleteJourney": "Delete journey",
+    "startJourney": "Start journey",
+    "endJourney": "End journey",
+    "report": "Report",
+    "startTitle": "Start journey?",
+    "startQuestion": "{other} is active. End it and start {name}?",
+    "endTitle": "End journey?",
+    "endQuestion": "End {name}? Its report opens.",
+    "listTitle": "Stays and sections",
+    "noStays": "No stays yet. Add one with Add a stay or on the map.",
+    "addStay": {
+      "addTo": "Add to",
+      "main": "Main route",
+      "newAlternative": "New alternative route",
+      "position": "Position",
+      "bestFit": "Best fit along the route",
+      "start": "At the start",
+      "after": "After {name}",
+      "full": "A journey holds at most {max} stays."
+    },
+    "stay": {
+      "heading": "{n}. {name}",
+      "group": "Stay {n}: {name}",
+      "alternativeGroup": "{alternative}: {name}",
+      "arrives": "Arrives {time}",
+      "departs": "Departs {time}",
+      "nights": "{count} night | {count} nights",
+      "nearestStop": "Nearest stop: {stop}",
+      "noStop": "No stop near this place.",
+      "edit": "Edit",
+      "editLabel": "Edit {name}",
+      "moveUp": "Move up",
+      "moveUpLabel": "Move up {name}",
+      "moveDown": "Move down",
+      "moveDownLabel": "Move down {name}",
+      "remove": "Remove",
+      "removeLabel": "Remove {name}",
+      "skip": "Skip",
+      "skipLabel": "Skip {name}",
+      "removeTitle": "Remove stay?",
+      "removeQuestion": "Remove {name} from the journey?"
+    },
+    "sectionName": "{from} to {to}",
+    "section": {
+      "group": "Section {n}: {name}",
+      "alternativeGroup": "{alternative}: {name}",
+      "missing": "Missing transport from {from} to {to}",
+      "find": "Find a connection",
+      "findLabel": "Find a connection from {from} to {to}",
+      "mark": "Mark as walk / hike / other transport",
+      "markLabel": "Mark as walk / hike / other transport from {from} to {to}",
+      "noStopTo": "No stop near {name} to plan to.",
+      "times": "{departure} – {arrival}",
+      "departsAt": "Departs {time}",
+      "arrivesAt": "Arrives {time}",
+      "ridesLabel": "Rides of {from} to {to}",
+      "walk": "Walk",
+      "hike": "Hike",
+      "other": "Other transport: {description}",
+      "change": "Change transport",
+      "changeLabel": "Change transport of {from} to {to}",
+      "remove": "Remove transport",
+      "removeLabel": "Remove transport of {from} to {to}",
+      "removeTitle": "Remove transport?",
+      "removeQuestion": "Remove the transport of {from} to {to}?"
+    },
+    "rideName": {
+      "rail": "Train {line}",
+      "bus": "Bus {line}",
+      "tram": "Tram {line}",
+      "other": "Ride {line}"
+    },
+    "rideMode": {
+      "rail": "Train",
+      "bus": "Bus",
+      "tram": "Tram",
+      "other": "Ride"
+    },
+    "rideTo": "{ride} to {headsign}",
+    "walkDistance": "Walk {distance} m, {minutes} min",
+    "walkMinutes": "Walk {minutes} min",
+    "ride": {
+      "times": "{departure} {from} – {arrival} {to}",
+      "platform": "Platform {platform}",
+      "cancelled": "Cancelled",
+      "notInTimetable": "No longer in the timetable",
+      "plan": "Plan and realisation",
+      "planLabel": "Plan and realisation of {ride}",
+      "buyTicket": "Buy ticket"
+    },
+    "dialog": {
+      "save": "Save",
+      "cancel": "Cancel",
+      "arrivalBeforeDeparture": "Arrival must be after departure."
+    },
+    "stayDialog": {
+      "title": "Edit stay",
+      "name": "Name",
+      "arrival": "Arrival",
+      "departure": "Departure",
+      "nights": "Nights",
+      "sights": "Sights",
+      "nightsError": "Enter a whole number from 0 to 365.",
+      "departureBeforeArrival": "Departure must be after arrival."
+    },
+    "transportDialog": {
+      "title": "Transport from {from} to {to}",
+      "kind": "Kind",
+      "walk": "Walk",
+      "hike": "Hike",
+      "other": "Other transport",
+      "description": "Description",
+      "departure": "Departure",
+      "arrival": "Arrival"
+    },
+    "rideDialog": {
+      "title": "{ride}, {from} – {to}",
+      "plannedDeparture": "Planned departure",
+      "plannedArrival": "Planned arrival",
+      "plannedPrice": "Planned price",
+      "used": "Used",
+      "paid": "Paid",
+      "pricePaid": "Price paid",
+      "hasTicket": "I have a ticket",
+      "actualDeparture": "Actual departure",
+      "actualArrival": "Actual arrival",
+      "amountError": "Enter an amount of 0 or more with at most two decimals."
+    },
+    "alternatives": {
+      "title": "Alternative routes",
+      "empty": "No alternative routes. Skip a stay or add a stay to an alternative route.",
+      "leaves": "Leaves {from}, rejoins at {to}.",
+      "apply": "Apply",
+      "applyLabel": "Apply {name}",
+      "remove": "Remove",
+      "removeLabel": "Remove {name}",
+      "removeTitle": "Remove alternative?",
+      "removeQuestion": "Remove {name}? Its stays and sections are removed."
+    },
+    "alternativeName": {
+      "skip": "Skip {stays}",
+      "via": "Via {stays}",
+      "otherWay": "Other way from {from} to {to}"
+    },
+    "unclassified": {
+      "title": "Unclassified connections",
+      "summary": "{departure} {from} – {arrival} {to}",
+      "description": "{from} – {to}, {departure}",
+      "ridesLabel": "Rides of {description}",
+      "classify": "Classify",
+      "classifyLabel": "Classify {description}",
+      "remove": "Remove",
+      "removeLabel": "Remove {description}",
+      "removeTitle": "Remove connection?",
+      "removeQuestion": "Remove this connection from the journey?"
+    },
+    "lineUp": {
+      "region": "Line-up problems",
+      "summary": "This journey does not line up: {count} problem. | This journey does not line up: {count} problems.",
+      "showFirst": "Show the first problem",
+      "gapStart": "Gap: the transport starts at {stop}, not at {stay}.",
+      "gapEnd": "Gap: the transport ends at {stop}, not at {stay}.",
+      "overlap": "Overlap: departs at {departure}, before the transport from {from} arrives at {arrival}.",
+      "lateArrival": "Arrives at {arrival}, after the departure from {stay} at {departure}."
+    },
+    "map": {
+      "title": "Journey map",
+      "textEquivalent": "Map of the journey {name}. The list of stays and sections is the text version of this map.",
+      "addDescription": "Choose how to add this place, or press Escape.",
+      "addTitle": "Add a stay here",
+      "finding": "Finding the place…",
+      "addAsStay": "Add as stay",
+      "addAsAlternative": "Add as alternative",
+      "showInList": "Show in the list",
+      "legend": "Map legend",
+      "legendItems": {
+        "stay": "Stay",
+        "alternativeStay": "Alternative stay",
+        "rail": "Rail",
+        "bus": "Bus",
+        "tram": "Tram",
+        "otherRide": "Other ride",
+        "walk": "Walk or hike",
+        "otherTransport": "Other transport",
+        "missing": "Missing transport",
+        "alternativeRoute": "Alternative route"
+      }
+    },
+    "status": {
+      "stayAdded": "{name} added as stay {n}.",
+      "stayAddedToAlternative": "{name} added as an alternative: {alternative}.",
+      "stayAddedNeedsNeighbours": "{name} added as stay {n}: an alternative needs a stay before and after it.",
+      "staysFull": "A journey holds at most {max} stays.",
+      "staySaved": "{name} saved.",
+      "stayMoved": "{name} is now stay {n}.",
+      "stayRemoved": "{name} removed.",
+      "connectionsMoved": "{count} connection moved to Unclassified connections. | {count} connections moved to Unclassified connections.",
+      "transportDiscarded": "Walk / other transport of {from} to {to} removed.",
+      "alternativeRemoved": "Alternative {name} removed.",
+      "alternativeAdded": "Alternative {name} added.",
+      "alternativeExists": "This alternative already exists.",
+      "alternativesFull": "A journey holds at most {max} alternative routes.",
+      "alternativeApplied": "{name} applied.",
+      "transportSaved": "Transport of {from} to {to} saved.",
+      "transportRemoved": "Transport of {from} to {to} removed.",
+      "ridePlanSaved": "Plan and realisation saved.",
+      "connectionRemoved": "Connection removed."
+    }
   }
 }

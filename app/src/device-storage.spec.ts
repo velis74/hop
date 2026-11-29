@@ -50,4 +50,18 @@ describe('device storage', () => {
     expect(() => writeDeviceValue('hopwatch.example', 'lost')).not.toThrow();
     expect(readDeviceValue('hopwatch.example')).toBeNull();
   });
+
+  it('tells a written value from a full device and from missing storage', () => {
+    expect(writeDeviceValue('hopwatch.example', 'kept')).toBe('written');
+
+    const setItem = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new DOMException('Quota exceeded', 'QuotaExceededError');
+    });
+    expect(writeDeviceValue('hopwatch.example', 'too big')).toBe('full');
+    expect(readDeviceValue('hopwatch.example')).toBe('kept');
+
+    setItem.mockRestore();
+    blockStorage();
+    expect(writeDeviceValue('hopwatch.example', 'lost')).toBe('unavailable');
+  });
 });

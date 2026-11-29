@@ -53,27 +53,13 @@ Conditions:
   and processing, in `hopwatch-server` (a Velis d.o.o. service, not part of the open core);
 - reports derived from CC BY-SA data: decide how their licence follows from the sources.
 
-## Journeys
+## Journeys: later parts
 
 2026-11-29, session 1164b4e8-b9fc-4415-a3b0-91e0f3dba77a.
 
-Implement the journeys as designed in `docs/design/architecture.md` (User interface: Journeys, Active journey,
-Journey report and CSV export), in one PR after "My routes":
-
-- stays and sections, a section's transport (connection, walk or hike, other transport), "Missing transport from X to
-  Y" with "Find a connection" and "Mark as walk / hike / other transport";
-- alternative routes (skip or add a stay) on the journey map with "Apply" and "Remove"; the map as the main editor
-  with stays added by click or place search;
-- "Save as my journey" and "Add to existing journey" on journey results, the classification of a connection, the
-  line-up warnings (gap, overlap, arrival after the next departure);
-- the active journey on the start screen with the alternatives and "Switch", the delay impact on transfers and the
-  search for a connection that catches the next paid ride, and the journey parts of "Did I miss it?";
-- plan and realisation per ride (planned and paid prices entered by the user, currency per journey, EUR by default),
-  the report and the CSV export.
-
-Everything stays on the device; syncing with the account is a later decision. Later, outside this work: sharing the
-CSV through the share sheet goes with the Capacitor app; storing the corridor of a saved journey for offline use goes
-with the offline mode.
+Journeys stay on the device; syncing them with the account is a later decision. Sharing the report's CSV through the
+share sheet goes with the Capacitor app; storing the corridor of a saved journey for offline use goes with the offline
+mode.
 
 ## Points of interest in journeys
 

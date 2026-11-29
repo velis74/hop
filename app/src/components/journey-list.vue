@@ -240,6 +240,8 @@ function actionsCell(itinerary: Itinerary): SimpleComponentDef {
       describedBy,
       class: 'ml-2 journey-save-route',
     }),
+    // Journeys (E item 59, D item 46).
+    el('SaveJourneyButtons', { itinerary, size: 'small', describedBy, class: 'ml-2 journey-save-journey' }),
   );
 }
 

@@ -379,9 +379,16 @@ Requests for permission ask for redistribution through the public API, not only 
   delay, platform or cancellation changes.
 - Closing the dialog with an answer moves focus to the panel's heading. Escape or "Cancel" closes it and returns
   focus to the button. "Close" removes the panel and returns focus to the button.
-- With an active journey the button also shows on the start screen of the journey and opens the answer for the
-  current ride at once. The panel then offers "Search another train", whose dialog searches the boarding stops of the
-  journey's rides still ahead. This part belongs to Journeys (a later PR).
+- In journey mode the button sits in the region "Current ride" and opens the answer for the current ride at once,
+  without the dialog; the panel's heading is level 4. The panel then offers "Search another train", whose dialog
+  searches the boarding stops of the journey's main rides still ahead.
+- Under a "Departed …" or "Cancelled" answer for the current ride the panel has "I missed it" (then "Marked as
+  missed." with "Undo"; a ride marked missed is never current and starts the delay impact).
+- Under a "Departed …" or "Cancelled" answer for a ride of the journey the panel has the list "Still reachable": the
+  alternatives whose `from` stay is the missed ride's section's from stay or a later one and whose first ride boards
+  at the missed ride's boarding stop after now, or that one planner search from that stop at now reaches 2 minutes
+  before their first departure, each with "Switch to <name>", and "Find a connection from <boarding stop> to <next
+  stay>".
 
 ### Limits
 
@@ -393,14 +400,33 @@ Requests for permission ask for redistribution through the public API, not only 
   visible; data older than two minutes carries the stale notice.
 - "Did I miss it?" searches from 2 hours before now to 2 hours after it and offers departures within 15 minutes of an
   entered time.
+- At most 20 journeys; per journey at most 30 stays (main and alternative stays together), 10 alternative routes and
+  20 unclassified connections; at most 50 geometry points per stored leg. Place search answers at most 20 places, the
+  reverse search at most 5.
 
 ### Journeys
 
-The sections "Journeys", "Active journey" and "Journey report and CSV export" are the design of journeys; the app does
-not implement them yet (a later PR).
-
 - A journey is kept on the device (`hopwatch.journeys`) with a name, a currency (EUR by default) and an ordered list
   of stays with a section between each two consecutive stays.
+- Storage: one versioned device value `{"version": 1, "activeJourneyId", "journeys": [...]}`. A journey holds `id`,
+  `name`, `currency`, `startedAt`, `endedAt`, `reportOpened`, `stays`, `sections`, `alternatives` and `unclassified`;
+  times are ISO 8601 with the offset of the stay's or stop's zone, prices strings with two decimals at most. Reading
+  drops malformed entries one by one (a journey, stay, section, alternative or connection, never the whole value),
+  duplicate ids and entries above the limits. A value of a newer version is shown and never written: every control
+  that changes journeys is disabled. Every change re-reads, changes and writes the value inside the Web Locks lock
+  `hopwatch.journeys`; a `storage` event reloads it in the other tabs; a write whose read-back differs is discarded
+  with "This device has no room for the change."
+- A stay's kind is `stop`, `place`, `address` or `point` (a map point or typed coordinates). A stay that is not a stop
+  keeps the nearest stop within 1000 m, else within 5000 m, to plan from and to it. A stay's zone is the zone of the
+  leg it was created from, else its stop's, else the place's, else the device's; `UTC` from `/stops` counts as
+  unknown.
+- Place search for stays: `GET /api/v1/places?q=&lat=&lon=` answers stops (one per station, under the id `/stops`
+  gives), addresses and settlements (an allow-list of categories: city, town, village, hamlet, suburb …; points of
+  interest are left out) whose name starts a word with the query, biased towards the position when given.
+  `GET /api/v1/places/reverse?lat=&lon=` answers the stops within 300 m first, then addresses and settlements, nearest
+  first, each with `distance_m`. Both answer `Place` (`kind`, `id`, `name`, `area`, `lat`, `lon`, `time_zone`,
+  `modes`), 422 for invalid parameters and 502 `hopwatch.timetable_unavailable`. The field "Add a stay" also takes
+  typed coordinates (`46.1, 14.2`, `46,1; 14,2`).
 - A stay is a place (name and coordinates, a stop id when it is a stop) with an arrival date and time (none for the
   first stay), a departure date and time (none for the last), the number of nights and a list of sights entered by
   the user.
@@ -421,6 +447,12 @@ not implement them yet (a later PR).
 - The journey map is the main editor: a click on the map or a place found by name adds a stay, inserted by its
   position along the route; the list of stays beside the map is the keyboard and screen reader equivalent, with
   "Move up", "Move down" and "Remove" per stay. Searching for points of interest is not part of the design.
+- Map markers are buttons ("Stay <n>: <name>", "<alternative>: <name>"). A marker or an alternative's line opens a
+  non-modal popup (a dialog named by the stay or alternative, closed by Escape or "Close", focus back on the marker)
+  with the actions of the list entry and "Show in the list". A click on the map opens the popup "Add a stay here" with
+  the place the reverse search finds (a stop within 50 m, else a point named by the place's area or name, else "Place
+  at <lat>, <lon>") and "Add as stay", "Add as alternative" and "Cancel". A legend names every line and marker style;
+  lines differ by dash pattern as well as colour and have a white casing.
 - Journey results and journey details have "Save as my journey" (a new journey with the two stops as stays and the
   connection as the section between them) and "Add to existing journey". A connection whose first boarding stop and
   last exit stop are the places of two consecutive stays fills that section; otherwise a dialog asks how to classify
@@ -435,7 +467,7 @@ not implement them yet (a later PR).
 
 ### Active journey
 
-- At most one journey is active. It starts with "Start journey", or by itself while the app is open when its first
+- At most one journey is active. It starts with "Start journey", or by itself while the app is open when its next
   ride departs within 3 hours or it has a ride under way. It ends with "End journey" or 30 minutes after the arrival
   of its last ride, and then opens its report once. An ended journey does not start by itself again.
 - The active journey follows the main route. The start screen shows the current ride (state, delay, platform, time to
@@ -446,25 +478,35 @@ not implement them yet (a later PR).
   that the delay misses. For the next ride marked "Paid" it searches a connection from the current position or the
   current ride's exit stop to that ride's boarding stop arriving before its departure, and offers the earliest; it also
   offers skipping a stay when an alternative catches the paid ride. When nothing catches it, the app says so.
+- Catch-up alternative: the offered connection (or a walk at 1.2 m/s over 1.3 × the straight-line distance when the
+  paid ride's boarding stop is within 1000 m) is added as the alternative "Via <exit stop>" by "Add to the journey" or
+  "Add and switch": from the current section's from stay, with a 0-night stay at the current ride's exit stop (left
+  out when that stop is a main stay), a first section with the current section's legs up to the current ride, and a
+  second section with the catch-up and the paid ride's section's legs from the paid ride on, to that section's to
+  stay. The offer names the main stays it skips.
 - Without a connection the active journey shows the stored status with its age and the stale notice.
 
 ### Journey report and CSV export
 
-- The report compares the plan, which is the main route, with the realisation, which is every ride marked used
-  (alternative rides included): rides (planned, used, not used, cancelled), the time from the first departure to the
-  last arrival, the time on board, the price, and the difference of each (realisation minus plan). Values without
-  data are shown as unknown and left out of the sums, which then name how many rides they cover.
+- The report compares the plan, which is the main route when the report is shown (after "Switch" or "Apply", the
+  applied route), with the realisation, which is every ride marked used (alternative rides included): rides
+  (planned, used, not used, cancelled), the time from the first departure to the last arrival, the time on board,
+  the price, and the difference of each (realisation minus plan). Values without data are shown as unknown and left
+  out of the sums, which then name how many rides they cover.
 - "Export CSV" (disabled for a journey without rides) downloads `hopwatch-<name>-<date>.csv`; the date is the first
   departure's date in its stop's zone (`YYYY-MM-DD`). The native app shares the file instead.
 - `<name>` is the journey's name with the characters a file system forbids (`< > : " / \ | ? *` and control
   characters) and whitespace replaced by `-`. Runs of `-` collapse into one. Trailing dots and leading and trailing
-  `-` are trimmed. The result is cut to 60 characters and trimmed again, and an empty result is `journey`.
+  `-` are trimmed. The result is cut to 60 code points (not UTF-16 units) and trimmed again, and an empty result is
+  `journey`.
 - The file is RFC 4180, UTF-8 with a byte order mark, comma separated, with a header row and one row per ride:
-  `journey`, `section` (number along the main route, from 1), `route` (`main` or `alternative`), `ride` (number within
-  the section, from 1), `line`, `operator`, `from`, `to`, `planned_departure`, `planned_arrival`, `actual_departure`,
+  `journey`, `section` (number along the main route, from 1), `route` (`main` or `alternative`), `alternative` (the
+  alternative's name, empty for the main route), `ride` (number within the main section, or across the whole
+  alternative, from 1), `line`, `operator`, `from`, `to`, `planned_departure`, `planned_arrival`, `actual_departure`,
   `actual_arrival`, `departure_delay_minutes`, `arrival_delay_minutes`, `planned_price`, `price_paid`, `currency`,
-  `used`, `paid`, `has_ticket` and `trip_id`. Times are ISO 8601 with the stop's offset, amounts have a decimal point,
-  booleans are `true` or `false`, unknown values are empty cells.
+  `used`, `paid`, `has_ticket` and `trip_id`. The main route's rides come first by section, then each alternative's
+  by the main section its `from` stay starts; unclassified connections are not exported. Times are ISO 8601 with
+  the stop's offset, amounts have a decimal point, booleans are `true` or `false`, unknown values are empty cells.
 
 ## Accessibility
 

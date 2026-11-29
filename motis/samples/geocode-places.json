@@ -1,0 +1,3264 @@
+[
+  {
+    "type": "STOP",
+    "tokens": [
+      [
+        0.0,
+        4.0
+      ]
+    ],
+    "name": "Bled",
+    "id": "ijpp_1123395",
+    "lat": 46.371272193958,
+    "lon": 14.106962078527001,
+    "country": "SI",
+    "tz": "Europe/Ljubljana",
+    "areas": [
+      {
+        "name": "Slovenija",
+        "adminLevel": 2.0,
+        "matched": false,
+        "unique": false,
+        "default": false
+      },
+      {
+        "name": "Bled",
+        "adminLevel": 8.0,
+        "matched": false,
+        "unique": true,
+        "default": true
+      }
+    ],
+    "score": -16.328027725219727,
+    "modes": [
+      "BUS"
+    ],
+    "importance": 0.00234371074475348
+  },
+  {
+    "type": "STOP",
+    "tokens": [
+      [
+        0.0,
+        4.0
+      ]
+    ],
+    "name": "Lesce-Bled",
+    "id": "de-delfi_000007900002",
+    "lat": 46.360417,
+    "lon": 14.157970999999998,
+    "country": "SI",
+    "tz": "Europe/Ljubljana",
+    "areas": [
+      {
+        "name": "Slovenija",
+        "adminLevel": 2.0,
+        "matched": false,
+        "unique": false,
+        "default": false
+      },
+      {
+        "name": "Radovljica",
+        "adminLevel": 8.0,
+        "matched": false,
+        "unique": false,
+        "default": true
+      }
+    ],
+    "score": -16.155149459838867,
+    "modes": [
+      "LONG_DISTANCE",
+      "REGIONAL_RAIL"
+    ],
+    "importance": 0.01603035442531109
+  },
+  {
+    "type": "STOP",
+    "tokens": [
+      [
+        0.0,
+        4.0
+      ]
+    ],
+    "name": "Bled Union",
+    "id": "ijpp_1123406",
+    "lat": 46.368161443109,
+    "lon": 14.114107903768,
+    "country": "SI",
+    "tz": "Europe/Ljubljana",
+    "areas": [
+      {
+        "name": "Slovenija",
+        "adminLevel": 2.0,
+        "matched": false,
+        "unique": false,
+        "default": false
+      },
+      {
+        "name": "Bled",
+        "adminLevel": 8.0,
+        "matched": false,
+        "unique": false,
+        "default": true
+      }
+    ],
+    "score": -15.125263214111328,
+    "modes": [
+      "BUS"
+    ],
+    "importance": 0.002468886785209179
+  },
+  {
+    "type": "PLACE",
+    "category": "town",
+    "tokens": [
+      [
+        0.0,
+        4.0
+      ]
+    ],
+    "name": "Bled",
+    "id": "node/862116228",
+    "lat": 46.3684202,
+    "lon": 14.1100595,
+    "country": "SI",
+    "tz": "Europe/Ljubljana",
+    "areas": [
+      {
+        "name": "Slovenija",
+        "adminLevel": 2.0,
+        "matched": false,
+        "unique": false,
+        "default": false
+      },
+      {
+        "name": "Bled",
+        "adminLevel": 8.0,
+        "matched": false,
+        "unique": false,
+        "default": true
+      }
+    ],
+    "score": -15.026000022888184
+  },
+  {
+    "type": "STOP",
+    "tokens": [
+      [
+        0.0,
+        4.0
+      ]
+    ],
+    "name": "Bled LIP",
+    "id": "ijpp_1168816",
+    "lat": 46.378694304932,
+    "lon": 14.087399005305,
+    "country": "SI",
+    "tz": "Europe/Ljubljana",
+    "areas": [
+      {
+        "name": "Slovenija",
+        "adminLevel": 2.0,
+        "matched": false,
+        "unique": false,
+        "default": false
+      },
+      {
+        "name": "Bled",
+        "adminLevel": 8.0,
+        "matched": false,
+        "unique": false,
+        "default": true
+      }
+    ],
+    "score": -14.872688293457031,
+    "modes": [
+      "BUS"
+    ],
+    "importance": 0.0006830613128840923
+  },
+  {
+    "type": "STOP",
+    "tokens": [
+      [
+        0.0,
+        4.0
+      ]
+    ],
+    "name": "Bled Mlino",
+    "id": "ijpp_1123399",
+    "lat": 46.35943356899199,
+    "lon": 14.098331198191998,
+    "country": "SI",
+    "tz": "Europe/Ljubljana",
+    "areas": [
+      {
+        "name": "Slovenija",
+        "adminLevel": 2.0,
+        "matched": false,
+        "unique": false,
+        "default": false
+      },
+      {
+        "name": "Bled",
+        "adminLevel": 8.0,
+        "matched": false,
+        "unique": false,
+        "default": true
+      }
+    ],
+    "score": -14.15257453918457,
+    "modes": [
+      "BUS"
+    ],
+    "importance": 0.0005999603890813887
+  },
+  {
+    "type": "STOP",
+    "tokens": [
+      [
+        0.0,
+        4.0
+      ]
+    ],
+    "name": "Bled Rečica",
+    "id": "ijpp_1168815",
+    "lat": 46.375481793550996,
+    "lon": 14.092826613403002,
+    "country": "SI",
+    "tz": "Europe/Ljubljana",
+    "areas": [
+      {
+        "name": "Slovenija",
+        "adminLevel": 2.0,
+        "matched": false,
+        "unique": false,
+        "default": false
+      },
+      {
+        "name": "Bled",
+        "adminLevel": 8.0,
+        "matched": false,
+        "unique": false,
+        "default": true
+      }
+    ],
+    "score": -14.122688293457031,
+    "modes": [
+      "BUS"
+    ],
+    "importance": 0.0006830613128840923
+  },
+  {
+    "type": "STOP",
+    "tokens": [
+      [
+        0.0,
+        4.0
+      ]
+    ],
+    "name": "Bled Jezero",
+    "id": "ijpp_1123046",
+    "lat": 46.368223272454,
+    "lon": 14.082320447049,
+    "country": "SI",
+    "tz": "Europe/Ljubljana",
+    "areas": [
+      {
+        "name": "Slovenija",
+        "adminLevel": 2.0,
+        "matched": false,
+        "unique": false,
+        "default": false
+      },
+      {
+        "name": "Bled",
+        "adminLevel": 8.0,
+        "matched": false,
+        "unique": true,
+        "default": true
+      }
+    ],
+    "score": -13.90257453918457,
+    "modes": [
+      "REGIONAL_RAIL"
+    ],
+    "importance": 0.00044493903988040984
+  },
+  {
+    "type": "STOP",
+    "tokens": [
+      [
+        0.0,
+        4.0
+      ]
+    ],
+    "name": "Bled bus station",
+    "id": "de-delfi_000000010750",
+    "lat": 46.371188999999994,
+    "lon": 14.106885,
+    "country": "SI",
+    "tz": "Europe/Ljubljana",
+    "areas": [
+      {
+        "name": "Slovenija",
+        "adminLevel": 2.0,
+        "matched": false,
+        "unique": false,
+        "default": false
+      },
+      {
+        "name": "Bled",
+        "adminLevel": 8.0,
+        "matched": false,
+        "unique": true,
+        "default": true
+      }
+    ],
+    "score": -13.278861999511719,
+    "modes": [
+      "COACH"
+    ],
+    "importance": 0.0009172589634545147
+  },
+  {
+    "type": "STOP",
+    "tokens": [
+      [
+        0.0,
+        4.0
+      ]
+    ],
+    "name": "Bled Gmajna",
+    "id": "ijpp_1123396",
+    "lat": 46.378714224717,
+    "lon": 14.105607298459002,
+    "country": "SI",
+    "tz": "Europe/Ljubljana",
+    "areas": [
+      {
+        "name": "Slovenija",
+        "adminLevel": 2.0,
+        "matched": false,
+        "unique": false,
+        "default": false
+      },
+      {
+        "name": "Bled",
+        "adminLevel": 8.0,
+        "matched": false,
+        "unique": true,
+        "default": true
+      }
+    ],
+    "score": -13.09999942779541,
+    "modes": [
+      "BUS"
+    ],
+    "importance": 9.73846108536236e-05
+  },
+  {
+    "type": "STOP",
+    "tokens": [
+      [
+        0.0,
+        4.0
+      ]
+    ],
+    "name": "Bled Petrol",
+    "id": "ijpp_1123401",
+    "lat": 46.368426385947,
+    "lon": 14.11655580963,
+    "country": "SI",
+    "tz": "Europe/Ljubljana",
+    "areas": [
+      {
+        "name": "Slovenija",
+        "adminLevel": 2.0,
+        "matched": false,
+        "unique": false,
+        "default": false
+      },
+      {
+        "name": "Bled",
+        "adminLevel": 8.0,
+        "matched": false,
+        "unique": false,
+        "default": true
+      }
+    ],
+    "score": -13.09999942779541,
+    "modes": [
+      "BUS"
+    ],
+    "importance": 8.332909783348441e-05
+  },
+  {
+    "type": "PLACE",
+    "category": "pub_16",
+    "tokens": [
+      [
+        0.0,
+        4.0
+      ]
+    ],
+    "name": "Pub Bled",
+    "id": "node/5316982837",
+    "lat": 46.366389,
+    "lon": 14.108296,
+    "country": "SI",
+    "tz": "Europe/Ljubljana",
+    "areas": [
+      {
+        "name": "Slovenija",
+        "adminLevel": 2.0,
+        "matched": false,
+        "unique": false,
+        "default": false
+      },
+      {
+        "name": "Bled",
+        "adminLevel": 8.0,
+        "matched": false,
+        "unique": false,
+        "default": true
+      }
+    ],
+    "score": -12.25
+  },
+  {
+    "type": "PLACE",
+    "category": "bar_16",
+    "tokens": [
+      [
+        0.0,
+        4.0
+      ]
+    ],
+    "name": "Bar Bled",
+    "id": "node/14318408229",
+    "lat": 46.1396483,
+    "lon": 14.5939051,
+    "country": "SI",
+    "tz": "Europe/Ljubljana",
+    "areas": [
+      {
+        "name": "Slovenija",
+        "adminLevel": 2.0,
+        "matched": false,
+        "unique": false,
+        "default": false
+      },
+      {
+        "name": "Upravna Enota Domžale",
+        "adminLevel": 7.0,
+        "matched": false,
+        "unique": false,
+        "default": false
+      },
+      {
+        "name": "Domžale",
+        "adminLevel": 8.0,
+        "matched": false,
+        "unique": true,
+        "default": true
+      }
+    ],
+    "score": -12.25
+  },
+  {
+    "type": "PLACE",
+    "category": "furniture_16",
+    "tokens": [
+      [
+        0.0,
+        4.0
+      ]
+    ],
+    "name": "Lip Bled",
+    "id": "way/329357041",
+    "lat": 46.6660242,
+    "lon": 16.178589,
+    "country": "SI",
+    "tz": "Europe/Ljubljana",
+    "areas": [
+      {
+        "name": "Slovenija",
+        "adminLevel": 2.0,
+        "matched": false,
+        "unique": false,
+        "default": false
+      },
+      {
+        "name": "Murska Sobota",
+        "adminLevel": 8.0,
+        "matched": false,
+        "unique": true,
+        "default": true
+      }
+    ],
+    "score": -12.25
+  },
+  {
+    "type": "PLACE",
+    "category": "caravan_16",
+    "tokens": [
+      [
+        0.0,
+        4.0
+      ]
+    ],
+    "name": "PZA Bled",
+    "id": "way/734274532",
+    "lat": 46.3699018,
+    "lon": 14.1187674,
+    "country": "SI",
+    "tz": "Europe/Ljubljana",
+    "areas": [
+      {
+        "name": "Slovenija",
+        "adminLevel": 2.0,
+        "matched": false,
+        "unique": false,
+        "default": false
+      },
+      {
+        "name": "Bled",
+        "adminLevel": 8.0,
+        "matched": false,
+        "unique": true,
+        "default": true
+      }
+    ],
+    "score": -12.25
+  },
+  {
+    "type": "PLACE",
+    "category": "restaurant_14",
+    "tokens": [
+      [
+        0.0,
+        4.0
+      ]
+    ],
+    "name": "Vila Bled",
+    "id": "node/9990761439",
+    "lat": 46.3593059,
+    "lon": 14.093484,
+    "country": "SI",
+    "tz": "Europe/Ljubljana",
+    "areas": [
+      {
+        "name": "Slovenija",
+        "adminLevel": 2.0,
+        "matched": false,
+        "unique": false,
+        "default": false
+      },
+      {
+        "name": "Bled",
+        "adminLevel": 8.0,
+        "matched": false,
+        "unique": true,
+        "default": true
+      }
+    ],
+    "score": -12.0
+  },
+  {
+    "type": "PLACE",
+    "category": "charging_station_16",
+    "tokens": [
+      [
+        0.0,
+        4.0
+      ]
+    ],
+    "name": "SPAR Bled",
+    "id": "node/14022425394",
+    "lat": 46.370727,
+    "lon": 14.1161252,
+    "country": "SI",
+    "tz": "Europe/Ljubljana",
+    "areas": [
+      {
+        "name": "Slovenija",
+        "adminLevel": 2.0,
+        "matched": false,
+        "unique": false,
+        "default": false
+      },
+      {
+        "name": "Bled",
+        "adminLevel": 8.0,
+        "matched": false,
+        "unique": true,
+        "default": true
+      }
+    ],
+    "score": -12.0
+  },
+  {
+    "type": "PLACE",
+    "category": "shop_other_16",
+    "tokens": [
+      [
+        0.0,
+        4.0
+      ]
+    ],
+    "name": "Gozd Bled",
+    "id": "way/1292604073",
+    "lat": 46.3734757,
+    "lon": 14.084776,
+    "country": "SI",
+    "tz": "Europe/Ljubljana",
+    "areas": [
+      {
+        "name": "Slovenija",
+        "adminLevel": 2.0,
+        "matched": false,
+        "unique": false,
+        "default": false
+      },
+      {
+        "name": "Bled",
+        "adminLevel": 8.0,
+        "matched": false,
+        "unique": true,
+        "default": true
+      }
+    ],
+    "score": -12.0
+  },
+  {
+    "type": "PLACE",
+    "category": "charging_station_16",
+    "tokens": [
+      [
+        0.0,
+        4.0
+      ]
+    ],
+    "name": "Vrtec Bled",
+    "id": "node/14022420551",
+    "lat": 46.371258,
+    "lon": 14.1148353,
+    "country": "SI",
+    "tz": "Europe/Ljubljana",
+    "areas": [
+      {
+        "name": "Slovenija",
+        "adminLevel": 2.0,
+        "matched": false,
+        "unique": false,
+        "default": false
+      },
+      {
+        "name": "Bled",
+        "adminLevel": 8.0,
+        "matched": false,
+        "unique": true,
+        "default": true
+      }
+    ],
+    "score": -11.75
+  },
+  {
+    "type": "PLACE",
+    "category": "tourism_guest_house",
+    "tokens": [
+      [
+        0.0,
+        4.0
+      ]
+    ],
+    "name": "VIKSI Bled",
+    "id": "way/1292170679",
+    "lat": 46.3682205,
+    "lon": 14.081441,
+    "country": "SI",
+    "tz": "Europe/Ljubljana",
+    "areas": [
+      {
+        "name": "Slovenija",
+        "adminLevel": 2.0,
+        "matched": false,
+        "unique": false,
+        "default": false
+      },
+      {
+        "name": "Bled",
+        "adminLevel": 8.0,
+        "matched": false,
+        "unique": true,
+        "default": true
+      }
+    ],
+    "score": -11.75
+  },
+  {
+    "type": "PLACE",
+    "category": "car_wash_14",
+    "tokens": [
+      [
+        0.0,
+        4.0
+      ]
+    ],
+    "name": "BS Bled (I)",
+    "id": "node/772268169",
+    "lat": 46.3683692,
+    "lon": 14.1170553,
+    "country": "SI",
+    "tz": "Europe/Ljubljana",
+    "areas": [
+      {
+        "name": "Slovenija",
+        "adminLevel": 2.0,
+        "matched": false,
+        "unique": false,
+        "default": false
+      },
+      {
+        "name": "Bled",
+        "adminLevel": 8.0,
+        "matched": false,
+        "unique": true,
+        "default": true
+      }
+    ],
+    "score": -11.5
+  },
+  {
+    "type": "PLACE",
+    "category": "hostel_16",
+    "tokens": [
+      [
+        0.0,
+        4.0
+      ]
+    ],
+    "name": "Hostel bled",
+    "id": "node/5838095086",
+    "lat": 46.3512794,
+    "lon": 14.1231237,
+    "country": "SI",
+    "tz": "Europe/Ljubljana",
+    "areas": [
+      {
+        "name": "Slovenija",
+        "adminLevel": 2.0,
+        "matched": false,
+        "unique": false,
+        "default": false
+      },
+      {
+        "name": "Bled",
+        "adminLevel": 8.0,
+        "matched": false,
+        "unique": true,
+        "default": true
+      }
+    ],
+    "score": -11.5
+  },
+  {
+    "type": "PLACE",
+    "category": "hostel_16",
+    "tokens": [
+      [
+        0.0,
+        4.0
+      ]
+    ],
+    "name": "Bled Hostel",
+    "id": "node/7946400233",
+    "lat": 46.3721291,
+    "lon": 14.1046603,
+    "country": "SI",
+    "tz": "Europe/Ljubljana",
+    "areas": [
+      {
+        "name": "Slovenija",
+        "adminLevel": 2.0,
+        "matched": false,
+        "unique": false,
+        "default": false
+      },
+      {
+        "name": "Bled",
+        "adminLevel": 8.0,
+        "matched": false,
+        "unique": true,
+        "default": true
+      }
+    ],
+    "score": -11.5
+  },
+  {
+    "type": "PLACE",
+    "category": "charging_station_16",
+    "tokens": [
+      [
+        0.0,
+        4.0
+      ]
+    ],
+    "name": "Petrol Bled",
+    "id": "node/14022418818",
+    "lat": 46.3702849,
+    "lon": 14.1163925,
+    "country": "SI",
+    "tz": "Europe/Ljubljana",
+    "areas": [
+      {
+        "name": "Slovenija",
+        "adminLevel": 2.0,
+        "matched": false,
+        "unique": false,
+        "default": false
+      },
+      {
+        "name": "Bled",
+        "adminLevel": 8.0,
+        "matched": false,
+        "unique": true,
+        "default": true
+      }
+    ],
+    "score": -11.5
+  },
+  {
+    "type": "PLACE",
+    "category": "town_hall_16",
+    "tokens": [
+      [
+        0.0,
+        4.0
+      ]
+    ],
+    "name": "Občina Bled",
+    "id": "way/254642700",
+    "lat": 46.3688178,
+    "lon": 14.1094254,
+    "country": "SI",
+    "tz": "Europe/Ljubljana",
+    "areas": [
+      {
+        "name": "Slovenija",
+        "adminLevel": 2.0,
+        "matched": false,
+        "unique": false,
+        "default": false
+      },
+      {
+        "name": "Bled",
+        "adminLevel": 8.0,
+        "matched": false,
+        "unique": true,
+        "default": true
+      }
+    ],
+    "score": -11.5
+  },
+  {
+    "type": "PLACE",
+    "category": "office_16",
+    "tokens": [
+      [
+        0.0,
+        4.0
+      ]
+    ],
+    "name": "Elmont Bled",
+    "id": "way/460016491",
+    "lat": 46.3797805,
+    "lon": 14.0837474,
+    "country": "SI",
+    "tz": "Europe/Ljubljana",
+    "areas": [
+      {
+        "name": "Slovenija",
+        "adminLevel": 2.0,
+        "matched": false,
+        "unique": false,
+        "default": false
+      },
+      {
+        "name": "Gorje",
+        "adminLevel": 8.0,
+        "matched": false,
+        "unique": true,
+        "default": true
+      }
+    ],
+    "score": -11.5
+  },
+  {
+    "type": "PLACE",
+    "category": "castle_14",
+    "tokens": [
+      [
+        0.0,
+        4.0
+      ]
+    ],
+    "name": "Burg Bled",
+    "id": "way/36025491",
+    "lat": 46.3697079,
+    "lon": 14.099947,
+    "country": "SI",
+    "tz": "Europe/Ljubljana",
+    "areas": [
+      {
+        "name": "Slovenija",
+        "adminLevel": 2.0,
+        "matched": false,
+        "unique": false,
+        "default": false
+      },
+      {
+        "name": "Bled",
+        "adminLevel": 8.0,
+        "matched": false,
+        "unique": true,
+        "default": true
+      }
+    ],
+    "score": -11.399999618530273
+  },
+  {
+    "type": "PLACE",
+    "category": "pub_16",
+    "tokens": [
+      [
+        0.0,
+        4.0
+      ]
+    ],
+    "name": "Rock bar Bled",
+    "id": "node/3761146927",
+    "lat": 46.3689759,
+    "lon": 14.1109908,
+    "country": "SI",
+    "tz": "Europe/Ljubljana",
+    "areas": [
+      {
+        "name": "Slovenija",
+        "adminLevel": 2.0,
+        "matched": false,
+        "unique": false,
+        "default": false
+      },
+      {
+        "name": "Bled",
+        "adminLevel": 8.0,
+        "matched": false,
+        "unique": true,
+        "default": true
+      }
+    ],
+    "score": -11.25
+  },
+  {
+    "type": "PLACE",
+    "category": "bakery_16",
+    "tokens": [
+      [
+        0.0,
+        4.0
+      ]
+    ],
+    "name": "Pekarna BLED",
+    "id": "node/12469526802",
+    "lat": 46.5450803,
+    "lon": 15.6486906,
+    "country": "SI",
+    "tz": "Europe/Ljubljana",
+    "areas": [
+      {
+        "name": "Slovenija",
+        "adminLevel": 2.0,
+        "matched": false,
+        "unique": false,
+        "default": false
+      },
+      {
+        "name": "Maribor",
+        "adminLevel": 8.0,
+        "matched": false,
+        "unique": true,
+        "default": true
+      }
+    ],
+    "score": -11.25
+  },
+  {
+    "type": "PLACE",
+    "category": "fast_food_16",
+    "tokens": [
+      [
+        0.0,
+        4.0
+      ]
+    ],
+    "name": "Chick'n Bled",
+    "id": "node/14086327068",
+    "lat": 46.3664065,
+    "lon": 14.1088202,
+    "country": "SI",
+    "tz": "Europe/Ljubljana",
+    "areas": [
+      {
+        "name": "Slovenija",
+        "adminLevel": 2.0,
+        "matched": false,
+        "unique": false,
+        "default": false
+      },
+      {
+        "name": "Bled",
+        "adminLevel": 8.0,
+        "matched": false,
+        "unique": true,
+        "default": true
+      }
+    ],
+    "score": -11.25
+  },
+  {
+    "type": "PLACE",
+    "category": "marketplace_14",
+    "tokens": [
+      [
+        0.0,
+        4.0
+      ]
+    ],
+    "name": "Tržnica Bled",
+    "id": "way/192558480",
+    "lat": 46.3687399,
+    "lon": 14.1157803,
+    "country": "SI",
+    "tz": "Europe/Ljubljana",
+    "areas": [
+      {
+        "name": "Slovenija",
+        "adminLevel": 2.0,
+        "matched": false,
+        "unique": false,
+        "default": false
+      },
+      {
+        "name": "Bled",
+        "adminLevel": 8.0,
+        "matched": false,
+        "unique": true,
+        "default": true
+      }
+    ],
+    "score": -11.25
+  },
+  {
+    "type": "PLACE",
+    "category": "camping_16",
+    "tokens": [
+      [
+        0.0,
+        4.0
+      ]
+    ],
+    "name": "Camping Bled",
+    "id": "way/460186862",
+    "lat": 46.36015,
+    "lon": 14.0770552,
+    "country": "SI",
+    "tz": "Europe/Ljubljana",
+    "areas": [
+      {
+        "name": "Slovenija",
+        "adminLevel": 2.0,
+        "matched": false,
+        "unique": false,
+        "default": false
+      },
+      {
+        "name": "Bled",
+        "adminLevel": 8.0,
+        "matched": false,
+        "unique": true,
+        "default": true
+      }
+    ],
+    "score": -11.25
+  },
+  {
+    "type": "PLACE",
+    "category": "tourism_guest_house",
+    "tokens": [
+      [
+        0.0,
+        4.0
+      ]
+    ],
+    "name": "Pension Bled",
+    "id": "way/1292913204",
+    "lat": 46.3812169,
+    "lon": 14.1054301,
+    "country": "SI",
+    "tz": "Europe/Ljubljana",
+    "areas": [
+      {
+        "name": "Slovenija",
+        "adminLevel": 2.0,
+        "matched": false,
+        "unique": false,
+        "default": false
+      },
+      {
+        "name": "Bled",
+        "adminLevel": 8.0,
+        "matched": false,
+        "unique": true,
+        "default": true
+      }
+    ],
+    "score": -11.25
+  },
+  {
+    "type": "PLACE",
+    "category": "office_16",
+    "tokens": [
+      [
+        0.0,
+        4.0
+      ]
+    ],
+    "name": "Župnija Bled",
+    "id": "way/1295604864",
+    "lat": 46.3703312,
+    "lon": 14.1038894,
+    "country": "SI",
+    "tz": "Europe/Ljubljana",
+    "areas": [
+      {
+        "name": "Slovenija",
+        "adminLevel": 2.0,
+        "matched": false,
+        "unique": false,
+        "default": false
+      },
+      {
+        "name": "Bled",
+        "adminLevel": 8.0,
+        "matched": false,
+        "unique": true,
+        "default": true
+      }
+    ],
+    "score": -11.25
+  },
+  {
+    "type": "PLACE",
+    "category": "islet",
+    "tokens": [
+      [
+        0.0,
+        4.0
+      ]
+    ],
+    "name": "Insel Bled",
+    "id": "way/8149592",
+    "lat": 46.3627604,
+    "lon": 14.0904196,
+    "country": "SI",
+    "tz": "Europe/Ljubljana",
+    "areas": [
+      {
+        "name": "Slovenija",
+        "adminLevel": 2.0,
+        "matched": false,
+        "unique": false,
+        "default": false
+      },
+      {
+        "name": "Bled",
+        "adminLevel": 8.0,
+        "matched": false,
+        "unique": true,
+        "default": true
+      }
+    ],
+    "score": -11.149999618530273
+  },
+  {
+    "type": "PLACE",
+    "category": "tourism_guest_house",
+    "tokens": [
+      [
+        0.0,
+        4.0
+      ]
+    ],
+    "name": "Old Bled House",
+    "id": "way/460212452",
+    "lat": 46.3673845,
+    "lon": 14.1129281,
+    "country": "SI",
+    "tz": "Europe/Ljubljana",
+    "areas": [
+      {
+        "name": "Slovenija",
+        "adminLevel": 2.0,
+        "matched": false,
+        "unique": false,
+        "default": false
+      },
+      {
+        "name": "Bled",
+        "adminLevel": 8.0,
+        "matched": false,
+        "unique": true,
+        "default": true
+      }
+    ],
+    "score": -11.0
+  },
+  {
+    "type": "PLACE",
+    "category": "restaurant_14",
+    "tokens": [
+      [
+        0.0,
+        4.0
+      ]
+    ],
+    "name": "Lake Bled House",
+    "id": "node/14112457097",
+    "lat": 46.3724525,
+    "lon": 14.1014644,
+    "country": "SI",
+    "tz": "Europe/Ljubljana",
+    "areas": [
+      {
+        "name": "Slovenija",
+        "adminLevel": 2.0,
+        "matched": false,
+        "unique": false,
+        "default": false
+      },
+      {
+        "name": "Bled",
+        "adminLevel": 8.0,
+        "matched": false,
+        "unique": true,
+        "default": true
+      }
+    ],
+    "score": -10.75
+  },
+  {
+    "type": "PLACE",
+    "category": "hotel_16",
+    "tokens": [
+      [
+        0.0,
+        4.0
+      ]
+    ],
+    "name": "Bled Rose Hotel",
+    "id": "way/254564076",
+    "lat": 46.3711908,
+    "lon": 14.1060086,
+    "country": "SI",
+    "tz": "Europe/Ljubljana",
+    "areas": [
+      {
+        "name": "Slovenija",
+        "adminLevel": 2.0,
+        "matched": false,
+        "unique": false,
+        "default": false
+      },
+      {
+        "name": "Bled",
+        "adminLevel": 8.0,
+        "matched": false,
+        "unique": true,
+        "default": true
+      }
+    ],
+    "score": -10.75
+  },
+  {
+    "type": "PLACE",
+    "category": "hotel_16",
+    "tokens": [
+      [
+        0.0,
+        4.0
+      ]
+    ],
+    "name": "Hotel Vila Bled",
+    "id": "way/424352191",
+    "lat": 46.3595184,
+    "lon": 14.0931717,
+    "country": "SI",
+    "tz": "Europe/Ljubljana",
+    "areas": [
+      {
+        "name": "Slovenija",
+        "adminLevel": 2.0,
+        "matched": false,
+        "unique": false,
+        "default": false
+      },
+      {
+        "name": "Bled",
+        "adminLevel": 8.0,
+        "matched": false,
+        "unique": true,
+        "default": true
+      }
+    ],
+    "score": -10.75
+  },
+  {
+    "type": "PLACE",
+    "category": "golf_icon",
+    "tokens": [
+      [
+        0.0,
+        4.0
+      ]
+    ],
+    "name": "Royal Golf Bled",
+    "id": "way/13785411",
+    "lat": 46.380898,
+    "lon": 14.1321116,
+    "country": "SI",
+    "tz": "Europe/Ljubljana",
+    "areas": [
+      {
+        "name": "Slovenija",
+        "adminLevel": 2.0,
+        "matched": false,
+        "unique": false,
+        "default": false
+      },
+      {
+        "name": "Žirovnica",
+        "adminLevel": 8.0,
+        "matched": false,
+        "unique": true,
+        "default": true
+      }
+    ],
+    "score": -10.75
+  },
+  {
+    "type": "PLACE",
+    "category": "apartment",
+    "tokens": [
+      [
+        0.0,
+        4.0
+      ]
+    ],
+    "name": "Vila Petra Bled",
+    "id": "way/1087425144",
+    "lat": 46.3586027,
+    "lon": 14.0973325,
+    "country": "SI",
+    "tz": "Europe/Ljubljana",
+    "areas": [
+      {
+        "name": "Slovenija",
+        "adminLevel": 2.0,
+        "matched": false,
+        "unique": false,
+        "default": false
+      },
+      {
+        "name": "Bled",
+        "adminLevel": 8.0,
+        "matched": false,
+        "unique": true,
+        "default": true
+      }
+    ],
+    "score": -10.75
+  },
+  {
+    "type": "STOP",
+    "tokens": [
+      [
+        0.0,
+        4.0
+      ]
+    ],
+    "name": "Bleddin",
+    "id": "de-delfi_000000086301_G",
+    "lat": 51.786938000000006,
+    "lon": 12.786682,
+    "level": 0.0,
+    "areas": [],
+    "score": -10.59999942779541,
+    "modes": [
+      "BUS"
+    ],
+    "importance": 2.1083265892229974e-05
+  },
+  {
+    "type": "PLACE",
+    "category": "shop_other_16",
+    "tokens": [
+      [
+        0.0,
+        4.0
+      ]
+    ],
+    "name": "Inter Games Bled",
+    "id": "node/9423066303",
+    "lat": 46.3621063,
+    "lon": 14.0813888,
+    "country": "SI",
+    "tz": "Europe/Ljubljana",
+    "areas": [
+      {
+        "name": "Slovenija",
+        "adminLevel": 2.0,
+        "matched": false,
+        "unique": false,
+        "default": false
+      },
+      {
+        "name": "Bled",
+        "adminLevel": 8.0,
+        "matched": false,
+        "unique": true,
+        "default": true
+      }
+    ],
+    "score": -10.5
+  },
+  {
+    "type": "PLACE",
+    "category": "fast_food_16",
+    "tokens": [
+      [
+        0.0,
+        4.0
+      ]
+    ],
+    "name": "Mega Burger Bled",
+    "id": "node/10314340336",
+    "lat": 46.3711138,
+    "lon": 14.1066769,
+    "country": "SI",
+    "tz": "Europe/Ljubljana",
+    "areas": [
+      {
+        "name": "Slovenija",
+        "adminLevel": 2.0,
+        "matched": false,
+        "unique": false,
+        "default": false
+      },
+      {
+        "name": "Bled",
+        "adminLevel": 8.0,
+        "matched": false,
+        "unique": true,
+        "default": true
+      }
+    ],
+    "score": -10.5
+  },
+  {
+    "type": "PLACE",
+    "category": "apartment",
+    "tokens": [
+      [
+        0.0,
+        4.0
+      ]
+    ],
+    "name": "Bled Apartments",
+    "id": "node/12067768469",
+    "lat": 46.3682553,
+    "lon": 14.1187973,
+    "country": "SI",
+    "tz": "Europe/Ljubljana",
+    "areas": [
+      {
+        "name": "Slovenija",
+        "adminLevel": 2.0,
+        "matched": false,
+        "unique": false,
+        "default": false
+      },
+      {
+        "name": "Bled",
+        "adminLevel": 8.0,
+        "matched": false,
+        "unique": true,
+        "default": true
+      }
+    ],
+    "score": -10.5
+  },
+  {
+    "type": "PLACE",
+    "category": "apartment",
+    "tokens": [
+      [
+        0.0,
+        4.0
+      ]
+    ],
+    "name": "Hygge House Bled",
+    "id": "node/12794538302",
+    "lat": 46.3707909,
+    "lon": 14.0844736,
+    "country": "SI",
+    "tz": "Europe/Ljubljana",
+    "areas": [
+      {
+        "name": "Slovenija",
+        "adminLevel": 2.0,
+        "matched": false,
+        "unique": false,
+        "default": false
+      },
+      {
+        "name": "Bled",
+        "adminLevel": 8.0,
+        "matched": false,
+        "unique": true,
+        "default": true
+      }
+    ],
+    "score": -10.5
+  },
+  {
+    "type": "PLACE",
+    "category": "shop_other_16",
+    "tokens": [
+      [
+        0.0,
+        4.0
+      ]
+    ],
+    "name": "Potapljanje Bled",
+    "id": "node/4513789391",
+    "lat": 46.3621349,
+    "lon": 14.0823159,
+    "country": "SI",
+    "tz": "Europe/Ljubljana",
+    "areas": [
+      {
+        "name": "Slovenija",
+        "adminLevel": 2.0,
+        "matched": false,
+        "unique": false,
+        "default": false
+      },
+      {
+        "name": "Bled",
+        "adminLevel": 8.0,
+        "matched": false,
+        "unique": true,
+        "default": true
+      }
+    ],
+    "score": -10.25
+  },
+  {
+    "type": "PLACE",
+    "category": "hostel_16",
+    "tokens": [
+      [
+        0.0,
+        4.0
+      ]
+    ],
+    "name": "Garden house Bled",
+    "id": "way/1295357821",
+    "lat": 46.3642913,
+    "lon": 14.1082278,
+    "country": "SI",
+    "tz": "Europe/Ljubljana",
+    "areas": [
+      {
+        "name": "Slovenija",
+        "adminLevel": 2.0,
+        "matched": false,
+        "unique": false,
+        "default": false
+      },
+      {
+        "name": "Bled",
+        "adminLevel": 8.0,
+        "matched": false,
+        "unique": true,
+        "default": true
+      }
+    ],
+    "score": -10.25
+  },
+  {
+    "type": "PLACE",
+    "category": "alcohol_16",
+    "tokens": [
+      [
+        0.0,
+        4.0
+      ]
+    ],
+    "name": "Trgovina Vino Bled",
+    "id": "node/5145481661",
+    "lat": 46.3669744,
+    "lon": 14.109515,
+    "country": "SI",
+    "tz": "Europe/Ljubljana",
+    "areas": [
+      {
+        "name": "Slovenija",
+        "adminLevel": 2.0,
+        "matched": false,
+        "unique": false,
+        "default": false
+      },
+      {
+        "name": "Bled",
+        "adminLevel": 8.0,
+        "matched": false,
+        "unique": true,
+        "default": true
+      }
+    ],
+    "score": -10.0
+  },
+  {
+    "type": "PLACE",
+    "category": "hotel_16",
+    "tokens": [
+      [
+        0.0,
+        4.0
+      ]
+    ],
+    "name": "Central Bled House",
+    "id": "node/12180489523",
+    "lat": 46.3675453,
+    "lon": 14.1118235,
+    "country": "SI",
+    "tz": "Europe/Ljubljana",
+    "areas": [
+      {
+        "name": "Slovenija",
+        "adminLevel": 2.0,
+        "matched": false,
+        "unique": false,
+        "default": false
+      },
+      {
+        "name": "Bled",
+        "adminLevel": 8.0,
+        "matched": false,
+        "unique": true,
+        "default": true
+      }
+    ],
+    "score": -10.0
+  },
+  {
+    "type": "PLACE",
+    "category": "boat_rental_14",
+    "tokens": [
+      [
+        0.0,
+        4.0
+      ]
+    ],
+    "name": "Čolnarna vila bled",
+    "id": "node/12309333152",
+    "lat": 46.3599724,
+    "lon": 14.0948778,
+    "country": "SI",
+    "tz": "Europe/Ljubljana",
+    "areas": [
+      {
+        "name": "Slovenija",
+        "adminLevel": 2.0,
+        "matched": false,
+        "unique": false,
+        "default": false
+      },
+      {
+        "name": "Bled",
+        "adminLevel": 8.0,
+        "matched": false,
+        "unique": true,
+        "default": true
+      }
+    ],
+    "score": -10.0
+  },
+  {
+    "type": "PLACE",
+    "category": "camping_16",
+    "tokens": [
+      [
+        0.0,
+        4.0
+      ]
+    ],
+    "name": "River Camping Bled",
+    "id": "node/12884359423",
+    "lat": 46.364725,
+    "lon": 14.1349707,
+    "country": "SI",
+    "tz": "Europe/Ljubljana",
+    "areas": [
+      {
+        "name": "Slovenija",
+        "adminLevel": 2.0,
+        "matched": false,
+        "unique": false,
+        "default": false
+      },
+      {
+        "name": "Radovljica",
+        "adminLevel": 8.0,
+        "matched": false,
+        "unique": true,
+        "default": true
+      }
+    ],
+    "score": -10.0
+  },
+  {
+    "type": "STOP",
+    "tokens": [
+      [
+        0.0,
+        4.0
+      ]
+    ],
+    "name": "Bledeln/Thie",
+    "id": "de-delfi_de:03254:21505:1:1",
+    "lat": 52.270863,
+    "lon": 9.924156,
+    "level": 0.0,
+    "areas": [],
+    "score": -9.59999942779541,
+    "modes": [
+      "BUS"
+    ],
+    "importance": 3.865265171043575e-05
+  },
+  {
+    "type": "STOP",
+    "tokens": [
+      [
+        0.0,
+        4.0
+      ]
+    ],
+    "name": "Rečica/Bledu",
+    "id": "ijpp_1129314",
+    "lat": 46.375481793550996,
+    "lon": 14.092826613403002,
+    "country": "SI",
+    "tz": "Europe/Ljubljana",
+    "areas": [
+      {
+        "name": "Slovenija",
+        "adminLevel": 2.0,
+        "matched": false,
+        "unique": false,
+        "default": false
+      },
+      {
+        "name": "Bled",
+        "adminLevel": 8.0,
+        "matched": false,
+        "unique": true,
+        "default": true
+      }
+    ],
+    "score": -9.59999942779541,
+    "modes": [
+      "BUS"
+    ],
+    "importance": 3.97022540710168e-06
+  },
+  {
+    "type": "PLACE",
+    "category": "aerodrome",
+    "tokens": [
+      [
+        0.0,
+        4.0
+      ]
+    ],
+    "name": "Lesce-Bled Airport",
+    "id": "way/1205190015",
+    "lat": 46.362582,
+    "lon": 14.1711236,
+    "country": "SI",
+    "tz": "Europe/Ljubljana",
+    "areas": [
+      {
+        "name": "Slovenija",
+        "adminLevel": 2.0,
+        "matched": false,
+        "unique": false,
+        "default": false
+      },
+      {
+        "name": "Radovljica",
+        "adminLevel": 8.0,
+        "matched": false,
+        "unique": true,
+        "default": true
+      }
+    ],
+    "score": -9.399999618530273
+  },
+  {
+    "type": "STOP",
+    "tokens": [
+      [
+        0.0,
+        4.0
+      ]
+    ],
+    "name": "Sebenje/Bledu",
+    "id": "ijpp_1129631",
+    "lat": 46.387241999815984,
+    "lon": 14.098846751778,
+    "country": "SI",
+    "tz": "Europe/Ljubljana",
+    "areas": [
+      {
+        "name": "Slovenija",
+        "adminLevel": 2.0,
+        "matched": false,
+        "unique": false,
+        "default": false
+      },
+      {
+        "name": "Bled",
+        "adminLevel": 8.0,
+        "matched": false,
+        "unique": true,
+        "default": true
+      }
+    ],
+    "score": -9.34999942779541,
+    "modes": [
+      "BUS"
+    ],
+    "importance": 9.73846108536236e-05
+  },
+  {
+    "type": "STOP",
+    "tokens": [
+      [
+        0.0,
+        4.0
+      ]
+    ],
+    "name": "Koritno/Bledu",
+    "id": "ijpp_1166851",
+    "lat": 46.35879786196699,
+    "lon": 14.132916250367002,
+    "country": "SI",
+    "tz": "Europe/Ljubljana",
+    "areas": [
+      {
+        "name": "Slovenija",
+        "adminLevel": 2.0,
+        "matched": false,
+        "unique": false,
+        "default": false
+      },
+      {
+        "name": "Bled",
+        "adminLevel": 8.0,
+        "matched": false,
+        "unique": true,
+        "default": true
+      }
+    ],
+    "score": -9.34999942779541,
+    "modes": [
+      "BUS"
+    ],
+    "importance": 8.332909783348441e-05
+  },
+  {
+    "type": "PLACE",
+    "category": "peak_8",
+    "tokens": [
+      [
+        0.0,
+        4.0
+      ]
+    ],
+    "name": "Bledec",
+    "id": "node/10215403616",
+    "lat": 46.3729702,
+    "lon": 14.1027753,
+    "country": "SI",
+    "tz": "Europe/Ljubljana",
+    "areas": [
+      {
+        "name": "Slovenija",
+        "adminLevel": 2.0,
+        "matched": false,
+        "unique": false,
+        "default": false
+      },
+      {
+        "name": "Bled",
+        "adminLevel": 8.0,
+        "matched": false,
+        "unique": true,
+        "default": true
+      }
+    ],
+    "score": -9.25
+  },
+  {
+    "type": "PLACE",
+    "category": "apartment",
+    "tokens": [
+      [
+        0.0,
+        4.0
+      ]
+    ],
+    "name": "Bled4U",
+    "id": "node/10876124411",
+    "lat": 46.3677821,
+    "lon": 14.1156564,
+    "country": "SI",
+    "tz": "Europe/Ljubljana",
+    "areas": [
+      {
+        "name": "Slovenija",
+        "adminLevel": 2.0,
+        "matched": false,
+        "unique": false,
+        "default": false
+      },
+      {
+        "name": "Bled",
+        "adminLevel": 8.0,
+        "matched": false,
+        "unique": true,
+        "default": true
+      }
+    ],
+    "score": -9.25
+  },
+  {
+    "type": "PLACE",
+    "category": "none",
+    "tokens": [
+      [
+        0.0,
+        4.0
+      ]
+    ],
+    "name": "LIP Bled",
+    "id": "way/224220494",
+    "lat": 46.270885,
+    "lon": 13.9610283,
+    "country": "SI",
+    "tz": "Europe/Ljubljana",
+    "areas": [
+      {
+        "name": "Slovenija",
+        "adminLevel": 2.0,
+        "matched": false,
+        "unique": false,
+        "default": false
+      },
+      {
+        "name": "Bohinj",
+        "adminLevel": 8.0,
+        "matched": false,
+        "unique": true,
+        "default": true
+      }
+    ],
+    "score": -9.25
+  },
+  {
+    "type": "PLACE",
+    "category": "none",
+    "tokens": [
+      [
+        0.0,
+        4.0
+      ]
+    ],
+    "name": "LIP Bled",
+    "id": "way/441584799",
+    "lat": 46.4669811,
+    "lon": 13.9328226,
+    "country": "SI",
+    "tz": "Europe/Ljubljana",
+    "areas": [
+      {
+        "name": "Slovenija",
+        "adminLevel": 2.0,
+        "matched": false,
+        "unique": false,
+        "default": false
+      },
+      {
+        "name": "Kranjska Gora",
+        "adminLevel": 8.0,
+        "matched": false,
+        "unique": true,
+        "default": true
+      }
+    ],
+    "score": -9.25
+  },
+  {
+    "type": "PLACE",
+    "category": "none",
+    "tokens": [
+      [
+        0.0,
+        4.0
+      ]
+    ],
+    "name": "RTP Bled",
+    "id": "way/460551727",
+    "lat": 46.3587682,
+    "lon": 14.1162158,
+    "country": "SI",
+    "tz": "Europe/Ljubljana",
+    "areas": [
+      {
+        "name": "Slovenija",
+        "adminLevel": 2.0,
+        "matched": false,
+        "unique": false,
+        "default": false
+      },
+      {
+        "name": "Bled",
+        "adminLevel": 8.0,
+        "matched": false,
+        "unique": true,
+        "default": true
+      }
+    ],
+    "score": -9.25
+  },
+  {
+    "type": "PLACE",
+    "category": "none",
+    "tokens": [
+      [
+        0.0,
+        4.0
+      ]
+    ],
+    "name": "GG Bled",
+    "id": "way/1287673031",
+    "lat": 46.292246,
+    "lon": 14.1390935,
+    "country": "SI",
+    "tz": "Europe/Ljubljana",
+    "areas": [
+      {
+        "name": "Slovenija",
+        "adminLevel": 2.0,
+        "matched": false,
+        "unique": false,
+        "default": false
+      },
+      {
+        "name": "Bohinj",
+        "adminLevel": 8.0,
+        "matched": false,
+        "unique": true,
+        "default": true
+      }
+    ],
+    "score": -9.25
+  },
+  {
+    "type": "PLACE",
+    "category": "none",
+    "tokens": [
+      [
+        0.0,
+        4.0
+      ]
+    ],
+    "name": "MGC Bled",
+    "id": "way/1295389786",
+    "lat": 46.3708359,
+    "lon": 14.1169407,
+    "country": "SI",
+    "tz": "Europe/Ljubljana",
+    "areas": [
+      {
+        "name": "Slovenija",
+        "adminLevel": 2.0,
+        "matched": false,
+        "unique": false,
+        "default": false
+      },
+      {
+        "name": "Bled",
+        "adminLevel": 8.0,
+        "matched": false,
+        "unique": true,
+        "default": true
+      }
+    ],
+    "score": -9.25
+  },
+  {
+    "type": "PLACE",
+    "category": "none",
+    "tokens": [
+      [
+        0.0,
+        4.0
+      ]
+    ],
+    "name": "LIP Bled",
+    "id": "way/36024955",
+    "lat": 46.3770386,
+    "lon": 14.0840577,
+    "country": "SI",
+    "tz": "Europe/Ljubljana",
+    "areas": [
+      {
+        "name": "Slovenija",
+        "adminLevel": 2.0,
+        "matched": false,
+        "unique": false,
+        "default": false
+      },
+      {
+        "name": "Bled",
+        "adminLevel": 8.0,
+        "matched": false,
+        "unique": true,
+        "default": true
+      }
+    ],
+    "score": -9.25
+  },
+  {
+    "type": "PLACE",
+    "category": "peak_8",
+    "tokens": [
+      [
+        0.0,
+        4.0
+      ]
+    ],
+    "name": "Blednik",
+    "id": "node/8459611127",
+    "lat": 46.2386336,
+    "lon": 14.9222875,
+    "country": "SI",
+    "tz": "Europe/Ljubljana",
+    "areas": [
+      {
+        "name": "Slovenija",
+        "adminLevel": 2.0,
+        "matched": false,
+        "unique": false,
+        "default": false
+      },
+      {
+        "name": "Vransko",
+        "adminLevel": 8.0,
+        "matched": false,
+        "unique": true,
+        "default": true
+      }
+    ],
+    "score": -9.0
+  },
+  {
+    "type": "STOP",
+    "tokens": [
+      [
+        0.0,
+        4.0
+      ]
+    ],
+    "name": "Rečica/Bledu LIP",
+    "id": "ijpp_1129316",
+    "lat": 46.37848379734799,
+    "lon": 14.08760593581,
+    "country": "SI",
+    "tz": "Europe/Ljubljana",
+    "areas": [
+      {
+        "name": "Slovenija",
+        "adminLevel": 2.0,
+        "matched": false,
+        "unique": false,
+        "default": false
+      },
+      {
+        "name": "Bled",
+        "adminLevel": 8.0,
+        "matched": false,
+        "unique": true,
+        "default": true
+      }
+    ],
+    "score": -8.84999942779541,
+    "modes": [
+      "BUS"
+    ],
+    "importance": 3.97022540710168e-06
+  },
+  {
+    "type": "PLACE",
+    "category": "none",
+    "tokens": [
+      [
+        0.0,
+        4.0
+      ]
+    ],
+    "name": "Lake Bled",
+    "id": "way/1293",
+    "lat": 46.3625534,
+    "lon": 14.0819427,
+    "country": "SI",
+    "tz": "Europe/Ljubljana",
+    "areas": [
+      {
+        "name": "Slovenija",
+        "adminLevel": 2.0,
+        "matched": false,
+        "unique": false,
+        "default": false
+      },
+      {
+        "name": "Bled",
+        "adminLevel": 8.0,
+        "matched": false,
+        "unique": true,
+        "default": true
+      }
+    ],
+    "score": -8.399999618530273
+  },
+  {
+    "type": "PLACE",
+    "category": "none",
+    "tokens": [
+      [
+        0.0,
+        4.0
+      ]
+    ],
+    "name": "Bled Szíve",
+    "id": "node/4238236838",
+    "lat": 46.3685292,
+    "lon": 14.1083024,
+    "country": "SI",
+    "tz": "Europe/Ljubljana",
+    "areas": [
+      {
+        "name": "Slovenija",
+        "adminLevel": 2.0,
+        "matched": false,
+        "unique": false,
+        "default": false
+      },
+      {
+        "name": "Bled",
+        "adminLevel": 8.0,
+        "matched": false,
+        "unique": true,
+        "default": true
+      }
+    ],
+    "score": -8.149999618530273
+  },
+  {
+    "type": "STOP",
+    "tokens": [
+      [
+        0.0,
+        4.0
+      ]
+    ],
+    "name": "Bleche",
+    "id": "de-delfi_de:05966:60684:1:1",
+    "lat": 51.058713000000004,
+    "lon": 7.727424999999999,
+    "level": 0.0,
+    "areas": [],
+    "score": -8.09999942779541,
+    "modes": [
+      "BUS",
+      "ODM"
+    ],
+    "importance": 0.0001095462721423246
+  },
+  {
+    "type": "STOP",
+    "tokens": [
+      [
+        0.0,
+        4.0
+      ]
+    ],
+    "name": "Bleich",
+    "id": "de-delfi_de:09376:80048:0:1",
+    "lat": 49.211617,
+    "lon": 12.258373999999998,
+    "level": 0.0,
+    "areas": [],
+    "score": -8.09999942779541,
+    "modes": [
+      "BUS",
+      "ODM"
+    ],
+    "importance": 0.000128849787870422
+  },
+  {
+    "type": "PLACE",
+    "category": "none",
+    "tokens": [
+      [
+        0.0,
+        4.0
+      ]
+    ],
+    "name": "Bikepark Bled",
+    "id": "way/1412490638",
+    "lat": 46.3730322,
+    "lon": 14.0988835,
+    "country": "SI",
+    "tz": "Europe/Ljubljana",
+    "areas": [
+      {
+        "name": "Slovenija",
+        "adminLevel": 2.0,
+        "matched": false,
+        "unique": false,
+        "default": false
+      },
+      {
+        "name": "Bled",
+        "adminLevel": 8.0,
+        "matched": false,
+        "unique": true,
+        "default": true
+      }
+    ],
+    "score": -8.0
+  },
+  {
+    "type": "PLACE",
+    "category": "none",
+    "tokens": [
+      [
+        0.0,
+        4.0
+      ]
+    ],
+    "name": "Bikepark Bled",
+    "id": "way/1412490639",
+    "lat": 46.3731831,
+    "lon": 14.0988687,
+    "country": "SI",
+    "tz": "Europe/Ljubljana",
+    "areas": [
+      {
+        "name": "Slovenija",
+        "adminLevel": 2.0,
+        "matched": false,
+        "unique": false,
+        "default": false
+      },
+      {
+        "name": "Bled",
+        "adminLevel": 8.0,
+        "matched": false,
+        "unique": true,
+        "default": true
+      }
+    ],
+    "score": -8.0
+  },
+  {
+    "type": "STOP",
+    "tokens": [
+      [
+        0.0,
+        4.0
+      ]
+    ],
+    "name": "Bleiche",
+    "id": "de-delfi_de:09764:3402:0:1",
+    "lat": 48.012556000000004,
+    "lon": 10.201134,
+    "level": 0.0,
+    "areas": [],
+    "score": -7.849999904632568,
+    "modes": [
+      "BUS",
+      "ODM"
+    ],
+    "importance": 0.00019586444250307977
+  },
+  {
+    "type": "STOP",
+    "tokens": [
+      [
+        0.0,
+        4.0
+      ]
+    ],
+    "name": "Blengow",
+    "id": "de-delfi_de:13072:1496:1:1",
+    "lat": 54.096529000000004,
+    "lon": 11.635824,
+    "level": 0.0,
+    "areas": [],
+    "score": -7.849999904632568,
+    "modes": [
+      "BUS"
+    ],
+    "importance": 1.6702326320228167e-05
+  },
+  {
+    "type": "PLACE",
+    "category": "village",
+    "tokens": [
+      [
+        0.0,
+        4.0
+      ]
+    ],
+    "name": "Selo pri Bledu",
+    "id": "node/276071110",
+    "lat": 46.3524367,
+    "lon": 14.109666,
+    "country": "SI",
+    "tz": "Europe/Ljubljana",
+    "areas": [
+      {
+        "name": "Slovenija",
+        "adminLevel": 2.0,
+        "matched": false,
+        "unique": false,
+        "default": false
+      },
+      {
+        "name": "Bled",
+        "adminLevel": 8.0,
+        "matched": false,
+        "unique": true,
+        "default": true
+      }
+    ],
+    "score": -7.750999927520752
+  },
+  {
+    "type": "PLACE",
+    "category": "none",
+    "tokens": [
+      [
+        0.0,
+        4.0
+      ]
+    ],
+    "name": "Royal Bled Golf",
+    "id": "node/14201811571",
+    "lat": 46.3717163,
+    "lon": 14.1365647,
+    "country": "SI",
+    "tz": "Europe/Ljubljana",
+    "areas": [
+      {
+        "name": "Slovenija",
+        "adminLevel": 2.0,
+        "matched": false,
+        "unique": false,
+        "default": false
+      },
+      {
+        "name": "Žirovnica",
+        "adminLevel": 8.0,
+        "matched": false,
+        "unique": true,
+        "default": true
+      }
+    ],
+    "score": -7.75
+  },
+  {
+    "type": "PLACE",
+    "category": "hostel_16",
+    "tokens": [
+      [
+        0.0,
+        4.0
+      ]
+    ],
+    "name": "Hostel Bledec",
+    "id": "way/1305980703",
+    "lat": 46.3722925,
+    "lon": 14.1024997,
+    "country": "SI",
+    "tz": "Europe/Ljubljana",
+    "areas": [
+      {
+        "name": "Slovenija",
+        "adminLevel": 2.0,
+        "matched": false,
+        "unique": false,
+        "default": false
+      },
+      {
+        "name": "Bled",
+        "adminLevel": 8.0,
+        "matched": false,
+        "unique": true,
+        "default": true
+      }
+    ],
+    "score": -7.75
+  },
+  {
+    "type": "PLACE",
+    "category": "none",
+    "tokens": [
+      [
+        0.0,
+        4.0
+      ]
+    ],
+    "name": "Pump track Bled",
+    "id": "way/1311615683",
+    "lat": 46.373115,
+    "lon": 14.0986679,
+    "country": "SI",
+    "tz": "Europe/Ljubljana",
+    "areas": [
+      {
+        "name": "Slovenija",
+        "adminLevel": 2.0,
+        "matched": false,
+        "unique": false,
+        "default": false
+      },
+      {
+        "name": "Bled",
+        "adminLevel": 8.0,
+        "matched": false,
+        "unique": true,
+        "default": true
+      }
+    ],
+    "score": -7.75
+  },
+  {
+    "type": "PLACE",
+    "category": "none",
+    "tokens": [
+      [
+        0.0,
+        4.0
+      ]
+    ],
+    "name": "Ice rink Bled",
+    "id": "way/254642734",
+    "lat": 46.3688215,
+    "lon": 14.1103788,
+    "country": "SI",
+    "tz": "Europe/Ljubljana",
+    "areas": [
+      {
+        "name": "Slovenija",
+        "adminLevel": 2.0,
+        "matched": false,
+        "unique": false,
+        "default": false
+      },
+      {
+        "name": "Bled",
+        "adminLevel": 8.0,
+        "matched": false,
+        "unique": true,
+        "default": true
+      }
+    ],
+    "score": -7.650000095367432
+  },
+  {
+    "type": "STOP",
+    "tokens": [
+      [
+        0.0,
+        4.0
+      ]
+    ],
+    "name": "Bleckmar",
+    "id": "de-delfi_de:03351:2756:0:1",
+    "lat": 52.826505000000004,
+    "lon": 9.934334,
+    "level": 0.0,
+    "areas": [],
+    "score": -7.599999904632568,
+    "modes": [
+      "BUS"
+    ],
+    "importance": 7.0733899519836996e-06
+  },
+  {
+    "type": "PLACE",
+    "category": "none",
+    "tokens": [
+      [
+        0.0,
+        4.0
+      ]
+    ],
+    "name": "River Camping Bled",
+    "id": "way/388798707",
+    "lat": 46.3670805,
+    "lon": 14.1358769,
+    "country": "SI",
+    "tz": "Europe/Ljubljana",
+    "areas": [
+      {
+        "name": "Slovenija",
+        "adminLevel": 2.0,
+        "matched": false,
+        "unique": false,
+        "default": false
+      },
+      {
+        "name": "Radovljica",
+        "adminLevel": 8.0,
+        "matched": false,
+        "unique": true,
+        "default": true
+      }
+    ],
+    "score": -7.0
+  },
+  {
+    "type": "PLACE",
+    "category": "peak_8",
+    "tokens": [
+      [
+        0.0,
+        4.0
+      ]
+    ],
+    "name": "Blegoš",
+    "id": "node/26862589",
+    "lat": 46.1649418,
+    "lon": 14.1135161,
+    "country": "SI",
+    "tz": "Europe/Ljubljana",
+    "areas": [
+      {
+        "name": "Slovenija",
+        "adminLevel": 2.0,
+        "matched": false,
+        "unique": false,
+        "default": false
+      },
+      {
+        "name": "Gorenja vas-Poljane",
+        "adminLevel": 8.0,
+        "matched": false,
+        "unique": true,
+        "default": true
+      }
+    ],
+    "score": -6.5
+  },
+  {
+    "type": "PLACE",
+    "category": "peak_8",
+    "tokens": [
+      [
+        0.0,
+        4.0
+      ]
+    ],
+    "name": "Blegoš",
+    "id": "node/2364404009",
+    "lat": 46.2239369,
+    "lon": 14.2385203,
+    "country": "SI",
+    "tz": "Europe/Ljubljana",
+    "areas": [
+      {
+        "name": "Slovenija",
+        "adminLevel": 2.0,
+        "matched": false,
+        "unique": false,
+        "default": false
+      },
+      {
+        "name": "Škofja Loka",
+        "adminLevel": 8.0,
+        "matched": false,
+        "unique": true,
+        "default": true
+      }
+    ],
+    "score": -6.5
+  },
+  {
+    "type": "PLACE",
+    "category": "peak_8",
+    "tokens": [
+      [
+        0.0,
+        4.0
+      ]
+    ],
+    "name": "Blešče",
+    "id": "node/7230809872",
+    "lat": 46.0823577,
+    "lon": 13.6710134,
+    "country": "SI",
+    "tz": "Europe/Ljubljana",
+    "areas": [
+      {
+        "name": "Slovenija",
+        "adminLevel": 2.0,
+        "matched": false,
+        "unique": false,
+        "default": false
+      },
+      {
+        "name": "Kanal",
+        "adminLevel": 8.0,
+        "matched": false,
+        "unique": true,
+        "default": true
+      }
+    ],
+    "score": -6.5
+  },
+  {
+    "type": "PLACE",
+    "category": "guidepost_14",
+    "tokens": [
+      [
+        0.0,
+        4.0
+      ]
+    ],
+    "name": "Blegoš",
+    "id": "node/13626674554",
+    "lat": 46.1406728,
+    "lon": 14.1202845,
+    "country": "SI",
+    "tz": "Europe/Ljubljana",
+    "areas": [
+      {
+        "name": "Slovenija",
+        "adminLevel": 2.0,
+        "matched": false,
+        "unique": false,
+        "default": false
+      },
+      {
+        "name": "Gorenja vas-Poljane",
+        "adminLevel": 8.0,
+        "matched": false,
+        "unique": true,
+        "default": true
+      }
+    ],
+    "score": -6.5
+  },
+  {
+    "type": "PLACE",
+    "category": "peak_8",
+    "tokens": [
+      [
+        0.0,
+        4.0
+      ]
+    ],
+    "name": "Blekova",
+    "id": "node/4421498469",
+    "lat": 46.5150921,
+    "lon": 13.8290746,
+    "areas": [],
+    "score": -5.650000095367432
+  },
+  {
+    "type": "PLACE",
+    "category": "none",
+    "tokens": [
+      [
+        0.0,
+        4.0
+      ]
+    ],
+    "name": "Maketa Bleda",
+    "id": "node/6176837340",
+    "lat": 46.3680929,
+    "lon": 14.1086422,
+    "country": "SI",
+    "tz": "Europe/Ljubljana",
+    "areas": [
+      {
+        "name": "Slovenija",
+        "adminLevel": 2.0,
+        "matched": false,
+        "unique": false,
+        "default": false
+      },
+      {
+        "name": "Bled",
+        "adminLevel": 8.0,
+        "matched": false,
+        "unique": true,
+        "default": true
+      }
+    ],
+    "score": -5.0
+  },
+  {
+    "type": "ADDRESS",
+    "tokens": [
+      [
+        0.0,
+        4.0
+      ]
+    ],
+    "name": "Obvoznica Bled jug",
+    "id": "",
+    "lat": 46.355939,
+    "lon": 14.0889504,
+    "country": "SI",
+    "tz": "Europe/Ljubljana",
+    "areas": [
+      {
+        "name": "Slovenija",
+        "adminLevel": 2.0,
+        "matched": false,
+        "unique": false,
+        "default": false
+      },
+      {
+        "name": "Bled",
+        "adminLevel": 8.0,
+        "matched": false,
+        "unique": true,
+        "default": true
+      }
+    ],
+    "score": -5.0
+  },
+  {
+    "type": "ADDRESS",
+    "tokens": [
+      [
+        0.0,
+        4.0
+      ]
+    ],
+    "name": "Selo pri Bledu",
+    "id": "",
+    "lat": 46.3529299,
+    "lon": 14.1226675,
+    "country": "SI",
+    "tz": "Europe/Ljubljana",
+    "areas": [
+      {
+        "name": "Slovenija",
+        "adminLevel": 2.0,
+        "matched": false,
+        "unique": false,
+        "default": false
+      },
+      {
+        "name": "Bled",
+        "adminLevel": 8.0,
+        "matched": false,
+        "unique": true,
+        "default": true
+      }
+    ],
+    "score": -2.75
+  },
+  {
+    "type": "STOP",
+    "tokens": [
+      [
+        0.0,
+        4.0
+      ]
+    ],
+    "name": "Lesce-Bled",
+    "id": "de-delfi_000007900002",
+    "lat": 46.360417,
+    "lon": 14.157970999999998,
+    "country": "SI",
+    "tz": "Europe/Ljubljana",
+    "areas": [
+      {
+        "name": "Slovenija",
+        "adminLevel": 2.0,
+        "matched": false,
+        "unique": false,
+        "default": false
+      },
+      {
+        "name": "Radovljica",
+        "adminLevel": 8.0,
+        "matched": false,
+        "unique": false,
+        "default": true
+      }
+    ],
+    "score": -16.155149459838867,
+    "modes": [
+      "LONG_DISTANCE",
+      "REGIONAL_RAIL"
+    ],
+    "importance": 0.01603035442531109
+  },
+  {
+    "type": "STOP",
+    "tokens": [
+      [
+        0.0,
+        4.0
+      ]
+    ],
+    "name": "Bled Union",
+    "id": "ijpp_1123406",
+    "lat": 46.368161443109,
+    "lon": 14.114107903768,
+    "country": "SI",
+    "tz": "Europe/Ljubljana",
+    "areas": [
+      {
+        "name": "Slovenija",
+        "adminLevel": 2.0,
+        "matched": false,
+        "unique": false,
+        "default": false
+      },
+      {
+        "name": "Bled",
+        "adminLevel": 8.0,
+        "matched": false,
+        "unique": false,
+        "default": true
+      }
+    ],
+    "score": -15.125263214111328,
+    "modes": [
+      "BUS"
+    ],
+    "importance": 0.002468886785209179
+  },
+  {
+    "type": "PLACE",
+    "category": "town",
+    "tokens": [
+      [
+        0.0,
+        4.0
+      ]
+    ],
+    "name": "Bled",
+    "id": "node/862116228",
+    "lat": 46.3684202,
+    "lon": 14.1100595,
+    "country": "SI",
+    "tz": "Europe/Ljubljana",
+    "areas": [
+      {
+        "name": "Slovenija",
+        "adminLevel": 2.0,
+        "matched": false,
+        "unique": false,
+        "default": false
+      },
+      {
+        "name": "Bled",
+        "adminLevel": 8.0,
+        "matched": false,
+        "unique": false,
+        "default": true
+      }
+    ],
+    "score": -15.026000022888184
+  },
+  {
+    "type": "PLACE",
+    "category": "town",
+    "tokens": [
+      [
+        0.0,
+        4.0
+      ]
+    ],
+    "name": "Bled",
+    "id": "node/862116228",
+    "lat": 46.3684202,
+    "lon": 14.1100595,
+    "country": "SI",
+    "tz": "Europe/Ljubljana",
+    "areas": [
+      {
+        "name": "Slovenija",
+        "adminLevel": 2.0,
+        "matched": false,
+        "unique": false,
+        "default": false
+      },
+      {
+        "name": "Bled",
+        "adminLevel": 8.0,
+        "matched": false,
+        "unique": false,
+        "default": true
+      }
+    ],
+    "score": -15.026000022888184
+  },
+  {
+    "type": "STOP",
+    "tokens": [
+      [
+        0.0,
+        4.0
+      ]
+    ],
+    "name": "Bled LIP",
+    "id": "ijpp_1168816",
+    "lat": 46.378694304932,
+    "lon": 14.087399005305,
+    "country": "SI",
+    "tz": "Europe/Ljubljana",
+    "areas": [
+      {
+        "name": "Slovenija",
+        "adminLevel": 2.0,
+        "matched": false,
+        "unique": false,
+        "default": false
+      },
+      {
+        "name": "Bled",
+        "adminLevel": 8.0,
+        "matched": false,
+        "unique": false,
+        "default": true
+      }
+    ],
+    "score": -14.872688293457031,
+    "modes": [
+      "BUS"
+    ],
+    "importance": 0.0006830613128840923
+  },
+  {
+    "type": "STOP",
+    "tokens": [
+      [
+        0.0,
+        4.0
+      ]
+    ],
+    "name": "Bled Mlino",
+    "id": "ijpp_1123399",
+    "lat": 46.35943356899199,
+    "lon": 14.098331198191998,
+    "country": "SI",
+    "tz": "Europe/Ljubljana",
+    "areas": [
+      {
+        "name": "Slovenija",
+        "adminLevel": 2.0,
+        "matched": false,
+        "unique": false,
+        "default": false
+      },
+      {
+        "name": "Bled",
+        "adminLevel": 8.0,
+        "matched": false,
+        "unique": false,
+        "default": true
+      }
+    ],
+    "score": -14.15257453918457,
+    "modes": [
+      "BUS"
+    ],
+    "importance": 0.0005999603890813887
+  },
+  {
+    "type": "STOP",
+    "tokens": [
+      [
+        0.0,
+        4.0
+      ]
+    ],
+    "name": "Bled Rečica",
+    "id": "ijpp_1168815",
+    "lat": 46.375481793550996,
+    "lon": 14.092826613403002,
+    "country": "SI",
+    "tz": "Europe/Ljubljana",
+    "areas": [
+      {
+        "name": "Slovenija",
+        "adminLevel": 2.0,
+        "matched": false,
+        "unique": false,
+        "default": false
+      },
+      {
+        "name": "Bled",
+        "adminLevel": 8.0,
+        "matched": false,
+        "unique": false,
+        "default": true
+      }
+    ],
+    "score": -14.122688293457031,
+    "modes": [
+      "BUS"
+    ],
+    "importance": 0.0006830613128840923
+  },
+  {
+    "type": "STOP",
+    "tokens": [
+      [
+        0.0,
+        4.0
+      ]
+    ],
+    "name": "Bled Petrol",
+    "id": "ijpp_1123401",
+    "lat": 46.368426385947,
+    "lon": 14.11655580963,
+    "country": "SI",
+    "tz": "Europe/Ljubljana",
+    "areas": [
+      {
+        "name": "Slovenija",
+        "adminLevel": 2.0,
+        "matched": false,
+        "unique": false,
+        "default": false
+      },
+      {
+        "name": "Bled",
+        "adminLevel": 8.0,
+        "matched": false,
+        "unique": false,
+        "default": true
+      }
+    ],
+    "score": -13.09999942779541,
+    "modes": [
+      "BUS"
+    ],
+    "importance": 8.332909783348441e-05
+  },
+  {
+    "type": "PLACE",
+    "category": "pub_16",
+    "tokens": [
+      [
+        0.0,
+        4.0
+      ]
+    ],
+    "name": "Pub Bled Troha",
+    "id": "node/5316982837",
+    "lat": 46.366389,
+    "lon": 14.108296,
+    "country": "SI",
+    "tz": "Europe/Ljubljana",
+    "areas": [
+      {
+        "name": "Slovenija",
+        "adminLevel": 2.0,
+        "matched": false,
+        "unique": false,
+        "default": false
+      },
+      {
+        "name": "Bled",
+        "adminLevel": 8.0,
+        "matched": false,
+        "unique": false,
+        "default": true
+      }
+    ],
+    "score": -11.0
+  },
+  {
+    "type": "PLACE",
+    "category": "town",
+    "tokens": [
+      [
+        0.0,
+        4.0
+      ]
+    ],
+    "name": "Bleda",
+    "id": "node/862116228",
+    "lat": 46.3684202,
+    "lon": 14.1100595,
+    "country": "SI",
+    "tz": "Europe/Ljubljana",
+    "areas": [
+      {
+        "name": "Slovenija",
+        "adminLevel": 2.0,
+        "matched": false,
+        "unique": false,
+        "default": false
+      },
+      {
+        "name": "Bled",
+        "adminLevel": 8.0,
+        "matched": false,
+        "unique": false,
+        "default": true
+      }
+    ],
+    "score": -10.925999641418457
+  }
+]

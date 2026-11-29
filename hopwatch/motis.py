@@ -132,6 +132,31 @@ class MotisClient:
         """Stops whose name matches `text` (MOTIS `Match` objects, best first; may repeat a stop)."""
         return await self._get("/api/v1/geocode", {"text": text, "type": "STOP", "numResults": num_results})
 
+    async def geocode(
+        self, text: str, num_results: int, *, bias: tuple[float, float] | None = None, bias_weight: float = 1
+    ) -> list[JsonObject]:
+        """
+        Stops, addresses and OSM places whose name matches `text` (MOTIS `Match` objects, best first; may repeat a
+        match). `bias` is a `(lat, lon)` the order favours, by `bias_weight` (`placeBias`).
+        """
+        params: dict[str, Any] = {"text": text, "numResults": num_results}
+        if bias is not None:
+            params["place"] = f"{bias[0]},{bias[1]}"
+            params["placeBias"] = bias_weight
+        return await self._get("/api/v1/geocode", params)
+
+    async def reverse_geocode(
+        self, lat: float, lon: float, num_results: int, *, match_type: str | None = None
+    ) -> list[JsonObject]:
+        """
+        Matches nearest to the position (MOTIS `Match` objects), of `match_type` (`STOP`, `ADDRESS`, `PLACE`) or of
+        every type when it is None.
+        """
+        params: dict[str, Any] = {"place": f"{lat},{lon}", "numResults": num_results}
+        if match_type is not None:
+            params["type"] = match_type
+        return await self._get("/api/v1/reverse-geocode", params)
+
     async def stop_times(self, stop_id: str, start: datetime, window_seconds: int) -> JsonObject:
         """
         Departures from `stop_id` from `start` on, with each trip's later stops (`nextStops`). MOTIS returns at least

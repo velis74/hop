@@ -11,6 +11,7 @@ import { createVuetify } from 'vuetify';
 import App from './app.vue';
 import FavouriteOperatorButton from './components/favourite-operator-button.vue';
 import OperatorName from './components/operator-name.vue';
+import SaveJourneyButtons from './components/save-journey-buttons.vue';
 import SaveRouteButton from './components/save-route-button.vue';
 import i18n, { VUETIFY_MESSAGES } from './i18n';
 import router from './router';
@@ -51,4 +52,5 @@ createApp(App)
   .component('OperatorName', OperatorName)
   .component('FavouriteOperatorButton', FavouriteOperatorButton)
   .component('SaveRouteButton', SaveRouteButton)
+  .component('SaveJourneyButtons', SaveJourneyButtons)
   .mount('#app');

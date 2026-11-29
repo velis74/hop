@@ -14,6 +14,7 @@ import { createVuetify } from 'vuetify';
 
 import FavouriteOperatorButton from './components/favourite-operator-button.vue';
 import OperatorName from './components/operator-name.vue';
+import SaveJourneyButtons from './components/save-journey-buttons.vue';
 import SaveRouteButton from './components/save-route-button.vue';
 import i18n, { type SupportedLocale, VUETIFY_MESSAGES } from './i18n';
 
@@ -261,8 +262,17 @@ class FakeMap {
     return this;
   }
 
-  on(): this {
+  /** Handlers registered with `on`, by event; {@link FakeMap.fire} runs them. */
+  readonly handlers = new Map<string, ((event: unknown) => void)[]>();
+
+  on(event: string, handler: (event: unknown) => void): this {
+    this.handlers.set(event, [...(this.handlers.get(event) ?? []), handler]);
     return this;
+  }
+
+  /** Runs the handlers of `event` with `payload`, as the map does for a click (`{ lngLat, point, originalEvent }`). */
+  fire(event: string, payload: unknown): void {
+    for (const handler of this.handlers.get(event) ?? []) handler(payload);
   }
 
   off(): this {
@@ -359,6 +369,9 @@ export const STUB_ROUTES: RouteRecordRaw[] = [
   { path: '/login', name: 'login', component: Blank, meta: { titleKey: 'pages.login.title' } },
   { path: '/signup', name: 'signup', component: Blank, meta: { titleKey: 'pages.signup.title' } },
   { path: '/routes', name: 'routes', component: Blank, meta: { titleKey: 'pages.routes.title' } },
+  { path: '/journeys', name: 'journeys', component: Blank, meta: { titleKey: 'myJourneys.title' } },
+  { path: '/journeys/:journeyId', name: 'myJourney', component: Blank, meta: { dynamicTitle: true } },
+  { path: '/journeys/:journeyId/report', name: 'journeyReport', component: Blank, meta: { dynamicTitle: true } },
   { path: '/settings', name: 'settings', component: Blank, meta: { titleKey: 'pages.settings.title' } },
   { path: '/about', name: 'about', component: Blank, meta: { titleKey: 'pages.about.title' } },
 ];
@@ -401,6 +414,24 @@ export const APP_ROUTES: RouteRecordRaw[] = [
     name: 'routes',
     component: () => import('./pages/routes-page.vue'),
     meta: { titleKey: 'pages.routes.title' },
+  },
+  {
+    path: '/journeys',
+    name: 'journeys',
+    component: () => import('./pages/my-journeys-page.vue'),
+    meta: { titleKey: 'myJourneys.title' },
+  },
+  {
+    path: '/journeys/:journeyId',
+    name: 'myJourney',
+    component: () => import('./pages/my-journey-page.vue'),
+    meta: { dynamicTitle: true },
+  },
+  {
+    path: '/journeys/:journeyId/report',
+    name: 'journeyReport',
+    component: () => import('./pages/journey-report-page.vue'),
+    meta: { dynamicTitle: true },
   },
   {
     path: '/settings',
@@ -496,7 +527,7 @@ export async function mountApp<C extends Component>(component: C, options: Mount
         [DynamicFormsModalFormKit, { registerComponents: true, registerVuetifyComponents: true }],
         [DynamicFormsVueGrid, { registerComponents: true }],
       ] as never,
-      components: { OperatorName, FavouriteOperatorButton, SaveRouteButton },
+      components: { OperatorName, FavouriteOperatorButton, SaveRouteButton, SaveJourneyButtons },
     },
   });
   mounted.wrapper = wrapper as never;

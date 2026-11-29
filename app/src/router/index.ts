@@ -1,12 +1,15 @@
 import { nextTick, watch } from 'vue';
 import { createRouter, createWebHistory, type RouteRecordRaw, START_LOCATION } from 'vue-router';
 
+import { pageTitle } from '../composables/page-title';
 import i18n from '../i18n';
 
 declare module 'vue-router' {
   interface RouteMeta {
     /** Message key of the page title, shown in the document title. */
     titleKey?: string;
+    /** The page sets its title with `usePageTitle`, e.g. from the journey it shows. */
+    dynamicTitle?: boolean;
   }
 }
 
@@ -50,6 +53,24 @@ const routes: RouteRecordRaw[] = [
     meta: { titleKey: 'pages.routes.title' },
   },
   {
+    path: '/journeys',
+    name: 'journeys',
+    component: () => import('../pages/my-journeys-page.vue'),
+    meta: { titleKey: 'myJourneys.title' },
+  },
+  {
+    path: '/journeys/:journeyId',
+    name: 'myJourney',
+    component: () => import('../pages/my-journey-page.vue'),
+    meta: { dynamicTitle: true },
+  },
+  {
+    path: '/journeys/:journeyId/report',
+    name: 'journeyReport',
+    component: () => import('../pages/journey-report-page.vue'),
+    meta: { dynamicTitle: true },
+  },
+  {
     path: '/settings',
     name: 'settings',
     component: () => import('../pages/settings-page.vue'),
@@ -70,8 +91,9 @@ const router = createRouter({
 
 function applyDocumentTitle(): void {
   const app = i18n.global.t('app.title');
-  const key = router.currentRoute.value.meta.titleKey;
-  document.title = key ? `${i18n.global.t(key)} – ${app}` : app;
+  const { titleKey, dynamicTitle } = router.currentRoute.value.meta;
+  const title = dynamicTitle ? pageTitle.value : titleKey ? i18n.global.t(titleKey) : null;
+  document.title = title ? `${title} – ${app}` : app;
 }
 
 router.afterEach((to, from, failure) => {
@@ -84,6 +106,6 @@ router.afterEach((to, from, failure) => {
   });
 });
 
-watch(() => i18n.global.locale.value, applyDocumentTitle);
+watch([() => i18n.global.locale.value, pageTitle], applyDocumentTitle);
 
 export default router;

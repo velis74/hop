@@ -119,4 +119,25 @@ describe('router', () => {
     await go('/');
     expect(document.activeElement).not.toBe(main);
   });
+  it('titles My journeys', async () => {
+    await go('/journeys');
+
+    expect(document.title).toBe('My journeys – Hopwatch');
+  });
+
+  it('titles a journey page with the title the page sets, and follows a change of it', async () => {
+    const { pageTitle } = await import('../composables/page-title');
+    pageTitle.value = 'Ljubljana – Bled';
+
+    await go('/journeys/j1');
+    expect(document.title).toBe('Ljubljana – Bled – Hopwatch');
+
+    pageTitle.value = 'Bled';
+    await nextTick();
+    expect(document.title).toBe('Bled – Hopwatch');
+
+    pageTitle.value = null;
+    await nextTick();
+    expect(document.title).toBe('Hopwatch');
+  });
 });

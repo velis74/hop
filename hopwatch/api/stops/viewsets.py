@@ -150,20 +150,21 @@ linked_stops_cache = TtlCache(LINKED_STOPS_TTL_SECONDS, LINKED_STOPS_MAX_ENTRIES
 """MOTIS map stops within `LINK_DISTANCE_M` of a stop, by stop id."""
 
 
+async def resolve_station_stop(motis: MotisClient, stop: Stop) -> Stop:
+    """`station_stop` of `stop`; `stop` itself when MOTIS does not answer its surroundings."""
+    try:
+        places = await linked_stops_cache.get_or_load(
+            stop.id, lambda: motis.stops_in_box(*bounding_box(stop.lat, stop.lon, LINK_DISTANCE_M))
+        )
+    except MotisUnavailableError:
+        return stop
+    return station_stop(stop, places)
+
+
 async def station_stops(motis: MotisClient, stops: list[Stop]) -> list[Stop]:
     """Every stop replaced by `station_stop`, each stop once; a stop whose surroundings MOTIS does not answer stays."""
-
-    async def resolve(stop: Stop) -> Stop:
-        try:
-            places = await linked_stops_cache.get_or_load(
-                stop.id, lambda: motis.stops_in_box(*bounding_box(stop.lat, stop.lon, LINK_DISTANCE_M))
-            )
-        except MotisUnavailableError:
-            return stop
-        return station_stop(stop, places)
-
     unique: dict[str, Stop] = {}
-    for stop in await asyncio.gather(*(resolve(stop) for stop in stops)):
+    for stop in await asyncio.gather(*(resolve_station_stop(motis, stop) for stop in stops)):
         unique.setdefault(stop.id, stop)
     return list(unique.values())
 

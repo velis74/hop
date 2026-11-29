@@ -1,11 +1,151 @@
 [
   {
+    "type": "PLACE",
+    "category": "none",
+    "tokens": [],
+    "name": "Atrij",
+    "id": "way/1566574724",
+    "lat": 46.0583631,
+    "lon": 14.5131018,
+    "country": "SI",
+    "tz": "Europe/Ljubljana",
+    "areas": [
+      {
+        "name": "Slovenija",
+        "adminLevel": 2.0,
+        "matched": true,
+        "unique": false,
+        "default": false
+      },
+      {
+        "name": "Upravna Enota Ljubljana",
+        "adminLevel": 7.0,
+        "matched": true,
+        "unique": false,
+        "default": false
+      },
+      {
+        "name": "Ljubljana",
+        "adminLevel": 8.0,
+        "matched": true,
+        "unique": true,
+        "default": true
+      }
+    ],
+    "score": 21.273597717285156
+  },
+  {
+    "type": "PLACE",
+    "category": "none",
+    "tokens": [],
+    "name": "Čajna kuhinja",
+    "id": "way/1566574732",
+    "lat": 46.0582412,
+    "lon": 14.5130649,
+    "country": "SI",
+    "tz": "Europe/Ljubljana",
+    "areas": [
+      {
+        "name": "Slovenija",
+        "adminLevel": 2.0,
+        "matched": true,
+        "unique": false,
+        "default": false
+      },
+      {
+        "name": "Upravna Enota Ljubljana",
+        "adminLevel": 7.0,
+        "matched": true,
+        "unique": false,
+        "default": false
+      },
+      {
+        "name": "Ljubljana",
+        "adminLevel": 8.0,
+        "matched": true,
+        "unique": true,
+        "default": true
+      }
+    ],
+    "score": 23.234920501708984
+  },
+  {
+    "type": "PLACE",
+    "category": "none",
+    "tokens": [],
+    "name": "Čistila",
+    "id": "way/1566574718",
+    "lat": 46.0585495,
+    "lon": 14.5130891,
+    "country": "SI",
+    "tz": "Europe/Ljubljana",
+    "areas": [
+      {
+        "name": "Slovenija",
+        "adminLevel": 2.0,
+        "matched": true,
+        "unique": false,
+        "default": false
+      },
+      {
+        "name": "Upravna Enota Ljubljana",
+        "adminLevel": 7.0,
+        "matched": true,
+        "unique": false,
+        "default": false
+      },
+      {
+        "name": "Ljubljana",
+        "adminLevel": 8.0,
+        "matched": true,
+        "unique": true,
+        "default": true
+      }
+    ],
+    "score": 24.318252563476562
+  },
+  {
+    "type": "PLACE",
+    "category": "none",
+    "tokens": [],
+    "name": "Atrij",
+    "id": "way/1566574725",
+    "lat": 46.0583852,
+    "lon": 14.5131692,
+    "country": "SI",
+    "tz": "Europe/Ljubljana",
+    "areas": [
+      {
+        "name": "Slovenija",
+        "adminLevel": 2.0,
+        "matched": true,
+        "unique": false,
+        "default": false
+      },
+      {
+        "name": "Upravna Enota Ljubljana",
+        "adminLevel": 7.0,
+        "matched": true,
+        "unique": false,
+        "default": false
+      },
+      {
+        "name": "Ljubljana",
+        "adminLevel": 8.0,
+        "matched": true,
+        "unique": true,
+        "default": true
+      }
+    ],
+    "score": 26.241291046142578
+  },
+  {
     "type": "STOP",
     "tokens": [],
     "name": "Ljubljana",
-    "id": "ijpp_1122804",
-    "lat": 46.058508924440005,
-    "lon": 14.512923641400999,
+    "id": "de-delfi_000007900003",
+    "lat": 46.058690999999996,
+    "lon": 14.512937,
     "country": "SI",
     "tz": "Europe/Ljubljana",
     "areas": [
@@ -31,20 +171,22 @@
         "default": true
       }
     ],
-    "score": 139.93955993652344,
+    "score": 27.167728424072266,
     "modes": [
+      "LONG_DISTANCE",
       "REGIONAL_RAIL",
       "BUS"
     ],
-    "importance": 0.49244582653045654
+    "importance": 0.027885766699910164
   },
   {
-    "type": "STOP",
+    "type": "PLACE",
+    "category": "none",
     "tokens": [],
-    "name": "Navje",
-    "id": "ijpp_1121396",
-    "lat": 46.059692052079,
-    "lon": 14.509407232047003,
+    "name": "SI prostor",
+    "id": "way/1566574753",
+    "lat": 46.0581726,
+    "lon": 14.5131058,
     "country": "SI",
     "tz": "Europe/Ljubljana",
     "areas": [
@@ -70,19 +212,16 @@
         "default": true
       }
     ],
-    "score": 155.14894104003906,
-    "modes": [
-      "BUS"
-    ],
-    "importance": 0.025138193741440773
+    "score": 30.246826171875
   },
   {
-    "type": "STOP",
+    "type": "PLACE",
+    "category": "none",
     "tokens": [],
-    "name": "Kolodvor",
-    "id": "ijpp_1167299",
-    "lat": 46.05763332174399,
-    "lon": 14.509413986098,
+    "name": "TK prostor",
+    "id": "way/1566574754",
+    "lat": 46.0581726,
+    "lon": 14.5131058,
     "country": "SI",
     "tz": "Europe/Ljubljana",
     "areas": [
@@ -108,10 +247,465 @@
         "default": true
       }
     ],
-    "score": 160.426025390625,
-    "modes": [
-      "BUS"
+    "score": 30.246826171875
+  },
+  {
+    "type": "ADDRESS",
+    "tokens": [],
+    "name": "Trg Osvobodilne fronte 8",
+    "id": "",
+    "lat": 46.0579984,
+    "lon": 14.5121781,
+    "street": "Trg Osvobodilne fronte",
+    "houseNumber": "8",
+    "country": "SI",
+    "tz": "Europe/Ljubljana",
+    "areas": [
+      {
+        "name": "Slovenija",
+        "adminLevel": 2.0,
+        "matched": true,
+        "unique": false,
+        "default": false
+      },
+      {
+        "name": "Upravna Enota Ljubljana",
+        "adminLevel": 7.0,
+        "matched": true,
+        "unique": false,
+        "default": false
+      },
+      {
+        "name": "Ljubljana",
+        "adminLevel": 8.0,
+        "matched": true,
+        "unique": true,
+        "default": true
+      }
     ],
-    "importance": 0.016526877880096436
+    "score": 50.131980895996094
+  },
+  {
+    "type": "ADDRESS",
+    "tokens": [],
+    "name": "Trg Osvobodilne fronte 10",
+    "id": "",
+    "lat": 46.0589699,
+    "lon": 14.5132149,
+    "street": "Trg Osvobodilne fronte",
+    "houseNumber": "10",
+    "country": "SI",
+    "tz": "Europe/Ljubljana",
+    "areas": [
+      {
+        "name": "Slovenija",
+        "adminLevel": 2.0,
+        "matched": true,
+        "unique": false,
+        "default": false
+      },
+      {
+        "name": "Upravna Enota Ljubljana",
+        "adminLevel": 7.0,
+        "matched": true,
+        "unique": false,
+        "default": false
+      },
+      {
+        "name": "Ljubljana",
+        "adminLevel": 8.0,
+        "matched": true,
+        "unique": true,
+        "default": true
+      }
+    ],
+    "score": 64.79454803466797
+  },
+  {
+    "type": "PLACE",
+    "category": "none",
+    "tokens": [],
+    "name": "Prostor 5",
+    "id": "way/1566574710",
+    "lat": 46.0590985,
+    "lon": 14.5130319,
+    "country": "SI",
+    "tz": "Europe/Ljubljana",
+    "areas": [
+      {
+        "name": "Slovenija",
+        "adminLevel": 2.0,
+        "matched": true,
+        "unique": false,
+        "default": false
+      },
+      {
+        "name": "Upravna Enota Ljubljana",
+        "adminLevel": 7.0,
+        "matched": true,
+        "unique": false,
+        "default": false
+      },
+      {
+        "name": "Ljubljana",
+        "adminLevel": 8.0,
+        "matched": true,
+        "unique": true,
+        "default": true
+      }
+    ],
+    "score": 71.78279113769531
+  },
+  {
+    "type": "PLACE",
+    "category": "none",
+    "tokens": [],
+    "name": "Prostor 4",
+    "id": "way/1566574711",
+    "lat": 46.0591632,
+    "lon": 14.5130309,
+    "country": "SI",
+    "tz": "Europe/Ljubljana",
+    "areas": [
+      {
+        "name": "Slovenija",
+        "adminLevel": 2.0,
+        "matched": true,
+        "unique": false,
+        "default": false
+      },
+      {
+        "name": "Upravna Enota Ljubljana",
+        "adminLevel": 7.0,
+        "matched": true,
+        "unique": false,
+        "default": false
+      },
+      {
+        "name": "Ljubljana",
+        "adminLevel": 8.0,
+        "matched": true,
+        "unique": true,
+        "default": true
+      }
+    ],
+    "score": 78.62164306640625
+  },
+  {
+    "type": "PLACE",
+    "category": "none",
+    "tokens": [],
+    "name": "Prostor 6",
+    "id": "way/1566574761",
+    "lat": 46.059249,
+    "lon": 14.5128126,
+    "country": "SI",
+    "tz": "Europe/Ljubljana",
+    "areas": [
+      {
+        "name": "Slovenija",
+        "adminLevel": 2.0,
+        "matched": true,
+        "unique": false,
+        "default": false
+      },
+      {
+        "name": "Upravna Enota Ljubljana",
+        "adminLevel": 7.0,
+        "matched": true,
+        "unique": false,
+        "default": false
+      },
+      {
+        "name": "Ljubljana",
+        "adminLevel": 8.0,
+        "matched": true,
+        "unique": true,
+        "default": true
+      }
+    ],
+    "score": 84.80345153808594
+  },
+  {
+    "type": "PLACE",
+    "category": "none",
+    "tokens": [],
+    "name": "Prostor 3",
+    "id": "way/1566574709",
+    "lat": 46.0592212,
+    "lon": 14.5131258,
+    "country": "SI",
+    "tz": "Europe/Ljubljana",
+    "areas": [
+      {
+        "name": "Slovenija",
+        "adminLevel": 2.0,
+        "matched": true,
+        "unique": false,
+        "default": false
+      },
+      {
+        "name": "Upravna Enota Ljubljana",
+        "adminLevel": 7.0,
+        "matched": true,
+        "unique": false,
+        "default": false
+      },
+      {
+        "name": "Ljubljana",
+        "adminLevel": 8.0,
+        "matched": true,
+        "unique": true,
+        "default": true
+      }
+    ],
+    "score": 87.04409790039062
+  },
+  {
+    "type": "PLACE",
+    "category": "none",
+    "tokens": [],
+    "name": "Čajna kuhinja",
+    "id": "way/1566574708",
+    "lat": 46.0593034,
+    "lon": 14.5128411,
+    "country": "SI",
+    "tz": "Europe/Ljubljana",
+    "areas": [
+      {
+        "name": "Slovenija",
+        "adminLevel": 2.0,
+        "matched": true,
+        "unique": false,
+        "default": false
+      },
+      {
+        "name": "Upravna Enota Ljubljana",
+        "adminLevel": 7.0,
+        "matched": true,
+        "unique": false,
+        "default": false
+      },
+      {
+        "name": "Ljubljana",
+        "adminLevel": 8.0,
+        "matched": true,
+        "unique": true,
+        "default": true
+      }
+    ],
+    "score": 91.04176330566406
+  },
+  {
+    "type": "PLACE",
+    "category": "none",
+    "tokens": [],
+    "name": "TK prostor",
+    "id": "way/1566574760",
+    "lat": 46.0593293,
+    "lon": 14.5128105,
+    "country": "SI",
+    "tz": "Europe/Ljubljana",
+    "areas": [
+      {
+        "name": "Slovenija",
+        "adminLevel": 2.0,
+        "matched": true,
+        "unique": false,
+        "default": false
+      },
+      {
+        "name": "Upravna Enota Ljubljana",
+        "adminLevel": 7.0,
+        "matched": true,
+        "unique": false,
+        "default": false
+      },
+      {
+        "name": "Ljubljana",
+        "adminLevel": 8.0,
+        "matched": true,
+        "unique": true,
+        "default": true
+      }
+    ],
+    "score": 93.68460083007812
+  },
+  {
+    "type": "PLACE",
+    "category": "none",
+    "tokens": [],
+    "name": "Čakalnica",
+    "id": "way/1566574699",
+    "lat": 46.0593059,
+    "lon": 14.5130264,
+    "country": "SI",
+    "tz": "Europe/Ljubljana",
+    "areas": [
+      {
+        "name": "Slovenija",
+        "adminLevel": 2.0,
+        "matched": true,
+        "unique": false,
+        "default": false
+      },
+      {
+        "name": "Upravna Enota Ljubljana",
+        "adminLevel": 7.0,
+        "matched": true,
+        "unique": false,
+        "default": false
+      },
+      {
+        "name": "Ljubljana",
+        "adminLevel": 8.0,
+        "matched": true,
+        "unique": true,
+        "default": true
+      }
+    ],
+    "score": 93.83218383789062
+  },
+  {
+    "type": "ADDRESS",
+    "tokens": [],
+    "name": "Trg Osvobodilne fronte 7",
+    "id": "",
+    "lat": 46.0579954,
+    "lon": 14.5114802,
+    "street": "Trg Osvobodilne fronte",
+    "houseNumber": "7",
+    "country": "SI",
+    "tz": "Europe/Ljubljana",
+    "areas": [
+      {
+        "name": "Slovenija",
+        "adminLevel": 2.0,
+        "matched": true,
+        "unique": false,
+        "default": false
+      },
+      {
+        "name": "Upravna Enota Ljubljana",
+        "adminLevel": 7.0,
+        "matched": true,
+        "unique": false,
+        "default": false
+      },
+      {
+        "name": "Ljubljana",
+        "adminLevel": 8.0,
+        "matched": true,
+        "unique": true,
+        "default": true
+      }
+    ],
+    "score": 94.32093811035156
+  },
+  {
+    "type": "PLACE",
+    "category": "beauty_14",
+    "tokens": [],
+    "name": "My Oh My",
+    "id": "node/14129575442",
+    "lat": 46.0575247,
+    "lon": 14.5132425,
+    "country": "SI",
+    "tz": "Europe/Ljubljana",
+    "areas": [
+      {
+        "name": "Slovenija",
+        "adminLevel": 2.0,
+        "matched": true,
+        "unique": false,
+        "default": false
+      },
+      {
+        "name": "Upravna Enota Ljubljana",
+        "adminLevel": 7.0,
+        "matched": true,
+        "unique": false,
+        "default": false
+      },
+      {
+        "name": "Ljubljana",
+        "adminLevel": 8.0,
+        "matched": true,
+        "unique": true,
+        "default": true
+      }
+    ],
+    "score": 95.94898986816406
+  },
+  {
+    "type": "PLACE",
+    "category": "supermarket_14",
+    "tokens": [],
+    "name": "Lidl",
+    "id": "node/10794912893",
+    "lat": 46.0574406,
+    "lon": 14.5129587,
+    "country": "SI",
+    "tz": "Europe/Ljubljana",
+    "areas": [
+      {
+        "name": "Slovenija",
+        "adminLevel": 2.0,
+        "matched": true,
+        "unique": false,
+        "default": false
+      },
+      {
+        "name": "Upravna Enota Ljubljana",
+        "adminLevel": 7.0,
+        "matched": true,
+        "unique": false,
+        "default": false
+      },
+      {
+        "name": "Ljubljana",
+        "adminLevel": 8.0,
+        "matched": true,
+        "unique": true,
+        "default": true
+      }
+    ],
+    "score": 98.53192901611328
+  },
+  {
+    "type": "ADDRESS",
+    "tokens": [],
+    "name": "Masarykova cesta 6",
+    "id": "",
+    "lat": 46.0574406,
+    "lon": 14.5129587,
+    "street": "Masarykova cesta",
+    "houseNumber": "6",
+    "country": "SI",
+    "tz": "Europe/Ljubljana",
+    "areas": [
+      {
+        "name": "Slovenija",
+        "adminLevel": 2.0,
+        "matched": true,
+        "unique": false,
+        "default": false
+      },
+      {
+        "name": "Upravna Enota Ljubljana",
+        "adminLevel": 7.0,
+        "matched": true,
+        "unique": false,
+        "default": false
+      },
+      {
+        "name": "Ljubljana",
+        "adminLevel": 8.0,
+        "matched": true,
+        "unique": true,
+        "default": true
+      }
+    ],
+    "score": 98.53192901611328
   }
 ]

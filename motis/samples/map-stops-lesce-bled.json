@@ -1,0 +1,50 @@
+[
+  {
+    "name": "Lesce-Bled",
+    "stopId": "de-delfi_000007900002",
+    "importance": 0.01603035442531109,
+    "lat": 46.360417,
+    "lon": 14.157970999999998,
+    "tz": "Europe/Belgrade",
+    "vertexType": "TRANSIT",
+    "modes": [
+      "LONG_DISTANCE"
+    ]
+  },
+  {
+    "name": "Lesce-Bled",
+    "stopId": "ijpp_1122816",
+    "importance": 0.01603035442531109,
+    "lat": 46.360324149868,
+    "lon": 14.157864727347,
+    "tz": "Europe/Belgrade",
+    "vertexType": "TRANSIT",
+    "modes": [
+      "REGIONAL_RAIL"
+    ]
+  },
+  {
+    "name": "Lesce ŽP",
+    "stopId": "ijpp_1126806",
+    "importance": 0.002508132718503475,
+    "lat": 46.360748288582,
+    "lon": 14.157907984942,
+    "tz": "Europe/Belgrade",
+    "vertexType": "TRANSIT",
+    "modes": [
+      "BUS"
+    ]
+  },
+  {
+    "name": "Lesce ŽP",
+    "stopId": "ijpp_1126805",
+    "importance": 0.002508132718503475,
+    "lat": 46.360578884324006,
+    "lon": 14.158187925633,
+    "tz": "Europe/Belgrade",
+    "vertexType": "TRANSIT",
+    "modes": [
+      "BUS"
+    ]
+  }
+]

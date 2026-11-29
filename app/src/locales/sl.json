@@ -107,7 +107,8 @@
       "max_length": "Vnesite največ {maxLength} znakov."
     },
     "hopwatch": {
-      "passwords_mismatch": "Gesli se ne ujemata."
+      "passwords_mismatch": "Gesli se ne ujemata.",
+      "rejoins_before_leaves": "Izberite postanek za tistim, pri katerem se pot odcepi."
     },
     "vuetify-inputs": {
       "invalid_date": "Datum ni veljaven.",
@@ -459,5 +460,449 @@
     "announceOnTime": "{from} – {to}, {time}: zdaj brez zamude.",
     "announceEarly": "{from} – {to}, {time}: zdaj {minutes} min prezgodaj.",
     "cardsLocating": "Kartice poti izbiram glede na vašo lokacijo …"
+  },
+  "places": {
+    "addStay": "Dodaj postanek",
+    "hint": "Vpišite vsaj dve črki imena kraja ali koordinate.",
+    "noPlacesFound": "Ni najdenih krajev.",
+    "pointName": "Točka {lat}, {lon}",
+    "kinds": {
+      "stop": "Postaja",
+      "place": "Kraj ali naselje",
+      "address": "Naslov",
+      "point": "Točka na zemljevidu"
+    }
+  },
+  "journeySave": {
+    "saveAsJourney": "Shrani kot moje potovanje",
+    "addToExisting": "Dodaj obstoječemu potovanju",
+    "useFor": "Uporabi za {from} – {to}",
+    "open": "Odpri {name}",
+    "cancel": "Prekliči",
+    "sectionName": "{from} – {to}",
+    "description": "{from} – {to}, {departure}",
+    "descriptionUntimed": "{from} – {to}",
+    "addDialog": {
+      "title": "Dodaj obstoječemu potovanju",
+      "journey": "Potovanje",
+      "active": "{name} (aktivno)",
+      "add": "Dodaj"
+    },
+    "classify": {
+      "title": "Kam spada ta povezava?",
+      "intro": "{description} ne zapolni praznega odseka potovanja {journey}.",
+      "useAs": "Uporabi povezavo kot",
+      "section": "Prevoz odseka",
+      "sectionField": "Odsek",
+      "alternativeSection": "{alternative}: {section}",
+      "replaces": "{section} (nadomesti njegov prevoz)",
+      "alternative": "Alternativna pot",
+      "leavesFrom": "Odcepi se pri",
+      "rejoinsAt": "Se vrne pri",
+      "newStays": "Novi postanki",
+      "newStaysDisabled": "Oba konca sta že postanka, med njima pa so drugi postanki.",
+      "unclassified": "Nerazvrščeno",
+      "save": "Shrani"
+    },
+    "findingTransport": {
+      "region": "Iskanje prevoza",
+      "text": "Iskanje prevoza za {journey}: {from} – {to}",
+      "back": "Nazaj na potovanje"
+    },
+    "status": {
+      "saved": "Potovanje shranjeno: {name}.",
+      "addedToSection": "Dodano v {journey}: {from} – {to}.",
+      "addedAsAlternative": "Dodano v {journey}: alternativna pot {name}.",
+      "addedNewStays": "Dodano v {journey}: nova postanka {first} in {second}.",
+      "addedNewStay": "Dodano v {journey}: nov postanek {name}.",
+      "addedUnclassified": "Dodano v {journey}: Nerazvrščene povezave.",
+      "transportSet": "Prevoz za {from} – {to} je nastavljen."
+    }
+  },
+  "activeJourney": {
+    "region": "Aktivno potovanje",
+    "allStops": "Vse postaje",
+    "end": "Končaj potovanje",
+    "endTitle": "Končam potovanje?",
+    "endQuestion": "Končam potovanje {name}? Odpre se njegovo poročilo.",
+    "backToJourney": "Nazaj na potovanje",
+    "bannerText": "Potovanje {name} je aktivno.",
+    "switch": "Preklopi",
+    "switchTo": "Preklopi na: {name}",
+    "notAvailable": "Trenutno ni na voljo",
+    "stopToStop": "{exit} → {boarding}",
+    "announce": {
+      "started": "Potovanje {name} se je začelo.",
+      "ended": "Potovanje {name} se je končalo.",
+      "switched": "Preklopljeno na: {name}.",
+      "delay": "{ride}, postaja {stop}: zamuda zdaj {delay} min.",
+      "onTime": "{ride}, postaja {stop}: zdaj točno."
+    },
+    "status": {
+      "addedAsAlternative": "Dodano kot alternativa {name}.",
+      "markedMissed": "Označeno kot zamujeno."
+    },
+    "ended": {
+      "region": "Potovanje končano",
+      "openReport": "Odpri poročilo",
+      "close": "Zapri"
+    },
+    "currentRide": {
+      "region": "Trenutna vožnja",
+      "walk": "Hoja: {from} – {to}",
+      "hike": "Pohod: {from} – {to}",
+      "other": "{description}: {from} – {to}",
+      "arrived": "Prihod: {stop}",
+      "done": "Vse vožnje tega potovanja so prispele.",
+      "onBoard": "Na vozilu: prihod na postajo {stop} čez {minutes} min",
+      "startsIn": "Začne se čez {minutes} min",
+      "startsNow": "Začne se zdaj",
+      "endsIn": "Konča se čez {minutes} min",
+      "lastUpdated": "Zadnja posodobitev ob {time}",
+      "stopCancelled": "Vaša postaja je odpovedana"
+    },
+    "alternatives": {
+      "heading": "Alternative",
+      "none": "Pred vami ni alternativnih poti.",
+      "entry": "{name}: {detail}",
+      "nextDeparture": "naslednji odhod ob {time}, postaja {stop}",
+      "noDeparture": "Odhoda ni bilo mogoče najti",
+      "searching": "Iskanje naslednjega odhoda …"
+    },
+    "comingUp": {
+      "heading": "Sledi",
+      "none": "Na tem potovanju ni ničesar več.",
+      "transfer": "Prestop na postaji {stop} na {ride}, {minutes} min",
+      "stay": "{name}: prihod {time}",
+      "stayNights": "{name}: prihod {time} | {name}: prihod {time}, {count} noč | {name}: prihod {time}, {count} noči | {name}: prihod {time}, {count} noči | {name}: prihod {time}, {count} noči",
+      "missed": "Zamujeno"
+    },
+    "delay": {
+      "heading": "Vpliv zamude",
+      "off": "Nasveti ob zamudi so izklopljeni, dokler se potovanje ne ujema.",
+      "openJourney": "Odpri potovanje",
+      "currentMissed": "{ride} s postaje {stop}: zamujeno",
+      "margin": "Prestop na postaji {stop} na {ride}: {minutes} min rezerve",
+      "missedBy": "Prestop na postaji {stop} na {ride}: zamujen za {minutes} min",
+      "cancelled": "Prestop na postaji {stop} na {ride}: odpovedan",
+      "dependsOnMissed": "Prestop na postaji {stop} na {ride}: odvisen od zamujenega prestopa",
+      "untimed": "Naprej: odvisno od odseka {from} – {to}, ki nima časov.",
+      "paidReachable": "Vaša plačana vožnja {ride} ob {time} je še dosegljiva.",
+      "paidCancelled": "Vaša plačana vožnja {ride} je odpovedana.",
+      "nothingCatches": "Nobena povezava ne ujame vaše plačane vožnje {ride} s postaje {stop} ob {time}.",
+      "noStop": "Ni postaje, do katere bi lahko iskali.",
+      "searching": "Iskanje načina, da ujamete plačano vožnjo …",
+      "offer": "Da ujamete plačano vožnjo {ride} s postaje {stop} ob {time}: {how}{skips}",
+      "connection": "{departure} – {arrival}, {rides}",
+      "walk": "hoja {minutes} min",
+      "skips": ", izpusti: {stays}",
+      "orSkip": "Ali izpustite postanek: {name} jo ujame.",
+      "add": "Dodaj v potovanje",
+      "addAndSwitch": "Dodaj in preklopi"
+    },
+    "missed": {
+      "buttonContext": "{ride}, s postaje {stop}",
+      "searchAnother": "Poišči drug vlak",
+      "markMissed": "Označi kot zamujeno",
+      "undo": "Razveljavi"
+    },
+    "reachable": {
+      "heading": "Še dosegljivo",
+      "checking": "Preverjanje alternativnih poti …",
+      "none": "Nobena alternativna pot ni dosegljiva.",
+      "find": "Poišči povezavo: {from} – {to}"
+    }
+  },
+  "journeyReport": {
+    "title": "Poročilo: {name}",
+    "back": "Nazaj na potovanje",
+    "notFoundTitle": "Potovanje ni najdeno",
+    "notFound": "Tega potovanja ni na tej napravi.",
+    "myJourneys": "Moja potovanja",
+    "exportCsv": "Izvozi CSV",
+    "noRides": "To potovanje nima voženj za izvoz.",
+    "summary": {
+      "caption": "Načrt in izvedba",
+      "plan": "Načrt",
+      "realisation": "Izvedba",
+      "difference": "Razlika",
+      "rides": "Vožnje",
+      "ridesNotUsed": "Neuporabljene vožnje",
+      "ridesCancelled": "Odpovedane vožnje",
+      "travelTime": "Čas potovanja",
+      "timeOnBoard": "Čas na vozilu",
+      "price": "Cena"
+    },
+    "rides": {
+      "caption": "Vožnje",
+      "section": "Odsek",
+      "route": "Pot",
+      "ride": "Vožnja",
+      "from": "Od",
+      "to": "Do",
+      "plannedDeparture": "Načrtovani odhod",
+      "actualDeparture": "Dejanski odhod",
+      "delay": "Zamuda",
+      "plannedPrice": "Načrtovana cena",
+      "pricePaid": "Plačana cena",
+      "used": "Uporabljena",
+      "paid": "Plačana"
+    },
+    "main": "Glavna",
+    "yes": "Da",
+    "no": "Ne",
+    "unknown": "Neznano",
+    "partial": "{value} ({covered} od {total} vožnje) | {value} ({covered} od {total} voženj) | {value} ({covered} od {total} voženj) | {value} ({covered} od {total} voženj)",
+    "minutesDifference": "{sign}{minutes} min",
+    "rideDifference": "{sign}{count} vožnja | {sign}{count} vožnji | {sign}{count} vožnje | {sign}{count} voženj"
+  },
+  "myJourneys": {
+    "title": "Moja potovanja",
+    "empty": "Ni še potovanj. Ustvarite ga z gumbom Novo potovanje ali načrtujte povezavo in pritisnite Shrani kot moje potovanje.",
+    "new": "Novo potovanje",
+    "stays": "{count} postanek | {count} postanka | {count} postanki | {count} postankov",
+    "active": "Aktivno",
+    "ended": "Končano",
+    "noDates": "Še brez datumov",
+    "rename": "Preimenuj",
+    "renameLabel": "Preimenuj {name}",
+    "delete": "Izbriši",
+    "deleteLabel": "Izbriši {name}",
+    "deleteTitle": "Izbrišem potovanje?",
+    "deleteQuestion": "Izbrišem potovanje {name}? Njegovi postanki, odseki in vožnje bodo odstranjeni s te naprave.",
+    "dialog": {
+      "newTitle": "Novo potovanje",
+      "editTitle": "Uredi potovanje",
+      "name": "Ime",
+      "currency": "Valuta",
+      "currencyError": "Vpišite trimestno oznako valute, na primer EUR.",
+      "create": "Ustvari",
+      "save": "Shrani",
+      "cancel": "Prekliči"
+    },
+    "status": {
+      "full": "Moja potovanja so polna ({max} potovanj). Najprej izbrišite eno potovanje.",
+      "readOnly": "Ta potovanja je shranila novejša različica aplikacije Hopwatch, zato jih tu ni mogoče spreminjati.",
+      "noRoom": "Na tej napravi ni prostora za spremembo. Izbrišite potovanje ali nerazvrščeno povezavo.",
+      "notFound": "Tega potovanja ni na tej napravi.",
+      "updated": "Potovanje {name} shranjeno.",
+      "deleted": "Potovanje {name} izbrisano.",
+      "unclassifiedFull": "Potovanje ima lahko največ {max} nerazvrščenih povezav. Najprej eno razvrstite ali odstranite.",
+      "notStorable": "Te povezave ni mogoče shraniti: ena od njenih voženj ni v voznem redu."
+    }
+  },
+  "journeyEditor": {
+    "notFound": {
+      "title": "Potovanja ni mogoče najti"
+    },
+    "editJourney": "Uredi potovanje",
+    "deleteJourney": "Izbriši potovanje",
+    "startJourney": "Začni potovanje",
+    "endJourney": "Končaj potovanje",
+    "report": "Poročilo",
+    "startTitle": "Začnem potovanje?",
+    "startQuestion": "Potovanje {other} je aktivno. Ga končam in začnem potovanje {name}?",
+    "endTitle": "Končam potovanje?",
+    "endQuestion": "Končam potovanje {name}? Odpre se njegovo poročilo.",
+    "listTitle": "Postanki in odseki",
+    "noStays": "Ni še postankov. Dodajte jih s poljem Dodaj postanek ali na zemljevidu.",
+    "addStay": {
+      "addTo": "Dodaj na",
+      "main": "Glavna pot",
+      "newAlternative": "Nova alternativna pot",
+      "position": "Položaj",
+      "bestFit": "Najbolje vzdolž poti",
+      "start": "Na začetek",
+      "after": "Po postanku {name}",
+      "full": "Potovanje ima lahko največ {max} postankov."
+    },
+    "stay": {
+      "heading": "{n}. {name}",
+      "group": "Postanek {n}: {name}",
+      "alternativeGroup": "{alternative}: {name}",
+      "arrives": "Prihod {time}",
+      "departs": "Odhod {time}",
+      "nights": "{count} noč | {count} noči | {count} noči | {count} noči",
+      "nearestStop": "Najbližja postaja: {stop}",
+      "noStop": "V bližini tega kraja ni postaje.",
+      "edit": "Uredi",
+      "editLabel": "Uredi {name}",
+      "moveUp": "Premakni gor",
+      "moveUpLabel": "Premakni gor {name}",
+      "moveDown": "Premakni dol",
+      "moveDownLabel": "Premakni dol {name}",
+      "remove": "Odstrani",
+      "removeLabel": "Odstrani {name}",
+      "skip": "Preskoči",
+      "skipLabel": "Preskoči {name}",
+      "removeTitle": "Odstranim postanek?",
+      "removeQuestion": "Odstranim postanek {name} s potovanja?"
+    },
+    "sectionName": "{from} – {to}",
+    "section": {
+      "group": "Odsek {n}: {name}",
+      "alternativeGroup": "{alternative}: {name}",
+      "missing": "Manjka prevoz: {from} – {to}",
+      "find": "Poišči povezavo",
+      "findLabel": "Poišči povezavo: {from} – {to}",
+      "mark": "Označi kot hojo / pohod / drug prevoz",
+      "markLabel": "Označi kot hojo / pohod / drug prevoz: {from} – {to}",
+      "noStopTo": "V bližini kraja {name} ni postaje, do katere bi lahko načrtovali.",
+      "times": "{departure} – {arrival}",
+      "departsAt": "Odhod {time}",
+      "arrivesAt": "Prihod {time}",
+      "ridesLabel": "Vožnje: {from} – {to}",
+      "walk": "Hoja",
+      "hike": "Pohod",
+      "other": "Drug prevoz: {description}",
+      "change": "Spremeni prevoz",
+      "changeLabel": "Spremeni prevoz: {from} – {to}",
+      "remove": "Odstrani prevoz",
+      "removeLabel": "Odstrani prevoz: {from} – {to}",
+      "removeTitle": "Odstranim prevoz?",
+      "removeQuestion": "Odstranim prevoz na odseku {from} – {to}?"
+    },
+    "rideName": {
+      "rail": "Vlak {line}",
+      "bus": "Avtobus {line}",
+      "tram": "Tramvaj {line}",
+      "other": "Vožnja {line}"
+    },
+    "rideMode": {
+      "rail": "Vlak",
+      "bus": "Avtobus",
+      "tram": "Tramvaj",
+      "other": "Vožnja"
+    },
+    "rideTo": "{ride}, smer {headsign}",
+    "walkDistance": "Hoja {distance} m, {minutes} min",
+    "walkMinutes": "Hoja {minutes} min",
+    "ride": {
+      "times": "{departure} {from} – {arrival} {to}",
+      "platform": "Peron {platform}",
+      "cancelled": "Odpovedano",
+      "notInTimetable": "Ni več v voznem redu",
+      "plan": "Načrt in izvedba",
+      "planLabel": "Načrt in izvedba: {ride}",
+      "buyTicket": "Kupi vozovnico"
+    },
+    "dialog": {
+      "save": "Shrani",
+      "cancel": "Prekliči",
+      "arrivalBeforeDeparture": "Prihod mora biti po odhodu."
+    },
+    "stayDialog": {
+      "title": "Uredi postanek",
+      "name": "Ime",
+      "arrival": "Prihod",
+      "departure": "Odhod",
+      "nights": "Noči",
+      "sights": "Znamenitosti",
+      "nightsError": "Vpišite celo število od 0 do 365.",
+      "departureBeforeArrival": "Odhod mora biti po prihodu."
+    },
+    "transportDialog": {
+      "title": "Prevoz: {from} – {to}",
+      "kind": "Vrsta",
+      "walk": "Hoja",
+      "hike": "Pohod",
+      "other": "Drug prevoz",
+      "description": "Opis",
+      "departure": "Odhod",
+      "arrival": "Prihod"
+    },
+    "rideDialog": {
+      "title": "{ride}, {from} – {to}",
+      "plannedDeparture": "Načrtovani odhod",
+      "plannedArrival": "Načrtovani prihod",
+      "plannedPrice": "Načrtovana cena",
+      "used": "Uporabljeno",
+      "paid": "Plačano",
+      "pricePaid": "Plačana cena",
+      "hasTicket": "Imam vozovnico",
+      "actualDeparture": "Dejanski odhod",
+      "actualArrival": "Dejanski prihod",
+      "amountError": "Vpišite znesek 0 ali več z največ dvema decimalkama."
+    },
+    "alternatives": {
+      "title": "Alternativne poti",
+      "empty": "Ni alternativnih poti. Preskočite postanek ali dodajte postanek na alternativno pot.",
+      "leaves": "Odcepi se v kraju {from}, ponovno se priključi v kraju {to}.",
+      "apply": "Uporabi",
+      "applyLabel": "Uporabi {name}",
+      "remove": "Odstrani",
+      "removeLabel": "Odstrani {name}",
+      "removeTitle": "Odstranim alternativo?",
+      "removeQuestion": "Odstranim alternativo {name}? Njeni postanki in odseki bodo odstranjeni."
+    },
+    "alternativeName": {
+      "skip": "Preskoči: {stays}",
+      "via": "Prek: {stays}",
+      "otherWay": "Druga pot: {from} – {to}"
+    },
+    "unclassified": {
+      "title": "Nerazvrščene povezave",
+      "summary": "{departure} {from} – {arrival} {to}",
+      "description": "{from} – {to}, {departure}",
+      "ridesLabel": "Vožnje: {description}",
+      "classify": "Razvrsti",
+      "classifyLabel": "Razvrsti {description}",
+      "remove": "Odstrani",
+      "removeLabel": "Odstrani {description}",
+      "removeTitle": "Odstranim povezavo?",
+      "removeQuestion": "Odstranim to povezavo s potovanja?"
+    },
+    "lineUp": {
+      "region": "Težave z ujemanjem",
+      "summary": "To potovanje se ne ujema: {count} težava. | To potovanje se ne ujema: {count} težavi. | To potovanje se ne ujema: {count} težave. | To potovanje se ne ujema: {count} težav.",
+      "showFirst": "Pokaži prvo težavo",
+      "gapStart": "Vrzel: prevoz se začne v kraju {stop}, ne v kraju {stay}.",
+      "gapEnd": "Vrzel: prevoz se konča v kraju {stop}, ne v kraju {stay}.",
+      "overlap": "Prekrivanje: odhod ob {departure}, preden prevoz iz kraja {from} prispe ob {arrival}.",
+      "lateArrival": "Prihod ob {arrival}, po odhodu iz kraja {stay} ob {departure}."
+    },
+    "map": {
+      "title": "Zemljevid potovanja",
+      "textEquivalent": "Zemljevid potovanja {name}. Seznam postankov in odsekov je besedilna različica tega zemljevida.",
+      "addDescription": "Izberite, kako dodati ta kraj, ali pritisnite Escape.",
+      "addTitle": "Dodaj postanek tukaj",
+      "finding": "Iščem kraj …",
+      "addAsStay": "Dodaj kot postanek",
+      "addAsAlternative": "Dodaj kot alternativo",
+      "showInList": "Pokaži na seznamu",
+      "legend": "Legenda zemljevida",
+      "legendItems": {
+        "stay": "Postanek",
+        "alternativeStay": "Alternativni postanek",
+        "rail": "Vlak",
+        "bus": "Avtobus",
+        "tram": "Tramvaj",
+        "otherRide": "Druga vožnja",
+        "walk": "Hoja ali pohod",
+        "otherTransport": "Drug prevoz",
+        "missing": "Manjkajoč prevoz",
+        "alternativeRoute": "Alternativna pot"
+      }
+    },
+    "status": {
+      "stayAdded": "{name}: dodano kot postanek {n}.",
+      "stayAddedToAlternative": "{name}: dodano kot alternativa {alternative}.",
+      "stayAddedNeedsNeighbours": "{name}: dodano kot postanek {n}, ker alternativa potrebuje postanek pred seboj in za seboj.",
+      "staysFull": "Potovanje ima lahko največ {max} postankov.",
+      "staySaved": "{name}: shranjeno.",
+      "stayMoved": "{name}: zdaj postanek {n}.",
+      "stayRemoved": "{name}: odstranjeno.",
+      "connectionsMoved": "{count} povezava premaknjena med nerazvrščene povezave. | {count} povezavi premaknjeni med nerazvrščene povezave. | {count} povezave premaknjene med nerazvrščene povezave. | {count} povezav premaknjenih med nerazvrščene povezave.",
+      "transportDiscarded": "Hoja / drug prevoz na odseku {from} – {to} odstranjen.",
+      "alternativeRemoved": "Alternativa {name} odstranjena.",
+      "alternativeAdded": "Alternativa {name} dodana.",
+      "alternativeExists": "Ta alternativa že obstaja.",
+      "alternativesFull": "Potovanje ima lahko največ {max} alternativnih poti.",
+      "alternativeApplied": "{name}: uporabljeno.",
+      "transportSaved": "Prevoz na odseku {from} – {to} shranjen.",
+      "transportRemoved": "Prevoz na odseku {from} – {to} odstranjen.",
+      "ridePlanSaved": "Načrt in izvedba shranjena.",
+      "connectionRemoved": "Povezava odstranjena."
+    }
   }
 }

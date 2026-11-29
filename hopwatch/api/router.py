@@ -9,6 +9,7 @@ from hopwatch.api.account.account_viewset import AccountViewSet
 from hopwatch.api.departures.viewsets import DeparturesViewSet
 from hopwatch.api.journeys.viewsets import JourneysViewSet
 from hopwatch.api.operators.viewsets import OperatorsViewSet
+from hopwatch.api.places.viewsets import PlacesViewSet
 from hopwatch.api.stops.viewsets import StopsViewSet
 from hopwatch.api.trips.viewsets import TripsViewSet
 
@@ -19,4 +20,5 @@ route_viewset(router, base_path="/stops", pk_field_name="id")(StopsViewSet)
 route_viewset(router, base_path="/departures", pk_field_name="trip_id")(DeparturesViewSet)
 route_viewset(router, base_path="/journeys")(JourneysViewSet)
 route_viewset(router, base_path="/operators", pk_field_name="id")(OperatorsViewSet)
+route_viewset(router, base_path="/places")(PlacesViewSet)
 route_viewset(router, base_path="/trips", pk_field_name="trip_id")(TripsViewSet)

@@ -1,0 +1,125 @@
+import { createPinia, setActivePinia } from 'pinia';
+import { describe, expect, it, vi } from 'vitest';
+import { defineComponent, h, onMounted, ref } from 'vue';
+
+import { usePreferencesStore } from '../stores/preferences';
+import { flushPromises, maplibreFake, mountApp } from '../test-utils';
+
+import { boundsOf, type LonLat, MAP_ATTRIBUTION, MAP_STYLE_URL, useMapBase } from './use-map-base';
+
+vi.mock('maplibre-gl', async () => (await import('../test-utils')).maplibreFake.module);
+
+type Base = ReturnType<typeof useMapBase>;
+
+/** A component with a map at Bled; `base` is its composable. */
+function host() {
+  const exposed: { base?: Base; created?: Awaited<ReturnType<Base['createMap']>> } = {};
+  const component = defineComponent(() => {
+    const container = ref<HTMLElement | null>(null);
+    exposed.base = useMapBase(container);
+    onMounted(async () => {
+      exposed.created = await exposed.base!.createMap([14.11, 46.37], 12);
+    });
+    return () => h('div', { ref: container, class: 'host-map' });
+  });
+  return { component, exposed };
+}
+
+function reducedMotion(reduce: boolean): void {
+  vi.spyOn(window, 'matchMedia').mockImplementation(
+    (query: string) => ({ matches: reduce && query.includes('reduce'), media: query }) as MediaQueryList,
+  );
+}
+
+describe('useMapBase', () => {
+  it('creates the map with the app style and attribution, without keyboard handling, the canvas hidden', async () => {
+    const { component, exposed } = host();
+    const { wrapper } = await mountApp(component);
+    await flushPromises();
+
+    const [map] = maplibreFake.maps;
+    expect(exposed.created?.map).toBe(map);
+    expect(map.options).toMatchObject({
+      style: MAP_STYLE_URL,
+      center: [14.11, 46.37],
+      zoom: 12,
+      keyboard: false,
+      fadeDuration: 300,
+      attributionControl: { compact: false, customAttribution: MAP_ATTRIBUTION },
+    });
+    expect(map.options.container).toBe(wrapper.get('.host-map').element);
+    const canvas = map.getCanvas();
+    expect(canvas.getAttribute('aria-hidden')).toBe('true');
+    expect(canvas.getAttribute('tabindex')).toBe('-1');
+    expect(canvas.hasAttribute('role')).toBe(false);
+    expect(maplibreFake.workerUrl).toBeTruthy();
+  });
+
+  it('fits and moves without animation in the simple experience and with reduced motion', async () => {
+    setActivePinia(createPinia());
+    usePreferencesStore().setExperience('simple');
+    const { component, exposed } = host();
+    await mountApp(component);
+    await flushPromises();
+    const [map] = maplibreFake.maps;
+    expect(map.options.fadeDuration).toBe(0);
+
+    reducedMotion(true);
+    exposed.base!.fitPoints(map as never, [
+      [14, 46],
+      [15, 47],
+    ]);
+    exposed.base!.moveTo(map as never, { center: [14, 46], zoom: 10 });
+
+    expect(map.fits.at(-1)).toEqual({
+      bounds: [
+        [14, 46],
+        [15, 47],
+      ],
+      options: { padding: 40, animate: false },
+    });
+    expect(map.moves.at(-1)).toEqual({ kind: 'jumpTo', center: [14, 46], zoom: 10 });
+  });
+
+  it('animates in the lively experience without reduced motion', async () => {
+    reducedMotion(false);
+    const { component, exposed } = host();
+    await mountApp(component);
+    await flushPromises();
+    const [map] = maplibreFake.maps;
+
+    exposed.base!.moveTo(map as never, { center: [14, 46], zoom: 10 });
+
+    expect(exposed.base!.animate()).toBe(true);
+    expect(map.moves.at(-1)?.kind).toBe('easeTo');
+  });
+
+  it('gives no map without WebGL and removes the map when the component leaves the page', async () => {
+    maplibreFake.failure = new Error('no WebGL');
+    const failing = host();
+    await mountApp(failing.component);
+    await flushPromises();
+    expect(failing.exposed.created).toBeNull();
+
+    maplibreFake.failure = null;
+    const { component } = host();
+    const { wrapper } = await mountApp(component);
+    await flushPromises();
+    const [map] = maplibreFake.maps;
+    wrapper.unmount();
+    expect(map.removed).toBe(true);
+  });
+
+  it('bounds points, and none without points', () => {
+    const points: LonLat[] = [
+      [14.5, 46.1],
+      [14.1, 46.4],
+      [14.3, 46.2],
+    ];
+    expect(boundsOf(points)).toEqual([
+      [14.1, 46.1],
+      [14.5, 46.4],
+    ]);
+    expect(boundsOf([])).toBeNull();
+  });
+});

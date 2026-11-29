@@ -1,0 +1,308 @@
+[
+  {
+    "type": "STOP",
+    "tokens": [],
+    "name": "Ljubljana",
+    "id": "de-delfi_000007900003",
+    "lat": 46.058690999999996,
+    "lon": 14.512937,
+    "country": "SI",
+    "tz": "Europe/Ljubljana",
+    "areas": [
+      {
+        "name": "Slovenija",
+        "adminLevel": 2.0,
+        "matched": true,
+        "unique": false,
+        "default": false
+      },
+      {
+        "name": "Upravna Enota Ljubljana",
+        "adminLevel": 7.0,
+        "matched": true,
+        "unique": false,
+        "default": false
+      },
+      {
+        "name": "Ljubljana",
+        "adminLevel": 8.0,
+        "matched": true,
+        "unique": true,
+        "default": true
+      }
+    ],
+    "score": 27.167728424072266,
+    "modes": [
+      "LONG_DISTANCE",
+      "REGIONAL_RAIL",
+      "BUS"
+    ],
+    "importance": 0.027885766699910164
+  },
+  {
+    "type": "STOP",
+    "tokens": [],
+    "name": "Ljubljana bus station",
+    "id": "de-delfi_000000010364",
+    "lat": 46.058101,
+    "lon": 14.514524999999999,
+    "country": "SI",
+    "tz": "Europe/Ljubljana",
+    "areas": [
+      {
+        "name": "Slovenija",
+        "adminLevel": 2.0,
+        "matched": true,
+        "unique": false,
+        "default": false
+      },
+      {
+        "name": "Upravna Enota Ljubljana",
+        "adminLevel": 7.0,
+        "matched": true,
+        "unique": false,
+        "default": false
+      },
+      {
+        "name": "Ljubljana",
+        "adminLevel": 8.0,
+        "matched": true,
+        "unique": true,
+        "default": true
+      }
+    ],
+    "score": 134.69065856933594,
+    "modes": [
+      "COACH"
+    ],
+    "importance": 0.008922738954424858
+  },
+  {
+    "type": "STOP",
+    "tokens": [],
+    "name": "Ljubljana AP",
+    "id": "ijpp_1168813",
+    "lat": 46.057943767180994,
+    "lon": 14.514695240206,
+    "country": "SI",
+    "tz": "Europe/Ljubljana",
+    "areas": [
+      {
+        "name": "Slovenija",
+        "adminLevel": 2.0,
+        "matched": true,
+        "unique": false,
+        "default": false
+      },
+      {
+        "name": "Upravna Enota Ljubljana",
+        "adminLevel": 7.0,
+        "matched": true,
+        "unique": false,
+        "default": false
+      },
+      {
+        "name": "Ljubljana",
+        "adminLevel": 8.0,
+        "matched": true,
+        "unique": true,
+        "default": true
+      }
+    ],
+    "score": 152.09408569335938,
+    "modes": [
+      "BUS"
+    ],
+    "importance": 0.013103523291647434
+  },
+  {
+    "type": "STOP",
+    "tokens": [],
+    "name": "Kolodvor",
+    "id": "ijpp_1167299",
+    "lat": 46.05763332174399,
+    "lon": 14.509413986098,
+    "country": "SI",
+    "tz": "Europe/Ljubljana",
+    "areas": [
+      {
+        "name": "Slovenija",
+        "adminLevel": 2.0,
+        "matched": true,
+        "unique": false,
+        "default": false
+      },
+      {
+        "name": "Upravna Enota Ljubljana",
+        "adminLevel": 7.0,
+        "matched": true,
+        "unique": false,
+        "default": false
+      },
+      {
+        "name": "Ljubljana",
+        "adminLevel": 8.0,
+        "matched": true,
+        "unique": true,
+        "default": true
+      }
+    ],
+    "score": 257.5013732910156,
+    "modes": [
+      "BUS"
+    ],
+    "importance": 0.0006776764057576656
+  },
+  {
+    "type": "STOP",
+    "tokens": [],
+    "name": "Navje",
+    "id": "ijpp_1121396",
+    "lat": 46.059692052079,
+    "lon": 14.509407232047003,
+    "country": "SI",
+    "tz": "Europe/Ljubljana",
+    "areas": [
+      {
+        "name": "Slovenija",
+        "adminLevel": 2.0,
+        "matched": true,
+        "unique": false,
+        "default": false
+      },
+      {
+        "name": "Upravna Enota Ljubljana",
+        "adminLevel": 7.0,
+        "matched": true,
+        "unique": false,
+        "default": false
+      },
+      {
+        "name": "Ljubljana",
+        "adminLevel": 8.0,
+        "matched": true,
+        "unique": true,
+        "default": true
+      }
+    ],
+    "score": 281.88238525390625,
+    "modes": [
+      "BUS"
+    ],
+    "importance": 0.0010098975617438555
+  },
+  {
+    "type": "STOP",
+    "tokens": [],
+    "name": "Ljubljana Železna",
+    "id": "ijpp_1168706",
+    "lat": 46.061156000000004,
+    "lon": 14.513139,
+    "country": "SI",
+    "tz": "Europe/Ljubljana",
+    "areas": [
+      {
+        "name": "Slovenija",
+        "adminLevel": 2.0,
+        "matched": true,
+        "unique": false,
+        "default": false
+      },
+      {
+        "name": "Upravna Enota Ljubljana",
+        "adminLevel": 7.0,
+        "matched": true,
+        "unique": false,
+        "default": false
+      },
+      {
+        "name": "Ljubljana",
+        "adminLevel": 8.0,
+        "matched": true,
+        "unique": true,
+        "default": true
+      }
+    ],
+    "score": 298.3195495605469,
+    "modes": [
+      "BUS"
+    ],
+    "importance": 0.0017893851036205888
+  },
+  {
+    "type": "STOP",
+    "tokens": [],
+    "name": "Ljubljana Friškovec",
+    "id": "ijpp_1165635",
+    "lat": 46.05741757447999,
+    "lon": 14.518437380205,
+    "country": "SI",
+    "tz": "Europe/Ljubljana",
+    "areas": [
+      {
+        "name": "Slovenija",
+        "adminLevel": 2.0,
+        "matched": true,
+        "unique": false,
+        "default": false
+      },
+      {
+        "name": "Upravna Enota Ljubljana",
+        "adminLevel": 7.0,
+        "matched": true,
+        "unique": false,
+        "default": false
+      },
+      {
+        "name": "Ljubljana",
+        "adminLevel": 8.0,
+        "matched": true,
+        "unique": true,
+        "default": true
+      }
+    ],
+    "score": 445.9850769042969,
+    "modes": [
+      "BUS"
+    ],
+    "importance": 0.0021297293715178967
+  },
+  {
+    "type": "STOP",
+    "tokens": [],
+    "name": "Razstavišče",
+    "id": "ijpp_1167210",
+    "lat": 46.060674943037,
+    "lon": 14.507189420672999,
+    "country": "SI",
+    "tz": "Europe/Ljubljana",
+    "areas": [
+      {
+        "name": "Slovenija",
+        "adminLevel": 2.0,
+        "matched": true,
+        "unique": false,
+        "default": false
+      },
+      {
+        "name": "Upravna Enota Ljubljana",
+        "adminLevel": 7.0,
+        "matched": true,
+        "unique": false,
+        "default": false
+      },
+      {
+        "name": "Ljubljana",
+        "adminLevel": 8.0,
+        "matched": true,
+        "unique": true,
+        "default": true
+      }
+    ],
+    "score": 484.7499694824219,
+    "modes": [
+      "BUS"
+    ],
+    "importance": 0.0013606920838356018
+  }
+]

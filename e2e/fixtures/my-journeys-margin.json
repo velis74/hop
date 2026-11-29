@@ -1,0 +1,321 @@
+{
+  "description": "Item 77 example: 10:00 expected 10:12, walk 3 min, next ride 10:15 (0 min margin); the further ride arrives 10:40 carried to 10:52, the next departs 10:50 (missed by 2 min).",
+  "now": "2026-12-01T09:50:00+01:00",
+  "geolocation": true,
+  "storage": {
+    "version": 1,
+    "activeJourneyId": "jm",
+    "journeys": [
+      {
+        "id": "jm",
+        "name": "Ljubljana – Bled",
+        "currency": "EUR",
+        "startedAt": "2026-12-01T09:00:00+01:00",
+        "endedAt": null,
+        "reportOpened": false,
+        "stays": [
+          {
+            "id": "s1",
+            "name": "Ljubljana",
+            "kind": "stop",
+            "lat": 46.05851,
+            "lon": 14.51292,
+            "timeZone": "Europe/Ljubljana",
+            "stop": {
+              "id": "ijpp_1122804",
+              "name": "Ljubljana",
+              "lat": 46.05851,
+              "lon": 14.51292,
+              "modes": [
+                "rail",
+                "bus"
+              ],
+              "time_zone": "Europe/Ljubljana"
+            },
+            "arrival": null,
+            "departure": "2026-12-01T09:30:00+01:00",
+            "nights": 0,
+            "sights": ""
+          },
+          {
+            "id": "s2",
+            "name": "Bled",
+            "kind": "stop",
+            "lat": 46.3688,
+            "lon": 14.1141,
+            "timeZone": "Europe/Ljubljana",
+            "stop": {
+              "id": "ijpp_1123395",
+              "name": "Bled",
+              "lat": 46.3688,
+              "lon": 14.1141,
+              "modes": [
+                "bus"
+              ],
+              "time_zone": "Europe/Ljubljana"
+            },
+            "arrival": "2026-12-01T11:00:00+01:00",
+            "departure": null,
+            "nights": 0,
+            "sights": ""
+          }
+        ],
+        "sections": [
+          {
+            "id": "x1",
+            "fromStayId": "s1",
+            "toStayId": "s2",
+            "transport": {
+              "kind": "connection",
+              "legs": [
+                {
+                  "kind": "ride",
+                  "id": "r1",
+                  "tripId": "e2e-margin-1",
+                  "mode": "rail",
+                  "line": "LPV 2418",
+                  "headsign": "Jesenice",
+                  "operator": null,
+                  "from": {
+                    "id": "ijpp_1122804",
+                    "name": "Ljubljana",
+                    "lat": 46.05851,
+                    "lon": 14.51292,
+                    "timeZone": "Europe/Ljubljana",
+                    "platform": "2"
+                  },
+                  "to": {
+                    "id": "ijpp_1122811",
+                    "name": "Kranj",
+                    "lat": 46.23614,
+                    "lon": 14.35536,
+                    "timeZone": "Europe/Ljubljana",
+                    "platform": null
+                  },
+                  "scheduledDeparture": "2026-12-01T09:30:00+01:00",
+                  "scheduledArrival": "2026-12-01T10:00:00+01:00",
+                  "ticketUrl": null,
+                  "geometry": [],
+                  "plan": {
+                    "departure": "2026-12-01T09:30:00+01:00",
+                    "arrival": "2026-12-01T10:00:00+01:00",
+                    "price": null
+                  },
+                  "realisation": {
+                    "used": false,
+                    "usedByUser": false,
+                    "paid": false,
+                    "pricePaid": null,
+                    "hasTicket": false,
+                    "missed": false,
+                    "departure": null,
+                    "arrival": null,
+                    "departureByUser": false,
+                    "arrivalByUser": false,
+                    "cancelled": false,
+                    "notInTimetable": false
+                  }
+                },
+                {
+                  "kind": "walk",
+                  "from": {
+                    "id": "ijpp_1122811",
+                    "name": "Kranj",
+                    "lat": 46.23614,
+                    "lon": 14.35536,
+                    "timeZone": "Europe/Ljubljana",
+                    "platform": null
+                  },
+                  "to": {
+                    "id": "e2e_kranj_ap",
+                    "name": "Kranj AP",
+                    "lat": 46.23974,
+                    "lon": 14.35536,
+                    "timeZone": "Europe/Ljubljana",
+                    "platform": null
+                  },
+                  "distanceM": 250,
+                  "minutes": 3
+                },
+                {
+                  "kind": "ride",
+                  "id": "r2",
+                  "tripId": "e2e-margin-2",
+                  "mode": "bus",
+                  "line": "305",
+                  "headsign": "Lesce",
+                  "operator": null,
+                  "from": {
+                    "id": "e2e_kranj_ap",
+                    "name": "Kranj AP",
+                    "lat": 46.23974,
+                    "lon": 14.35536,
+                    "timeZone": "Europe/Ljubljana",
+                    "platform": null
+                  },
+                  "to": {
+                    "id": "ijpp_1122816",
+                    "name": "Lesce-Bled",
+                    "lat": 46.35993,
+                    "lon": 14.15745,
+                    "timeZone": "Europe/Ljubljana",
+                    "platform": null
+                  },
+                  "scheduledDeparture": "2026-12-01T10:15:00+01:00",
+                  "scheduledArrival": "2026-12-01T10:40:00+01:00",
+                  "ticketUrl": null,
+                  "geometry": [],
+                  "plan": {
+                    "departure": "2026-12-01T10:15:00+01:00",
+                    "arrival": "2026-12-01T10:40:00+01:00",
+                    "price": null
+                  },
+                  "realisation": {
+                    "used": false,
+                    "usedByUser": false,
+                    "paid": false,
+                    "pricePaid": null,
+                    "hasTicket": false,
+                    "missed": false,
+                    "departure": null,
+                    "arrival": null,
+                    "departureByUser": false,
+                    "arrivalByUser": false,
+                    "cancelled": false,
+                    "notInTimetable": false
+                  }
+                },
+                {
+                  "kind": "ride",
+                  "id": "r3",
+                  "tripId": "e2e-margin-3",
+                  "mode": "bus",
+                  "line": "400",
+                  "headsign": "Bled",
+                  "operator": null,
+                  "from": {
+                    "id": "ijpp_1122816",
+                    "name": "Lesce-Bled",
+                    "lat": 46.35993,
+                    "lon": 14.15745,
+                    "timeZone": "Europe/Ljubljana",
+                    "platform": null
+                  },
+                  "to": {
+                    "id": "ijpp_1123395",
+                    "name": "Bled",
+                    "lat": 46.3688,
+                    "lon": 14.1141,
+                    "timeZone": "Europe/Ljubljana",
+                    "platform": null
+                  },
+                  "scheduledDeparture": "2026-12-01T10:50:00+01:00",
+                  "scheduledArrival": "2026-12-01T11:00:00+01:00",
+                  "ticketUrl": null,
+                  "geometry": [],
+                  "plan": {
+                    "departure": "2026-12-01T10:50:00+01:00",
+                    "arrival": "2026-12-01T11:00:00+01:00",
+                    "price": null
+                  },
+                  "realisation": {
+                    "used": false,
+                    "usedByUser": false,
+                    "paid": false,
+                    "pricePaid": null,
+                    "hasTicket": false,
+                    "missed": false,
+                    "departure": null,
+                    "arrival": null,
+                    "departureByUser": false,
+                    "arrivalByUser": false,
+                    "cancelled": false,
+                    "notInTimetable": false
+                  }
+                }
+              ]
+            }
+          }
+        ],
+        "alternatives": [],
+        "unclassified": []
+      }
+    ]
+  },
+  "statuses": {
+    "e2e-margin-1": {
+      "trip_id": "e2e-margin-1",
+      "state": "departed",
+      "cancelled": false,
+      "real_time": true,
+      "ticket_url": null,
+      "boarding": {
+        "id": "ijpp_1122804",
+        "name": "Ljubljana",
+        "lat": 46.05851,
+        "lon": 14.51292,
+        "scheduled_arrival": null,
+        "expected_arrival": null,
+        "scheduled_departure": "2026-12-01T09:30:00+01:00",
+        "expected_departure": "2026-12-01T09:42:00+01:00",
+        "time_zone": "Europe/Ljubljana",
+        "delay_minutes": 12,
+        "delay_source": "realtime",
+        "platform": "2",
+        "cancelled": false,
+        "passed": true
+      },
+      "exit": {
+        "id": "ijpp_1122811",
+        "name": "Kranj",
+        "lat": 46.23614,
+        "lon": 14.35536,
+        "scheduled_arrival": "2026-12-01T10:00:00+01:00",
+        "expected_arrival": "2026-12-01T10:12:00+01:00",
+        "scheduled_departure": null,
+        "expected_departure": null,
+        "time_zone": "Europe/Ljubljana",
+        "delay_minutes": 12,
+        "delay_source": "realtime",
+        "platform": null,
+        "cancelled": false,
+        "passed": false
+      }
+    },
+    "e2e-margin-2": {
+      "http": 503,
+      "body": {
+        "detail": "Unavailable",
+        "detail_code": "hopwatch.timetable_unavailable",
+        "detail_params": {},
+        "field_errors": {}
+      }
+    },
+    "e2e-margin-3": {
+      "http": 503,
+      "body": {
+        "detail": "Unavailable",
+        "detail_code": "hopwatch.timetable_unavailable",
+        "detail_params": {},
+        "field_errors": {}
+      }
+    }
+  },
+  "journeys": {
+    "itineraries": [],
+    "earlier_cursor": null,
+    "later_cursor": null
+  },
+  "departures": [],
+  "expect": {
+    "delayImpact": [
+      {
+        "pattern": "Transfer at Kranj( → Kranj AP)? to Bus 305: 0 min margin"
+      },
+      {
+        "pattern": "Transfer at Lesce-Bled to Bus 400: missed by 2 min"
+      }
+    ],
+    "paidRide": []
+  }
+}
