@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { mockGeolocation } from '../test-utils';
 
-import { currentPosition } from './use-geolocation';
+import { currentPosition, watchPosition } from './use-geolocation';
 
 describe('currentPosition', () => {
   afterEach(() => vi.unstubAllGlobals());
@@ -58,5 +58,80 @@ describe('currentPosition', () => {
       { enableHighAccuracy: false, timeout: 20000, maximumAge: 60000 },
       { enableHighAccuracy: false, timeout: 2500, maximumAge: 60000 },
     ]);
+  });
+});
+
+describe('watchPosition', () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  function stubWatch() {
+    const calls: { success: PositionCallback; error?: PositionErrorCallback | null; options?: PositionOptions }[] = [];
+    const cleared: number[] = [];
+    const geolocation: Partial<Geolocation> = {
+      watchPosition(success, error, options) {
+        calls.push({ success, error, options });
+        return 7;
+      },
+      clearWatch: (id) => void cleared.push(id),
+    };
+    Object.defineProperty(navigator, 'geolocation', { configurable: true, value: geolocation });
+    return { calls, cleared };
+  }
+
+  it('gives every new position until it is stopped', () => {
+    const { calls, cleared } = stubWatch();
+    const positions: unknown[] = [];
+
+    const stop = watchPosition(
+      (coords) => positions.push(coords),
+      () => undefined,
+    );
+    calls[0].success({ coords: { latitude: 46.0621, longitude: 14.5129 } } as GeolocationPosition);
+    calls[0].success({ coords: { latitude: 46.0585, longitude: 14.5129 } } as GeolocationPosition);
+    stop();
+
+    expect(positions).toEqual([
+      { lat: 46.0621, lon: 14.5129 },
+      { lat: 46.0585, lon: 14.5129 },
+    ]);
+    expect(calls[0].options).toEqual({ enableHighAccuracy: false, maximumAge: 60000 });
+    expect(cleared).toEqual([7]);
+  });
+
+  it('names a refused position', () => {
+    const { calls } = stubWatch();
+    const failures: unknown[] = [];
+
+    watchPosition(
+      () => undefined,
+      (failure) => failures.push(failure),
+    );
+    calls[0].error?.({ code: 1 } as GeolocationPositionError);
+
+    expect(failures).toEqual(['denied']);
+  });
+
+  it('names a device without geolocation and a page without HTTPS, without asking', async () => {
+    const failures: unknown[] = [];
+    watchPosition(
+      () => undefined,
+      (failure) => failures.push(failure),
+    );
+    await Promise.resolve();
+    expect(failures).toEqual(['unsupported']);
+
+    stubWatch();
+    vi.stubGlobal('isSecureContext', false);
+    watchPosition(
+      () => undefined,
+      (failure) => failures.push(failure),
+    );
+    const stopped = watchPosition(
+      () => undefined,
+      (failure) => failures.push(`late ${failure}`),
+    );
+    stopped();
+    await Promise.resolve();
+    expect(failures).toEqual(['unsupported', 'insecure']);
   });
 });

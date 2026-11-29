@@ -22,3 +22,28 @@ export function currentPosition(timeoutMs = 20000): Promise<PositionResult> {
     );
   });
 }
+
+/**
+ * Follows the device position: `onPosition` with every new position, `onFailure` when there is none (also at once,
+ * on the next microtask, without geolocation or HTTPS). Returns the function that stops the watch.
+ */
+export function watchPosition(
+  onPosition: (coords: Coordinates) => void,
+  onFailure: (failure: LocationFailure) => void,
+): () => void {
+  const failure: LocationFailure | null =
+    window.isSecureContext === false ? 'insecure' : 'geolocation' in navigator ? null : 'unsupported';
+  if (failure) {
+    let stopped = false;
+    void Promise.resolve().then(() => {
+      if (!stopped) onFailure(failure);
+    });
+    return () => (stopped = true);
+  }
+  const id = navigator.geolocation.watchPosition(
+    (position) => onPosition({ lat: position.coords.latitude, lon: position.coords.longitude }),
+    (error) => onFailure(FAILURES[error.code] ?? 'unavailable'),
+    { enableHighAccuracy: false, maximumAge: 60000 },
+  );
+  return () => navigator.geolocation.clearWatch(id);
+}

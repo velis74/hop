@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { h } from 'vue';
 
 import type { Itinerary } from '../api/hopwatch-api';
+import { REMINDERS_KEY } from '../stores/reminders';
 import { ROUTES_KEY, type SavedRoute } from '../stores/routes';
 import { useTripDetailsStore } from '../stores/trip-details';
 import { itinerary, journeysPage, leg, legStop } from '../test-journeys';
@@ -73,7 +74,7 @@ function name(element: Element | undefined | null): string {
 }
 
 function connectionButtons(wrapper: { element: Element }): HTMLButtonElement[] {
-  return [...wrapper.element.querySelectorAll<HTMLButtonElement>('.route-card-connections button')];
+  return [...wrapper.element.querySelectorAll<HTMLButtonElement>('.route-card-connections button.route-connection')];
 }
 
 function day(instant: string): string {
@@ -318,5 +319,96 @@ describe('RouteCard', () => {
       { missed: ({ stop }: { stop: { name: string } }) => h('p', { class: 'missed-slot' }, stop.name) },
     );
     expect(wrapper.get('.missed-slot').text()).toBe('Ljubljana');
+  });
+
+  describe('"Get moving" bell', () => {
+    function bells(wrapper: { element: Element }): HTMLButtonElement[] {
+      return [...wrapper.element.querySelectorAll<HTMLButtonElement>('.route-card-connections .reminder-bell button')];
+    }
+
+    function seedReminder(tripId: string, scheduledDeparture: string, routeId = R6.id): void {
+      window.localStorage.setItem(
+        REMINDERS_KEY,
+        JSON.stringify({
+          version: 1,
+          reminders: [
+            {
+              id: 'reminder-1',
+              source: { kind: 'route', routeId },
+              tripId,
+              mode: 'rail',
+              line: 'LPV 2418',
+              boarding: { id: 'id:Ljubljana', name: 'Ljubljana', lat: 46, lon: 14.5, timeZone: ZONE },
+              scheduledDeparture,
+              minutesBefore: 3,
+              reservePercent: 20,
+              useLocation: false,
+              loudAlarm: false,
+              sound: 'chime',
+              notifiedAt: null,
+            },
+          ],
+        }),
+      );
+    }
+
+    const PAGE = [
+      direct('a', '2026-11-27T08:10:00Z', '2026-11-27T08:40:00Z'),
+      direct('b', '2026-11-27T08:40:00Z', '2026-11-27T09:10:00Z'),
+      direct('c', '2026-11-27T09:10:00Z', '2026-11-27T09:40:00Z'),
+    ];
+
+    it('follows the first connection button in the same list item', async () => {
+      mockApi('get', '/journeys', journeysPage(PAGE));
+      const { wrapper } = await render();
+      const found = bells(wrapper);
+      expect(found).toHaveLength(1);
+      expect(found[0].getAttribute('aria-label')).toBe(
+        'Get moving reminder for Train LPV 2418 from Ljubljana at 09:10',
+      );
+      const item = found[0].closest('li')!;
+      expect(item.querySelector('button.route-connection')).toBe(connectionButtons(wrapper)[0]);
+      const buttons = [...item.querySelectorAll('button')];
+      expect(buttons.indexOf(found[0])).toBeGreaterThan(buttons.indexOf(connectionButtons(wrapper)[0]));
+    });
+
+    it('is shown on a later connection that has a reminder', async () => {
+      seedReminder('trip-b', '2026-11-27T09:40:00+01:00');
+      mockApi('get', '/journeys', journeysPage(PAGE));
+      const { wrapper } = await render();
+      const found = bells(wrapper);
+      expect(found).toHaveLength(2);
+      expect(found[1].closest('li')).toBe(connectionButtons(wrapper)[1].closest('li'));
+      expect(found[1].getAttribute('aria-describedby')).toBeTruthy();
+      expect(found[0].hasAttribute('aria-describedby')).toBe(false);
+    });
+
+    it('has no reminder for the other direction or another route', async () => {
+      seedReminder('trip-a', '2026-11-27T09:10:00+01:00', R1.id);
+      mockApi('get', '/journeys', journeysPage(PAGE));
+      const { wrapper } = await render();
+      expect(bells(wrapper)[0].hasAttribute('aria-describedby')).toBe(false);
+    });
+
+    it('is not shown while there are no connections', async () => {
+      mockApi('get', '/journeys', journeysPage([]));
+      const { wrapper } = await render();
+      expect(wrapper.text()).toContain('No connections found.');
+      expect(wrapper.find('.reminder-bell').exists()).toBe(false);
+    });
+
+    it('is not shown when the connections are not available', async () => {
+      mockApi('get', '/journeys', journeysPage([]), { status: 503 });
+      const { wrapper } = await render();
+      expect(wrapper.text()).toContain('Connections are not available right now.');
+      expect(wrapper.find('.reminder-bell').exists()).toBe(false);
+    });
+
+    it('is not disabled for routes of a newer version', async () => {
+      window.localStorage.setItem(ROUTES_KEY, JSON.stringify({ version: 2, routes: [R6] }));
+      mockApi('get', '/journeys', journeysPage(PAGE));
+      const { wrapper } = await render();
+      expect(bells(wrapper)[0].disabled).toBe(false);
+    });
   });
 });

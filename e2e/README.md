@@ -3,8 +3,9 @@
 Scenario tests of the app in a real browser against the real development servers and MOTIS. Answers are replayed
 from recorded fixtures or rewritten with `page.route` only where a scenario needs a state the live timetable cannot
 give on demand: failures in `refresh.e2e.ts`, delays, platforms and failures in `missed.e2e.ts` and `routes.e2e.ts`,
-and the trip status, journeys and departures answers of the active journey in `my-journeys-*.e2e.ts`
-(`fixtures/my-journeys-*.json`).
+the trip status, journeys and departures answers of the active journey in `my-journeys-*.e2e.ts`
+(`fixtures/my-journeys-*.json`), and the connections, walking time and trip status answers in `get-moving.e2e.ts`
+(with stubs of `Notification`, `AudioContext` and the position watch).
 They select elements only by role and accessible name, and every page is checked with axe (no serious or critical
 WCAG 2.2 A/AA violations).
 
@@ -27,6 +28,7 @@ WCAG 2.2 A/AA violations).
 | `my-journeys-save.e2e.ts` | "Save as my journey" and "Add to existing journey" in the planner, filling a section, "Where does this connection go?", "Classify", "Find a connection" for a section ("Finding transport", "Use for", "Depart at", a stay without a stop) |
 | `my-journeys-active.e2e.ts` | "Start journey", auto start and auto end, "End journey", journey mode ("All stops", current ride, coming up, alternatives ahead, "Switch", delay announcements), realisation from the trip status, delay impact and paid rides (recorded fixtures), "Did I miss it?" in journey mode |
 | `my-journeys-report.e2e.ts` | report page, "Plan and realisation" and "Rides" tables, "Export CSV" (file name rules, byte-exact file) |
+| `get-moving.e2e.ts` | "Get moving" bells on route cards and journey rides (names, status texts, size), the reminder dialog (defaults, validation, "Remind me" off, Cancel and Escape, focus, keyboard), the stored value, set-off time with the walk (planned, estimated, too far, at the stop, no location), reserve and minutes before, delay and position changes, the location window, "Use my location" off and "Stop using my location", system notification (permission granted, asked on Save, refused constructor) and its click, in-page banner, alert and sound, loud alarm with "Stop alarm", Escape and the 60 s limit, cancelled and departed rides, route and journey removal, "Swap direction", reload past the set-off and past the departure, two tabs and a newer stored version, Settings defaults, Slovenian, axe in both experiences and themes |
 | `support.ts` | fixture constants and shared helpers |
 | `routes-support.ts` | saved route fixtures (`hopwatch.routes`, `hopwatch.routeRadius` seeded before the page loads), card and list helpers, Ljubljana times |
 | `my-journeys-support.ts` | journey fixtures (`hopwatch.journeys` seeded before the page loads, the stays of the fixture stops, the example of the stored value), builders from `/api/v1/journeys` itineraries, replayed trip status, journeys and departures answers, the recorded fixtures in `fixtures/my-journeys-*.json` |

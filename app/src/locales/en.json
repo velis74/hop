@@ -68,6 +68,10 @@
     "routeRadius": {
       "within": "Within {km} km",
       "nearest": "Nearest route only"
+    },
+    "reminders": {
+      "legend": "Get moving reminders",
+      "hint": "New reminders start with these settings. Reminders work only while Hopwatch is open."
     }
   },
   "auth": {
@@ -108,7 +112,9 @@
     },
     "hopwatch": {
       "passwords_mismatch": "The passwords do not match.",
-      "rejoins_before_leaves": "Choose a stay after the one it leaves from."
+      "rejoins_before_leaves": "Choose a stay after the one it leaves from.",
+      "reminder_minutes_before": "Enter a whole number from 0 to {max}.",
+      "reminder_reserve_percent": "Enter a whole number from 0 to {max}."
     },
     "vuetify-inputs": {
       "invalid_date": "Not a valid date.",
@@ -903,6 +909,91 @@
       "transportRemoved": "Transport of {from} to {to} removed.",
       "ridePlanSaved": "Plan and realisation saved.",
       "connectionRemoved": "Connection removed."
+    }
+  },
+  "reminders": {
+    "bell": {
+      "name": "Get moving reminder for {ride} from {stop} at {time}",
+      "on": "Reminder on",
+      "setOff": "Set off at {time}",
+      "setOffTooFar": "Set off at {time}, too far to walk to the stop",
+      "notified": "Time to get moving"
+    },
+    "dialog": {
+      "title": "Get moving reminder",
+      "ride": "{ride} from {stop} at {time}",
+      "rideDelayed": "{ride} from {stop} at {time} ({delay} min)",
+      "remindMe": "Remind me",
+      "cancel": "Cancel",
+      "save": "Save"
+    },
+    "fields": {
+      "minutesBefore": "Minutes before",
+      "minutesBeforeHint": "Minutes you want to be at the stop before the departure.",
+      "reservePercent": "Reserve time (% of the time to the stop)",
+      "reservePercentHint": "Added to the time to the stop, for a slower walk.",
+      "useLocation": "Use my location",
+      "useLocationHint": "To work out the time to the stop, only shortly before the reminder.",
+      "loudAlarm": "Loud alarm",
+      "loudAlarmHint": "Plays the alarm sound until you stop it, while Hopwatch is open.",
+      "sound": "Alarm sound",
+      "playSound": "Play sound"
+    },
+    "sounds": {
+      "chime": "Chime",
+      "bell": "Bell",
+      "beeps": "Beeps"
+    },
+    "status": {
+      "walk": "Set off at {time}: {walk} min to the stop, {reserve} min reserve, {before} min before.",
+      "estimated": "Set off at {time}: about {walk} min to the stop, {reserve} min reserve, {before} min before.",
+      "atStop": "Set off at {time}: you are at the stop, {before} min before the departure.",
+      "noWalk": "Set off at {time}: {before} min before the departure.",
+      "pending": "Working out the time to the stop…",
+      "waiting": "Your location is used from {time} to work out the time to the stop.",
+      "locationOff": "Your location is off for this reminder.",
+      "noLocation": "Your location is not available.",
+      "tooFar": "Too far to walk to the stop."
+    },
+    "notices": {
+      "openOnly": "Reminders work only while Hopwatch is open in this browser.",
+      "blocked": "Notifications are blocked for this site. The reminder appears on the page instead.",
+      "pageOnly": "This browser shows reminders on the page, not as notifications.",
+      "soundLocked": "Tap or press a key anywhere on the page to allow the alarm sound.",
+      "readOnly": "These reminders were saved by a newer version of Hopwatch and cannot be changed here."
+    },
+    "errors": {
+      "full": "You have 20 reminders, the most Hopwatch keeps. Turn one off first.",
+      "noRoom": "This device has no room left for the reminder."
+    },
+    "location": {
+      "inUse": "Hopwatch is using your location for {count} reminder. | Hopwatch is using your location for {count} reminders.",
+      "stop": "Stop using my location"
+    },
+    "notification": {
+      "getMovingTitle": "Time to get moving",
+      "departure": "{ride} leaves {stop} at {time}",
+      "departureDelayed": "{ride} leaves {stop} at {time} ({delay} min)",
+      "platform": "platform {platform}",
+      "walk": "{walk} min to the stop.",
+      "cancelledTitle": "Ride cancelled",
+      "cancelledBody": "{ride} from {stop} at {time} is cancelled."
+    },
+    "banner": {
+      "region": "Get moving",
+      "label": "Get moving: {ride} from {stop}",
+      "getMoving": "Time to get moving: {body}",
+      "cancelled": "Ride cancelled: {body}",
+      "missed": "You missed the set-off time for {ride} from {stop} at {time}.",
+      "soundBlocked": "The browser blocked the alarm sound. Tap or press a key anywhere on the page to allow it.",
+      "stopAlarm": "Stop alarm",
+      "dismiss": "Dismiss"
+    },
+    "announce": {
+      "on": "Reminder on for {ride} from {stop}.",
+      "off": "Reminder off for {ride} from {stop}.",
+      "setOffNow": "Set off now at {time} for {ride} from {stop}.",
+      "notification": "{title}. {body}"
     }
   }
 }

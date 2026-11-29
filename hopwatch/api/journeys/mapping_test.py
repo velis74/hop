@@ -152,6 +152,44 @@ def test_journeys_without_cursors():
     assert journeys.later_cursor is None
 
 
+def direct_walk_answer() -> dict:
+    """The plan answer with a walking-only connection in `direct`: the first walk of the second itinerary."""
+    plan = sample("plan.json")
+    walk = plan["itineraries"][1]["legs"][0]
+    plan["direct"] = [
+        {
+            "duration": walk["duration"],
+            "startTime": walk["startTime"],
+            "endTime": walk["endTime"],
+            "transfers": 0,
+            "legs": [walk],
+        }
+    ]
+    return plan
+
+
+def test_journeys_hold_the_walking_connection_apart_from_the_itineraries():
+    journeys = journeys_from(direct_walk_answer())
+
+    assert journeys.walk is not None
+    assert journeys.walk.duration_minutes == 4
+    assert [leg.mode for leg in journeys.walk.legs] == [LegMode.WALK]
+    assert journeys.walk.legs[0].distance_m == 241
+    assert len(journeys.itineraries) == 3
+
+
+def test_journeys_without_a_walking_connection_have_no_walk():
+    assert journeys_from(sample("plan.json")).walk is None
+    assert journeys_from({"itineraries": []}).walk is None
+
+
+def test_a_direct_connection_with_a_ride_is_not_the_walk():
+    plan = sample("plan.json")
+    plan["direct"] = [plan["itineraries"][0]]
+
+    assert journeys_from(plan).walk is None
+
+
 def test_journeys_serialise_with_from_and_utc_times():
     data = journeys_from(sample("plan.json")).model_dump(mode="json")
     leg = data["itineraries"][0]["legs"][0]

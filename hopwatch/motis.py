@@ -100,6 +100,10 @@ def motis_time(moment: datetime) -> str:
     return moment.astimezone(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
+MAX_DIRECT_WALK_SECONDS = 3600
+"""Longest walking-only connection a plan answers (`maxDirectTime`)."""
+
+
 class MotisClient:
     """Reads the MOTIS API at `base_url`; every failure to get an answer raises `MotisUnavailableError`."""
 
@@ -201,9 +205,16 @@ class MotisClient:
         """
         Itineraries from `from_place` to `to_place` (a stop id or `lat,lon`). `at` is the departure, or the latest
         arrival when `arrive_by`; MOTIS takes the current time when it is None. `page_cursor` is a
-        `previousPageCursor` or `nextPageCursor` of an earlier answer. Raises `MotisNotFoundError` for an unknown stop.
+        `previousPageCursor` or `nextPageCursor` of an earlier answer. The walking-only connection up to
+        `MAX_DIRECT_WALK_SECONDS` is answered in `direct`. Raises `MotisNotFoundError` for an unknown stop.
         """
-        params: dict[str, Any] = {"fromPlace": from_place, "toPlace": to_place, "arriveBy": str(arrive_by).lower()}
+        params: dict[str, Any] = {
+            "fromPlace": from_place,
+            "toPlace": to_place,
+            "arriveBy": str(arrive_by).lower(),
+            "directModes": "WALK",
+            "maxDirectTime": MAX_DIRECT_WALK_SECONDS,
+        }
         if at is not None:
             params["time"] = motis_time(at)
         if page_cursor:

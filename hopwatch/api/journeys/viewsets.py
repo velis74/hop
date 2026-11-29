@@ -77,7 +77,8 @@ def unknown_stop(query: JourneysQuery, motis_answer: str) -> str:
                 "Itineraries from a stop or a position to a stop, departing at or after `time` (arriving at or "
                 "before it with `arrive_by`), with real-time delays where the operator publishes them. A page holds "
                 "a few itineraries; `earlier_cursor` and `later_cursor` load the neighbouring pages. Walking-only "
-                f"connections are not listed. Public: no login needed.\n\n"
+                "connections are not listed in `itineraries`; `walk` holds the walking connection, up to 60 minutes. "
+                f"Public: no login needed.\n\n"
                 f"{attribution_section(DATA_ATTRIBUTION, MAP_ATTRIBUTION)}"
             ),
             "response_description": "A page of itineraries in order of departure.",

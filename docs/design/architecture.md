@@ -89,10 +89,10 @@ Requests for permission ask for redistribution through the public API, not only 
 
 - Sharing is one opt-in for the whole app, revocable in the settings at any time. The app works fully without
   it.
-- Positions are sent only while the app is in the foreground. The app requests background location only for a
-  "Get moving" reminder (a later PR; opt-in per reminder, revocable by turning the reminder off or in the system
-  settings), and only while that reminder is active; those positions reschedule the reminder, stay on the device and
-  are never shared.
+- Positions are sent only while the app is in the foreground. Apart from sharing and the nearest stop, the app reads
+  the position only for a "Get moving" reminder (opt-in per reminder, revocable in its dialog and with "Stop using my
+  location"), and only inside that reminder's location window; those positions reschedule the reminder, stay on the
+  device, are sent only rounded to 3 decimals as the start of the walking request, and are never shared.
 - The device matches its position to a vehicle (trip and stop sequence) and sends only the trip, the position
   and the time, without a user identity. The start and the end of a journey are not sent.
 - With approximate location (Android coarse, iOS reduced accuracy) the app neither matches nor shares; the
@@ -161,7 +161,10 @@ Requests for permission ask for redistribution through the public API, not only 
   by name; added stops are kept on the device per "From" stop and checked by default. The list takes at most 10
   stops, "From" included. A list of several stops names the stop of each departure.
 - With "To" the start screen lists journeys from MOTIS, one page at a time, with earlier and later pages. The map
-  draws the selected journey: one line per leg coloured by mode, walks dashed.
+  draws the selected journey: one line per leg coloured by mode, walks dashed. Walking-only connections are not
+  listed among the journeys: the answer's `walk` holds the walking connection between the places, up to 60 minutes
+  (null when there is none), from the direct answer of MOTIS (`directModes=WALK`, `maxDirectTime=3600` on every
+  plan). A journey search also takes `from_lat` / `from_lon` in place of `from_stop_id`.
 - Layout: on wide screens (Vuetify `md` and up) the form is on top and below it the list (departures or journeys) is
   on the left and the map on the right, sticky and as high as the viewport below the app bar. Narrow screens have one
   column with the map below the list or the details.
@@ -344,7 +347,7 @@ Requests for permission ask for redistribution through the public API, not only 
   early." or "<from> to <to>, <time>: now on time." The cards' stale notices are not live regions. The delay is
   compared with the previous load of the same connection (same first trip and scheduled departure); a new first
   connection is not announced.
-- A "Get moving" reminder (a later PR) attaches to a route card's next connection and to every ride of a journey.
+- A route card's next connection has a "Get moving" reminder (below).
 
 ### Did I miss it?
 
@@ -390,12 +393,103 @@ Requests for permission ask for redistribution through the public API, not only 
   before their first departure, each with "Switch to <name>", and "Find a connection from <boarding stop> to <next
   stay>".
 
+### Get moving reminders
+
+- A reminder notifies when it is time to set off for a ride: a route card's first connection (its first ride) or a
+  ride of a journey. It is for the ride's trip, its boarding stop and its scheduled departure there; a walk before the
+  first ride does not change the boarding stop.
+- Bells: the route card's first connection has a bell button after its connection button in the same list item, and
+  every other listed connection with a reminder has one too; a card without connections has none. Every ride of a
+  journey section's ride list (main route and alternatives) has a bell after "Plan and realisation" while its departure
+  (actual, else expected, else scheduled) is later than now; unclassified connections, the planner's journey list and
+  the active journey screen have none. The bell's name is "Get moving reminder for <ride> from <stop> at <time>" (the
+  scheduled departure in the stop's zone, with the date when not today there). Its icon is `mdi-bell-outline` without
+  a reminder and `mdi-bell-ring` with one. A status text beside it is its description: "Reminder on" while the time to
+  the stop is worked out, "Set off at 08:19", "Set off at 08:27, too far to walk to the stop", or "Time to get moving"
+  once notified. The bell opens the dialog; it is not disabled by read-only routes or journeys. It is at least
+  48 × 48 px in "Simple and large".
+- Dialog "Get moving reminder" (`df-modal`, small; described by the ride line and the status line): "Remind me",
+  "Minutes before" (0–60), "Reserve time (% of the time to the stop)" (0–100), "Use my location", "Loud alarm", "Alarm
+  sound" ("Chime", "Bell", "Beeps") and "Play sound", prefilled from the reminder, else from the defaults; with "Remind
+  me" unchecked the other inputs are disabled. The status line names the set-off time and its parts. Notices: reminders
+  work only while Hopwatch is open; notifications blocked, or shown on the page only; the alarm sound needs a tap or key
+  press; the location notice with "Stop using my location"; reminders of a newer version. "Save" unlocks the audio and,
+  with "Remind me" checked, asks for the notification permission in its click handler before anything else, validates
+  (errors shown once touched; focus to the first invalid field), stores or removes the reminder, closes the dialog,
+  returns focus to the bell and announces "Reminder on for <ride> from <stop>." or "Reminder off …" 500 ms later.
+  "Cancel", Escape and the scrim change nothing. The web version has no "Set the alarm in the clock app". Changes in
+  the dialog and of the defaults do not affect each other.
+- Storage: the device value `hopwatch.reminders`, `{"version": 1, "reminders": [...]}` through
+  `app/src/device-storage.ts`; a reminder holds `id`, `source` (`{kind: "route", routeId}` or `{kind: "journey",
+  journeyId, rideId}`), `tripId`, `mode`, `line`, `boarding` (`id`, `name`, `lat`, `lon`, `timeZone`),
+  `scheduledDeparture`, `notifiedAt` and its settings `minutesBefore`, `reservePercent`, `useLocation`, `loudAlarm`,
+  `sound`. Reading drops malformed entries one by one; a newer version is read and never written (the dialog's "Save"
+  and "Stop using my location" are disabled). At most 20 reminders. Defaults for new reminders are
+  `hopwatch.reminderDefaults` (`{"version": 1, ...}` with the settings; each malformed field reads as its default: 3
+  minutes before, 20 % reserve, location off, loud alarm off, "Chime"), edited in the Settings fieldset "Get moving
+  reminders". A `storage` event reloads both. Without device storage they last for the page load. Nothing about
+  reminders is stored on the server.
+- Removal: saving with "Remind me" unchecked; a departed or arrived ride (after the missed notice); a cancelled ride
+  (after its notice); 60 minutes after the last known departure; removing the route, deleting the journey, or the ride
+  leaving the journey. A changed scheduled departure or boarding stop of the same ride updates the reminder and resets
+  `notifiedAt`. Opening the app removes the reminders past their 60 minutes without a notice.
+- Computation: D is the expected departure at the boarding stop (the trip status's expected departure, else the
+  scheduled one plus the delay, else the stored scheduled departure); W the walking minutes to the stop; R =
+  ceil(W × reserve % / 100); M the minutes before; the set-off S = D − W − R − M. W comes from
+  `GET /api/v1/journeys` with `from_lat` / `from_lon` (the position rounded to 3 decimals), `to_stop_id` the boarding
+  stop, `time` D and `arrive_by=true`: `walk.duration_minutes`. A `walk` of null (over 60 minutes) leaves W unknown
+  ("too far to walk"). A failed request or a stop without an id estimates W as 1.3 × the great-circle distance at
+  1.2 m/s, rounded up, up to 1000 m (the walking model of the catch-up walk), farther is too far. Within 30 m of the stop
+  W = 0 without a request. One answer serves every reminder with the same rounded position and stop for 60 seconds.
+  Without W, W = R = 0. Example: D 08:30, W 6, 20 %, R 2, M 3 → S 08:19.
+- Position: opt-in per reminder ("Use my location", off by default). The location window of a reminder runs from
+  D − M − 120 minutes until it has notified, is removed or D has passed; before it the status names the window's start.
+  `navigator.geolocation.watchPosition` (`enableHighAccuracy: false`, `maximumAge` 60 s) runs while at least one
+  window is open and is cleared as soon as none is; the browser's permission prompt appears only then. A refused or
+  failing position notifies at D − M. A move of at least 100 m from the position of the last request repeats it, at
+  most once per 60 s per rounded position and stop. The position stays in memory on the device. While the watch runs,
+  the dialog and the Settings fieldset say "Hopwatch is using your location for <n> reminders." with "Stop using my
+  location", which turns location off for every reminder.
+- Rescheduling: per stored reminder with a boarding stop id the app requests
+  `GET /api/v1/trips/{trip_id}/status?from_stop_id=&at=<scheduled departure>` at start, then every 30 seconds while D is
+  within 3 hours and the page is visible or S is within 30 minutes, else every 10 minutes; reminders of the same trip,
+  stop and departure share a request, and a failed request keeps the last D. A changed D recomputes S at once; a
+  change of at least one minute is announced politely ("Set off now at 08:23 for <ride> from <stop>."). Route card
+  refreshes do not change a reminder. A notified reminder is not rescheduled.
+- Delivery: the app checks every second (a `setInterval`, not the refresh scheduler, so it runs while the page is
+  hidden), and at once when the page becomes visible, is shown, focused or resumed, or a tick comes more than 5 seconds
+  late. A reminder notifies once when the clock reaches S, before D. With the notification permission granted it shows
+  a system notification "Time to get moving" ("Train LPV 2418 leaves Ljubljana at 08:34 (+4 min), platform 2. 6 min to
+  the stop."; tag `hopwatch-reminder-<id>`, `requireInteraction` with loud alarm). Clicking it focuses the window,
+  closes it, stops the alarm and opens `/` or `/journeys/<id>`. Without the permission, without `Notification`, or when
+  its constructor throws (browsers that need a service worker, as on Android; then for the page load), the reminder is
+  an in-page banner in the region "Get moving" at the top of the main content (newest first, with "Stop alarm" while a
+  loud alarm sounds and "Dismiss"), announced through a persistent visually hidden alert element; a loud alarm also
+  shows the banner beside the system notification. Neither moves focus. A cancelled ride notifies "Ride cancelled"
+  once. A reminder whose S and D have both passed without a notification shows "You missed the set-off time for …" as
+  a banner only.
+- Sound: synthesised with the Web Audio API in one shared `AudioContext` ("Chime", "Bell", "Beeps"), unlocked by
+  "Save", "Play sound", a banner button and, while reminders exist, the first press or key anywhere on the page. A
+  banner plays its sound once; a loud alarm repeats every 3 seconds (`setTimeout`) until "Stop alarm", "Dismiss",
+  Escape with no dialog or menu open, a click on the notification, or 60 seconds. A blocked sound is named in the
+  banner and starts when the page allows audio.
+- Two tabs: before notifying, the app takes the Web Lock `hopwatch.reminders`, re-reads the value and checks the ids
+  received on the `BroadcastChannel` `hopwatch.reminders`; it notifies only when the reminder has not notified, then
+  writes `notifiedAt` and posts the id, so one tab notifies. For a value of a newer version, which is never written,
+  the claim is the device value `hopwatch.reminderClaims` (`{"<id>": <removal time in ms>}`, expired entries dropped),
+  read and written inside the lock.
+- The web version notifies only while Hopwatch is open: a hidden tab on a computer may be up to a minute late, a hidden
+  or locked page on a phone runs nothing until it is shown again (then the reminder notifies at once, or the missed
+  notice appears).
+
 ### Limits
 
 - At most 50 routes; at most 3 route cards with a position, a card for every route without one; at most 3
   connections per card.
 - Route card distance: 10 km, 30 km (default) or 100 km, or "Nearest route only".
 - Route cards wait 10 seconds for the position, then show as without one until it arrives.
+- At most 20 "Get moving" reminders; "Minutes before" 0–60, reserve 0–100 %; walks up to 60 minutes count as the time
+  to the stop.
 - Departures, journeys, details, cards and the "Did I miss it?" panel refresh every 30 seconds while the page is
   visible; data older than two minutes carries the stale notice.
 - "Did I miss it?" searches from 2 hours before now to 2 hours after it and offers departures within 15 minutes of an

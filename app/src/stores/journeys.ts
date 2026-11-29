@@ -47,6 +47,8 @@ import {
   type StoredJourneys,
 } from '../journeys/types';
 
+import { reminderStopOfLeg, useRemindersStore } from './reminders';
+
 /** A status text of a change: a locale key and its parameters; `count` also picks the plural form. */
 export interface JourneyMessage {
   key: JourneyMessageKey;
@@ -557,6 +559,37 @@ function placeAsNewStays(
 }
 
 /**
+ * Removes the "Get moving" reminders of deleted journeys and of rides no longer in their journey, and follows a changed
+ * scheduled departure or boarding stop of a ride.
+ */
+function followReminders(before: StoredJourneys, after: StoredJourneys): void {
+  const reminders = useRemindersStore();
+  for (const journey of before.journeys) {
+    const hasReminders = reminders.reminders.some(
+      (reminder) => reminder.source.kind === 'journey' && reminder.source.journeyId === journey.id,
+    );
+    if (!hasReminders) continue;
+    const next = after.journeys.find((entry) => entry.id === journey.id);
+    if (!next) {
+      reminders.removeForJourney(journey.id);
+      continue;
+    }
+    const rides = allRides(next).map((entry) => entry.ride);
+    reminders.removeForJourney(
+      next.id,
+      rides.map((ride) => ride.id),
+    );
+    for (const ride of rides) {
+      if (!reminders.forRide(next.id, ride.id)) continue;
+      reminders.updateForRide(next.id, ride.id, {
+        scheduledDeparture: ride.scheduledDeparture,
+        boarding: reminderStopOfLeg(ride.from),
+      });
+    }
+  }
+}
+
+/**
  * The journeys ("My journeys"), kept on the device. Every change re-reads the stored value, applies the change and
  * writes the result inside the `hopwatch.journeys` Web Lock; a change in another tab reloads it.
  */
@@ -609,6 +642,7 @@ export const useJourneysStore = defineStore('journeys', () => {
       memory = null;
     }
     stored.value = value;
+    followReminders(current, value);
     return result;
   }
 

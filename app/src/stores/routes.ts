@@ -5,6 +5,8 @@ import { type Stop, TRANSPORT_MODES } from '../api/hopwatch-api';
 import { readDeviceValue, writeDeviceValue } from '../device-storage';
 import { isPositionStop } from '../journeys/position-stop';
 
+import { useRemindersStore } from './reminders';
+
 export const ROUTES_KEY = 'hopwatch.routes';
 /** The storage format this version of the app reads and writes. */
 export const ROUTES_VERSION = 1;
@@ -218,10 +220,13 @@ export const useRoutesStore = defineStore('routes', () => {
     );
   }
 
+  /** Removes the route and its "Get moving" reminders. */
   function remove(id: string): boolean {
-    return change((current) =>
+    const removed = change((current) =>
       current.some((route) => route.id === id) ? current.filter((route) => route.id !== id) : null,
     );
+    if (removed) useRemindersStore().removeForRoute(id);
+    return removed;
   }
 
   /** Stores the route in the other direction; a route with the default name gets the new default name. */
