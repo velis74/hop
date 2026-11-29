@@ -84,7 +84,8 @@ async function findOptions({ q, ids }: LookupChoicesParams): Promise<PlaceOption
 
 /**
  * The name on the first line; the area (when it is not the name) and the kind on the second. The option is named by
- * its text, "<name>, <area>, <kind>": the hidden comma separates the lines.
+ * its text, "<name>, <area>, <kind>": the hidden comma and a space separate the lines, so the visible text is part of
+ * the name.
  */
 function optionText(option: PlaceOption): RenderContentNonCallable {
   const name = option.kind === 'point' ? pointName(option.lat.toFixed(4), option.lon.toFixed(4)) : option.place.name;
@@ -95,7 +96,7 @@ function optionText(option: PlaceOption): RenderContentNonCallable {
     children: [
       {
         componentName: 'div',
-        children: [name, { componentName: 'span', componentProps: { class: 'd-sr-only' }, children: ', ' }],
+        children: [name, { componentName: 'span', componentProps: { class: 'd-sr-only' }, children: ',' }, ' '],
       },
       {
         componentName: 'div',

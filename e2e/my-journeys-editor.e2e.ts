@@ -1,3 +1,4 @@
+import AxeBuilder from '@axe-core/playwright';
 import { expect, type Locator, type Page, test } from '@playwright/test';
 
 import {
@@ -42,9 +43,9 @@ import {
   chooseExperience,
   chooseOption,
   escapeRegExp,
-  expectHeadingsInOrder,
   expectNoSeriousViolations,
   NEAR_LJUBLJANA,
+  settleAnimations,
   tabTo,
 } from './support';
 
@@ -88,6 +89,68 @@ function alternativeGroup(page: Page, name: string): Locator {
   return page.getByRole('group', { name, exact: true });
 }
 
+/**
+ * Asserts that the visible headings start at level 1 and never skip a level going down, with the levels of item 54: an
+ * alternative's stays are level 4 and its sections level 5, and its route starts with a section, so a section heading
+ * may follow the alternative's level 3 heading directly.
+ */
+async function expectJourneyHeadingsInOrder(page: Page): Promise<void> {
+  const headings = await page.locator('h1, h2, h3, h4, h5, h6, [role="heading"]').evaluateAll((elements) =>
+    elements
+      .filter((element) => element.checkVisibility() && !element.closest('[aria-hidden="true"]'))
+      .map((element) => {
+        const section = element.closest('section[aria-labelledby]');
+        const label = section && document.getElementById(section.getAttribute('aria-labelledby')!);
+        return {
+          level: Number(element.getAttribute('aria-level') ?? element.tagName.slice(1)),
+          inAlternatives: label?.textContent?.trim() === 'Alternative routes',
+        };
+      }),
+  );
+  const levels = headings.map((heading) => heading.level);
+  expect(levels[0]).toBe(1);
+  for (let i = 1; i < headings.length; i += 1) {
+    const { level, inAlternatives } = headings[i];
+    const previous = levels[i - 1];
+    const highest = inAlternatives && level === 5 && previous >= 3 ? 5 : previous + 1;
+    expect(level, `heading ${i + 1} of ${levels.join(', ')}`).toBeLessThanOrEqual(highest);
+  }
+}
+
+/**
+ * As `expectNoSeriousViolations`, but stay markers that overlap only other stay markers pass "target-size": stays a few
+ * kilometres apart share pixels when the view fits a long journey, and the list is the equivalent control of every
+ * marker (item 107, the "Equivalent" exception of WCAG 2.5.8). The markers' own 24 × 24 px are checked by the map test.
+ */
+async function expectNoSeriousViolationsBesideMarkers(page: Page): Promise<void> {
+  await settleAnimations(page);
+  const results = await new AxeBuilder({ page })
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+    .analyze();
+  const marker = (target: unknown) => /^button\[data-stay-marker=/u.test(String(target));
+  const serious = results.violations
+    .filter((violation) => violation.impact === 'serious' || violation.impact === 'critical')
+    .map((violation) => {
+      const nodes = violation.nodes.filter(
+        (node) =>
+          violation.id !== 'target-size' ||
+          !marker(node.target.join(' ')) ||
+          ![...node.any, ...node.all, ...node.none].every(
+            (check) =>
+              (check.relatedNodes?.length ?? 0) > 0 &&
+              check.relatedNodes!.every((related) => marker(related.target.join(' '))),
+          ),
+      );
+      return { violation, nodes };
+    })
+    .filter(({ nodes }) => nodes.length > 0)
+    .map(
+      ({ violation, nodes }) =>
+        `${violation.id}: ${violation.help} [${nodes.map((n) => n.target.join(' ')).join(', ')}]`,
+    );
+  expect(serious).toEqual([]);
+}
+
 test.use({ geolocation: NEAR_LJUBLJANA, permissions: ['geolocation'] });
 
 test.describe('layout', () => {
@@ -112,7 +175,7 @@ test.describe('layout', () => {
     await expect(legend.getByRole('listitem')).toHaveCount(LEGEND.length);
     expect((await legend.getByRole('listitem').allInnerTexts()).map((text) => text.trim())).toEqual(LEGEND);
     await expect(routeList(page)).toBeVisible();
-    await expectHeadingsInOrder(page);
+    await expectJourneyHeadingsInOrder(page);
     await expectNoSeriousViolations(page);
   });
 
@@ -210,8 +273,11 @@ test.describe('layout', () => {
     // A click elsewhere on the map: "Add a stay here".
     await page.goto('/journeys/jt');
     await expect(heading(page, 1, 'Two stays')).toBeVisible();
-    const area = (await map.boundingBox())!;
-    const clickMap = () => page.mouse.click(area.x + area.width * 0.25, area.y + area.height * 0.75);
+    // Focus back on the map scrolls it fully into view, so each click measures the map anew.
+    const clickMap = async () => {
+      const area = (await map.boundingBox())!;
+      await page.mouse.click(area.x + area.width * 0.25, area.y + area.height * 0.75);
+    };
 
     await clickMap();
     const addPopup = dialog(page, 'Add a stay here');
@@ -467,6 +533,7 @@ test.describe('stays and sections', () => {
     await button(page, 'Edit Lesce-Bled').press('Enter');
     await expect(timeOf(form, 'Departure')).toHaveCount(0);
     await expect(timeOf(form, 'Arrival')).toBeVisible();
+    await expect(field(form, 'Name')).toBeFocused();
     await page.keyboard.press('Escape');
     await expect(form).toBeHidden();
 
@@ -815,8 +882,8 @@ test.describe('alternatives', () => {
     await expect(button(via, 'Move up Medvode')).toHaveCount(0);
     await expect(heading(via, 5, 'Ljubljana to Medvode')).toBeVisible();
     await expect(via).toContainText('Missing transport from Medvode to Smlednik');
-    await expectHeadingsInOrder(page);
-    await expectNoSeriousViolations(page);
+    await expectJourneyHeadingsInOrder(page);
+    await expectNoSeriousViolationsBesideMarkers(page);
   });
 
   test('"Skip" adds an alternative once, and "Apply" swaps it with the main route', async ({ page }) => {
@@ -924,7 +991,9 @@ test.describe('unclassified connections and the stored value', () => {
     await expect(heading(page, 2, 'Unclassified connections')).toBeVisible();
     const classify = page.getByRole('button', { name: /^Classify Lesce-Bled – Bled, (Wed 2 Dec )?10:30$/u });
     await expect(classify).toBeVisible();
-    await expect(page.getByText(new RegExp(`^${DAY}10:30 Lesce-Bled – ${DAY}10:42 Bled$`, 'u'))).toBeVisible();
+    // The connection's summary, and the same times on the line of its one ride (item 48).
+    const unclassified = page.getByRole('list', { name: 'Unclassified connections', exact: true });
+    await expect(unclassified.getByText(new RegExp(`^${DAY}10:30 Lesce-Bled – ${DAY}10:42 Bled$`, 'u'))).toHaveCount(2);
     await expect(page.getByText('Bus 400 to Bled', { exact: true })).toBeVisible();
     await page.getByRole('button', { name: /^Remove Lesce-Bled – Bled, / }).press('Enter');
     const confirm = dialog(page, 'Remove connection?');
@@ -1204,7 +1273,7 @@ test.describe('dialogs and the map with axe', () => {
     });
     await openJourney(page, value, 'j1', 'Ljubljana – Bled');
     await expect(region(page, 'Line-up problems')).toBeVisible();
-    await expectNoSeriousViolations(page);
+    await expectNoSeriousViolationsBesideMarkers(page);
     for (const [opener, name] of [
       ['Edit journey', 'Edit journey'],
       ['Delete journey', 'Delete journey?'],
@@ -1218,19 +1287,21 @@ test.describe('dialogs and the map with axe', () => {
       if ((await control.count()) === 0) continue;
       await control.press('Enter');
       await expect(dialog(page, name)).toBeVisible();
-      await expectNoSeriousViolations(page);
+      await expectNoSeriousViolationsBesideMarkers(page);
       await page.keyboard.press('Escape');
       await expect(dialog(page, name)).toBeHidden();
     }
     await button(page, 'Plan and realisation of Train LPV 2420').press('Enter');
     await expect(dialog(page, 'Train LPV 2420, Kranj – Lesce-Bled')).toBeVisible();
-    await expectNoSeriousViolations(page);
+    await expectNoSeriousViolationsBesideMarkers(page);
     await page.keyboard.press('Escape');
+    await expect(dialog(page, 'Train LPV 2420, Kranj – Lesce-Bled')).toBeHidden();
+    await expect(button(page, 'Plan and realisation of Train LPV 2420')).toBeFocused();
 
     const change = button(page, 'Change transport of Bled to München Hbf');
     await change.press('Enter');
     await expect(page.getByRole('menuitem', { name: 'Find a connection', exact: true })).toBeVisible();
-    await expectNoSeriousViolations(page);
+    await expectNoSeriousViolationsBesideMarkers(page);
     await page.keyboard.press('Escape');
     await expect(change).toBeFocused();
   });

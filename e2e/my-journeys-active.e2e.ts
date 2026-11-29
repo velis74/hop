@@ -927,14 +927,14 @@ test.describe('"Did I miss it?" in journey mode', () => {
 
     await button(panel, 'I missed it').click();
     await expect(panel).toContainText('Marked as missed.');
-    let saved = storedRides((await storedJourney(page, 'jd'))!.sections[0].transport)[0];
-    expect(saved.realisation).toMatchObject({ missed: true, used: false });
+    // The panel announces the mark when it is pressed; the journey is written after the Web Lock is granted.
+    const firstRide = async () => storedRides((await storedJourney(page, 'jd'))!.sections[0].transport)[0].realisation;
+    await expect.poll(firstRide).toMatchObject({ missed: true, used: false });
     await expect(delayImpact(page)).toContainText(`${CURRENT} from Ljubljana: missed`);
     await expect(heading(panel, 5, 'Still reachable')).toBeVisible();
     await button(panel, 'Undo').click();
     await expect(button(panel, 'I missed it')).toBeVisible();
-    saved = storedRides((await storedJourney(page, 'jd'))!.sections[0].transport)[0];
-    expect(saved.realisation.missed).toBe(false);
+    await expect.poll(async () => (await firstRide()).missed).toBe(false);
 
     await button(panel, 'Switch to Skip Kranj').click();
     await expect(panel).toHaveCount(0);

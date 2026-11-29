@@ -174,7 +174,10 @@ export async function chooseOption(page: Page, field: Locator, option: RegExp): 
   const box = await field.boundingBox();
   expect(box).not.toBeNull();
   await page.mouse.click(box!.x + box!.width / 2, box!.y + box!.height / 2);
-  const choice = page.getByRole('option', { name: option });
+  // The options of this field's own popup: the menu of another field may still be closing.
+  const popupId = await field.getAttribute('aria-controls');
+  const popup = popupId ? page.locator(`[id="${popupId}"]`) : page;
+  const choice = popup.getByRole('option', { name: option });
   await expect(choice).toBeVisible();
   // The menu has finished opening, as a user sees it before choosing.
   await settleAnimations(page);

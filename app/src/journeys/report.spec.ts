@@ -39,6 +39,18 @@ describe('reportSummary', () => {
     });
   });
 
+  it('ends the travel time at the latest arrival, also when a later departure arrives earlier', () => {
+    const a = ride('a', 'ljubljana', 'kranj', '08:05', '08:35');
+    a.realisation = { ...a.realisation, used: true, departure: at('08:05'), arrival: at('08:39') };
+    const b = ride('b', 'kranj', 'lesce', '09:05', '09:30');
+    b.realisation = { ...b.realisation, used: true, departure: at('09:05'), arrival: at('09:40') };
+    const c = ride('c', 'kranj', 'lesce', '09:10', '09:35');
+    c.realisation = { ...c.realisation, used: true, departure: at('09:10'), arrival: at('09:36') };
+    const result = journey([stay('ljubljana'), stay('kranj'), stay('lesce')], [connection(a), connection(b)]);
+    result.alternatives = [alternative('alt', 'kranj', 'lesce', [], [connection(c)])];
+    expect(reportSummary(result).travelTime).toEqual({ plan: 85, realisation: 95 });
+  });
+
   it('has no values without data', () => {
     const summary = reportSummary(journey([stay('ljubljana'), stay('kranj')]));
     expect(summary.travelTime).toEqual({ plan: null, realisation: null });

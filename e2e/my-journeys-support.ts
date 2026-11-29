@@ -842,16 +842,15 @@ export function journeyItem(page: Page, name: string): Locator {
 
 /** Names of the listed journeys, in page order. */
 export async function listedJourneys(page: Page): Promise<string[]> {
-  const names: string[] = [];
-  for (const button of await myJourneysList(page)
+  // One snapshot: per-button locators wait for a button that a deletion removed in between.
+  const labels = await myJourneysList(page)
     .getByRole('button', { name: /^Rename / })
-    .all()) {
-    const label = await button.evaluate((element) =>
-      (element.getAttribute('aria-label') ?? (element as HTMLElement).innerText).replace(/\s+/g, ' ').trim(),
+    .evaluateAll((buttons) =>
+      buttons.map((element) =>
+        (element.getAttribute('aria-label') ?? (element as HTMLElement).innerText).replace(/\s+/g, ' ').trim(),
+      ),
     );
-    names.push(label.replace(/^Rename /, ''));
-  }
-  return names;
+  return labels.map((label) => label.replace(/^Rename /, ''));
 }
 
 export function dialog(page: Page, name: string): Locator {

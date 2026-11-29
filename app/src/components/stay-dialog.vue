@@ -34,8 +34,6 @@
       <df-input
         :control="nightsField"
         input-type="number"
-        :min="0"
-        :max="MAX_NIGHTS"
         :step="1"
         :label="t('journeyEditor.stayDialog.nights')"
         class="mt-2"

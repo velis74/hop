@@ -43,7 +43,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref, useId, watch } from 'vue';
+import { computed, ref, shallowRef, useId, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRouter } from 'vue-router';
 
@@ -171,7 +171,8 @@ interface CatchUpSearch {
   itinerary: Itinerary | null;
 }
 
-const catchUp = ref<CatchUpSearch | null>(null);
+// Shallow: `runSearch` compares the stored entry by identity.
+const catchUp = shallowRef<CatchUpSearch | null>(null);
 
 function searchStart(value: Extract<PaidRideSearch, { kind: 'catchUp' }>): SearchStart {
   if (value.start.kind === 'position') return { kind: 'position', lat: value.start.lat, lon: value.start.lon };

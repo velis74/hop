@@ -230,6 +230,27 @@ describe('MyJourneyPage', () => {
     expect(stored().journeys[0].stays[0].name).toBe('Ljubljana');
   });
 
+  it('says "Nights" above 365 is wrong instead of changing it', async () => {
+    seed(exampleValue());
+    await render();
+
+    buttonNamed('Edit Kranj')!.click();
+    await settle();
+    const inputs = [...document.querySelectorAll<HTMLInputElement>('.v-overlay--active input')];
+    const nights = inputs.find((input) => input.closest('.v-input')?.textContent?.includes('Nights'))!;
+    nights.focus();
+    nights.value = '366';
+    nights.dispatchEvent(new Event('input'));
+    nights.blur();
+    await settle();
+    dialogButton('Save')!.click();
+    await settle();
+
+    expect(nights.value).toBe('366');
+    expect(dialogText()).toContain('Enter a whole number from 0 to 365.');
+    expect(stored().journeys[0].stays[1].nights).toBe(1);
+  });
+
   it("removes a stay after asking and moves focus to the next stay's Edit", async () => {
     seed(exampleValue());
     await render();
@@ -278,6 +299,14 @@ describe('MyJourneyPage', () => {
     expect(status()).toBe('Transport of Kranj to Lesce-Bled saved.');
     expect(group('Section 2: Kranj to Lesce-Bled')?.textContent).not.toContain('Missing transport');
     expect(document.activeElement).toBe(buttonNamed('Change transport of Kranj to Lesce-Bled'));
+
+    buttonNamed('Change transport of Kranj to Lesce-Bled')!.click();
+    await settle();
+    const menu = document.querySelector<HTMLElement>('.v-overlay--active [role="menu"]');
+    expect([...(menu?.querySelectorAll('[role="menuitem"]') ?? [])].map((item) => item.textContent?.trim())).toEqual([
+      'Find a connection',
+      'Mark as walk / hike / other transport',
+    ]);
   });
 
   it('asks for a description of other transport', async () => {

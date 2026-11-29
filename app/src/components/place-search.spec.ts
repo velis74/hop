@@ -125,6 +125,13 @@ describe('PlaceSearch', () => {
       'Bled, Town or place',
       'Lesce-Bled, Radovljica, Stop',
     ]);
+    // The visible text, words apart, is part of the name (WCAG 2.5.3).
+    const visible = optionItems().map((item) => {
+      const copy = item.cloneNode(true) as HTMLElement;
+      copy.querySelectorAll('.d-sr-only').forEach((hidden) => hidden.remove());
+      return copy.querySelector('.v-list-item-title')?.textContent;
+    });
+    expect(visible).toEqual(['Bled Town or place', 'Lesce-Bled Radovljica, Stop']);
   });
 
   it('searches without a position when it has none', async () => {

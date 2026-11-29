@@ -84,15 +84,21 @@
               {{ t('journeyEditor.section.change') }}
             </v-btn>
           </template>
-          <v-list density="compact">
+          <v-list density="compact" role="menu">
             <v-list-item
+              role="menuitem"
               :title="t('journeyEditor.section.find')"
               prepend-icon="mdi-magnify"
               :subtitle="noStop ? t('journeyEditor.section.noStopTo', { name: to.name }) : undefined"
               :disabled="noStop"
               @click="editor.findConnection(section.id)"
             />
-            <v-list-item :title="t('journeyEditor.section.mark')" prepend-icon="mdi-walk" @click="onMark" />
+            <v-list-item
+              role="menuitem"
+              :title="t('journeyEditor.section.mark')"
+              prepend-icon="mdi-walk"
+              @click="onMark"
+            />
           </v-list>
         </v-menu>
         <v-btn

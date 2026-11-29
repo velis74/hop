@@ -273,6 +273,21 @@ describe('ActiveJourney', () => {
     expect(wrapper.text()).toContain('Missed');
   });
 
+  it('answers the catch-up search for a paid ride after the current ride is marked missed', async () => {
+    const value = journey();
+    const [first, second] = value.sections.map((section) => section.transport);
+    if (first?.kind !== 'connection' || second?.kind !== 'connection') throw new Error('no connections');
+    (first.legs[0] as RideLeg).realisation.missed = true;
+    (second.legs[0] as RideLeg).realisation.paid = true;
+    seed(value);
+    const searches = mockApi('get', '/journeys', { detail: 'Unavailable.' }, { status: 502 });
+    const { wrapper } = await render();
+    await vi.waitFor(() => expect(wrapper.text()).toContain('Not available right now'));
+
+    expect(searches.length).toBeGreaterThan(0);
+    expect(wrapper.text()).not.toContain('Looking for a way to catch your paid ride');
+  });
+
   it('"All stops" keeps the ordinary start page for this tab', async () => {
     const { wrapper } = await render();
     await button(wrapper, 'All stops').trigger('click');

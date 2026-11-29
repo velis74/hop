@@ -147,7 +147,8 @@ test.describe('creating a journey', () => {
     await expect(form.getByText('This field is required.', { exact: true })).toBeVisible();
     await name.fill('a'.repeat(61));
     await expect(form.getByText('Enter at most 60 characters.', { exact: true })).toBeVisible();
-    await currency.fill('EURO');
+    // The field takes at most three characters, so a too-short code is the invalid one a user can enter.
+    await currency.fill('EU');
     await currency.press('Tab');
     await expect(form.getByText('Enter a three-letter currency code, such as EUR.', { exact: true })).toBeVisible();
     await expect(form).toBeVisible();
@@ -230,13 +231,14 @@ test.describe('the list', () => {
       'href',
       /\/journeys\/j1$/u,
     );
-    // Dates: from the first stay's departure (1 Dec) to the last stay's arrival (2 Dec).
-    await expect(first).toContainText('1–2 Dec 2026');
+    // Dates: from the first stay's departure (1 Dec) to the last stay's arrival (2 Dec). formatRange spaces the
+    // dash by the ICU version (thin spaces in current Chromium).
+    await expect(first).toContainText(/1\s?–\s?2 Dec 2026/u);
     await expect(first).toContainText('4 stays');
     await expect(first).toContainText('Active');
     await expect(first).not.toContainText('Ended');
 
-    await expect(journeyItem(page, 'Three days')).toContainText('1–3 Dec 2026');
+    await expect(journeyItem(page, 'Three days')).toContainText(/1\s?–\s?3 Dec 2026/u);
     await expect(journeyItem(page, 'Three days')).toContainText('2 stays');
     await expect(journeyItem(page, 'One day')).toContainText('1 Dec 2026');
     await expect(journeyItem(page, 'One day')).not.toContainText(/\d\s?–\s?\d/u);

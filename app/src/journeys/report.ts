@@ -68,6 +68,20 @@ function distinctRides(journey: Journey): RideLeg[] {
 }
 
 /**
+ * The latest actual arrival of rides sorted by departure: a ride that departs later can arrive earlier (a faster
+ * alternative). Null when the last-departing ride has no arrival.
+ */
+function lastArrival(rides: RideLeg[]): string | null {
+  if (!rides[rides.length - 1].realisation.arrival) return null;
+  let latest: string | null = null;
+  for (const ride of rides) {
+    const arrival = ride.realisation.arrival;
+    if (arrival && (latest === null || Date.parse(arrival) > Date.parse(latest))) latest = arrival;
+  }
+  return latest;
+}
+
+/**
  * The report's figures: the plan is the main route as it is now (plan times and planned prices); the realisation is
  * every ride marked used, alternatives included (actual times and prices paid of used or paid rides).
  */
@@ -86,9 +100,7 @@ export function reportSummary(journey: Journey): ReportSummary {
     ridesCancelled: plan.filter((ride) => ride.realisation.cancelled).length,
     travelTime: {
       plan: plan.length ? minutesBetween(plan[0].plan.departure, plan[plan.length - 1].plan.arrival) : null,
-      realisation: used.length
-        ? minutesBetween(used[0].realisation.departure, used[used.length - 1].realisation.arrival)
-        : null,
+      realisation: used.length ? minutesBetween(used[0].realisation.departure, lastArrival(used)) : null,
     },
     timeOnBoard: {
       plan: sum(plan.map((ride) => minutesBetween(ride.plan.departure, ride.plan.arrival))),
