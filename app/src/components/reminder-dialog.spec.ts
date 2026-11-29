@@ -404,9 +404,7 @@ describe('ReminderDialog', () => {
     const { store } = await openDialog();
     store.setLocationIds(['reminder-1']);
     await settle();
-    await vi.waitFor(() =>
-      expect(dialog()!.textContent).toContain('Hopwatch is using your location for 1 reminder.'),
-    );
+    await vi.waitFor(() => expect(dialog()!.textContent).toContain('Hopwatch is using your location for 1 reminder.'));
     button('Stop using my location')!.click();
     await settle();
     expect(store.reminders[0].useLocation).toBe(false);
