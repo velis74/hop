@@ -46,6 +46,7 @@
               :title="t('pages.home.title')"
               :density="itemDensity"
               rounded="lg"
+              @click="activeJourneyLive.setAllStops(false)"
             />
           </li>
           <li>
@@ -53,6 +54,15 @@
               :to="{ name: 'routes' }"
               prepend-icon="mdi-map-marker-path"
               :title="t('pages.routes.title')"
+              :density="itemDensity"
+              rounded="lg"
+            />
+          </li>
+          <li>
+            <v-list-item
+              :to="{ name: 'journeys' }"
+              prepend-icon="mdi-bag-suitcase-outline"
+              :title="t('myJourneys.title')"
               :density="itemDensity"
               rounded="lg"
             />
@@ -115,6 +125,26 @@
         </template>
       </v-navigation-drawer>
       <v-main id="main-content" tabindex="-1">
+        <!-- ---- Active journey: "Journey ended" banner (F item 68) ---- -->
+        <v-container v-if="activeJourneyLive.endedBanner" class="journey-ended-container pb-0">
+          <section :aria-labelledby="endedBannerId" class="journey-ended-banner">
+            <span :id="endedBannerId" class="visually-hidden">{{ t('activeJourney.ended.region') }}</span>
+            <p>{{ t('activeJourney.announce.ended', { name: activeJourneyLive.endedBanner.name }) }}</p>
+            <div class="journey-ended-actions">
+              <router-link
+                :to="`/journeys/${encodeURIComponent(activeJourneyLive.endedBanner.journeyId)}/report`"
+                class="journey-ended-link"
+                @click="activeJourneyLive.endedBanner = null"
+              >
+                {{ t('activeJourney.ended.openReport') }}
+              </router-link>
+              <v-btn variant="text" @click="closeEndedBanner">
+                {{ t('activeJourney.ended.close') }}
+              </v-btn>
+            </div>
+          </section>
+        </v-container>
+        <!-- ---- End of "Journey ended" banner ---- -->
         <router-view />
       </v-main>
       <experience-dialog />
@@ -123,17 +153,22 @@
       {{ t('auth.errors.logoutFailed') }}
     </v-snackbar>
     <modal-view />
+    <!-- Announcements of journey start, end, switch and delay (F items 67, 68, 72, 75). -->
+    <div aria-live="polite" aria-atomic="true" class="visually-hidden" data-journey-announcements>
+      {{ activeJourneyLive.announcement }}
+    </div>
   </v-app>
 </template>
 
 <script setup lang="ts">
-import { computed, nextTick, onMounted, ref, watch, watchEffect } from 'vue';
+import { computed, nextTick, onMounted, ref, useId, watch, watchEffect } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRoute, useRouter } from 'vue-router';
 import { useDisplay, useLocale } from 'vuetify';
 
 import logo from './assets/logo.svg';
 import ExperienceDialog from './components/experience-dialog.vue';
+import { useActiveJourneyLive, useActiveJourneyScheduler } from './composables/active-journey';
 import { usePreferencesStore } from './stores/preferences';
 import { useSessionStore } from './stores/session';
 
@@ -232,9 +267,45 @@ async function logout() {
 }
 
 onMounted(() => session.initialise());
+
+/* ---- Active journey: scheduler, announcements and the "Journey ended" banner (F items 67, 68, 72) ---- */
+const activeJourneyLive = useActiveJourneyLive();
+const endedBannerId = `${useId()}-journey-ended`;
+useActiveJourneyScheduler();
+
+/** Closes the "Journey ended" banner and moves focus to the main region, as the banner's button disappears. */
+function closeEndedBanner(): void {
+  activeJourneyLive.endedBanner = null;
+  document.getElementById('main-content')?.focus();
+}
+/* ---- End of active journey ---- */
 </script>
 
 <style scoped>
+.journey-ended-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 12px 16px;
+  border: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
+  border-radius: 8px;
+}
+
+.journey-ended-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+/* A link beside a button is a touch target of at least 24px (WCAG 2.5.8). */
+.journey-ended-link {
+  display: inline-block;
+  padding-block: 4px;
+}
+
 .app-title {
   display: inline-flex;
   align-items: center;

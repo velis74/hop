@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { flushPromises, mockAnonymousSession, mockApi } from './test-utils';
 
@@ -22,6 +22,13 @@ function button(name: string): HTMLButtonElement | undefined {
 }
 
 describe('main', () => {
+  // The app's timers (refresh schedulers) stop with the app; unmounted here before the test environment goes.
+  afterEach(() => {
+    const root = document.getElementById('app') as (HTMLElement & { __vue_app__?: { unmount(): void } }) | null;
+    root?.__vue_app__?.unmount();
+    root?.remove();
+  });
+
   it('starts the app in the language chosen on this device, at the page of the address', async () => {
     window.localStorage.setItem('hopwatch.experience', 'lively');
     window.localStorage.setItem('hopwatch.locale', 'sl');

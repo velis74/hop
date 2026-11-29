@@ -23,8 +23,10 @@ import { useI18n } from 'vue-i18n';
 import { useRouter } from 'vue-router';
 
 import { type Itinerary, type Journeys, journeys as fetchJourneys, type Stop } from '../api/hopwatch-api';
+import { withPlanningQuery } from '../composables/finding-transport';
 import { useRefreshScheduler } from '../composables/use-refresh-scheduler';
 import { useTimeFormat } from '../composables/use-time-format';
+import { isPositionStop } from '../journeys/position-stop';
 import { useTripDetailsStore } from '../stores/trip-details';
 
 import type { TimeMode } from './journey-form.vue';
@@ -51,7 +53,11 @@ let sequence = 0;
 
 const query = computed(() => {
   const time = props.timeMode === 'now' ? undefined : props.time || undefined;
-  return { fromStopId: props.from.id, toStopId: props.to.id, time, arriveBy: props.timeMode === 'arrive' };
+  // A position as From (a stay without a stop) is planned from its coordinates.
+  const start = isPositionStop(props.from)
+    ? { fromLat: props.from.lat, fromLon: props.from.lon }
+    : { fromStopId: props.from.id };
+  return { ...start, toStopId: props.to.id, time, arriveBy: props.timeMode === 'arrive' };
 });
 const queryKey = computed(() => JSON.stringify(query.value));
 const pageCursor = computed(() => (page.value?.query === queryKey.value ? page.value.cursor : undefined));
@@ -93,7 +99,7 @@ function openDetails(id: string): void {
   const chosen = result.value?.itineraries.find((candidate) => candidate.id === id);
   if (!chosen) return;
   details.openItinerary(chosen);
-  void router.push({ name: 'journey', query: { id } });
+  void router.push(withPlanningQuery({ name: 'journey', query: { id } }, router.currentRoute.value.query));
 }
 
 function turnPage(cursor: string | null | undefined): void {

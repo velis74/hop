@@ -3,6 +3,7 @@ import { computed, ref } from 'vue';
 
 import { type Stop, TRANSPORT_MODES } from '../api/hopwatch-api';
 import { readDeviceValue, writeDeviceValue } from '../device-storage';
+import { isPositionStop } from '../journeys/position-stop';
 
 export const ROUTES_KEY = 'hopwatch.routes';
 /** The storage format this version of the app reads and writes. */
@@ -55,9 +56,12 @@ export function joins(route: SavedRoute, firstId: string, secondId: string): boo
   );
 }
 
-/** Whether a route can be saved between these stops: both have an id and they are different stops. */
+/**
+ * Whether a route can be saved between these stops: both have an id, neither is a position used as a stop, and they
+ * are different stops.
+ */
 export function canSaveRoute(from: RouteStopInput | null | undefined, to: RouteStopInput | null | undefined): boolean {
-  return !!from?.id && !!to?.id && from.id !== to.id;
+  return !!from?.id && !!to?.id && from.id !== to.id && !isPositionStop(from) && !isPositionStop(to);
 }
 
 function nonEmptyString(value: unknown): value is string {

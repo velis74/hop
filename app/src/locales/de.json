@@ -107,7 +107,8 @@
       "max_length": "Geben Sie höchstens {maxLength} Zeichen ein."
     },
     "hopwatch": {
-      "passwords_mismatch": "Die Passwörter stimmen nicht überein."
+      "passwords_mismatch": "Die Passwörter stimmen nicht überein.",
+      "rejoins_before_leaves": "Wählen Sie einen Aufenthalt nach dem, bei dem die Route abzweigt."
     },
     "vuetify-inputs": {
       "invalid_date": "Kein gültiges Datum.",
@@ -459,5 +460,449 @@
     "announceOnTime": "{from} nach {to}, {time}: jetzt pünktlich.",
     "announceEarly": "{from} nach {to}, {time}: jetzt {minutes} min zu früh.",
     "cardsLocating": "Ihre Streckenkarten werden nach Ihrem Standort ausgewählt …"
+  },
+  "places": {
+    "addStay": "Aufenthalt hinzufügen",
+    "hint": "Geben Sie mindestens zwei Buchstaben eines Ortsnamens oder Koordinaten ein.",
+    "noPlacesFound": "Keine Orte gefunden.",
+    "pointName": "Ort bei {lat}, {lon}",
+    "kinds": {
+      "stop": "Haltestelle",
+      "place": "Stadt oder Ort",
+      "address": "Adresse",
+      "point": "Kartenpunkt"
+    }
+  },
+  "journeySave": {
+    "saveAsJourney": "Als meine Reise speichern",
+    "addToExisting": "Zu bestehender Reise hinzufügen",
+    "useFor": "Für {from} nach {to} verwenden",
+    "open": "{name} öffnen",
+    "cancel": "Abbrechen",
+    "sectionName": "{from} nach {to}",
+    "description": "{from} – {to}, {departure}",
+    "descriptionUntimed": "{from} – {to}",
+    "addDialog": {
+      "title": "Zu bestehender Reise hinzufügen",
+      "journey": "Reise",
+      "active": "{name} (aktiv)",
+      "add": "Hinzufügen"
+    },
+    "classify": {
+      "title": "Wohin gehört diese Verbindung?",
+      "intro": "{description} füllt keinen leeren Abschnitt von {journey}.",
+      "useAs": "Verbindung verwenden als",
+      "section": "Verkehrsmittel eines Abschnitts",
+      "sectionField": "Abschnitt",
+      "alternativeSection": "{alternative}: {section}",
+      "replaces": "{section} (ersetzt das bisherige Verkehrsmittel)",
+      "alternative": "Alternative Route",
+      "leavesFrom": "Abzweig bei",
+      "rejoinsAt": "Rückkehr bei",
+      "newStays": "Neue Aufenthalte",
+      "newStaysDisabled": "Beide Enden sind bereits Aufenthalte, mit anderen Aufenthalten dazwischen.",
+      "unclassified": "Nicht zugeordnet",
+      "save": "Speichern"
+    },
+    "findingTransport": {
+      "region": "Verkehrsmittel suchen",
+      "text": "Verkehrsmittel für {journey} suchen: {from} nach {to}",
+      "back": "Zurück zur Reise"
+    },
+    "status": {
+      "saved": "Reise gespeichert: {name}.",
+      "addedToSection": "Zu {journey} hinzugefügt: {from} nach {to}.",
+      "addedAsAlternative": "Zu {journey} hinzugefügt: alternative Route {name}.",
+      "addedNewStays": "Zu {journey} hinzugefügt: neue Aufenthalte {first} und {second}.",
+      "addedNewStay": "Zu {journey} hinzugefügt: neuer Aufenthalt {name}.",
+      "addedUnclassified": "Zu {journey} hinzugefügt: Nicht zugeordnete Verbindungen.",
+      "transportSet": "Verkehrsmittel für {from} nach {to} festgelegt."
+    }
+  },
+  "activeJourney": {
+    "region": "Aktive Reise",
+    "allStops": "Alle Haltestellen",
+    "end": "Reise beenden",
+    "endTitle": "Reise beenden?",
+    "endQuestion": "{name} beenden? Der Bericht wird geöffnet.",
+    "backToJourney": "Zurück zur Reise",
+    "bannerText": "Die Reise {name} ist aktiv.",
+    "switch": "Wechseln",
+    "switchTo": "Zu {name} wechseln",
+    "notAvailable": "Derzeit nicht verfügbar",
+    "stopToStop": "{exit} → {boarding}",
+    "announce": {
+      "started": "Reise {name} gestartet.",
+      "ended": "Reise {name} beendet.",
+      "switched": "Gewechselt zu {name}.",
+      "delay": "{ride} ab {stop}: Verspätung jetzt {delay} min.",
+      "onTime": "{ride} ab {stop}: jetzt pünktlich."
+    },
+    "status": {
+      "addedAsAlternative": "Als Alternative {name} hinzugefügt.",
+      "markedMissed": "Als verpasst markiert."
+    },
+    "ended": {
+      "region": "Reise beendet",
+      "openReport": "Bericht öffnen",
+      "close": "Schließen"
+    },
+    "currentRide": {
+      "region": "Aktuelle Fahrt",
+      "walk": "Zu Fuß von {from} nach {to}",
+      "hike": "Wanderung von {from} nach {to}",
+      "other": "{description} von {from} nach {to}",
+      "arrived": "Angekommen in {stop}",
+      "done": "Alle Fahrten dieser Reise sind angekommen.",
+      "onBoard": "An Bord: Ankunft in {stop} in {minutes} min",
+      "startsIn": "Beginnt in {minutes} min",
+      "startsNow": "Beginnt jetzt",
+      "endsIn": "Endet in {minutes} min",
+      "lastUpdated": "Zuletzt aktualisiert {time}",
+      "stopCancelled": "Ihre Haltestelle entfällt"
+    },
+    "alternatives": {
+      "heading": "Alternativen",
+      "none": "Keine alternativen Routen voraus.",
+      "entry": "{name}: {detail}",
+      "nextDeparture": "nächste Abfahrt {time} ab {stop}",
+      "noDeparture": "Keine Abfahrt gefunden",
+      "searching": "Nächste Abfahrt wird gesucht…"
+    },
+    "comingUp": {
+      "heading": "Als Nächstes",
+      "none": "Auf dieser Reise kommt nichts mehr.",
+      "transfer": "Umstieg in {stop} in {ride}, {minutes} min",
+      "stay": "{name}: Ankunft {time}",
+      "stayNights": "{name}: Ankunft {time}, {count} Nacht | {name}: Ankunft {time}, {count} Nächte",
+      "missed": "Verpasst"
+    },
+    "delay": {
+      "heading": "Auswirkung der Verspätung",
+      "off": "Verspätungshinweise sind aus, solange die Reise nicht zusammenpasst.",
+      "openJourney": "Reise öffnen",
+      "currentMissed": "{ride} ab {stop}: verpasst",
+      "margin": "Umstieg in {stop} in {ride}: {minutes} min Puffer",
+      "missedBy": "Umstieg in {stop} in {ride}: um {minutes} min verpasst",
+      "cancelled": "Umstieg in {stop} in {ride}: entfällt",
+      "dependsOnMissed": "Umstieg in {stop} in {ride}: hängt von einem verpassten Umstieg ab",
+      "untimed": "Weiter: hängt von {from} nach {to} ab, das keine Zeiten hat.",
+      "paidReachable": "Ihre bezahlte Fahrt {ride} um {time} ist noch erreichbar.",
+      "paidCancelled": "Ihre bezahlte Fahrt {ride} entfällt.",
+      "nothingCatches": "Keine Verbindung erreicht Ihre bezahlte Fahrt {ride} ab {stop} um {time}.",
+      "noStop": "Keine Haltestelle, zu der gesucht werden kann.",
+      "searching": "Ein Weg zu Ihrer bezahlten Fahrt wird gesucht…",
+      "offer": "Um Ihre bezahlte Fahrt {ride} ab {stop} um {time} zu erreichen: {how}{skips}",
+      "connection": "{departure} – {arrival}, {rides}",
+      "walk": "{minutes} min zu Fuß",
+      "skips": ", lässt {stays} aus",
+      "orSkip": "Oder einen Aufenthalt auslassen: {name} erreicht sie.",
+      "add": "Zur Reise hinzufügen",
+      "addAndSwitch": "Hinzufügen und wechseln"
+    },
+    "missed": {
+      "buttonContext": "{ride}, ab {stop}",
+      "searchAnother": "Anderen Zug suchen",
+      "markMissed": "Als verpasst markieren",
+      "undo": "Rückgängig"
+    },
+    "reachable": {
+      "heading": "Noch erreichbar",
+      "checking": "Alternative Routen werden geprüft…",
+      "none": "Keine alternative Route ist erreichbar.",
+      "find": "Verbindung von {from} nach {to} suchen"
+    }
+  },
+  "journeyReport": {
+    "title": "Bericht: {name}",
+    "back": "Zurück zur Reise",
+    "notFoundTitle": "Reise nicht gefunden",
+    "notFound": "Diese Reise ist nicht auf diesem Gerät.",
+    "myJourneys": "Meine Reisen",
+    "exportCsv": "CSV exportieren",
+    "noRides": "Diese Reise hat keine Fahrten zum Exportieren.",
+    "summary": {
+      "caption": "Plan und Umsetzung",
+      "plan": "Plan",
+      "realisation": "Umsetzung",
+      "difference": "Differenz",
+      "rides": "Fahrten",
+      "ridesNotUsed": "Nicht genutzte Fahrten",
+      "ridesCancelled": "Ausgefallene Fahrten",
+      "travelTime": "Reisezeit",
+      "timeOnBoard": "Zeit an Bord",
+      "price": "Preis"
+    },
+    "rides": {
+      "caption": "Fahrten",
+      "section": "Abschnitt",
+      "route": "Route",
+      "ride": "Fahrt",
+      "from": "Von",
+      "to": "Nach",
+      "plannedDeparture": "Geplante Abfahrt",
+      "actualDeparture": "Tatsächliche Abfahrt",
+      "delay": "Verspätung",
+      "plannedPrice": "Geplanter Preis",
+      "pricePaid": "Bezahlter Preis",
+      "used": "Genutzt",
+      "paid": "Bezahlt"
+    },
+    "main": "Hauptroute",
+    "yes": "Ja",
+    "no": "Nein",
+    "unknown": "Unbekannt",
+    "partial": "{value} ({covered} von {total} Fahrt) | {value} ({covered} von {total} Fahrten)",
+    "minutesDifference": "{sign}{minutes} min",
+    "rideDifference": "{sign}{count} Fahrt | {sign}{count} Fahrten"
+  },
+  "myJourneys": {
+    "title": "Meine Reisen",
+    "empty": "Noch keine Reisen. Legen Sie eine mit Neue Reise an, oder planen Sie eine Verbindung und drücken Sie Als meine Reise speichern.",
+    "new": "Neue Reise",
+    "stays": "{count} Aufenthalt | {count} Aufenthalte",
+    "active": "Aktiv",
+    "ended": "Beendet",
+    "noDates": "Noch keine Daten",
+    "rename": "Umbenennen",
+    "renameLabel": "{name} umbenennen",
+    "delete": "Löschen",
+    "deleteLabel": "{name} löschen",
+    "deleteTitle": "Reise löschen?",
+    "deleteQuestion": "{name} löschen? Ihre Aufenthalte, Abschnitte und Fahrten werden von diesem Gerät entfernt.",
+    "dialog": {
+      "newTitle": "Neue Reise",
+      "editTitle": "Reise bearbeiten",
+      "name": "Name",
+      "currency": "Währung",
+      "currencyError": "Geben Sie einen dreibuchstabigen Währungscode ein, etwa EUR.",
+      "create": "Anlegen",
+      "save": "Speichern",
+      "cancel": "Abbrechen"
+    },
+    "status": {
+      "full": "Meine Reisen ist voll ({max} Reisen). Löschen Sie zuerst eine Reise.",
+      "readOnly": "Diese Reisen wurden von einer neueren Version von Hopwatch gespeichert und können hier nicht geändert werden.",
+      "noRoom": "Auf diesem Gerät ist kein Platz für die Änderung. Löschen Sie eine Reise oder eine nicht zugeordnete Verbindung.",
+      "notFound": "Diese Reise ist nicht auf diesem Gerät.",
+      "updated": "{name} gespeichert.",
+      "deleted": "{name} gelöscht.",
+      "unclassifiedFull": "Eine Reise enthält höchstens {max} nicht zugeordnete Verbindungen. Ordnen Sie zuerst eine zu oder entfernen Sie sie.",
+      "notStorable": "Diese Verbindung kann nicht gespeichert werden: Eine ihrer Fahrten steht nicht im Fahrplan."
+    }
+  },
+  "journeyEditor": {
+    "notFound": {
+      "title": "Reise nicht gefunden"
+    },
+    "editJourney": "Reise bearbeiten",
+    "deleteJourney": "Reise löschen",
+    "startJourney": "Reise starten",
+    "endJourney": "Reise beenden",
+    "report": "Bericht",
+    "startTitle": "Reise starten?",
+    "startQuestion": "{other} ist aktiv. Beenden und {name} starten?",
+    "endTitle": "Reise beenden?",
+    "endQuestion": "{name} beenden? Ihr Bericht wird geöffnet.",
+    "listTitle": "Aufenthalte und Abschnitte",
+    "noStays": "Noch keine Aufenthalte. Fügen Sie einen mit Aufenthalt hinzufügen oder auf der Karte hinzu.",
+    "addStay": {
+      "addTo": "Hinzufügen zu",
+      "main": "Hauptroute",
+      "newAlternative": "Neue Alternativroute",
+      "position": "Position",
+      "bestFit": "Am besten passend entlang der Route",
+      "start": "Am Anfang",
+      "after": "Nach {name}",
+      "full": "Eine Reise enthält höchstens {max} Aufenthalte."
+    },
+    "stay": {
+      "heading": "{n}. {name}",
+      "group": "Aufenthalt {n}: {name}",
+      "alternativeGroup": "{alternative}: {name}",
+      "arrives": "Ankunft {time}",
+      "departs": "Abfahrt {time}",
+      "nights": "{count} Nacht | {count} Nächte",
+      "nearestStop": "Nächste Haltestelle: {stop}",
+      "noStop": "Keine Haltestelle in der Nähe dieses Ortes.",
+      "edit": "Bearbeiten",
+      "editLabel": "{name} bearbeiten",
+      "moveUp": "Nach oben",
+      "moveUpLabel": "{name} nach oben",
+      "moveDown": "Nach unten",
+      "moveDownLabel": "{name} nach unten",
+      "remove": "Entfernen",
+      "removeLabel": "{name} entfernen",
+      "skip": "Überspringen",
+      "skipLabel": "{name} überspringen",
+      "removeTitle": "Aufenthalt entfernen?",
+      "removeQuestion": "{name} aus der Reise entfernen?"
+    },
+    "sectionName": "{from} nach {to}",
+    "section": {
+      "group": "Abschnitt {n}: {name}",
+      "alternativeGroup": "{alternative}: {name}",
+      "missing": "Kein Verkehrsmittel von {from} nach {to}",
+      "find": "Verbindung suchen",
+      "findLabel": "Verbindung von {from} nach {to} suchen",
+      "mark": "Als Fußweg / Wanderung / anderes Verkehrsmittel markieren",
+      "markLabel": "Von {from} nach {to} als Fußweg / Wanderung / anderes Verkehrsmittel markieren",
+      "noStopTo": "Keine Haltestelle in der Nähe von {name}, zu der geplant werden kann.",
+      "times": "{departure} – {arrival}",
+      "departsAt": "Abfahrt {time}",
+      "arrivesAt": "Ankunft {time}",
+      "ridesLabel": "Fahrten von {from} nach {to}",
+      "walk": "Fußweg",
+      "hike": "Wanderung",
+      "other": "Anderes Verkehrsmittel: {description}",
+      "change": "Verkehrsmittel ändern",
+      "changeLabel": "Verkehrsmittel von {from} nach {to} ändern",
+      "remove": "Verkehrsmittel entfernen",
+      "removeLabel": "Verkehrsmittel von {from} nach {to} entfernen",
+      "removeTitle": "Verkehrsmittel entfernen?",
+      "removeQuestion": "Verkehrsmittel von {from} nach {to} entfernen?"
+    },
+    "rideName": {
+      "rail": "Zug {line}",
+      "bus": "Bus {line}",
+      "tram": "Straßenbahn {line}",
+      "other": "Fahrt {line}"
+    },
+    "rideMode": {
+      "rail": "Zug",
+      "bus": "Bus",
+      "tram": "Straßenbahn",
+      "other": "Fahrt"
+    },
+    "rideTo": "{ride} nach {headsign}",
+    "walkDistance": "Fußweg {distance} m, {minutes} Min.",
+    "walkMinutes": "Fußweg {minutes} Min.",
+    "ride": {
+      "times": "{departure} {from} – {arrival} {to}",
+      "platform": "Gleis {platform}",
+      "cancelled": "Fällt aus",
+      "notInTimetable": "Nicht mehr im Fahrplan",
+      "plan": "Plan und Ablauf",
+      "planLabel": "Plan und Ablauf von {ride}",
+      "buyTicket": "Fahrkarte kaufen"
+    },
+    "dialog": {
+      "save": "Speichern",
+      "cancel": "Abbrechen",
+      "arrivalBeforeDeparture": "Die Ankunft muss nach der Abfahrt liegen."
+    },
+    "stayDialog": {
+      "title": "Aufenthalt bearbeiten",
+      "name": "Name",
+      "arrival": "Ankunft",
+      "departure": "Abfahrt",
+      "nights": "Nächte",
+      "sights": "Sehenswürdigkeiten",
+      "nightsError": "Geben Sie eine ganze Zahl von 0 bis 365 ein.",
+      "departureBeforeArrival": "Die Abfahrt muss nach der Ankunft liegen."
+    },
+    "transportDialog": {
+      "title": "Verkehrsmittel von {from} nach {to}",
+      "kind": "Art",
+      "walk": "Fußweg",
+      "hike": "Wanderung",
+      "other": "Anderes Verkehrsmittel",
+      "description": "Beschreibung",
+      "departure": "Abfahrt",
+      "arrival": "Ankunft"
+    },
+    "rideDialog": {
+      "title": "{ride}, {from} – {to}",
+      "plannedDeparture": "Geplante Abfahrt",
+      "plannedArrival": "Geplante Ankunft",
+      "plannedPrice": "Geplanter Preis",
+      "used": "Genutzt",
+      "paid": "Bezahlt",
+      "pricePaid": "Bezahlter Preis",
+      "hasTicket": "Ich habe eine Fahrkarte",
+      "actualDeparture": "Tatsächliche Abfahrt",
+      "actualArrival": "Tatsächliche Ankunft",
+      "amountError": "Geben Sie einen Betrag von 0 oder mehr mit höchstens zwei Dezimalstellen ein."
+    },
+    "alternatives": {
+      "title": "Alternativrouten",
+      "empty": "Keine Alternativrouten. Überspringen Sie einen Aufenthalt oder fügen Sie einer Alternativroute einen Aufenthalt hinzu.",
+      "leaves": "Verlässt die Route in {from}, kehrt in {to} zurück.",
+      "apply": "Übernehmen",
+      "applyLabel": "{name} übernehmen",
+      "remove": "Entfernen",
+      "removeLabel": "{name} entfernen",
+      "removeTitle": "Alternative entfernen?",
+      "removeQuestion": "{name} entfernen? Ihre Aufenthalte und Abschnitte werden entfernt."
+    },
+    "alternativeName": {
+      "skip": "Ohne {stays}",
+      "via": "Über {stays}",
+      "otherWay": "Anderer Weg von {from} nach {to}"
+    },
+    "unclassified": {
+      "title": "Nicht zugeordnete Verbindungen",
+      "summary": "{departure} {from} – {arrival} {to}",
+      "description": "{from} – {to}, {departure}",
+      "ridesLabel": "Fahrten von {description}",
+      "classify": "Zuordnen",
+      "classifyLabel": "{description} zuordnen",
+      "remove": "Entfernen",
+      "removeLabel": "{description} entfernen",
+      "removeTitle": "Verbindung entfernen?",
+      "removeQuestion": "Diese Verbindung aus der Reise entfernen?"
+    },
+    "lineUp": {
+      "region": "Probleme im Ablauf",
+      "summary": "Diese Reise passt nicht zusammen: {count} Problem. | Diese Reise passt nicht zusammen: {count} Probleme.",
+      "showFirst": "Erstes Problem zeigen",
+      "gapStart": "Lücke: Das Verkehrsmittel beginnt in {stop}, nicht in {stay}.",
+      "gapEnd": "Lücke: Das Verkehrsmittel endet in {stop}, nicht in {stay}.",
+      "overlap": "Überschneidung: Abfahrt um {departure}, bevor das Verkehrsmittel aus {from} um {arrival} ankommt.",
+      "lateArrival": "Ankunft um {arrival}, nach der Abfahrt aus {stay} um {departure}."
+    },
+    "map": {
+      "title": "Reisekarte",
+      "textEquivalent": "Karte der Reise {name}. Die Liste der Aufenthalte und Abschnitte ist die Textfassung dieser Karte.",
+      "addDescription": "Wählen Sie, wie dieser Ort hinzugefügt wird, oder drücken Sie Escape.",
+      "addTitle": "Hier einen Aufenthalt hinzufügen",
+      "finding": "Ort wird gesucht …",
+      "addAsStay": "Als Aufenthalt hinzufügen",
+      "addAsAlternative": "Als Alternative hinzufügen",
+      "showInList": "In der Liste zeigen",
+      "legend": "Kartenlegende",
+      "legendItems": {
+        "stay": "Aufenthalt",
+        "alternativeStay": "Alternativer Aufenthalt",
+        "rail": "Bahn",
+        "bus": "Bus",
+        "tram": "Straßenbahn",
+        "otherRide": "Andere Fahrt",
+        "walk": "Fußweg oder Wanderung",
+        "otherTransport": "Anderes Verkehrsmittel",
+        "missing": "Fehlendes Verkehrsmittel",
+        "alternativeRoute": "Alternativroute"
+      }
+    },
+    "status": {
+      "stayAdded": "{name} als Aufenthalt {n} hinzugefügt.",
+      "stayAddedToAlternative": "{name} als Alternative hinzugefügt: {alternative}.",
+      "stayAddedNeedsNeighbours": "{name} als Aufenthalt {n} hinzugefügt: Eine Alternative braucht einen Aufenthalt davor und danach.",
+      "staysFull": "Eine Reise enthält höchstens {max} Aufenthalte.",
+      "staySaved": "{name} gespeichert.",
+      "stayMoved": "{name} ist jetzt Aufenthalt {n}.",
+      "stayRemoved": "{name} entfernt.",
+      "connectionsMoved": "{count} Verbindung zu den nicht zugeordneten Verbindungen verschoben. | {count} Verbindungen zu den nicht zugeordneten Verbindungen verschoben.",
+      "transportDiscarded": "Fußweg / anderes Verkehrsmittel von {from} nach {to} entfernt.",
+      "alternativeRemoved": "Alternative {name} entfernt.",
+      "alternativeAdded": "Alternative {name} hinzugefügt.",
+      "alternativeExists": "Diese Alternative gibt es schon.",
+      "alternativesFull": "Eine Reise enthält höchstens {max} Alternativrouten.",
+      "alternativeApplied": "{name} übernommen.",
+      "transportSaved": "Verkehrsmittel von {from} nach {to} gespeichert.",
+      "transportRemoved": "Verkehrsmittel von {from} nach {to} entfernt.",
+      "ridePlanSaved": "Plan und Ablauf gespeichert.",
+      "connectionRemoved": "Verbindung entfernt."
+    }
   }
 }

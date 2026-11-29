@@ -522,3 +522,119 @@ describe('MissedIt', () => {
     expect(second.find('section.missed-panel').text()).toContain('from Kranj');
   });
 });
+
+describe('MissedIt in journey mode', () => {
+  let status: RideStatus;
+
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval', 'Date'] });
+    vi.setSystemTime(NOW);
+    status = rideStatus();
+    mockApi('get', '/trips/:id/status', () => HttpResponse.json(status as never));
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  const JOURNEY_RIDE = departure();
+
+  async function renderRide(props: Record<string, unknown> = {}, slots: Record<string, unknown> = {}) {
+    const { wrapper } = await mountApp(MissedIt, {
+      props: { stops: [LJUBLJANA, KRANJ], ride: JOURNEY_RIDE, headingLevel: 4, ...props },
+      slots,
+    });
+    await settle();
+    return wrapper;
+  }
+
+  it('answers the current ride at once, without a dialog or a search', async () => {
+    const searches = mockApi('get', '/departures', []);
+    const wrapper = await renderRide();
+    await button(wrapper, 'Did I miss it?').trigger('click');
+    await settle();
+
+    expect(dialog()).toBeNull();
+    expect(searches).toHaveLength(0);
+    const heading = panel(wrapper).get('h4');
+    expect(heading.text()).toBe('Did I miss it?');
+    expect(document.activeElement).toBe(heading.element);
+    expect(panel(wrapper).text()).toContain('Train LPV 2418 to Jesenice');
+    expect(panel(wrapper).text()).toContain('From Ljubljana');
+    expect(panel(wrapper).text()).toContain('Departs in 10 min');
+  });
+
+  it('describes the button with the ride it answers', async () => {
+    const wrapper = await renderRide();
+    const describedBy = button(wrapper, 'Did I miss it?').attributes('aria-describedby') ?? '';
+    expect(document.getElementById(describedBy)?.textContent?.trim()).toBe(
+      'Train LPV 2418 to Jesenice, from Ljubljana',
+    );
+  });
+
+  it('"Search another train" searches the stops ahead and Cancel returns focus to it', async () => {
+    const wrapper = await renderRide();
+    await button(wrapper, 'Did I miss it?').trigger('click');
+    await settle();
+    await button(wrapper, 'Search another train').trigger('click');
+    await settle();
+
+    expect(dialog()?.textContent).toContain('Ljubljana, Kranj');
+    dialogButton('Cancel').click();
+    await settle();
+    expect(document.activeElement?.textContent?.trim()).toBe('Search another train');
+  });
+
+  it('offers "I missed it" under a "Departed" answer and "Undo" once marked', async () => {
+    status = rideStatus({
+      scheduled_departure: '2026-11-29T11:50:00+01:00',
+      expected_departure: '2026-11-29T11:53:00+01:00',
+      passed: true,
+    });
+    const marks: [Departure, boolean][] = [];
+    let mark: 'available' | 'marked' = 'available';
+    const wrapper = await renderRide({
+      ride: departure({ scheduled_departure: '2026-11-29T11:50:00+01:00' }),
+      missedMarkFor: () => mark,
+      onMarkMissed: (answered: Departure, missed: boolean) => {
+        marks.push([answered, missed]);
+        mark = missed ? 'marked' : 'available';
+      },
+    });
+    await button(wrapper, 'Did I miss it?').trigger('click');
+    await settle();
+
+    expect(panel(wrapper).text()).toContain('Departed 7 min ago');
+    await button(wrapper, 'I missed it').trigger('click');
+    await wrapper.setProps({ missedMarkFor: () => mark });
+    await settle();
+
+    expect(marks).toHaveLength(1);
+    expect(marks[0][1]).toBe(true);
+    expect(panel(wrapper).text()).toContain('Marked as missed.');
+    expect(button(wrapper, 'Undo').exists()).toBe(true);
+  });
+
+  it('shows the slot "reachable" only under a "Departed" or "Cancelled" answer', async () => {
+    const slots = { reachable: '<p class="reachable">Still reachable</p>' };
+    const upcoming = await renderRide({}, slots);
+    await button(upcoming, 'Did I miss it?').trigger('click');
+    await settle();
+    expect(upcoming.find('.reachable').exists()).toBe(false);
+
+    status = rideStatus({}, { state: 'cancelled', cancelled: true });
+    const cancelled = await renderRide({}, slots);
+    await button(cancelled, 'Did I miss it?').trigger('click');
+    await settle();
+    expect(panel(cancelled).text()).toContain('Cancelled');
+    expect(cancelled.find('.reachable').exists()).toBe(true);
+  });
+
+  it('keeps the panel while the stops ahead change', async () => {
+    const wrapper = await renderRide();
+    await button(wrapper, 'Did I miss it?').trigger('click');
+    await settle();
+    await wrapper.setProps({ stops: [KRANJ] });
+    await settle();
+    expect(panel(wrapper).exists()).toBe(true);
+  });
+});

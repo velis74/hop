@@ -7,41 +7,29 @@
 
 <script setup lang="ts">
 import type { FeatureCollection } from 'geojson';
-import type { GeoJSONSource, LngLatBoundsLike, Map as MapLibreMap, Marker, TransformStyleFunction } from 'maplibre-gl';
-import maplibreWorkerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url';
-import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import type { GeoJSONSource, Map as MapLibreMap, Marker } from 'maplibre-gl';
+import { computed, onMounted, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 
 import type { Itinerary, Stop } from '../api/hopwatch-api';
 import { itineraryRoute, type MapRoute } from '../composables/map-route';
-import { usePreferencesStore } from '../stores/preferences';
+import { DEFAULT_MAP_CENTER, type LonLat, type MapLibrary, useMapBase } from '../composables/use-map-base';
 
 import 'maplibre-gl/dist/maplibre-gl.css';
 
 /** `route` (a ride or journey of the open details) takes precedence over `itinerary`, which takes it over `stop`. */
 const props = defineProps<{ stop: Stop | null; itinerary?: Itinerary | null; route?: MapRoute | null }>();
 
-const STYLE_URL = 'https://tiles.openfreemap.org/styles/liberty';
-/** The map's attribution, in place of the sources' own. */
-const MAP_ATTRIBUTION =
-  '<a href="https://www.openmaptiles.org/" target="_blank" rel="noopener">© OpenMapTiles</a> · ' +
-  '<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a>';
 const JOURNEY_SOURCE = 'journey';
 const STOPS_SOURCE = 'route-stops';
 /** Line colours by mode; the list of journeys names every mode, so colour is not the only carrier. */
 const MODE_COLOURS = ['match', ['get', 'mode'], 'rail', '#1565c0', 'bus', '#2e7d32', 'tram', '#c62828', '#6a1b9a'];
 const WALK_COLOUR = '#424242';
 
-/** The style with an empty attribution on every source: a source's own attribution overrides its TileJSON's. */
-const withoutSourceAttributions: TransformStyleFunction = (_previous, next) => ({
-  ...next,
-  sources: Object.fromEntries(Object.entries(next.sources).map(([id, source]) => [id, { ...source, attribution: '' }])),
-});
-
 const { t } = useI18n();
-const preferences = usePreferencesStore();
 const container = ref<HTMLElement | null>(null);
-let maplibre: typeof import('maplibre-gl') | null = null;
+const { createMap, fitPoints, moveTo } = useMapBase(container);
+let maplibre: MapLibrary | null = null;
 let map: MapLibreMap | null = null;
 let startMarker: Marker | null = null;
 let endMarker: Marker | null = null;
@@ -60,10 +48,6 @@ const textEquivalent = computed(() => {
   if (props.itinerary) return t('map.journeyTextEquivalent');
   return props.stop ? t('map.textEquivalent', { stop: props.stop.name }) : '';
 });
-
-function animate(): boolean {
-  return preferences.effectiveExperience === 'lively' && !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-}
 
 function markerElement(kind: 'start' | 'end'): HTMLElement {
   const element = document.createElement('div');
@@ -129,12 +113,6 @@ function addJourneyLayers(target: MapLibreMap): void {
   });
 }
 
-function move(options: { center: [number, number]; zoom: number }): void {
-  if (!map) return;
-  if (animate()) map.easeTo(options);
-  else map.jumpTo(options);
-}
-
 /** Shows the route when there is one, otherwise the stop. */
 function show(): void {
   if (!map || !maplibre) return;
@@ -150,79 +128,44 @@ function show(): void {
     endMarker.setLngLat([route.end.lon, route.end.lat]).addTo(target);
     if (route.id === fittedId) return;
     fittedId = route.id;
-    const points = [
+    const points: LonLat[] = [
       [route.start.lon, route.start.lat],
-      ...route.lines.flatMap((line) => line.points.map(([lat, lon]) => [lon, lat])),
+      ...route.lines.flatMap((line) => line.points.map(([lat, lon]): LonLat => [lon, lat])),
       [route.end.lon, route.end.lat],
     ];
-    const lons = points.map(([lon]) => lon);
-    const lats = points.map(([, lat]) => lat);
-    const bounds: LngLatBoundsLike = [
-      [Math.min(...lons), Math.min(...lats)],
-      [Math.max(...lons), Math.max(...lats)],
-    ];
-    target.fitBounds(bounds, { padding: 40, animate: animate() });
+    fitPoints(target, points);
     return;
   }
   endMarker?.remove();
   endMarker = null;
   fittedId = null;
   if (props.stop) {
-    const center: [number, number] = [props.stop.lon, props.stop.lat];
+    const center: LonLat = [props.stop.lon, props.stop.lat];
     startMarker?.setLngLat(center);
-    move({ center, zoom: 15 });
+    moveTo(target, { center, zoom: 15 });
   }
 }
 
 onMounted(async () => {
-  if (!container.value) return;
-  try {
-    const library = await import('maplibre-gl');
-    if (!container.value) return;
-    // The bundler moves the library away from its worker file; the worker URL points at the copied file.
-    library.setWorkerUrl(maplibreWorkerUrl);
-    const start = props.route?.start ?? props.stop ?? props.itinerary?.legs[0]?.from;
-    // Ljubljana until a stop is known.
-    const center: [number, number] = start ? [start.lon, start.lat] : [14.5058, 46.0569];
-    const created = new library.Map({
-      container: container.value,
-      style: STYLE_URL,
-      transformStyle: withoutSourceAttributions,
-      center,
-      zoom: 15,
-      keyboard: false,
-      fadeDuration: animate() ? 300 : 0,
-      attributionControl: { compact: false, customAttribution: MAP_ATTRIBUTION },
-    });
-    // The section is the map's region; the canvas is a picture of what the lists say.
-    const canvas = created.getCanvas();
-    canvas.removeAttribute('role');
-    canvas.removeAttribute('aria-label');
-    canvas.setAttribute('aria-hidden', 'true');
-    canvas.setAttribute('tabindex', '-1');
-
-    startMarker = new library.Marker({ element: markerElement('start') }).setLngLat(center).addTo(created);
-    maplibre = library;
-    map = created;
-    const addLayers = () => {
-      addJourneyLayers(created);
-      layersAdded = true;
-    };
-    if (created.isStyleLoaded()) addLayers();
-    else created.once('load', addLayers);
-    if (shown.value) show();
-  } catch {
-    // Without WebGL the map stays empty; the lists carry the same information.
-    map = null;
-  }
+  const start = props.route?.start ?? props.stop ?? props.itinerary?.legs[0]?.from;
+  // Ljubljana until a stop is known.
+  const center: LonLat = start ? [start.lon, start.lat] : DEFAULT_MAP_CENTER;
+  const created = await createMap(center, 15);
+  if (!created) return;
+  maplibre = created.library;
+  map = created.map;
+  startMarker = new maplibre.Marker({ element: markerElement('start') }).setLngLat(center).addTo(map);
+  const target = map;
+  const addLayers = () => {
+    addJourneyLayers(target);
+    layersAdded = true;
+  };
+  if (target.isStyleLoaded()) addLayers();
+  else target.once('load', addLayers);
+  if (shown.value) show();
 });
 
 watch(() => [props.stop, shown.value], show);
-
-onBeforeUnmount(() => {
-  map?.remove();
-  map = null;
-});
 </script>
 
 <style scoped>

@@ -108,7 +108,11 @@ export interface Journeys {
 }
 
 export interface JourneyQuery {
-  fromStopId: string;
+  /** The stop to start at; or give `fromLat` and `fromLon` instead. */
+  fromStopId?: string;
+  /** The position to start at (WGS 84), when there is no `fromStopId`. */
+  fromLat?: number;
+  fromLon?: number;
   toStopId: string;
   /** ISO 8601 with an offset; the server takes the current time when it is missing. */
   time?: string;
@@ -218,7 +222,12 @@ export async function departures(
 }
 
 export async function journeys(query: JourneyQuery): Promise<Journeys> {
-  const params: Record<string, string | boolean> = { from_stop_id: query.fromStopId, to_stop_id: query.toStopId };
+  const params: Record<string, string | number | boolean> = { to_stop_id: query.toStopId };
+  if (query.fromStopId) params.from_stop_id = query.fromStopId;
+  else if (query.fromLat !== undefined && query.fromLon !== undefined) {
+    params.from_lat = query.fromLat;
+    params.from_lon = query.fromLon;
+  }
   if (query.time) params.time = query.time;
   if (query.arriveBy) params.arrive_by = true;
   if (query.pageCursor) params.page_cursor = query.pageCursor;

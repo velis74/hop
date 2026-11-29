@@ -19,6 +19,8 @@ test.describe('with location', () => {
   test.use({ geolocation: NEAR_LJUBLJANA, permissions: ['geolocation'] });
 
   test.beforeEach(async ({ page }) => {
+    // The dev server serves each module as its own resource; the default buffer of 250 entries fills before the tiles.
+    await page.addInitScript(() => performance.setResourceTimingBufferSize(10_000));
     await page.goto('/');
     await chooseExperience(page);
     await expect(page.getByRole('heading', { name: 'Departures', exact: true })).toBeVisible();

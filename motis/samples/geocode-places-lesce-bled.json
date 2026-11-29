@@ -1,0 +1,350 @@
+[
+  {
+    "type": "STOP",
+    "tokens": [
+      [
+        0.0,
+        10.0
+      ]
+    ],
+    "name": "Lesce-Bled",
+    "id": "de-delfi_000007900002",
+    "lat": 46.360417,
+    "lon": 14.157970999999998,
+    "country": "SI",
+    "tz": "Europe/Ljubljana",
+    "areas": [
+      {
+        "name": "Slovenija",
+        "adminLevel": 2.0,
+        "matched": false,
+        "unique": false,
+        "default": false
+      },
+      {
+        "name": "Radovljica",
+        "adminLevel": 8.0,
+        "matched": false,
+        "unique": false,
+        "default": true
+      }
+    ],
+    "score": -23.155149459838867,
+    "modes": [
+      "LONG_DISTANCE",
+      "REGIONAL_RAIL"
+    ],
+    "importance": 0.01603035442531109
+  },
+  {
+    "type": "PLACE",
+    "category": "aerodrome",
+    "tokens": [
+      [
+        0.0,
+        10.0
+      ]
+    ],
+    "name": "Lesce-Bled Airport",
+    "id": "way/1205190015",
+    "lat": 46.362582,
+    "lon": 14.1711236,
+    "country": "SI",
+    "tz": "Europe/Ljubljana",
+    "areas": [
+      {
+        "name": "Slovenija",
+        "adminLevel": 2.0,
+        "matched": false,
+        "unique": false,
+        "default": false
+      },
+      {
+        "name": "Radovljica",
+        "adminLevel": 8.0,
+        "matched": false,
+        "unique": true,
+        "default": true
+      }
+    ],
+    "score": -16.399999618530273
+  },
+  {
+    "type": "STOP",
+    "tokens": [
+      [
+        0.0,
+        10.0
+      ]
+    ],
+    "name": "Lesce ŽP",
+    "id": "ijpp_1126806",
+    "lat": 46.360748288582,
+    "lon": 14.157907984942,
+    "country": "SI",
+    "tz": "Europe/Ljubljana",
+    "areas": [
+      {
+        "name": "Slovenija",
+        "adminLevel": 2.0,
+        "matched": false,
+        "unique": false,
+        "default": false
+      },
+      {
+        "name": "Radovljica",
+        "adminLevel": 8.0,
+        "matched": false,
+        "unique": false,
+        "default": true
+      }
+    ],
+    "score": -12.375263214111328,
+    "modes": [
+      "BUS"
+    ],
+    "importance": 0.002508132718503475
+  },
+  {
+    "type": "PLACE",
+    "category": "fire_station_16",
+    "tokens": [
+      [
+        0.0,
+        10.0
+      ]
+    ],
+    "name": "PGD Lesce",
+    "id": "node/6679664324",
+    "lat": 46.3626142,
+    "lon": 14.1582648,
+    "country": "SI",
+    "tz": "Europe/Ljubljana",
+    "areas": [
+      {
+        "name": "Slovenija",
+        "adminLevel": 2.0,
+        "matched": false,
+        "unique": false,
+        "default": false
+      },
+      {
+        "name": "Radovljica",
+        "adminLevel": 8.0,
+        "matched": false,
+        "unique": true,
+        "default": true
+      }
+    ],
+    "score": -9.0
+  },
+  {
+    "type": "PLACE",
+    "category": "supermarket_14",
+    "tokens": [
+      [
+        0.0,
+        10.0
+      ]
+    ],
+    "name": "Tuš Lesce",
+    "id": "way/358540675",
+    "lat": 46.3621874,
+    "lon": 14.1559263,
+    "country": "SI",
+    "tz": "Europe/Ljubljana",
+    "areas": [
+      {
+        "name": "Slovenija",
+        "adminLevel": 2.0,
+        "matched": false,
+        "unique": false,
+        "default": false
+      },
+      {
+        "name": "Radovljica",
+        "adminLevel": 8.0,
+        "matched": false,
+        "unique": true,
+        "default": true
+      }
+    ],
+    "score": -9.0
+  },
+  {
+    "type": "PLACE",
+    "category": "fuel_16",
+    "tokens": [
+      [
+        0.0,
+        10.0
+      ]
+    ],
+    "name": "MOL - Lesce",
+    "id": "way/1288663320",
+    "lat": 46.3652553,
+    "lon": 14.1602885,
+    "country": "SI",
+    "tz": "Europe/Ljubljana",
+    "areas": [
+      {
+        "name": "Slovenija",
+        "adminLevel": 2.0,
+        "matched": false,
+        "unique": false,
+        "default": false
+      },
+      {
+        "name": "Radovljica",
+        "adminLevel": 8.0,
+        "matched": false,
+        "unique": true,
+        "default": true
+      }
+    ],
+    "score": -9.0
+  },
+  {
+    "type": "PLACE",
+    "category": "village",
+    "tokens": [
+      [
+        0.0,
+        10.0
+      ]
+    ],
+    "name": "Malo Lešče",
+    "id": "node/1241030823",
+    "lat": 45.6968341,
+    "lon": 15.3091991,
+    "country": "SI",
+    "tz": "Europe/Ljubljana",
+    "areas": [
+      {
+        "name": "Slovenija",
+        "adminLevel": 2.0,
+        "matched": false,
+        "unique": false,
+        "default": false
+      },
+      {
+        "name": "Metlika",
+        "adminLevel": 8.0,
+        "matched": false,
+        "unique": true,
+        "default": true
+      },
+      {
+        "name": "Malo Lešče",
+        "adminLevel": 10.0,
+        "matched": false,
+        "unique": false,
+        "default": false
+      }
+    ],
+    "score": -8.75
+  },
+  {
+    "type": "ADDRESS",
+    "tokens": [
+      [
+        0.0,
+        10.0
+      ]
+    ],
+    "name": "Malo Lešče",
+    "id": "",
+    "lat": 45.6911903,
+    "lon": 15.3064626,
+    "areas": [
+      {
+        "name": "Brezovica Žumberačka",
+        "adminLevel": 8.0,
+        "matched": false,
+        "unique": true,
+        "default": true
+      },
+      {
+        "name": "Brezovica Žumberačka",
+        "adminLevel": 8.0,
+        "matched": false,
+        "unique": false,
+        "default": false
+      }
+    ],
+    "score": -3.75
+  },
+  {
+    "type": "STOP",
+    "tokens": [
+      [
+        0.0,
+        10.0
+      ]
+    ],
+    "name": "Lesce-Bled",
+    "id": "de-delfi_000007900002",
+    "lat": 46.360417,
+    "lon": 14.157970999999998,
+    "country": "SI",
+    "tz": "Europe/Ljubljana",
+    "areas": [
+      {
+        "name": "Slovenija",
+        "adminLevel": 2.0,
+        "matched": false,
+        "unique": false,
+        "default": false
+      },
+      {
+        "name": "Radovljica",
+        "adminLevel": 8.0,
+        "matched": false,
+        "unique": false,
+        "default": true
+      }
+    ],
+    "score": -23.155149459838867,
+    "modes": [
+      "LONG_DISTANCE",
+      "REGIONAL_RAIL"
+    ],
+    "importance": 0.01603035442531109
+  },
+  {
+    "type": "STOP",
+    "tokens": [
+      [
+        0.0,
+        10.0
+      ]
+    ],
+    "name": "Lesce ŽP",
+    "id": "ijpp_1126806",
+    "lat": 46.360748288582,
+    "lon": 14.157907984942,
+    "country": "SI",
+    "tz": "Europe/Ljubljana",
+    "areas": [
+      {
+        "name": "Slovenija",
+        "adminLevel": 2.0,
+        "matched": false,
+        "unique": false,
+        "default": false
+      },
+      {
+        "name": "Radovljica",
+        "adminLevel": 8.0,
+        "matched": false,
+        "unique": false,
+        "default": true
+      }
+    ],
+    "score": -12.375263214111328,
+    "modes": [
+      "BUS"
+    ],
+    "importance": 0.002508132718503475
+  }
+]

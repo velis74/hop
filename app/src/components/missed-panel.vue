@@ -28,11 +28,35 @@
       </p>
       <p v-if="statusFailed && !status" class="text-body-2 text-medium-emphasis">{{ t('missed.statusUnavailable') }}</p>
       <stale-notice :updated-at="updatedAt" :now="scheduler.now.value" />
+      <template v-if="gone">
+        <div v-if="markOffered" class="missed-panel__mark">
+          <template v-if="missedMark === 'marked'">
+            <p>{{ t('activeJourney.status.markedMissed') }}</p>
+            <v-btn ref="undoButton" variant="outlined" :disabled="markDisabled" @click="mark(false)">
+              {{ t('activeJourney.missed.undo') }}
+            </v-btn>
+          </template>
+          <v-btn
+            v-else
+            ref="markButton"
+            variant="outlined"
+            prepend-icon="mdi-close-circle-outline"
+            :disabled="markDisabled"
+            @click="mark(true)"
+          >
+            {{ t('activeJourney.missed.markMissed') }}
+          </v-btn>
+        </div>
+        <slot name="reachable" :departure="ride" />
+      </template>
     </template>
 
     <div class="missed-panel__actions">
       <v-btn v-if="ride" variant="outlined" prepend-icon="mdi-information-outline" @click="openDetails">
         {{ t('missed.details') }}
+      </v-btn>
+      <v-btn v-if="searchAnother" ref="searchAnotherButton" variant="outlined" @click="emit('searchAnother')">
+        {{ t('activeJourney.missed.searchAnother') }}
       </v-btn>
       <v-btn variant="text" @click="emit('close')">{{ t('missed.close') }}</v-btn>
     </div>
@@ -42,21 +66,50 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref, useId, watch } from 'vue';
+import { type ComponentPublicInstance, computed, nextTick, onBeforeUnmount, onMounted, ref, useId, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRouter } from 'vue-router';
 
 import { type Departure, type RideStatus, tripStatus } from '../api/hopwatch-api';
-import { announcedKey, countdown, type LiveTimes, type MissedOutcome, rideFacts } from '../composables/missed-search';
+import {
+  announcedKey,
+  countdown,
+  departureKey,
+  type LiveTimes,
+  type MissedOutcome,
+  rideFacts,
+} from '../composables/missed-search';
 import { REFRESH_INTERVAL_MS, useRefreshScheduler } from '../composables/use-refresh-scheduler';
 import { useRideText } from '../composables/use-ride-text';
 import { useTimeFormat } from '../composables/use-time-format';
 
 import StaleNotice from './stale-notice.vue';
 
-/** `showStop` names the stop of each departure, for a search over several stops. */
-const props = defineProps<{ outcome: MissedOutcome; headingLevel: 3 | 4; showStop: boolean }>();
-const emit = defineEmits<{ choose: [departure: Departure]; close: [] }>();
+/**
+ * `showStop` names the stop of each departure, for a search over several stops. With an active journey,
+ * `searchAnother` offers "Search another train"; `markDepartureKey` is the key ({@link departureKey}) of the journey's
+ * current ride, for which a "Departed …" or "Cancelled" answer offers "I missed it" (`missedMark` `available`) or
+ * "Undo" (`marked`), both disabled with `markDisabled`. The slot `reachable` follows a "Departed …" or "Cancelled"
+ * answer.
+ */
+const props = withDefaults(
+  defineProps<{
+    outcome: MissedOutcome;
+    headingLevel: 3 | 4;
+    showStop: boolean;
+    searchAnother?: boolean;
+    markDepartureKey?: string | null;
+    missedMark?: 'available' | 'marked' | null;
+    markDisabled?: boolean;
+  }>(),
+  { searchAnother: false, markDepartureKey: null, missedMark: null, markDisabled: false },
+);
+const emit = defineEmits<{
+  choose: [departure: Departure];
+  close: [];
+  searchAnother: [];
+  markMissed: [missed: boolean];
+}>();
 
 const { t } = useI18n();
 const formatTime = useTimeFormat();
@@ -84,10 +137,6 @@ let sequence = 0;
 
 const ride = computed(() => (props.outcome.kind === 'ride' ? props.outcome.departure : null));
 const facts = computed(() => (ride.value ? rideFacts(ride.value, status.value, known.value) : null));
-
-function departureKey(departure: Departure): string {
-  return `${departure.stop_id}|${departure.trip_id}|${departure.scheduled_departure}`;
-}
 
 function choiceLabel(departure: Departure): string {
   const params = {
@@ -127,6 +176,31 @@ const stateText = computed(() => {
   if (delay < 0) return t('missed.departsInEarly', { minutes: left.minutes, delay: -delay });
   return t('missed.departsIn', { minutes: left.minutes });
 });
+
+/** The answer is "Departed …" or "Cancelled". */
+const gone = computed(() => {
+  const current = facts.value;
+  if (!current) return false;
+  return current.cancelled || countdown(new Date(current.departs).getTime(), scheduler.now.value).kind === 'ago';
+});
+
+const markOffered = computed(
+  () => !!ride.value && props.missedMark !== null && departureKey(ride.value) === props.markDepartureKey,
+);
+
+const markButton = ref<ComponentPublicInstance | null>(null);
+const undoButton = ref<ComponentPublicInstance | null>(null);
+const searchAnotherButton = ref<ComponentPublicInstance | null>(null);
+
+/** "I missed it" and "Undo"; focus moves to the button that takes the pressed one's place. */
+function mark(missed: boolean): void {
+  emit('markMissed', missed);
+  if (missed) announcement.value = t('activeJourney.status.markedMissed');
+  void nextTick(async () => {
+    await nextTick();
+    ((missed ? undoButton : markButton).value?.$el as HTMLElement | undefined)?.focus();
+  });
+}
 
 /** Sets the live region when the ride's state, delay, platform or cancellation differs from the last announcement. */
 function announceRide(): void {
@@ -233,7 +307,12 @@ function focusHeading(): void {
   heading.value?.focus();
 }
 
-defineExpose({ focusHeading });
+/** Moves focus to "Search another train". */
+function focusSearchAnother(): void {
+  (searchAnotherButton.value?.$el as HTMLElement | undefined)?.focus();
+}
+
+defineExpose({ focusHeading, focusSearchAnother });
 </script>
 
 <style scoped>
@@ -270,6 +349,14 @@ defineExpose({ focusHeading });
 
 .missed-panel__choice :deep(.v-btn__content) {
   white-space: normal;
+}
+
+.missed-panel__mark {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
 }
 
 .missed-panel__actions {

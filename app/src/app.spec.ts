@@ -269,8 +269,21 @@ describe('app', () => {
     const names = [...navigation().querySelectorAll<HTMLElement>('ul:first-of-type a')].map((link) =>
       link.textContent?.trim(),
     );
-    expect(names.slice(0, 4)).toEqual(['Departures', 'My routes', 'Settings', 'About']);
+    expect(names.slice(0, 5)).toEqual(['Departures', 'My routes', 'My journeys', 'Settings', 'About']);
     expect(navigationControl('My routes')?.getAttribute('href')).toBe('/routes');
     expect(navigationControl('My routes')?.getAttribute('aria-current')).toBe('page');
+  });
+
+  it('lists Departures, My routes, My journeys, Settings and About, My journeys with a suitcase', async () => {
+    mockAnonymousSession();
+    await mountApp(App, { route: '/journeys' });
+
+    const links = navigation().querySelector('ul')!.querySelectorAll<HTMLElement>('a');
+    const names = [...links].map((link) => link.textContent?.trim());
+    expect(names).toEqual(['Departures', 'My routes', 'My journeys', 'Settings', 'About']);
+    const journeys = navigationControl('My journeys')!;
+    expect(journeys.getAttribute('href')).toBe('/journeys');
+    expect(journeys.getAttribute('aria-current')).toBe('page');
+    expect(journeys.querySelector('.mdi-bag-suitcase-outline')).not.toBeNull();
   });
 });

@@ -192,5 +192,10 @@ export type MissedOutcome =
   | { kind: 'choices'; intro: string; departures: Departure[] }
   | { kind: 'ride'; departure: Departure };
 
+/** A key naming a departure: its stop, trip and scheduled departure. */
+export function departureKey(departure: Pick<Departure, 'stop_id' | 'trip_id' | 'scheduled_departure'>): string {
+  return `${departure.stop_id}|${departure.trip_id}|${departure.scheduled_departure}`;
+}
+
 /** The panel shown: one at a time on the page, a new search closes the previous one. */
 export const shownMissedPanel = shallowRef<symbol | null>(null);

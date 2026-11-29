@@ -71,8 +71,10 @@ All times are UTC (ISO 8601). Stop ids carry the dataset tag as prefix (`ijpp_11
 | Need | Request | Sample |
 | --- | --- | --- |
 | Stops in a bounding box | `GET /api/v6/map/stops?min={minLat},{minLon}&max={maxLat},{maxLon}` | `samples/map-stops.json` |
-| Stops nearest to a coordinate | `GET /api/v1/reverse-geocode?place={lat},{lon}&type=STOP&numResults=3` | `samples/reverse-geocode.json` |
+| Stops nearest to a coordinate | `GET /api/v1/reverse-geocode?place={lat},{lon}&type=STOP&numResults=10` | `samples/reverse-geocode-stops.json` |
 | Stop search by name | `GET /api/v1/geocode?text={text}&type=STOP` (optional `place={lat},{lon}` bias, `language=sl`) | `samples/geocode.json` |
+| Places (stops, addresses, OSM places) by name | `GET /api/v1/geocode?text={text}&numResults=100` (optional `place={lat},{lon}&placeBias=5`) | `samples/geocode-places.json` (`Bled`), `samples/geocode-places-lesce-bled.json`, `samples/map-stops-lesce-bled.json` |
+| Addresses and OSM places nearest to a coordinate | `GET /api/v1/reverse-geocode?place={lat},{lon}&numResults=20` | `samples/reverse-geocode.json` (46.0584, 14.5127), `samples/reverse-geocode-empty.json` (43.5000, 13.5000) |
 | Departures with real time | `GET /api/v6/stoptimes?stopId={id}&n={count}&fetchStops=true` | `samples/stoptimes.json` |
 | Later stops of a trip | `GET /api/v6/trip?tripId={tripId}&detailedLegs=false` | `samples/trip.json` |
 | Ride details with the path | `GET /api/v6/trip?tripId={tripId}` | `samples/trip-detailed.json` |
@@ -91,6 +93,12 @@ All times are UTC (ISO 8601). Stop ids carry the dataset tag as prefix (`ijpp_11
   includes the service date (`20261127_08:56_ijpp_465929`), so it is valid only for that day. An unknown trip
   answers 404, a malformed `tripId` 400. `legGeometry` (encoded polyline) is empty with `detailedLegs=false`.
   `bikesAllowed` and `wheelchairAccessible` (`ACCESSIBLE`, `NOT_ACCESSIBLE`, `UNKNOWN`) describe the vehicle.
+- `geocode` and `reverse-geocode` answer `Match` objects of `type` `STOP` (`id` the stop id), `ADDRESS` (`id`
+  empty; `street` and `houseNumber` for a numbered address) and `PLACE` (`id` the OSM id, such as `node/862116228`;
+  `category` such as `town`, `village`, `place_6` for a city, `pub_16` for a point of interest, `none` for indoor
+  rooms and other untagged features). The area with `default: true` in `areas[]` is the municipality. `tz` is
+  missing outside the zones of the OSM extract. An answer may repeat a match, also under another name form of the
+  same id (`Bleda` for `Bled`).
 - The full API description is the `openapi.yaml` of the MOTIS release.
 
 ## Data sources, licences and attribution

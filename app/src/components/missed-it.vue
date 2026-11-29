@@ -1,16 +1,14 @@
 <template>
   <div class="missed-it">
-    <v-btn
-      ref="opener"
-      variant="outlined"
-      prepend-icon="mdi-timer-sand"
-      :aria-describedby="contextId"
-      @click="openDialog"
-    >
+    <v-btn ref="opener" variant="outlined" prepend-icon="mdi-timer-sand" :aria-describedby="contextId" @click="open">
       {{ t('missed.button') }}
     </v-btn>
     <span :id="contextId" class="visually-hidden">
-      {{ t('missed.buttonContext', { stops: stopNames }, stops.length) }}
+      {{
+        ride
+          ? t('activeJourney.missed.buttonContext', { ride: rideLabel, stop: ride.stop_name })
+          : t('missed.buttonContext', { stops: stopNames }, stops.length)
+      }}
     </span>
 
     <df-modal
@@ -44,9 +42,19 @@
       :outcome="outcome"
       :heading-level="headingLevel"
       :show-stop="stops.length > 1"
+      :search-another="ride !== undefined"
+      :mark-departure-key="answeredRide ? departureKey(answeredRide) : null"
+      :missed-mark="answeredRide && missedMarkFor ? missedMarkFor(answeredRide) : null"
+      :mark-disabled="markDisabled"
       @choose="choose"
       @close="closePanel"
-    />
+      @search-another="openDialog('panel')"
+      @mark-missed="answeredRide && emit('markMissed', answeredRide, $event)"
+    >
+      <template v-if="$slots.reachable" #reachable="{ departure }">
+        <slot name="reachable" :departure="departure" :close="clear" />
+      </template>
+    </missed-panel>
   </div>
 </template>
 
@@ -60,6 +68,7 @@ import { type Departure, departures as fetchDepartures, type Stop } from '../api
 import { focusInDialog, onDialogKeydown } from '../composables/dialog-focus';
 import {
   clockText,
+  departureKey,
   matchTime,
   type MissedOutcome,
   type MissedQuery,
@@ -70,6 +79,7 @@ import {
   timeTargets,
 } from '../composables/missed-search';
 import { knownZone, toZonedIso } from '../composables/time-zone';
+import { useRideText } from '../composables/use-ride-text';
 import { useTimeFormat } from '../composables/use-time-format';
 
 import MissedPanel from './missed-panel.vue';
@@ -77,15 +87,29 @@ import MissedPanel from './missed-panel.vue';
 /**
  * "Did I miss it?": the button, its dialog and the answer panel for the departures of `stops`, the first of which
  * gives the time zone of an entered time. `headingLevel` is the level of the panel's heading.
+ *
+ * With an active journey `ride` is the current ride: the button answers it at once, and the panel offers "Search
+ * another train" (the dialog over `stops`) and, under a "Departed …" or "Cancelled" answer for it, "I missed it" or
+ * "Undo" as `missedMarkFor` says for the answered ride, disabled with `markDisabled`. The slot `reachable`
+ * (`departure`, `close`) follows such an answer. `ride` is null while there is no current ride.
  */
-const props = withDefaults(defineProps<{ stops: Pick<Stop, 'id' | 'name' | 'time_zone'>[]; headingLevel?: 3 | 4 }>(), {
-  headingLevel: 3,
-});
+const props = withDefaults(
+  defineProps<{
+    stops: Pick<Stop, 'id' | 'name' | 'time_zone'>[];
+    headingLevel?: 3 | 4;
+    ride?: Departure | null;
+    missedMarkFor?: (departure: Departure) => 'available' | 'marked' | null;
+    markDisabled?: boolean;
+  }>(),
+  { headingLevel: 3, ride: undefined, missedMarkFor: undefined, markDisabled: false },
+);
+const emit = defineEmits<{ markMissed: [departure: Departure, missed: boolean] }>();
 
 const MINUTE_MS = 60 * 1000;
 
 const { t } = useI18n();
 const formatTime = useTimeFormat();
+const { rideName } = useRideText();
 const titleId = `${useId()}-title`;
 const introId = `${useId()}-intro`;
 const contextId = `${useId()}-context`;
@@ -123,12 +147,32 @@ const actions = [cancelAction, searchAction];
 const stopIds = computed(() => props.stops.map((stop) => stop.id));
 const stopNames = computed(() => props.stops.map((stop) => stop.name).join(', '));
 const zone = computed(() => knownZone(props.stops[0]?.time_zone));
+const rideLabel = computed(() => (props.ride ? rideName(props.ride.mode, props.ride.line, props.ride.headsign) : ''));
+/** The current ride answered at once; it stays the panel's ride when the current ride changes. */
+const answeredRide = ref<Departure | null>(null);
+/** What opened the dialog, and gets focus back when it closes without a search. */
+let dialogOpener: 'button' | 'panel' = 'button';
 
 function focusOpener(): void {
-  (opener.value?.$el as HTMLElement | undefined)?.focus();
+  if (dialogOpener === 'panel' && outcome.value) panel.value?.focusSearchAnother();
+  else (opener.value?.$el as HTMLElement | undefined)?.focus();
 }
 
-async function openDialog(): Promise<void> {
+/** The button: the answer for the current ride at once, else the dialog. */
+function open(): void {
+  if (!props.ride) {
+    void openDialog('button');
+    return;
+  }
+  sequence += 1;
+  shownMissedPanel.value = owner;
+  answeredRide.value = props.ride;
+  outcome.value = { kind: 'ride', departure: props.ride };
+  void focusPanel();
+}
+
+async function openDialog(from: 'button' | 'panel'): Promise<void> {
+  dialogOpener = from;
   query.value = '';
   query.touched = false;
   dialogOpen.value = true;
@@ -211,11 +255,13 @@ function choose(departure: Departure): void {
 function clear(): void {
   sequence += 1;
   outcome.value = null;
+  answeredRide.value = null;
   if (shownMissedPanel.value === owner) shownMissedPanel.value = null;
 }
 
 function closePanel(): void {
   clear();
+  dialogOpener = 'button';
   void nextTick(focusOpener);
 }
 
@@ -224,12 +270,16 @@ watch(shownMissedPanel, (shown) => {
   if (shown !== owner && outcome.value) {
     sequence += 1;
     outcome.value = null;
+    answeredRide.value = null;
   }
 });
 
+// Outside journey mode other stops close the panel; in journey mode the stops ahead change as rides pass.
 watch(
   () => stopIds.value.join(','),
-  () => clear(),
+  () => {
+    if (props.ride === undefined) clear();
+  },
 );
 
 onBeforeUnmount(clear);

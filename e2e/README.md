@@ -1,6 +1,10 @@
 # End-to-end tests
 
-Scenario tests of the app in a real browser against the real development servers and MOTIS; nothing is mocked.
+Scenario tests of the app in a real browser against the real development servers and MOTIS. Answers are replayed
+from recorded fixtures or rewritten with `page.route` only where a scenario needs a state the live timetable cannot
+give on demand: failures in `refresh.e2e.ts`, delays, platforms and failures in `missed.e2e.ts` and `routes.e2e.ts`,
+and the trip status, journeys and departures answers of the active journey in `my-journeys-*.e2e.ts`
+(`fixtures/my-journeys-*.json`).
 They select elements only by role and accessible name, and every page is checked with axe (no serious or critical
 WCAG 2.2 A/AA violations).
 
@@ -18,8 +22,14 @@ WCAG 2.2 A/AA violations).
 | `layout.e2e.ts` | wide screens: form on top, list and sticky map side by side, details in the list column; narrow screens: filter → list → details and back, collapsed form summary |
 | `routes.e2e.ts` | "My routes" page (list, rename, remove, focus), "Save route" from the form, the journey list and the journey details, duplicates, the cap of 50 routes, stored value (malformed entries, newer version), two tabs, route cards (radius, nearest route, "Show all my routes", connections, dates after midnight, "Swap direction", refresh and "Not updated since", states, favourites, announced delays, viewport), without location, radius setting, Slovenian |
 | `missed.e2e.ts` | "Did I miss it?" dialog, line and time searches, no match, the answer panel (countdown, live region, refresh, "Details", "Close"), focus and keyboard, in route cards (one panel at a time) |
+| `my-journeys-list.e2e.ts` | "My journeys" page (navigation, empty text, "New journey", list items with dates, stays and state, rename, delete, focus, the cap of 20), stored value (malformed entries, newer version, two tabs, no room on the device), unknown journey, Slovenian |
+| `my-journeys-editor.e2e.ts` | journey page (layout, map region, legend, markers and popups, adding a stay by name, coordinates or map click, best fit, alternatives, the cap of 30 stays), stays and sections (edit, move, remove, focus), section transport (connection, walk / hike / other transport, plan and realisation), alternatives (names, skip, apply, remove, the cap of 10), unclassified connections, stored value rules, line-up check, keyboard-only editing |
+| `my-journeys-save.e2e.ts` | "Save as my journey" and "Add to existing journey" in the planner, filling a section, "Where does this connection go?", "Classify", "Find a connection" for a section ("Finding transport", "Use for", "Depart at", a stay without a stop) |
+| `my-journeys-active.e2e.ts` | "Start journey", auto start and auto end, "End journey", journey mode ("All stops", current ride, coming up, alternatives ahead, "Switch", delay announcements), realisation from the trip status, delay impact and paid rides (recorded fixtures), "Did I miss it?" in journey mode |
+| `my-journeys-report.e2e.ts` | report page, "Plan and realisation" and "Rides" tables, "Export CSV" (file name rules, byte-exact file) |
 | `support.ts` | fixture constants and shared helpers |
 | `routes-support.ts` | saved route fixtures (`hopwatch.routes`, `hopwatch.routeRadius` seeded before the page loads), card and list helpers, Ljubljana times |
+| `my-journeys-support.ts` | journey fixtures (`hopwatch.journeys` seeded before the page loads, the stays of the fixture stops, the example of the stored value), builders from `/api/v1/journeys` itineraries, replayed trip status, journeys and departures answers, the recorded fixtures in `fixtures/my-journeys-*.json` |
 
 ## Running
 
@@ -45,6 +55,13 @@ first page of the tab loads; a reload keeps what the app stored since. The fixtu
 Lesce-Bled, Jesenice, Celje, Koper, Maribor and Ptuj, and made-up stops about 700 km away. Scenarios that need a
 departure or a connection take it from the API first and are skipped with "no suitable departure found" when none
 fits; delays, platforms and failures are rewritten with `page.route`.
+
+Journey scenarios seed `localStorage['hopwatch.journeys']` the same way and set the browser time with Playwright's
+clock: journeys of 1 and 2 December 2026 seen from 29 November 2026, so nothing is polled or started. Scenarios of the
+active journey, delays, cancellations, the paid-ride search and "Did I miss it?" use synthetic trip ids, and every
+trip status, journeys and departures request they make is answered from `fixtures/my-journeys-*.json` or a status
+built from the stored ride, whatever the real time. Saving a real connection and planning a section use live answers
+and are skipped with "no suitable connection found" when none fits.
 
 The fixture needs the Slovenian datasets, which every MOTIS region includes (`si`, `alps`, `eu`; motis/README.md).
 Departures come from the imported timetable for the current time:

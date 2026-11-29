@@ -56,6 +56,37 @@ All notable changes to this project are documented in this file. The format is b
 - Web app: "Did I miss it?" on the start screen and on every route card: a train, line or time searched from
   2 hours before now to 2 hours after it, answered with the ride's countdown, delay and platform, refreshed every
   30 seconds and announced to screen readers only when it changes.
+- API: place search (`/places`): stops, towns and other settlements, and addresses by name, optionally biased
+  towards a position; places near a position (`/places/reverse`), stops within 300 m first.
+- Web app: "My journeys" (`/journeys`) in the main navigation: up to 20 journeys kept on the device, each with its
+  dates, number of stays and state, created, renamed and deleted in dialogs. The journey page lists its stays and
+  sections, the alternative routes and the unclassified connections, with a map of numbered stay markers and lines
+  by transport, a legend, and popups on markers, lines and clicked points. Stays are added by place search, typed
+  coordinates or the map, to the main route or an alternative, at the best fit or a chosen position, and are edited,
+  moved, removed or skipped; a town, address or map point gets the nearest stop within 1000 m, else within 5000 m. A
+  section gets a connection, a walk, hike or other transport, and each ride a plan and realisation. Gaps, overlaps
+  and late arrivals of the transport are shown in their sections and counted at the top.
+- Web app: journeys are kept as one versioned device value; malformed entries are dropped when it is read, a value
+  of a newer version is shown and not changed, changes in other tabs are taken over, and a change the device has no
+  room for is not kept.
+- Web app: the journey report (`/journeys/:journeyId/report`) compares the plan (the main route) with the
+  realisation (every used ride, alternatives included): rides, rides not used and cancelled, travel time, time on
+  board and price, each with its difference; a table of every ride; "Export CSV" downloads the rides as
+  `hopwatch-<name>-<date>.csv` (UTF-8 with a byte order mark, RFC 4180).
+- Web app: every planner connection and its details can be saved as a new journey or added to an existing one, into
+  the empty section it fills or, when it fills none, into a chosen section, an alternative route, new stays or
+  "Unclassified connections"; "Find a connection" of a journey section opens the planner from that section's stays
+  (from a position for a stay without a stop) with a "Use for" button per connection.
+- Web app: the active journey: started with "Start journey" or by itself while the app is open when its next ride
+  departs within 3 hours or one is under way, ended with "End journey" or 30 minutes after its last ride arrives
+  (then its report opens once). Journey mode of the start screen shows the current ride with its state, delay and
+  platform, the alternatives ahead with their next departure and "Switch", the delay impact on every following
+  transfer up to the next night, and the transfers and stays coming up; "All stops" returns to the ordinary start
+  screen. When the delay makes a paid ride unreachable, it offers a catch-up connection or walk as a new
+  alternative and names the alternatives that still catch it. Actual times, cancellations, platforms and used rides
+  are filled from the trip status. Start, end, switch and delay changes are announced to screen readers.
+- Web app: "Did I miss it?" in journey mode answers the current ride at once, offers "Search another train", "I
+  missed it" and the alternatives still reachable after a missed or cancelled ride.
 
 ### Changed
 
