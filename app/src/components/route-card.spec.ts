@@ -19,6 +19,11 @@ const R6: SavedRoute = { id: 'r6', name: 'Commute', from: LJUBLJANA, to: KRANJ }
 /** 09:00 in Ljubljana. */
 const NOW = '2026-11-27T08:00:00Z';
 
+/** HH:MM of `iso` in the device's time zone, as the stale notice shows it. */
+function deviceTime(iso: string): string {
+  return new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit' }).format(new Date(iso));
+}
+
 function wait(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
@@ -225,7 +230,7 @@ describe('RouteCard', () => {
       await settle();
     }
     expect(connectionButtons(wrapper)).toHaveLength(1);
-    expect(wrapper.text()).toContain('Not updated since 09:00');
+    expect(wrapper.text()).toContain(`Not updated since ${deviceTime(NOW)}`);
     expect(wrapper.text()).not.toContain('Connections are not available right now.');
   });
 
@@ -272,7 +277,7 @@ describe('RouteCard', () => {
       vi.advanceTimersByTime(30000);
       await settle();
     }
-    expect(wrapper.text()).toContain('Not updated since 09:00');
+    expect(wrapper.text()).toContain(`Not updated since ${deviceTime(NOW)}`);
     expect(wrapper.find('[aria-live]').exists()).toBe(false);
   });
 
