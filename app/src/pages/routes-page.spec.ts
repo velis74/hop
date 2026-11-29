@@ -10,9 +10,10 @@ import RoutesPage from './routes-page.vue';
 const LJUBLJANA = { id: 'ijpp_1122804', name: 'Ljubljana', lat: 46.058509, lon: 14.512924, modes: ['rail', 'bus'] };
 const KRANJ = { id: 'ijpp_1122811', name: 'Kranj', lat: 46.238955, lon: 14.348073, modes: ['rail'] };
 const LESCE = { id: 'ijpp_1122816', name: 'Lesce-Bled', lat: 46.360324, lon: 14.157865, modes: ['rail'] };
+const JESENICE = { id: 'ijpp_1122836', name: 'Jesenice', lat: 46.436127, lon: 14.053726, modes: ['rail', 'bus'] };
 
-const R1 = { id: 'r1', name: 'Kranj – Ljubljana', from: KRANJ, to: LJUBLJANA };
 const R2 = { id: 'r2', name: 'Kranj – Lesce-Bled', from: KRANJ, to: LESCE };
+const R3 = { id: 'r3', name: 'Lesce-Bled – Jesenice', from: LESCE, to: JESENICE };
 const R6 = { id: 'r6', name: 'Commute', from: LJUBLJANA, to: KRANJ };
 
 const Page = defineComponent({ render: () => h('div', [h(RoutesPage), h(ModalView)]) });
@@ -71,18 +72,18 @@ describe('RoutesPage', () => {
   });
 
   it('lists the routes with their names, the stops of a named route and the buttons', async () => {
-    seed([R6, R1]);
+    seed([R6, R2]);
     const wrapper = await render();
     const list = wrapper.get('ul[aria-label="My routes"]');
     const items = list.findAll('li');
     expect(items).toHaveLength(2);
     expect(items[0].get('.routes-item-name').text()).toBe('Commute');
     expect(items[0].get('.routes-item-stops').text()).toBe('Ljubljana – Kranj');
-    expect(items[1].get('.routes-item-name').text()).toBe('Kranj – Ljubljana');
+    expect(items[1].get('.routes-item-name').text()).toBe('Kranj – Lesce-Bled');
     expect(items[1].find('.routes-item-stops').exists()).toBe(false);
     expect(buttonNamed('Rename Commute')).toBeDefined();
     expect(buttonNamed('Remove Commute')).toBeDefined();
-    expect(buttonNamed('Rename Kranj – Ljubljana')).toBeDefined();
+    expect(buttonNamed('Rename Kranj – Lesce-Bled')).toBeDefined();
   });
 
   it('renames a route in a dialog and returns focus to its button', async () => {
@@ -122,28 +123,28 @@ describe('RoutesPage', () => {
   });
 
   it('removes a route after asking and moves focus to the next route', async () => {
-    seed([R6, R1, R2]);
+    seed([R6, R2, R3]);
     const wrapper = await render();
-    buttonNamed('Remove Kranj – Ljubljana')!.click();
+    buttonNamed('Remove Kranj – Lesce-Bled')!.click();
     await settle();
-    expect(dialog()?.textContent).toContain('Remove Kranj – Ljubljana from My routes?');
+    expect(dialog()?.textContent).toContain('Remove Kranj – Lesce-Bled from My routes?');
     dialogButton('No')!.click();
     await settle();
     expect(stored().routes).toHaveLength(3);
 
-    buttonNamed('Remove Kranj – Ljubljana')!.click();
+    buttonNamed('Remove Kranj – Lesce-Bled')!.click();
     await settle();
     dialogButton('Yes')!.click();
     await settle();
-    expect(stored().routes.map((route: { id: string }) => route.id)).toEqual(['r6', 'r2']);
+    expect(stored().routes.map((route: { id: string }) => route.id)).toEqual(['r6', 'r3']);
     expect(wrapper.findAll('li')).toHaveLength(2);
-    expect(document.activeElement).toBe(buttonNamed('Rename Kranj – Lesce-Bled'));
+    expect(document.activeElement).toBe(buttonNamed('Rename Lesce-Bled – Jesenice'));
   });
 
   it('moves focus to the previous route, and to the heading after the last', async () => {
-    seed([R6, R1]);
+    seed([R6, R2]);
     const wrapper = await render();
-    buttonNamed('Remove Kranj – Ljubljana')!.click();
+    buttonNamed('Remove Kranj – Lesce-Bled')!.click();
     await settle();
     dialogButton('Yes')!.click();
     await settle();

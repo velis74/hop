@@ -728,6 +728,31 @@ describe('HomePage views', () => {
     mockGeolocation(HERE);
     mockNearby();
     const searches = mockApi('get', '/departures', [departure()]);
+    const boarding = {
+      id: 'si:1',
+      name: 'Ljubljana',
+      lat: LJUBLJANA.lat,
+      lon: LJUBLJANA.lon,
+      scheduled_arrival: null,
+      expected_arrival: null,
+      scheduled_departure: '2026-11-27T10:05:00+01:00',
+      expected_departure: null,
+      time_zone: 'Europe/Ljubljana',
+      delay_minutes: 2,
+      delay_source: 'official',
+      platform: '3',
+      cancelled: false,
+      passed: false,
+    };
+    const statuses = mockApi('get', '/trips/:id/status', {
+      trip_id: 'trip-1',
+      state: 'upcoming',
+      cancelled: false,
+      real_time: true,
+      ticket_url: null,
+      boarding,
+      exit: { ...boarding, id: 'si:9', name: 'Koper', scheduled_departure: null },
+    });
     mockApi('get', '/journeys', journeysPage([]));
     const { wrapper } = await render();
 
@@ -748,6 +773,8 @@ describe('HomePage views', () => {
     const search = searches.find((request) => request.url.searchParams.get('include_cancelled') === 'true');
     expect(search?.url.searchParams.getAll('stop_id')).toEqual(['si:1']);
     expect(search?.url.searchParams.get('line')).toBe('IC 502');
+    expect(statuses.at(-1)?.url.searchParams.get('from_stop_id')).toBe('si:1');
+    expect(card.find('.missed-panel h4').text()).toBe('Did I miss it?');
   });
 
   it('offers "Did I miss it?" for From and the checked nearby stops only while To is empty', async () => {

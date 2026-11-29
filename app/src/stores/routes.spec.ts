@@ -179,14 +179,14 @@ describe('useRoutesStore', () => {
   it('reverses a route and renames it only when it has the default name', () => {
     seed({
       version: 1,
-      routes: [route('r1', 'Kranj – Ljubljana', KRANJ, LJUBLJANA), route('r6', 'Commute', LJUBLJANA, KRANJ)],
+      routes: [route('r1', 'Kranj – Ljubljana', KRANJ, LJUBLJANA), route('r7', 'Weekend', KRANJ, LESCE)],
     });
     const routes = useRoutesStore();
     routes.reverse('r1');
-    routes.reverse('r6');
-    const [r1, r6] = stored().routes;
+    routes.reverse('r7');
+    const [r1, r7] = stored().routes;
     expect([r1.from.id, r1.to.id, r1.name]).toEqual([LJUBLJANA.id, KRANJ.id, 'Ljubljana – Kranj']);
-    expect([r6.from.id, r6.to.id, r6.name]).toEqual([KRANJ.id, LJUBLJANA.id, 'Commute']);
+    expect([r7.from.id, r7.to.id, r7.name]).toEqual([LESCE.id, KRANJ.id, 'Weekend']);
   });
 
   it('never writes routes of a newer version', () => {

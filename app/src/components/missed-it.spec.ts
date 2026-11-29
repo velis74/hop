@@ -213,20 +213,26 @@ describe('MissedIt', () => {
     expect(panel(wrapper).find('h3').exists()).toBe(false);
   });
 
+  const TIMETABLE_ONLY = {
+    delay_minutes: null,
+    expected_departure: null,
+    scheduled_departure: '2026-11-29T11:50:00+01:00',
+  };
   it.each([
-    [{ delay_minutes: 3, expected_departure: '2026-11-29T12:13:00+01:00' }, {}, 'Departs in 13 min (3 min late)'],
-    [{ delay_minutes: -1, expected_departure: '2026-11-29T12:09:00+01:00' }, {}, 'Departs in 9 min (1 min early)'],
-    [{ expected_departure: '2026-11-29T12:00:30+01:00' }, {}, 'Departs now'],
-    [{ expected_departure: '2026-11-29T11:52:30+01:00' }, {}, 'Departed 7 min ago'],
+    [{ delay_minutes: 3, expected_departure: '2026-11-29T12:13:00+01:00' }, {}, 'Departs in 13 min (3 min late)', {}],
+    [{ delay_minutes: -1, expected_departure: '2026-11-29T12:09:00+01:00' }, {}, 'Departs in 9 min (1 min early)', {}],
+    [{ expected_departure: '2026-11-29T12:00:30+01:00' }, {}, 'Departs now', {}],
+    [{ expected_departure: '2026-11-29T11:52:30+01:00' }, {}, 'Departed 7 min ago', {}],
     [
-      { delay_minutes: null, expected_departure: null, scheduled_departure: '2026-11-29T11:50:00+01:00' },
+      TIMETABLE_ONLY,
       { state: 'arrived' as const, real_time: false },
       'Departed 10 min ago according to the timetable',
+      TIMETABLE_ONLY,
     ],
-    [{}, { state: 'cancelled' as const, cancelled: true }, 'Cancelled'],
-  ])('says where the ride is from its status: %o %o', async (boarding, overrides, text) => {
+    [{}, { state: 'cancelled' as const, cancelled: true }, 'Cancelled', {}],
+  ])('says where the ride is from its status: %o %o', async (boarding, overrides, text, found) => {
     status = rideStatus(boarding, overrides);
-    mockApi('get', '/departures', [departure()]);
+    mockApi('get', '/departures', [departure(found)]);
     const wrapper = await render();
     await search(wrapper, 'LPV 2418');
 
