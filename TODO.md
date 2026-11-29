@@ -12,7 +12,7 @@ DUJPP:
 - real time: `https://rt.gtfs.derp.si/sources/ijpp/trip_updates`. derp-si derives the vehicle positions from
   the IJPP SIRI VM interface and predicts the delays with TransitClock, so the delays are estimates, not
   official data. `rt.gtfs.derp.si` states no terms of use (contact `ojpp@derp.si`); the IJPP service alerts
-  URL in `motis/config.yml` is not listed on the portal.
+  URL in `motis/feeds.json` is not listed on the portal.
 
 To decide:
 
@@ -32,8 +32,6 @@ Not in the MOTIS data, because the feeds state no licence or need an account:
 - LPP city buses (`https://data.lpp.si/api/gtfs/feed.zip`; real time needs an LPP API key);
 - city feeds of Maribor (Marprom), Celje, Kranj, Murska Sobota, and the derp-si manual feeds (Sevnica, Novo
   mesto, Velenje, Brežice, Postojna, Koper, Nova Gorica, Ptuj);
-- Austria (`data.mobilitaetsverbuende.at`: registered account);
-- Croatia (HŽPP: left out to avoid duplicates with IJPP international trains).
 
 To decide per operator: licence request, permission for Velis d.o.o. (adapter in `hopwatch-server`), or
 rider-derived data only.
@@ -130,3 +128,35 @@ Where the timetable has no platform (IJPP has none), ask the rider after the dep
 and at which platform, and show the platform to other riders of the same stop and line. Needs a server-side store
 of reports, a consistency rule before a platform is shown (several reports agree, recent), the source named as
 "riders" like rider delays, and the reports under the rider-derived data licence (ODbL).
+
+## EU timetables: open points
+
+2026-11-29, session 1164b4e8-b9fc-4415-a3b0-91e0f3dba77a.
+
+The EU datasets are in `motis/feeds.json`; the `alps` and `eu` regions have not been imported yet.
+
+- First import of `alps` and `eu`: measure download size, disk after import, import time, peak import memory and
+  server memory, and add them to the table in `motis/README.md`. Estimates from the feed sizes: `alps` about 5 GB
+  download (OSM 3.4 GB, DELFI 0.6 GB, Switzerland 2 × 0.2 GB), 30–60 GB disk, 1–3 hours, 15–30 GB server memory;
+  `eu` about 9 GB download, 50–100 GB disk, 2–5 hours, 25–40 GB server memory. Check whether the whole Europe OSM
+  extract (about 36 GB) with tiles and street routing fits into 46 GB of memory.
+- Check that Lesce-Bled – München is found as one through trip (merge across IJPP, Austrian railways and DELFI).
+- A merged trip's delay is labelled by the dataset in its trip id, which may not be the dataset whose real-time
+  feed gave the delay (IJPP estimate on a trip named after DELFI, or the reverse).
+- Route classes: Transitous corrects the class of Austrian and German long-distance trains with Lua scripts
+  (`scripts/at.lua`, `scripts/de-DELFI.lua`, AGPL, not reusable here). Without an own equivalent (`script:` per
+  dataset) these trains have the GTFS class "rail" only.
+- Transitous cleans many of these feeds with gtfsclean (`fix: true`: DELFI, Entur, ZET and others); feeds that
+  fail the MOTIS import need the same treatment. Duplicate agencies are dropped only where the other dataset is in
+  the manifest (`drop_agencies`); Transitous also drops city operators from DELFI (Berlin, Hannover, Karlsruhe …)
+  and French networks from the Swiss feed, for which it has separate feeds that Hopwatch does not configure yet.
+- Report Hopwatch to `services@mobilitaetsverbuende.at`, as the Austrian data licence asks of apps that use the
+  data.
+- Real-time feeds derived by third parties without stated terms (HŽPP and Romanian railways from
+  `rt.gtfs.baguette.pirnet.si`, ŽSR and European Sleeper from `jbb.ghsq.de`, CZPTT and CIS JŘ from
+  `motis.obehy.cz`): ask the publishers for terms, or use the operators' own interfaces.
+- Feeds behind credentials (`mvo`, `nap-es`, `otd-ch`): register the accounts and keys for the Hopwatch server.
+- Not yet configured: Belgium (developer key), Finnish and Irish real time (API keys), Portugal (licence to review),
+  official MÁV (personal account), local networks (France, Poland, Italy and others).
+- `/api/v1/operators` reads every zip in `motis/data/gtfs/`, also feeds of a region fetched earlier and not imported
+  now (the fetch removes only files that belong to no dataset of the manifest).

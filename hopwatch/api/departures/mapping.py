@@ -11,7 +11,7 @@ from pydantic import BaseModel, Field
 
 from hopwatch.api.operators.mapping import Operator, operator_from
 from hopwatch.api.stops.matching import matches_word_prefixes, words
-from hopwatch.motis import JsonObject, MotisClient, MotisNotFoundError, TtlCache
+from hopwatch.motis import ESTIMATED_DELAY_DATASETS, JsonObject, MotisClient, MotisNotFoundError, TtlCache
 
 # Trip stop lists change only with real-time cancellations of single stops; a short lifetime keeps them current.
 TRIP_STOPS_TTL_SECONDS = 300
@@ -45,6 +45,19 @@ class DelaySource(StrEnum):
     OFFICIAL = "official"
     RIDERS = "riders"
     ESTIMATE = "estimate"
+
+
+def delay_source(delay: int | None, trip_id: str | None) -> DelaySource | None:
+    """
+    Source of a real-time delay of the trip `trip_id` (`20261127_08:56_ijpp_465929`, the dataset tag third): an
+    estimate for the datasets whose real-time feed predicts delays from vehicle positions, else the operator's data;
+    None without a delay. A trip merged from several datasets is labelled by the dataset of its trip id.
+    """
+    if delay is None:
+        return None
+    parts = (trip_id or "").split("_", 3)
+    dataset = parts[2] if len(parts) > 2 else ""
+    return DelaySource.ESTIMATE if dataset in ESTIMATED_DELAY_DATASETS else DelaySource.OFFICIAL
 
 
 class Departure(BaseModel):
@@ -172,8 +185,7 @@ def departure_from(
         expected_departure=expected,
         time_zone=zone.key,
         delay_minutes=delay,
-        # The IJPP real-time feed (derp-si) predicts delays from vehicle positions (TransitClock).
-        delay_source=DelaySource.ESTIMATE if delay is not None else None,
+        delay_source=delay_source(delay, stop_time.get("tripId")),
         platform=place.get("track") or place.get("scheduledTrack") or None,
         next_stops=next_stops,
     )

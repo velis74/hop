@@ -1,0 +1,866 @@
+{
+  "countries": [
+    {
+      "code": "EU",
+      "sources": [
+        {
+          "names": [
+            {
+              "name": "FlixBus / FlixTrain",
+              "real_time": false
+            }
+          ],
+          "attribution": [
+            {
+              "text": "Flix SE",
+              "url": "https://www.flixbus.com"
+            }
+          ],
+          "licence": {
+            "id": "ODbL-1.0",
+            "name": "ODbL 1.0",
+            "url": "https://opendatacommons.org/licenses/odbl/1-0/",
+            "share_alike": true
+          }
+        },
+        {
+          "names": [
+            {
+              "name": "BlaBlaCar Bus",
+              "real_time": false
+            }
+          ],
+          "attribution": [
+            {
+              "text": "BlaBlaCar Bus",
+              "url": "https://www.blablacar.com/bus"
+            }
+          ],
+          "licence": {
+            "id": "ODbL-1.0",
+            "name": "ODbL 1.0",
+            "url": "https://opendatacommons.org/licenses/odbl/1-0/",
+            "share_alike": true
+          }
+        },
+        {
+          "names": [
+            {
+              "name": "European Sleeper",
+              "real_time": false
+            }
+          ],
+          "attribution": [
+            {
+              "text": "European Sleeper",
+              "url": "https://www.europeansleeper.eu"
+            }
+          ],
+          "licence": {
+            "id": "ODbL-1.0",
+            "name": "ODbL 1.0",
+            "url": "https://opendatacommons.org/licenses/odbl/1-0/",
+            "share_alike": true
+          }
+        },
+        {
+          "names": [
+            {
+              "name": "Optima Express",
+              "real_time": false
+            }
+          ],
+          "attribution": [
+            {
+              "text": "Optima Express",
+              "url": "https://www.optimatours.de"
+            }
+          ],
+          "licence": {
+            "id": "CC0-1.0",
+            "name": "CC0 1.0",
+            "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+          }
+        }
+      ]
+    },
+    {
+      "code": "AT",
+      "sources": [
+        {
+          "names": [
+            {
+              "name": "ÖBB / WESTbahn / Privatbahnen",
+              "real_time": false
+            },
+            {
+              "name": "Kärntner Linien",
+              "real_time": false
+            },
+            {
+              "name": "Salzburger Verkehrsverbund",
+              "real_time": false
+            },
+            {
+              "name": "Verkehrsverbund Tirol",
+              "real_time": false
+            },
+            {
+              "name": "Verbund Linie",
+              "real_time": false
+            },
+            {
+              "name": "OÖ Verkehrsverbund",
+              "real_time": false
+            },
+            {
+              "name": "Linz AG Linien",
+              "real_time": false
+            },
+            {
+              "name": "Verkehrsverbund Ost-Region",
+              "real_time": false
+            },
+            {
+              "name": "Verkehrsverbund Vorarlberg",
+              "real_time": false
+            }
+          ],
+          "attribution": [
+            {
+              "text": "Data source: Mobilitätsverbünde Österreich OG - data.mobilitaetsverbuende.at",
+              "url": "https://data.mobilitaetsverbuende.at"
+            }
+          ],
+          "licence": {
+            "id": "MVO",
+            "name": "Datenlizenz Mobilitätsverbünde Österreich",
+            "url": "https://mobilitaetsverbuende.atlassian.net/wiki/spaces/DBP/pages/185237505/Terms+of+Use"
+          }
+        }
+      ]
+    },
+    {
+      "code": "BG",
+      "sources": [
+        {
+          "names": [
+            {
+              "name": "BDZ",
+              "real_time": false
+            }
+          ],
+          "attribution": [
+            {
+              "text": "livetransport.eu",
+              "url": "https://livetransport.eu"
+            }
+          ],
+          "licence": {
+            "id": "CC-BY-4.0",
+            "name": "CC BY 4.0",
+            "url": "https://creativecommons.org/licenses/by/4.0/"
+          }
+        }
+      ]
+    },
+    {
+      "code": "CH",
+      "sources": [
+        {
+          "names": [
+            {
+              "name": "opentransportdata.swiss",
+              "real_time": false
+            }
+          ],
+          "attribution": [
+            {
+              "text": "opentransportdata.swiss",
+              "url": "https://opentransportdata.swiss"
+            }
+          ],
+          "licence": {
+            "id": "OTD-CH",
+            "name": "opentransportdata.swiss terms of use",
+            "url": "https://opentransportdata.swiss/en/terms-of-use/"
+          }
+        }
+      ]
+    },
+    {
+      "code": "CZ",
+      "sources": [
+        {
+          "names": [
+            {
+              "name": "CZPTT",
+              "real_time": false
+            }
+          ],
+          "attribution": [
+            {
+              "text": "Správa železnic",
+              "url": "https://www.spravazeleznic.cz"
+            }
+          ],
+          "licence": {
+            "id": "CC0-1.0",
+            "name": "CC0 1.0",
+            "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+          }
+        },
+        {
+          "names": [
+            {
+              "name": "CIS JŘ",
+              "real_time": false
+            }
+          ],
+          "attribution": [
+            {
+              "text": "CIS JŘ, Ministerstvo dopravy ČR",
+              "url": "https://www.cisjr.cz"
+            }
+          ],
+          "licence": {
+            "id": "CC0-1.0",
+            "name": "CC0 1.0",
+            "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+          }
+        },
+        {
+          "names": [
+            {
+              "name": "PID",
+              "real_time": false
+            }
+          ],
+          "attribution": [
+            {
+              "text": "ROPID, pid.cz",
+              "url": "https://pid.cz"
+            }
+          ],
+          "licence": {
+            "id": "CC-BY-4.0",
+            "name": "CC BY 4.0",
+            "url": "https://creativecommons.org/licenses/by/4.0/"
+          }
+        }
+      ]
+    },
+    {
+      "code": "DE",
+      "sources": [
+        {
+          "names": [
+            {
+              "name": "DELFI",
+              "real_time": false
+            }
+          ],
+          "attribution": [
+            {
+              "text": "DELFI e.V., opendata-oepnv.de",
+              "url": "https://www.opendata-oepnv.de"
+            }
+          ],
+          "licence": {
+            "id": "CC-BY-4.0",
+            "name": "CC BY 4.0",
+            "url": "https://creativecommons.org/licenses/by/4.0/"
+          }
+        },
+        {
+          "names": [
+            {
+              "name": "DELFI",
+              "real_time": true
+            }
+          ],
+          "attribution": [
+            {
+              "text": "DELFI e.V., mobilithek.info",
+              "url": "https://mobilithek.info"
+            }
+          ],
+          "licence": {
+            "id": "CC-BY-SA-4.0",
+            "name": "CC BY-SA 4.0",
+            "url": "https://creativecommons.org/licenses/by-sa/4.0/",
+            "share_alike": true
+          }
+        }
+      ]
+    },
+    {
+      "code": "DK",
+      "sources": [
+        {
+          "names": [
+            {
+              "name": "Rejseplanen",
+              "real_time": false
+            }
+          ],
+          "attribution": [
+            {
+              "text": "Rejseplanen",
+              "url": "https://www.rejseplanen.dk"
+            }
+          ],
+          "licence": {
+            "id": "CC-BY-4.0",
+            "name": "CC BY 4.0",
+            "url": "https://creativecommons.org/licenses/by/4.0/"
+          }
+        }
+      ]
+    },
+    {
+      "code": "EE",
+      "sources": [
+        {
+          "names": [
+            {
+              "name": "Elron",
+              "real_time": false
+            },
+            {
+              "name": "Kaugliinid",
+              "real_time": false
+            }
+          ],
+          "attribution": [
+            {
+              "text": "Transpordiamet, peatus.ee",
+              "url": "https://www.peatus.ee"
+            }
+          ],
+          "licence": {
+            "id": "CC0-1.0",
+            "name": "CC0 1.0",
+            "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+          }
+        }
+      ]
+    },
+    {
+      "code": "ES",
+      "sources": [
+        {
+          "names": [
+            {
+              "name": "Renfe AV/LD/MD",
+              "real_time": false
+            },
+            {
+              "name": "Renfe Cercanías",
+              "real_time": false
+            }
+          ],
+          "attribution": [
+            {
+              "text": "Renfe, data.renfe.com",
+              "url": "https://data.renfe.com"
+            }
+          ],
+          "licence": {
+            "id": "CC-BY-4.0",
+            "name": "CC BY 4.0",
+            "url": "https://creativecommons.org/licenses/by/4.0/"
+          }
+        }
+      ]
+    },
+    {
+      "code": "FI",
+      "sources": [
+        {
+          "names": [
+            {
+              "name": "Digitraffic",
+              "real_time": false
+            }
+          ],
+          "attribution": [
+            {
+              "text": "Fintraffic / digitraffic.fi",
+              "url": "https://www.digitraffic.fi"
+            }
+          ],
+          "licence": {
+            "id": "CC-BY-4.0",
+            "name": "CC BY 4.0",
+            "url": "https://creativecommons.org/licenses/by/4.0/"
+          }
+        },
+        {
+          "names": [
+            {
+              "name": "Fintraffic",
+              "real_time": false
+            }
+          ],
+          "attribution": [
+            {
+              "text": "Fintraffic",
+              "url": "https://www.fintraffic.fi"
+            }
+          ],
+          "licence": {
+            "id": "CC-BY-4.0",
+            "name": "CC BY 4.0",
+            "url": "https://creativecommons.org/licenses/by/4.0/"
+          }
+        }
+      ]
+    },
+    {
+      "code": "FR",
+      "sources": [
+        {
+          "names": [
+            {
+              "name": "SNCF",
+              "real_time": false
+            }
+          ],
+          "attribution": [
+            {
+              "text": "SNCF Voyageurs",
+              "url": "https://transport.data.gouv.fr/datasets/horaires-sncf"
+            }
+          ],
+          "licence": {
+            "id": "ODbL-1.0",
+            "name": "ODbL 1.0",
+            "url": "https://opendatacommons.org/licenses/odbl/1-0/",
+            "share_alike": true
+          }
+        },
+        {
+          "names": [
+            {
+              "name": "Eurostar",
+              "real_time": false
+            }
+          ],
+          "attribution": [
+            {
+              "text": "Eurostar",
+              "url": "https://transport.data.gouv.fr"
+            }
+          ],
+          "licence": {
+            "id": "etalab-2.0",
+            "name": "Licence Ouverte 2.0",
+            "url": "https://www.etalab.gouv.fr/licence-ouverte-open-licence/"
+          }
+        },
+        {
+          "names": [
+            {
+              "name": "Trenitalia France",
+              "real_time": false
+            }
+          ],
+          "attribution": [
+            {
+              "text": "Trenitalia France",
+              "url": "https://transport.data.gouv.fr"
+            }
+          ],
+          "licence": {
+            "id": "etalab-2.0",
+            "name": "Licence Ouverte 2.0",
+            "url": "https://www.etalab.gouv.fr/licence-ouverte-open-licence/"
+          }
+        }
+      ]
+    },
+    {
+      "code": "HR",
+      "sources": [
+        {
+          "names": [
+            {
+              "name": "HŽPP",
+              "real_time": false
+            }
+          ],
+          "attribution": [
+            {
+              "text": "HŽ Putnički prijevoz",
+              "url": "https://www.hzpp.hr"
+            }
+          ],
+          "licence": {
+            "id": "CC0-1.0",
+            "name": "CC0 1.0",
+            "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+          }
+        },
+        {
+          "names": [
+            {
+              "name": "ZET",
+              "real_time": false
+            }
+          ],
+          "attribution": [
+            {
+              "text": "Public dataset by ZET provided under Open license, dataset source http://www.zet.hr/odredbe/datoteke-u-gtfs-formatu/669",
+              "url": "http://www.zet.hr/odredbe/datoteke-u-gtfs-formatu/669"
+            }
+          ],
+          "licence": {
+            "id": "HR-OD",
+            "name": "Otvorena dozvola",
+            "url": "https://data.gov.hr/otvorena-dozvola"
+          }
+        }
+      ]
+    },
+    {
+      "code": "HU",
+      "sources": [
+        {
+          "names": [
+            {
+              "name": "BKK",
+              "real_time": false
+            }
+          ],
+          "attribution": [
+            {
+              "text": "Budapesti Közlekedési Központ",
+              "url": "https://bkk.hu"
+            }
+          ],
+          "licence": {
+            "id": "CC0-1.0",
+            "name": "CC0 1.0",
+            "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+          }
+        }
+      ]
+    },
+    {
+      "code": "IE",
+      "sources": [
+        {
+          "names": [
+            {
+              "name": "Transport for Ireland",
+              "real_time": false
+            }
+          ],
+          "attribution": [
+            {
+              "text": "National Transport Authority",
+              "url": "https://www.transportforireland.ie"
+            }
+          ],
+          "licence": {
+            "id": "CC-BY-SA-4.0",
+            "name": "CC BY-SA 4.0",
+            "url": "https://creativecommons.org/licenses/by-sa/4.0/",
+            "share_alike": true
+          }
+        }
+      ]
+    },
+    {
+      "code": "IT",
+      "sources": [
+        {
+          "names": [
+            {
+              "name": "Trenord",
+              "real_time": false
+            }
+          ],
+          "attribution": [
+            {
+              "text": "Regione Lombardia, dati.lombardia.it",
+              "url": "https://www.dati.lombardia.it"
+            }
+          ],
+          "licence": {
+            "id": "CC-BY-4.0",
+            "name": "CC BY 4.0",
+            "url": "https://creativecommons.org/licenses/by/4.0/"
+          }
+        }
+      ]
+    },
+    {
+      "code": "LT",
+      "sources": [
+        {
+          "names": [
+            {
+              "name": "visimarsrutai.lt",
+              "real_time": false
+            }
+          ],
+          "attribution": [
+            {
+              "text": "visimarsrutai.lt",
+              "url": "https://www.visimarsrutai.lt"
+            }
+          ],
+          "licence": {
+            "id": "CC-BY-4.0",
+            "name": "CC BY 4.0",
+            "url": "https://creativecommons.org/licenses/by/4.0/"
+          }
+        }
+      ]
+    },
+    {
+      "code": "LU",
+      "sources": [
+        {
+          "names": [
+            {
+              "name": "mobiliteit.lu",
+              "real_time": false
+            }
+          ],
+          "attribution": [
+            {
+              "text": "Administration des transports publics",
+              "url": "https://data.public.lu"
+            }
+          ],
+          "licence": {
+            "id": "CC-BY-4.0",
+            "name": "CC BY 4.0",
+            "url": "https://creativecommons.org/licenses/by/4.0/"
+          }
+        }
+      ]
+    },
+    {
+      "code": "LV",
+      "sources": [
+        {
+          "names": [
+            {
+              "name": "pieturas.lv",
+              "real_time": false
+            }
+          ],
+          "attribution": [
+            {
+              "text": "pieturas.lv",
+              "url": "https://gsvalbe.id.lv/pieturas/"
+            }
+          ],
+          "licence": {
+            "id": "CC0-1.0",
+            "name": "CC0 1.0",
+            "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+          }
+        }
+      ]
+    },
+    {
+      "code": "NL",
+      "sources": [
+        {
+          "names": [
+            {
+              "name": "OpenOV",
+              "real_time": false
+            }
+          ],
+          "attribution": [
+            {
+              "text": "OpenOV",
+              "url": "https://openov.nl"
+            }
+          ],
+          "licence": {
+            "id": "CC0-1.0",
+            "name": "CC0 1.0",
+            "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+          }
+        }
+      ]
+    },
+    {
+      "code": "NO",
+      "sources": [
+        {
+          "names": [
+            {
+              "name": "Entur",
+              "real_time": false
+            }
+          ],
+          "attribution": [
+            {
+              "text": "Contains data under the Norwegian licence for Open Government data (NLOD) distributed by Entur",
+              "url": "https://developer.entur.org/stops-and-timetable-data"
+            }
+          ],
+          "licence": {
+            "id": "NLOD-1.0",
+            "name": "NLOD 1.0",
+            "url": "https://data.norge.no/nlod/en/1.0"
+          }
+        }
+      ]
+    },
+    {
+      "code": "PL",
+      "sources": [
+        {
+          "names": [
+            {
+              "name": "Polish Trains",
+              "real_time": false
+            }
+          ],
+          "attribution": [
+            {
+              "text": "Polish Trains, kasznia.net"
+            }
+          ],
+          "licence": {
+            "id": "CC-BY-4.0",
+            "name": "CC BY 4.0",
+            "url": "https://creativecommons.org/licenses/by/4.0/"
+          }
+        }
+      ]
+    },
+    {
+      "code": "RO",
+      "sources": [
+        {
+          "names": [
+            {
+              "name": "Mersul trenurilor",
+              "real_time": false
+            }
+          ],
+          "attribution": [
+            {
+              "text": "Conține informații publice în baza Licenței pentru Guvernare Deschisă v1.0"
+            },
+            {
+              "text": "data.gov.ro",
+              "url": "https://data.gov.ro"
+            }
+          ],
+          "licence": {
+            "id": "OGL-ROU-1.0",
+            "name": "OGL-ROU 1.0",
+            "url": "https://data.gov.ro/base/images/logoinst/OGL-ROU-1.0.pdf"
+          }
+        }
+      ]
+    },
+    {
+      "code": "SE",
+      "sources": [
+        {
+          "names": [
+            {
+              "name": "Trafiklab",
+              "real_time": false
+            }
+          ],
+          "attribution": [
+            {
+              "text": "Samtrafiken, trafiklab.se",
+              "url": "https://www.trafiklab.se"
+            }
+          ],
+          "licence": {
+            "id": "CC0-1.0",
+            "name": "CC0 1.0",
+            "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+          }
+        }
+      ]
+    },
+    {
+      "code": "SI",
+      "sources": [
+        {
+          "names": [
+            {
+              "name": "IJPP",
+              "real_time": false
+            }
+          ],
+          "attribution": [
+            {
+              "text": "DUJPP, nap.si",
+              "url": "https://nap.si"
+            },
+            {
+              "text": "SŽ – Potniški promet"
+            }
+          ],
+          "licence": {
+            "id": "CC-BY-SA-4.0",
+            "name": "CC BY-SA 4.0",
+            "url": "https://creativecommons.org/licenses/by-sa/4.0/",
+            "share_alike": true
+          }
+        },
+        {
+          "names": [
+            {
+              "name": "Kranjska Gora",
+              "real_time": false
+            }
+          ],
+          "attribution": [
+            {
+              "text": "DUJPP, nap.si",
+              "url": "https://nap.si"
+            }
+          ],
+          "licence": {
+            "id": "CC-BY-SA-4.0",
+            "name": "CC BY-SA 4.0",
+            "url": "https://creativecommons.org/licenses/by-sa/4.0/",
+            "share_alike": true
+          }
+        }
+      ]
+    },
+    {
+      "code": "SK",
+      "sources": [
+        {
+          "names": [
+            {
+              "name": "ŽSR",
+              "real_time": false
+            }
+          ],
+          "attribution": [
+            {
+              "text": "Železnice Slovenskej republiky",
+              "url": "https://www.zsr.sk"
+            }
+          ],
+          "licence": {
+            "id": "CC-BY-1.0",
+            "name": "CC BY 1.0",
+            "url": "https://creativecommons.org/licenses/by/1.0/"
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,12 +1,14 @@
 """Async client of the MOTIS API (stops, stop search, departures, trips, journey planning)."""
 
 import asyncio
+import json
 import time
 import weakref
 
 from collections import OrderedDict
 from collections.abc import Awaitable, Callable
 from datetime import datetime, UTC
+from pathlib import Path
 from typing import Any
 
 import httpx
@@ -18,14 +20,34 @@ ERROR_NAMESPACE = "hopwatch"
 
 JsonObject = dict[str, Any]
 
-DATA_ATTRIBUTION = (
-    "- Timetable and real-time data: Družba za upravljanje javnega potniškega prometa (DUJPP), "
-    "[nap.si](https://nap.si)\n"
-    "- Timetable and real-time data: SŽ – Potniški promet\n"
-    "- Licence of the timetable and real-time data: "
-    "[CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)"
-)
-"""The sources of the timetable and real-time data and their licence, a Markdown list."""
+DATA_SOURCES: JsonObject = json.loads((Path(__file__).parent / "data_sources.json").read_text(encoding="utf-8"))
+"""Timetable and real-time data sources (generated from `motis/feeds.json` by `scripts/motis_feeds.py docs`)."""
+
+
+def _link(text: str, url: str | None) -> str:
+    return f"[{text}]({url})" if url else text
+
+
+def _data_attribution(sources: list[JsonObject]) -> str:
+    """One Markdown list item per licence, naming the attribution of every source under it."""
+    by_licence: dict[str, tuple[JsonObject, list[str]]] = {}
+    for source in sources:
+        _, names = by_licence.setdefault(source["licence"]["id"], (source["licence"], []))
+        for item in source["attribution"]:
+            text = _link(item["text"], item.get("url"))
+            if text not in names:
+                names.append(text)
+    return "\n".join(
+        f"- Timetable and real-time data under {_link(licence['name'], licence['url'])}: {'; '.join(names)}"
+        for licence, names in by_licence.values()
+    )
+
+
+DATA_ATTRIBUTION = _data_attribution(DATA_SOURCES["sources"])
+"""The sources of the timetable and real-time data grouped by licence, a Markdown list."""
+
+ESTIMATED_DELAY_DATASETS = frozenset(DATA_SOURCES["estimated_delays"])
+"""Dataset tags whose real-time delays are predictions from vehicle positions, not the operator's data."""
 
 MAP_ATTRIBUTION = (
     "- Streets and walking routes: © OpenStreetMap contributors, "

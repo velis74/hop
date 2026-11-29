@@ -5,7 +5,7 @@ from zoneinfo import ZoneInfo
 
 from pydantic import BaseModel, Field
 
-from hopwatch.api.departures.mapping import DelaySource, stop_zone, transport_mode, TransportMode
+from hopwatch.api.departures.mapping import delay_source, DelaySource, stop_zone, transport_mode, TransportMode
 from hopwatch.api.geometry import simplify
 from hopwatch.api.journeys.mapping import decode_polyline
 from hopwatch.api.operators.mapping import Operator, operator_from
@@ -90,8 +90,11 @@ def _minutes(expected: datetime | None, scheduled: datetime | None) -> int | Non
     return round((expected - scheduled).total_seconds() / 60)
 
 
-def trip_stop(place: JsonObject, real_time: bool, now: datetime) -> TripStop:
-    """The call at a MOTIS place of a trip leg; `real_time` is whether the leg carries real-time data."""
+def trip_stop(place: JsonObject, real_time: bool, now: datetime, trip_id: str | None = None) -> TripStop:
+    """
+    The call at a MOTIS place of a trip leg of the trip `trip_id`; `real_time` is whether the leg carries real-time
+    data.
+    """
     zone = stop_zone(place.get("tz"))
     scheduled_arrival = _time(place.get("scheduledArrival"), zone)
     scheduled_departure = _time(place.get("scheduledDeparture"), zone)
@@ -112,8 +115,7 @@ def trip_stop(place: JsonObject, real_time: bool, now: datetime) -> TripStop:
         expected_departure=expected_departure,
         time_zone=zone.key,
         delay_minutes=delay,
-        # The IJPP real-time feed (derp-si) predicts delays from vehicle positions (TransitClock).
-        delay_source=DelaySource.ESTIMATE if delay is not None else None,
+        delay_source=delay_source(delay, trip_id),
         platform=place.get("track") or place.get("scheduledTrack") or None,
         cancelled=bool(place.get("cancelled")),
         passed=leaves is not None and leaves < now,
@@ -149,7 +151,7 @@ def trip_from(trip: JsonObject, trip_id: str, now: datetime | None = None) -> Tr
     for leg in legs:
         real_time = bool(leg.get("realTime"))
         for place in (leg["from"], *(leg.get("intermediateStops") or []), leg["to"]):
-            _merge(stops, trip_stop(place, real_time, now))
+            _merge(stops, trip_stop(place, real_time, now, leg.get("tripId") or trip_id))
         path = leg.get("legGeometry") or {}
         points = decode_polyline(path.get("points") or "", path.get("precision", 5))
         geometry.extend(points[1:] if geometry and points and points[0] == geometry[-1] else points)

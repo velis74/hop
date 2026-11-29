@@ -1,0 +1,940 @@
+{
+  "regions": {
+    "si": {
+      "description": "Slovenia: the IJPP national timetable and Kranjska Gora local buses",
+      "countries": ["SI"],
+      "osm": ["europe/slovenia"]
+    },
+    "alps": {
+      "description": "Slovenia, Austria, Germany, Switzerland, Croatia, northern Italy and Europe-wide operators",
+      "countries": ["SI", "AT", "DE", "CH", "HR", "IT", "EU"],
+      "osm": [
+        "europe/slovenia",
+        "europe/croatia",
+        "europe/austria",
+        "europe/germany/bayern",
+        "europe/switzerland",
+        "europe/italy/nord-est"
+      ]
+    },
+    "eu": {
+      "description": "Every dataset in the manifest (24 countries and Europe-wide operators)",
+      "countries": "all",
+      "osm": [
+        "europe/slovenia",
+        "europe/croatia",
+        "europe/austria",
+        "europe/germany/bayern",
+        "europe/switzerland",
+        "europe/italy/nord-est"
+      ]
+    }
+  },
+  "licences": {
+    "CC0-1.0": {"name": "CC0 1.0", "url": "https://creativecommons.org/publicdomain/zero/1.0/"},
+    "CC-BY-1.0": {"name": "CC BY 1.0", "url": "https://creativecommons.org/licenses/by/1.0/"},
+    "CC-BY-4.0": {"name": "CC BY 4.0", "url": "https://creativecommons.org/licenses/by/4.0/"},
+    "CC-BY-SA-4.0": {
+      "name": "CC BY-SA 4.0",
+      "url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "share_alike": true
+    },
+    "ODbL-1.0": {
+      "name": "ODbL 1.0",
+      "url": "https://opendatacommons.org/licenses/odbl/1-0/",
+      "share_alike": true
+    },
+    "etalab-2.0": {
+      "name": "Licence Ouverte 2.0",
+      "url": "https://www.etalab.gouv.fr/licence-ouverte-open-licence/"
+    },
+    "NLOD-1.0": {"name": "NLOD 1.0", "url": "https://data.norge.no/nlod/en/1.0"},
+    "OGL-ROU-1.0": {
+      "name": "OGL-ROU 1.0",
+      "url": "https://data.gov.ro/base/images/logoinst/OGL-ROU-1.0.pdf"
+    },
+    "HR-OD": {"name": "Otvorena dozvola", "url": "https://data.gov.hr/otvorena-dozvola"},
+    "MVO": {
+      "name": "Datenlizenz Mobilitätsverbünde Österreich",
+      "url": "https://mobilitaetsverbuende.atlassian.net/wiki/spaces/DBP/pages/185237505/Terms+of+Use"
+    },
+    "OTD-CH": {
+      "name": "opentransportdata.swiss terms of use",
+      "url": "https://opentransportdata.swiss/en/terms-of-use/"
+    }
+  },
+  "credentials": {
+    "mvo": {
+      "description": "Free account of the Austrian data platform (data.mobilitaetsverbuende.at)",
+      "env": ["HOPWATCH_MVO_USERNAME", "HOPWATCH_MVO_PASSWORD"]
+    },
+    "nap-es": {
+      "description": "Free API key of the Spanish NAP (nap.transportes.gob.es), sent as the `ApiKey` header",
+      "env": ["HOPWATCH_NAP_ES_API_KEY"]
+    },
+    "otd-ch": {
+      "description": "Free API key of opentransportdata.swiss, sent as `Authorization: Bearer <key>`",
+      "env": ["HOPWATCH_OTD_CH_API_KEY"]
+    }
+  },
+  "datasets": [
+    {
+      "tag": "ijpp",
+      "country": "SI",
+      "name": "IJPP",
+      "description": "National timetable: intercity and suburban buses, SŽ trains and international trains to and through Slovenia",
+      "url": "https://gitlab.com/api/v4/projects/derp-si%2Fgtfs-generators/packages/generic/IJPP/latest/ijpp_intl_gtfs.zip",
+      "source": "https://nap.si/en/datasets_details?id=6fc3966a-5e3f-cf10-1df3-70d3af14d03d",
+      "licence": "CC-BY-SA-4.0",
+      "attribution": [
+        {"text": "DUJPP, nap.si", "url": "https://nap.si"},
+        {"text": "SŽ – Potniški promet"}
+      ],
+      "delays": "estimate",
+      "rt": [
+        {"url": "https://rt.gtfs.derp.si/sources/ijpp/trip_updates"},
+        {"url": "https://rt.gtfs.derp.si/sources/ijpp/service_alerts"}
+      ]
+    },
+    {
+      "tag": "kranjskagora",
+      "country": "SI",
+      "name": "Kranjska Gora",
+      "description": "Kranjska Gora local buses",
+      "url": "https://jbb.ghsq.de/gtfs/si-kranjska-gora.gtfs.zip",
+      "source": "https://nap.si/en/datasets_details?id=b1f8aacc-e144-490c-a1d7-d0b07c2e8ac3",
+      "licence": "CC-BY-SA-4.0",
+      "attribution": [{"text": "DUJPP, nap.si", "url": "https://nap.si"}]
+    },
+    {
+      "tag": "at-rail-2026",
+      "country": "AT",
+      "name": "ÖBB / WESTbahn / Privatbahnen 2026",
+      "description": "All rail services in Austria (ÖBB, Westbahn, regional railways and international trains), timetable year 2026",
+      "url": "https://data.mobilitaetsverbuende.at/api/public/v1/data-sets/66/2026/file",
+      "source": "https://data.mobilitaetsverbuende.at",
+      "credentials": "mvo",
+      "licence": "MVO",
+      "attribution": [
+        {
+          "text": "Data source: Mobilitätsverbünde Österreich OG - data.mobilitaetsverbuende.at",
+          "url": "https://data.mobilitaetsverbuende.at"
+        }
+      ]
+    },
+    {
+      "tag": "at-rail-2027",
+      "country": "AT",
+      "name": "ÖBB / WESTbahn / Privatbahnen 2027",
+      "description": "All rail services in Austria (ÖBB, Westbahn, regional railways and international trains), timetable year 2027",
+      "url": "https://data.mobilitaetsverbuende.at/api/public/v1/data-sets/66/2027/file",
+      "source": "https://data.mobilitaetsverbuende.at",
+      "credentials": "mvo",
+      "licence": "MVO",
+      "attribution": [
+        {
+          "text": "Data source: Mobilitätsverbünde Österreich OG - data.mobilitaetsverbuende.at",
+          "url": "https://data.mobilitaetsverbuende.at"
+        }
+      ]
+    },
+    {
+      "tag": "at-carinthia-2026",
+      "country": "AT",
+      "name": "Kärntner Linien 2026",
+      "description": "Regional buses and on-demand services of Carinthia (Kärntner Linien), timetable year 2026",
+      "url": "https://data.mobilitaetsverbuende.at/api/public/v1/data-sets/78/2026/file",
+      "source": "https://data.mobilitaetsverbuende.at",
+      "credentials": "mvo",
+      "licence": "MVO",
+      "default_timezone": "Europe/Vienna",
+      "attribution": [
+        {
+          "text": "Data source: Mobilitätsverbünde Österreich OG - data.mobilitaetsverbuende.at",
+          "url": "https://data.mobilitaetsverbuende.at"
+        }
+      ]
+    },
+    {
+      "tag": "at-carinthia-2027",
+      "country": "AT",
+      "name": "Kärntner Linien 2027",
+      "description": "Regional buses and on-demand services of Carinthia (Kärntner Linien), timetable year 2027",
+      "url": "https://data.mobilitaetsverbuende.at/api/public/v1/data-sets/78/2027/file",
+      "source": "https://data.mobilitaetsverbuende.at",
+      "credentials": "mvo",
+      "licence": "MVO",
+      "default_timezone": "Europe/Vienna",
+      "attribution": [
+        {
+          "text": "Data source: Mobilitätsverbünde Österreich OG - data.mobilitaetsverbuende.at",
+          "url": "https://data.mobilitaetsverbuende.at"
+        }
+      ]
+    },
+    {
+      "tag": "at-salzburg-2026",
+      "country": "AT",
+      "name": "Salzburger Verkehrsverbund 2026",
+      "description": "Regional and city transport of the Salzburger Verkehrsverbund, timetable year 2026",
+      "url": "https://data.mobilitaetsverbuende.at/api/public/v1/data-sets/73/2026/file",
+      "source": "https://data.mobilitaetsverbuende.at",
+      "credentials": "mvo",
+      "licence": "MVO",
+      "attribution": [
+        {
+          "text": "Data source: Mobilitätsverbünde Österreich OG - data.mobilitaetsverbuende.at",
+          "url": "https://data.mobilitaetsverbuende.at"
+        }
+      ]
+    },
+    {
+      "tag": "at-salzburg-2027",
+      "country": "AT",
+      "name": "Salzburger Verkehrsverbund 2027",
+      "description": "Regional and city transport of the Salzburger Verkehrsverbund, timetable year 2027",
+      "url": "https://data.mobilitaetsverbuende.at/api/public/v1/data-sets/73/2027/file",
+      "source": "https://data.mobilitaetsverbuende.at",
+      "credentials": "mvo",
+      "licence": "MVO",
+      "attribution": [
+        {
+          "text": "Data source: Mobilitätsverbünde Österreich OG - data.mobilitaetsverbuende.at",
+          "url": "https://data.mobilitaetsverbuende.at"
+        }
+      ]
+    },
+    {
+      "tag": "at-tyrol-2026",
+      "country": "AT",
+      "name": "Verkehrsverbund Tirol 2026",
+      "description": "Regional and city transport of the Verkehrsverbund Tirol, timetable year 2026",
+      "url": "https://data.mobilitaetsverbuende.at/api/public/v1/data-sets/76/2026/file",
+      "source": "https://data.mobilitaetsverbuende.at",
+      "credentials": "mvo",
+      "licence": "MVO",
+      "attribution": [
+        {
+          "text": "Data source: Mobilitätsverbünde Österreich OG - data.mobilitaetsverbuende.at",
+          "url": "https://data.mobilitaetsverbuende.at"
+        }
+      ]
+    },
+    {
+      "tag": "at-tyrol-2027",
+      "country": "AT",
+      "name": "Verkehrsverbund Tirol 2027",
+      "description": "Regional and city transport of the Verkehrsverbund Tirol, timetable year 2027",
+      "url": "https://data.mobilitaetsverbuende.at/api/public/v1/data-sets/76/2027/file",
+      "source": "https://data.mobilitaetsverbuende.at",
+      "credentials": "mvo",
+      "licence": "MVO",
+      "attribution": [
+        {
+          "text": "Data source: Mobilitätsverbünde Österreich OG - data.mobilitaetsverbuende.at",
+          "url": "https://data.mobilitaetsverbuende.at"
+        }
+      ]
+    },
+    {
+      "tag": "at-styria-2026",
+      "country": "AT",
+      "name": "Verbund Linie 2026",
+      "description": "Regional and city transport of the Verbund Linie (Styria), timetable year 2026",
+      "url": "https://data.mobilitaetsverbuende.at/api/public/v1/data-sets/79/2026/file",
+      "source": "https://data.mobilitaetsverbuende.at",
+      "credentials": "mvo",
+      "licence": "MVO",
+      "default_timezone": "Europe/Vienna",
+      "attribution": [
+        {
+          "text": "Data source: Mobilitätsverbünde Österreich OG - data.mobilitaetsverbuende.at",
+          "url": "https://data.mobilitaetsverbuende.at"
+        }
+      ]
+    },
+    {
+      "tag": "at-styria-2027",
+      "country": "AT",
+      "name": "Verbund Linie 2027",
+      "description": "Regional and city transport of the Verbund Linie (Styria), timetable year 2027",
+      "url": "https://data.mobilitaetsverbuende.at/api/public/v1/data-sets/79/2027/file",
+      "source": "https://data.mobilitaetsverbuende.at",
+      "credentials": "mvo",
+      "licence": "MVO",
+      "default_timezone": "Europe/Vienna",
+      "attribution": [
+        {
+          "text": "Data source: Mobilitätsverbünde Österreich OG - data.mobilitaetsverbuende.at",
+          "url": "https://data.mobilitaetsverbuende.at"
+        }
+      ]
+    },
+    {
+      "tag": "at-upper-austria-2026",
+      "country": "AT",
+      "name": "OÖ Verkehrsverbund 2026",
+      "description": "Regional transport of the OÖ Verkehrsverbund, timetable year 2026",
+      "url": "https://data.mobilitaetsverbuende.at/api/public/v1/data-sets/77/2026/file",
+      "source": "https://data.mobilitaetsverbuende.at",
+      "credentials": "mvo",
+      "licence": "MVO",
+      "attribution": [
+        {
+          "text": "Data source: Mobilitätsverbünde Österreich OG - data.mobilitaetsverbuende.at",
+          "url": "https://data.mobilitaetsverbuende.at"
+        }
+      ]
+    },
+    {
+      "tag": "at-upper-austria-2027",
+      "country": "AT",
+      "name": "OÖ Verkehrsverbund 2027",
+      "description": "Regional transport of the OÖ Verkehrsverbund, timetable year 2027",
+      "url": "https://data.mobilitaetsverbuende.at/api/public/v1/data-sets/77/2027/file",
+      "source": "https://data.mobilitaetsverbuende.at",
+      "credentials": "mvo",
+      "licence": "MVO",
+      "attribution": [
+        {
+          "text": "Data source: Mobilitätsverbünde Österreich OG - data.mobilitaetsverbuende.at",
+          "url": "https://data.mobilitaetsverbuende.at"
+        }
+      ]
+    },
+    {
+      "tag": "at-linz-2026",
+      "country": "AT",
+      "name": "Linz AG Linien 2026",
+      "description": "Linz city transport (Linz AG Linien), timetable year 2026",
+      "url": "https://data.mobilitaetsverbuende.at/api/public/v1/data-sets/74/2026/file",
+      "source": "https://data.mobilitaetsverbuende.at",
+      "credentials": "mvo",
+      "licence": "MVO",
+      "attribution": [
+        {
+          "text": "Data source: Mobilitätsverbünde Österreich OG - data.mobilitaetsverbuende.at",
+          "url": "https://data.mobilitaetsverbuende.at"
+        }
+      ]
+    },
+    {
+      "tag": "at-linz-2027",
+      "country": "AT",
+      "name": "Linz AG Linien 2027",
+      "description": "Linz city transport (Linz AG Linien), timetable year 2027",
+      "url": "https://data.mobilitaetsverbuende.at/api/public/v1/data-sets/74/2027/file",
+      "source": "https://data.mobilitaetsverbuende.at",
+      "credentials": "mvo",
+      "licence": "MVO",
+      "attribution": [
+        {
+          "text": "Data source: Mobilitätsverbünde Österreich OG - data.mobilitaetsverbuende.at",
+          "url": "https://data.mobilitaetsverbuende.at"
+        }
+      ]
+    },
+    {
+      "tag": "at-east-2026",
+      "country": "AT",
+      "name": "Verkehrsverbund Ost-Region 2026",
+      "description": "Vienna, Lower Austria and Burgenland (Verkehrsverbund Ost-Region), timetable year 2026",
+      "url": "https://data.mobilitaetsverbuende.at/api/public/v1/data-sets/80/2026/file",
+      "source": "https://data.mobilitaetsverbuende.at",
+      "credentials": "mvo",
+      "licence": "MVO",
+      "attribution": [
+        {
+          "text": "Data source: Mobilitätsverbünde Österreich OG - data.mobilitaetsverbuende.at",
+          "url": "https://data.mobilitaetsverbuende.at"
+        }
+      ]
+    },
+    {
+      "tag": "at-east-2027",
+      "country": "AT",
+      "name": "Verkehrsverbund Ost-Region 2027",
+      "description": "Vienna, Lower Austria and Burgenland (Verkehrsverbund Ost-Region), timetable year 2027",
+      "url": "https://data.mobilitaetsverbuende.at/api/public/v1/data-sets/80/2027/file",
+      "source": "https://data.mobilitaetsverbuende.at",
+      "credentials": "mvo",
+      "licence": "MVO",
+      "attribution": [
+        {
+          "text": "Data source: Mobilitätsverbünde Österreich OG - data.mobilitaetsverbuende.at",
+          "url": "https://data.mobilitaetsverbuende.at"
+        }
+      ]
+    },
+    {
+      "tag": "at-vorarlberg-2026",
+      "country": "AT",
+      "name": "Verkehrsverbund Vorarlberg 2026",
+      "description": "Regional transport of the Verkehrsverbund Vorarlberg, timetable year 2026",
+      "url": "https://data.mobilitaetsverbuende.at/api/public/v1/data-sets/75/2026/file",
+      "source": "https://data.mobilitaetsverbuende.at",
+      "credentials": "mvo",
+      "licence": "MVO",
+      "attribution": [
+        {
+          "text": "Data source: Mobilitätsverbünde Österreich OG - data.mobilitaetsverbuende.at",
+          "url": "https://data.mobilitaetsverbuende.at"
+        }
+      ]
+    },
+    {
+      "tag": "at-vorarlberg-2027",
+      "country": "AT",
+      "name": "Verkehrsverbund Vorarlberg 2027",
+      "description": "Regional transport of the Verkehrsverbund Vorarlberg, timetable year 2027",
+      "url": "https://data.mobilitaetsverbuende.at/api/public/v1/data-sets/75/2027/file",
+      "source": "https://data.mobilitaetsverbuende.at",
+      "credentials": "mvo",
+      "licence": "MVO",
+      "attribution": [
+        {
+          "text": "Data source: Mobilitätsverbünde Österreich OG - data.mobilitaetsverbuende.at",
+          "url": "https://data.mobilitaetsverbuende.at"
+        }
+      ]
+    },
+    {
+      "tag": "de-delfi",
+      "country": "DE",
+      "name": "DELFI",
+      "description": "National timetable of Germany: DB long-distance and regional trains, all regional and city transport",
+      "url": "https://www.opendata-oepnv.de/ht/de/datensaetze/sharing?tx_vrrkit_view%5Bsharing%5D=eyJkYXRhc2V0IjoiZGV1dHNjaGxhbmR3ZWl0ZS1zb2xsZmFocnBsYW5kYXRlbi1ndGZzIn0",
+      "source": "https://www.opendata-oepnv.de",
+      "licence": "CC-BY-4.0",
+      "attribution": [{"text": "DELFI e.V., opendata-oepnv.de", "url": "https://www.opendata-oepnv.de"}],
+      "drop_agencies": [
+        {"name": "FlixBus-de", "in": ["eu-flixbus"]},
+        {"name": "EUROSTAR", "in": ["fr-eurostar"]},
+        {"name": "SNCF", "in": ["fr-sncf"]}
+      ],
+      "rt": [
+        {
+          "url": "https://germany.motis-project.org/gtfsrt",
+          "licence": "CC-BY-SA-4.0",
+          "source": "https://mobilithek.info/offers/858688352316981248",
+          "attribution": [{"text": "DELFI e.V., mobilithek.info", "url": "https://mobilithek.info"}]
+        },
+        {
+          "url": "https://stc.traines.eu/mirror/german-delfi-gtfs-rt/latest.original.gtfs-sa.pbf",
+          "licence": "CC-BY-SA-4.0",
+          "source": "https://mobilithek.info/offers/747118037921857536",
+          "attribution": [{"text": "DELFI e.V., mobilithek.info", "url": "https://mobilithek.info"}]
+        }
+      ]
+    },
+    {
+      "tag": "ch-2026",
+      "country": "CH",
+      "name": "opentransportdata.swiss 2026",
+      "description": "National timetable of Switzerland (SBB and all operators), timetable year 2026",
+      "url": "https://data.opentransportdata.swiss/de/dataset/timetable-2026-gtfs2020/permalink",
+      "source": "https://opentransportdata.swiss",
+      "licence": "OTD-CH",
+      "attribution": [{"text": "opentransportdata.swiss", "url": "https://opentransportdata.swiss"}],
+      "drop_agencies": [
+        {"name": "DB Regio AG Baden-Württemberg", "in": ["de-delfi"]},
+        {"name": "FPLAN VHB SBP", "in": ["de-delfi"]},
+        {"name": "FPLAN BOD RAB OMP", "in": ["de-delfi"]},
+        {"name": "Südbadenbus", "in": ["de-delfi"]},
+        {"name": "SWEG Südwestdeutsche Landesverkehrs-GmbH", "in": ["de-delfi"]},
+        {"name": "Verkehrsverbund Hegau-Bodensee", "in": ["de-delfi"]},
+        {"name": "Verkehrsverbund Vorarlberg", "in": ["at-vorarlberg-2026", "at-vorarlberg-2027"]},
+        {"name": "Verkehrsverbund Tirol", "in": ["at-tyrol-2026", "at-tyrol-2027"]},
+        {"name": "Société Nationale des Chemins de fer Français", "in": ["fr-sncf"]}
+      ],
+      "rt": [
+        {
+          "url": "https://api.opentransportdata.swiss/la/gtfs-rt",
+          "credentials": "otd-ch"
+        },
+        {
+          "url": "https://api.opentransportdata.swiss/la/gtfs-sa",
+          "credentials": "otd-ch"
+        }
+      ]
+    },
+    {
+      "tag": "ch-2027",
+      "country": "CH",
+      "name": "opentransportdata.swiss 2027",
+      "description": "National timetable of Switzerland (SBB and all operators), timetable year 2027",
+      "url": "https://data.opentransportdata.swiss/de/dataset/timetable-2027-gtfs2020/permalink",
+      "source": "https://opentransportdata.swiss",
+      "licence": "OTD-CH",
+      "attribution": [{"text": "opentransportdata.swiss", "url": "https://opentransportdata.swiss"}],
+      "drop_agencies": [
+        {"name": "DB Regio AG Baden-Württemberg", "in": ["de-delfi"]},
+        {"name": "FPLAN VHB SBP", "in": ["de-delfi"]},
+        {"name": "FPLAN BOD RAB OMP", "in": ["de-delfi"]},
+        {"name": "Südbadenbus", "in": ["de-delfi"]},
+        {"name": "SWEG Südwestdeutsche Landesverkehrs-GmbH", "in": ["de-delfi"]},
+        {"name": "Verkehrsverbund Hegau-Bodensee", "in": ["de-delfi"]},
+        {"name": "Verkehrsverbund Vorarlberg", "in": ["at-vorarlberg-2026", "at-vorarlberg-2027"]},
+        {"name": "Verkehrsverbund Tirol", "in": ["at-tyrol-2026", "at-tyrol-2027"]},
+        {"name": "Société Nationale des Chemins de fer Français", "in": ["fr-sncf"]}
+      ]
+    },
+    {
+      "tag": "hr-hz",
+      "country": "HR",
+      "name": "HŽPP",
+      "description": "Croatian railways (HŽ Putnički prijevoz)",
+      "url": "https://gitlab.com/api/v4/projects/vekejsn%2Fgtfs-generators/packages/generic/hzpp-gtfs/latest/hzpp_gtfs.zip",
+      "source": "https://www.hzpp.hr",
+      "licence": "CC0-1.0",
+      "attribution": [{"text": "HŽ Putnički prijevoz", "url": "https://www.hzpp.hr"}]
+    },
+    {
+      "tag": "hr-zet",
+      "country": "HR",
+      "name": "ZET",
+      "description": "Zagreb trams and buses",
+      "url": "https://zet.hr/gtfs-scheduled/latest",
+      "source": "https://www.zet.hr/odredbe/datoteke-u-gtfs-formatu/669",
+      "licence": "HR-OD",
+      "attribution": [
+        {
+          "text": "Public dataset by ZET provided under Open license, dataset source http://www.zet.hr/odredbe/datoteke-u-gtfs-formatu/669",
+          "url": "http://www.zet.hr/odredbe/datoteke-u-gtfs-formatu/669"
+        }
+      ],
+      "rt": [{"url": "https://zet.hr/gtfs-rt-protobuf"}]
+    },
+    {
+      "tag": "it-trenord",
+      "country": "IT",
+      "name": "Trenord",
+      "description": "Regional trains of Lombardy and the Malpensa Express",
+      "url": "https://www.dati.lombardia.it/download/3z4k-mxz9/application%2Fzip",
+      "source": "https://www.dati.lombardia.it",
+      "licence": "CC-BY-4.0",
+      "attribution": [{"text": "Regione Lombardia, dati.lombardia.it", "url": "https://www.dati.lombardia.it"}]
+    },
+    {
+      "tag": "eu-flixbus",
+      "country": "EU",
+      "name": "FlixBus / FlixTrain",
+      "description": "FlixBus coaches and FlixTrain trains across Europe",
+      "url": "http://gtfs.gis.flix.tech/gtfs_generic_eu.zip",
+      "source": "https://transport.data.gouv.fr/datasets/flixbus-horaires-theoriques-du-reseau-europeen-1",
+      "licence": "ODbL-1.0",
+      "attribution": [{"text": "Flix SE", "url": "https://www.flixbus.com"}],
+      "rt": [
+        {
+          "url": "https://global.api.flixbus.com/gis/v1/gtfs-rt/flavour/generic/region/eu/agency/bus_train/trip-update"
+        }
+      ]
+    },
+    {
+      "tag": "eu-blablacar",
+      "country": "EU",
+      "name": "BlaBlaCar Bus",
+      "description": "BlaBlaCar Bus coaches across Europe",
+      "url": "https://www.data.gouv.fr/api/1/datasets/r/fd54f81f-4389-4e73-be75-491133d011c3",
+      "source": "https://transport.data.gouv.fr/datasets/blablacar-bus-horaires-theoriques-et-temps-reel-du-reseau-europeen",
+      "licence": "ODbL-1.0",
+      "attribution": [{"text": "BlaBlaCar Bus", "url": "https://www.blablacar.com/bus"}],
+      "rt": [
+        {
+          "url": "https://open-data.bus.blablacar.com/api/siri-lite/estimated-timetable",
+          "protocol": "siri_json"
+        }
+      ]
+    },
+    {
+      "tag": "eu-sleeper",
+      "country": "EU",
+      "name": "European Sleeper",
+      "description": "European Sleeper night trains",
+      "url": "https://jbb.ghsq.de/gtfs/eu-es.gtfs.zip",
+      "source": "https://www.europeansleeper.eu",
+      "licence": "ODbL-1.0",
+      "attribution": [{"text": "European Sleeper", "url": "https://www.europeansleeper.eu"}]
+    },
+    {
+      "tag": "eu-optima",
+      "country": "EU",
+      "name": "Optima Express",
+      "description": "Optima Express car-carrying train between Austria and Turkey",
+      "url": "https://github.com/jonaes/gtfs/raw/refs/heads/main/output/optima_gtfs.zip",
+      "source": "https://github.com/jonaes/gtfs",
+      "licence": "CC0-1.0",
+      "attribution": [{"text": "Optima Express", "url": "https://www.optimatours.de"}]
+    },
+    {
+      "tag": "cz-czptt",
+      "country": "CZ",
+      "name": "CZPTT",
+      "description": "All trains in Czechia (national timetable of the rail infrastructure manager)",
+      "url": "https://motis.obehy.cz/get-feeds/cz-czptt-gtfs.zip",
+      "source": "https://www.cisjr.cz",
+      "licence": "CC0-1.0",
+      "attribution": [{"text": "Správa železnic", "url": "https://www.spravazeleznic.cz"}]
+    },
+    {
+      "tag": "cz-jdf",
+      "country": "CZ",
+      "name": "CIS JŘ",
+      "description": "National bus timetable of Czechia",
+      "url": "https://motis.obehy.cz/get-feeds/cz-jdf-filtered-gtfs.zip",
+      "source": "https://www.cisjr.cz",
+      "licence": "CC0-1.0",
+      "attribution": [{"text": "CIS JŘ, Ministerstvo dopravy ČR", "url": "https://www.cisjr.cz"}]
+    },
+    {
+      "tag": "cz-pid",
+      "country": "CZ",
+      "name": "PID",
+      "description": "Prague and Central Bohemia integrated transport",
+      "url": "http://data.pid.cz/PID_GTFS.zip",
+      "source": "https://pid.cz/o-systemu/opendata",
+      "licence": "CC-BY-4.0",
+      "attribution": [{"text": "ROPID, pid.cz", "url": "https://pid.cz"}],
+      "rt": [{"url": "https://api.golemio.cz/v2/vehiclepositions/gtfsrt/alerts.pb"}]
+    },
+    {
+      "tag": "pl-trains",
+      "country": "PL",
+      "name": "Polish Trains",
+      "description": "All passenger trains in Poland",
+      "url": "https://gtfs.kasznia.net/static/polish-trains.zip",
+      "source": "https://gtfs.kasznia.net",
+      "licence": "CC-BY-4.0",
+      "attribution": [{"text": "Polish Trains, kasznia.net"}],
+      "rt": [{"url": "https://gtfs.kasznia.net/rt/polish-trains.pb"}]
+    },
+    {
+      "tag": "sk-zsr",
+      "country": "SK",
+      "name": "ŽSR",
+      "description": "All trains in Slovakia",
+      "url": "https://data.slovensko.sk/datasety/ebeeedf1-aca2-451a-bdc0-35d536714888",
+      "resolve": "data-slovensko-sk",
+      "source": "https://data.slovensko.sk/datasety/ebeeedf1-aca2-451a-bdc0-35d536714888",
+      "licence": "CC-BY-1.0",
+      "attribution": [{"text": "Železnice Slovenskej republiky", "url": "https://www.zsr.sk"}]
+    },
+    {
+      "tag": "hu-bkk",
+      "country": "HU",
+      "name": "BKK",
+      "description": "Budapest city transport",
+      "url": "https://go.bkk.hu/api/static/v1/public-gtfs/budapest_gtfs.zip",
+      "source": "https://bkk.hu/apps/gtfs/",
+      "licence": "CC0-1.0",
+      "attribution": [{"text": "Budapesti Közlekedési Központ", "url": "https://bkk.hu"}]
+    },
+    {
+      "tag": "ro-railway",
+      "country": "RO",
+      "name": "Mersul trenurilor",
+      "description": "Passenger trains in Romania (CFR Călători and private operators)",
+      "url": "https://jbb.ghsq.de/gtfs/ro-railway.gtfs.zip",
+      "source": "https://data.gov.ro",
+      "licence": "OGL-ROU-1.0",
+      "attribution": [
+        {"text": "Conține informații publice în baza Licenței pentru Guvernare Deschisă v1.0"},
+        {"text": "data.gov.ro", "url": "https://data.gov.ro"}
+      ]
+    },
+    {
+      "tag": "bg-bdz",
+      "country": "BG",
+      "name": "BDZ",
+      "description": "Bulgarian railways",
+      "url": "https://gtfs.livetransport.eu/gtfs/bdz.zip",
+      "source": "https://gtfs.livetransport.eu",
+      "licence": "CC-BY-4.0",
+      "attribution": [{"text": "livetransport.eu", "url": "https://livetransport.eu"}],
+      "rt": [{"url": "https://gtfs.livetransport.eu/gtfs-rt/bdz.pb"}]
+    },
+    {
+      "tag": "fi-rail",
+      "country": "FI",
+      "name": "Digitraffic",
+      "description": "Passenger trains in Finland",
+      "url": "https://rata.digitraffic.fi/api/v1/trains/gtfs-passenger-stops.zip",
+      "source": "https://www.digitraffic.fi/en/railway-traffic/",
+      "licence": "CC-BY-4.0",
+      "attribution": [{"text": "Fintraffic / digitraffic.fi", "url": "https://www.digitraffic.fi"}],
+      "rt": [{"url": "https://rata.digitraffic.fi/api/v1/trains/gtfs-rt-updates"}]
+    },
+    {
+      "tag": "fi-fintraffic",
+      "country": "FI",
+      "name": "Fintraffic",
+      "description": "National timetable of Finland (buses, city transport, ferries)",
+      "url": "https://mobility.mobility-database.fintraffic.fi/static/finland_gtfs.zip",
+      "source": "https://www.fintraffic.fi",
+      "licence": "CC-BY-4.0",
+      "attribution": [{"text": "Fintraffic", "url": "https://www.fintraffic.fi"}],
+      "drop_agencies": [
+        {"name": "FlixBus", "in": ["eu-flixbus"]},
+        {"name": "FlixBus-eu", "in": ["eu-flixbus"]},
+        {"name": "FlixTrain-eu", "in": ["eu-flixbus"]},
+        {"name": "Vr", "in": ["fi-rail"]},
+        {"name": "Nysse/VR", "in": ["fi-rail"]},
+        {"name": "Pohjois-Suomen Rautatieharrastajat ry", "in": ["fi-rail"]},
+        {"name": "Sinisten vaunujen ystävät ry", "in": ["fi-rail"]}
+      ]
+    },
+    {
+      "tag": "ee-elron",
+      "country": "EE",
+      "name": "Elron",
+      "description": "Passenger trains in Estonia",
+      "url": "https://eu-gtfs.remix.com/elron.zip",
+      "source": "https://www.peatus.ee",
+      "licence": "CC0-1.0",
+      "attribution": [{"text": "Transpordiamet, peatus.ee", "url": "https://www.peatus.ee"}]
+    },
+    {
+      "tag": "ee-coaches",
+      "country": "EE",
+      "name": "Kaugliinid",
+      "description": "Long-distance buses in Estonia",
+      "url": "https://eu-gtfs.remix.com/kaugliinid.zip",
+      "source": "https://www.peatus.ee",
+      "licence": "CC0-1.0",
+      "attribution": [{"text": "Transpordiamet, peatus.ee", "url": "https://www.peatus.ee"}]
+    },
+    {
+      "tag": "lv-national",
+      "country": "LV",
+      "name": "pieturas.lv",
+      "description": "National timetable of Latvia (trains, buses, Riga city transport)",
+      "url": "https://gsvalbe.id.lv/pieturas/dati/latvia.zip",
+      "source": "https://gsvalbe.id.lv/pieturas/",
+      "licence": "CC0-1.0",
+      "attribution": [{"text": "pieturas.lv", "url": "https://gsvalbe.id.lv/pieturas/"}],
+      "rt": [{"url": "https://gsvalbe.id.lv/pieturas/dati/gtfs-rt.pb"}]
+    },
+    {
+      "tag": "lt-national",
+      "country": "LT",
+      "name": "visimarsrutai.lt",
+      "description": "National timetable of Lithuania (trains, buses, city transport)",
+      "url": "https://www.visimarsrutai.lt/gtfs/gtfs_all.zip",
+      "source": "https://www.visimarsrutai.lt",
+      "licence": "CC-BY-4.0",
+      "attribution": [{"text": "visimarsrutai.lt", "url": "https://www.visimarsrutai.lt"}],
+      "rt": [
+        {"url": "https://www.visimarsrutai.lt/gtfs-realtime/trip_updates.pb"},
+        {"url": "https://www.visimarsrutai.lt/gtfs-realtime/service_alerts.pb"}
+      ]
+    },
+    {
+      "tag": "lu-national",
+      "country": "LU",
+      "name": "mobiliteit.lu",
+      "description": "National timetable of Luxembourg (CFL trains, buses, Luxtram)",
+      "url": "https://data.public.lu/api/1/datasets/horaires-et-arrets-des-transport-publics-gtfs/",
+      "resolve": "data-public-lu",
+      "source": "https://data.public.lu/en/datasets/horaires-et-arrets-des-transport-publics-gtfs/",
+      "licence": "CC-BY-4.0",
+      "attribution": [{"text": "Administration des transports publics", "url": "https://data.public.lu"}]
+    },
+    {
+      "tag": "nl-openov",
+      "country": "NL",
+      "name": "OpenOV",
+      "description": "National timetable of the Netherlands (NS and all operators)",
+      "url": "https://gtfs.openov.nl/gtfs-rt/gtfs-openov-nl.zip",
+      "source": "https://gtfs.openov.nl",
+      "licence": "CC0-1.0",
+      "attribution": [{"text": "OpenOV", "url": "https://openov.nl"}],
+      "drop_agencies": [
+        {"name": "Eurobahn", "in": ["de-delfi"]},
+        {"name": "VIAS", "in": ["de-delfi"]}
+      ],
+      "rt": [
+        {"url": "https://gtfs.openov.nl/gtfs-rt/trainUpdates.pb"},
+        {"url": "https://gtfs.openov.nl/gtfs-rt/tripUpdates.pb"},
+        {"url": "https://gtfs.openov.nl/gtfs-rt/alerts.pb"}
+      ]
+    },
+    {
+      "tag": "dk-rejseplanen",
+      "country": "DK",
+      "name": "Rejseplanen",
+      "description": "National timetable of Denmark",
+      "url": "https://www.rejseplanen.info/labs/GTFS.zip",
+      "source": "https://labs.rejseplanen.dk",
+      "licence": "CC-BY-4.0",
+      "attribution": [{"text": "Rejseplanen", "url": "https://www.rejseplanen.dk"}]
+    },
+    {
+      "tag": "se-national",
+      "country": "SE",
+      "name": "Trafiklab",
+      "description": "National timetable of Sweden",
+      "url": "https://api.resrobot.se/gtfs/sweden.zip",
+      "source": "https://www.trafiklab.se/api/trafiklab-apis/gtfs-sverige-2/",
+      "licence": "CC0-1.0",
+      "attribution": [{"text": "Samtrafiken, trafiklab.se", "url": "https://www.trafiklab.se"}],
+      "drop_agencies": [
+        {"name": "Flixbus", "in": ["eu-flixbus"]}
+      ]
+    },
+    {
+      "tag": "no-entur",
+      "country": "NO",
+      "name": "Entur",
+      "description": "National timetable of Norway",
+      "url": "https://storage.googleapis.com/marduk-production/outbound/gtfs/rb_norway-aggregated-gtfs.zip",
+      "source": "https://developer.entur.org/stops-and-timetable-data",
+      "licence": "NLOD-1.0",
+      "attribution": [
+        {
+          "text": "Contains data under the Norwegian licence for Open Government data (NLOD) distributed by Entur",
+          "url": "https://developer.entur.org/stops-and-timetable-data"
+        }
+      ],
+      "drop_agencies": [{"name": "FlixBus", "in": ["eu-flixbus"]}],
+      "rt": [
+        {
+          "url": "https://api.entur.io/realtime/v1/gtfs-rt/trip-updates",
+          "headers": {"ET-Client-Name": "velis-hopwatch"}
+        },
+        {
+          "url": "https://api.entur.io/realtime/v1/gtfs-rt/alerts",
+          "headers": {"ET-Client-Name": "velis-hopwatch"}
+        }
+      ]
+    },
+    {
+      "tag": "ie-national",
+      "country": "IE",
+      "name": "Transport for Ireland",
+      "description": "National timetable of Ireland (Irish Rail and all operators)",
+      "url": "https://www.transportforireland.ie/transitData/Data/GTFS_All.zip",
+      "source": "https://www.transportforireland.ie/transitData/PT_Data.html",
+      "licence": "CC-BY-SA-4.0",
+      "attribution": [{"text": "National Transport Authority", "url": "https://www.transportforireland.ie"}]
+    },
+    {
+      "tag": "fr-sncf",
+      "country": "FR",
+      "name": "SNCF",
+      "description": "SNCF trains in France: TGV INOUI, OUIGO, Intercités and TER",
+      "format": "netex",
+      "url": "https://mirror.traines.eu/french-netex/sncf-netex.fixed.zip",
+      "source": "https://transport.data.gouv.fr/datasets/horaires-sncf",
+      "licence": "ODbL-1.0",
+      "attribution": [{"text": "SNCF Voyageurs", "url": "https://transport.data.gouv.fr/datasets/horaires-sncf"}],
+      "rt": [
+        {
+          "url": "https://proxy.transport.data.gouv.fr/resource/sncf-siri-lite-estimated-timetable",
+          "protocol": "siri"
+        },
+        {
+          "url": "https://proxy.transport.data.gouv.fr/resource/sncf-siri-lite-situation-exchange",
+          "protocol": "siri"
+        }
+      ]
+    },
+    {
+      "tag": "fr-eurostar",
+      "country": "FR",
+      "name": "Eurostar",
+      "description": "Eurostar high-speed trains",
+      "url": "https://www.data.gouv.fr/api/1/datasets/r/bfd97acd-63f3-4ea4-bfe8-70e4c7fd8d13",
+      "source": "https://transport.data.gouv.fr/datasets/eurostar-gtfs-plan-de-transport-et-temps-reel",
+      "licence": "etalab-2.0",
+      "attribution": [{"text": "Eurostar", "url": "https://transport.data.gouv.fr"}],
+      "rt": [{"url": "https://www.data.gouv.fr/api/1/datasets/r/9c3a3d5c-a52c-451e-89c8-32822af20bee"}]
+    },
+    {
+      "tag": "fr-trenitalia",
+      "country": "FR",
+      "name": "Trenitalia France",
+      "description": "Trenitalia high-speed trains Paris – Lyon – Milan and Paris – Marseille",
+      "url": "https://www.data.gouv.fr/api/1/datasets/r/bdecea2c-ebc9-4f22-812d-927e4a2e4bad",
+      "source": "https://transport.data.gouv.fr/datasets/horaires-des-trains-trenitalia-france",
+      "licence": "etalab-2.0",
+      "attribution": [{"text": "Trenitalia France", "url": "https://transport.data.gouv.fr"}],
+      "rt": [{"url": "https://proxy.transport.data.gouv.fr/resource/trenitalia-gtfs-rt"}]
+    },
+    {
+      "tag": "es-renfe-ld",
+      "country": "ES",
+      "name": "Renfe AV/LD/MD",
+      "description": "Renfe AVE, long-distance and medium-distance trains",
+      "url": "https://nap.transportes.gob.es/api/Fichero/download/1098",
+      "credentials": "nap-es",
+      "source": "https://data.renfe.com/dataset/horarios-de-alta-velocidad-larga-distancia-y-media-distancia",
+      "licence": "CC-BY-4.0",
+      "attribution": [{"text": "Renfe, data.renfe.com", "url": "https://data.renfe.com"}],
+      "rt": [{"url": "https://gtfsrt.renfe.com/trip_updates_LD.pb"}]
+    },
+    {
+      "tag": "es-cercanias",
+      "country": "ES",
+      "name": "Renfe Cercanías",
+      "description": "Renfe suburban trains (Cercanías, Rodalies)",
+      "url": "https://nap.transportes.gob.es/api/Fichero/download/1130",
+      "credentials": "nap-es",
+      "source": "https://data.renfe.com/dataset/horarios-cercanias",
+      "licence": "CC-BY-4.0",
+      "attribution": [{"text": "Renfe, data.renfe.com", "url": "https://data.renfe.com"}],
+      "rt": [
+        {"url": "https://gtfsrt.renfe.com/trip_updates.pb"},
+        {"url": "https://gtfsrt.renfe.com/alerts.pb"}
+      ]
+    }
+  ],
+  "skipped": [
+    {"country": "SI", "name": "LPP city buses", "reason": "no licence is stated by LPP or in Transitous"},
+    {
+      "country": "SI",
+      "name": "City networks of Maribor, Celje, Kranj, Murska Sobota, Sevnica, Novo mesto, Velenje, Brežice, Postojna, Koper, Nova Gorica and Ptuj",
+      "reason": "no licence is recorded in Transitous"
+    },
+    {"country": "IT", "name": "Trenitalia", "reason": "available only through a third-party proxy that needs its own key and terms; no open licence"},
+    {"country": "IT", "name": "SAD / STA Südtirol, Trentino Trasporti", "reason": "available only through the same third-party proxy"},
+    {"country": "BE", "name": "SNCB / NMBS", "reason": "no licence is recorded"},
+    {"country": "BE", "name": "STIB, De Lijn, TEC", "reason": "need a personal developer key of the Belgian mobility portal; not configured yet"},
+    {"country": "HU", "name": "MÁV, GYSEV, Volán", "reason": "no licence is recorded for the available rehosts; the official MÁV file needs a personal account"},
+    {"country": "GR", "name": "Hellenic Train", "reason": "no licence is recorded"},
+    {"country": "LT", "name": "LTG Link", "reason": "no licence is recorded (its trains are in the national Lithuanian dataset)"},
+    {"country": "PT", "name": "CP, Fertagus", "reason": "the licence is recorded only as a portal page; to be reviewed"},
+    {"country": "AT", "name": "Styria real time", "reason": "no licence is recorded for the real-time feeds"},
+    {
+      "country": "HR",
+      "name": "HŽPP real time",
+      "reason": "the feed (rt.gtfs.baguette.pirnet.si) is derived by a third party that states no terms"
+    },
+    {
+      "country": "RO",
+      "name": "Romanian railways real time",
+      "reason": "the feed (rt.gtfs.baguette.pirnet.si) is derived by a third party that states no terms"
+    },
+    {
+      "country": "SK",
+      "name": "ŽSR real time",
+      "reason": "the feeds (jbb.ghsq.de) are derived by a third party that states no terms"
+    },
+    {
+      "country": "EU",
+      "name": "European Sleeper real time",
+      "reason": "the feed (jbb.ghsq.de) is derived by a third party that states no terms"
+    },
+    {
+      "country": "CZ",
+      "name": "CZPTT and CIS JŘ real time",
+      "reason": "the feeds (motis.obehy.cz) are derived by a third party that states no terms"
+    },
+    {"country": "FI", "name": "Fintraffic real time", "reason": "needs an API key; not configured yet"},
+    {"country": "IE", "name": "Transport for Ireland real time", "reason": "needs an API key; not configured yet"},
+    {
+      "country": "EU",
+      "name": "Local and city networks (about 470 in France, 140 in Poland, 40 in Italy and others)",
+      "reason": "not configured yet; national and rail datasets first"
+    }
+  ]
+}

@@ -37,6 +37,7 @@ The browser is placed at 46.0584, 14.5127, about 20 m from Ljubljana railway sta
 uses "Ljubljana" and "Lesce-Bled", and the nearby stop is the bus station "Ljubljana AP" (`ijpp_1168813`, about
 160 m away). One scenario runs with geolocation denied.
 
+The fixture needs the Slovenian datasets, which every MOTIS region includes (`si`, `alps`, `eu`; motis/README.md).
 Departures come from the imported timetable for the current time:
 
 - Between 21:00 and 05:30 Ljubljana time the fixture stop has too few departures in the next 60 minutes, and the

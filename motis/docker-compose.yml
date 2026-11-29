@@ -1,4 +1,4 @@
-# MOTIS for local development. Fetch data first (scripts/fetch-motis-data.sh), then:
+# MOTIS for local development. Fetch data and write data/config.yml first (scripts/fetch-motis-data.sh), then:
 #   docker compose -f motis/docker-compose.yml run --rm motis-import
 #   docker compose -f motis/docker-compose.yml up -d motis
 name: hopwatch-motis
@@ -9,13 +9,12 @@ x-motis: &motis
   working_dir: /data
   volumes:
     - ./data:/data
-    - ./config.yml:/config.yml:ro
 
 services:
   motis-import:
     <<: *motis
     profiles: [import]
-    command: ["/motis", "import", "-c", "/config.yml", "-d", "/data/import"]
+    command: ["/motis", "import", "-c", "/data/config.yml", "-d", "/data/import"]
 
   motis:
     <<: *motis

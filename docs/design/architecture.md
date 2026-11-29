@@ -24,12 +24,31 @@ public API of the core and follows semantic versioning.
 
 MOTIS reads three kinds of input:
 
-- open feeds (GTFS, GTFS-RT, NeTEx, SIRI); the list of open feeds for Slovenia, Croatia and Austria is
-  contributed to Transitous, and the Hopwatch instance uses the same list;
+- open feeds (GTFS, GTFS-RT, NeTEx, SIRI) of 24 European countries and Europe-wide operators, selected from the
+  Transitous list;
 - feeds that the server package's adapters produce from sources used with permission;
 - the GTFS-RT feed that the core derives from rider-shared positions.
 
 Hopwatch runs its own MOTIS instance and does not use the public Transitous API.
+
+The open feeds are listed in one manifest, `motis/feeds.json`: per dataset the tag (stop and trip ids carry it as
+prefix), country, URLs of the static and real-time feeds, credentials, licence and attribution, and the regions that
+include it. Everything else is generated from it (`scripts/motis_feeds.py`): the MOTIS configuration of a region, the
+data source tables of `motis/README.md`, the About page list (`app/src/data-sources.json`) and the attribution of the
+API description with the datasets whose delays are estimates (`hopwatch/data_sources.json`). A feed is listed only when
+its licence or terms allow reuse without an individual agreement; credentials of self-service accounts and free API
+keys come from environment variables.
+
+- Regions: `si` (Slovenia), `alps` (Slovenia and its neighbours with Germany, Switzerland and Europe-wide operators)
+  and `eu` (every dataset). Timetables cover the whole region; the OSM extract (streets, addresses, map tiles,
+  walking routes) covers Slovenia, Croatia, Austria, Bavaria, Switzerland and north-eastern Italy. Stops outside the
+  OSM area are routed by stop with straight-line footpaths.
+- One trip published by several datasets (a through train in the IJPP, Austrian and German feeds) is merged into
+  one trip, and stops of different datasets within 100 m are linked. Agencies that another configured dataset also
+  publishes are left out of a dataset (`drop_agencies`, applied by a generated MOTIS import script).
+- Delays are `estimate` for datasets whose real-time feed predicts them from vehicle positions (`delays` in the
+  manifest), otherwise `official`; the dataset is the one in the trip id, so a merged trip is labelled by the dataset
+  MOTIS names it after.
 
 ## Data layers
 
