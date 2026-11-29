@@ -1240,7 +1240,11 @@ test.describe('the map without animation', () => {
         const box = (await marker.boundingBox())!;
         return { x: box.x - area.x, y: box.y - area.y };
       };
+      // Two frames for the jump to render; an animated fit would still move during the next second.
+      await page.clock.runFor(32);
+      await page.waitForTimeout(100);
       const fitted = await offset();
+      await page.clock.runFor(1000);
       await page.waitForTimeout(1000);
       const later = await offset();
       expect(later.x).toBeCloseTo(fitted.x, 0);
