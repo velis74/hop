@@ -32,8 +32,8 @@ async function settle(): Promise<void> {
   }
 }
 
-function button(text: string): HTMLButtonElement | undefined {
-  return [...document.body.querySelectorAll<HTMLButtonElement>('button')].find(
+function button(text: string, root: HTMLElement = document.body): HTMLButtonElement | undefined {
+  return [...root.querySelectorAll<HTMLButtonElement>('button')].find(
     (candidate) => candidate.textContent?.trim() === text,
   );
 }
@@ -134,7 +134,7 @@ describe('SaveJourneyButtons', () => {
     const where = dialog('Where does this connection go?')!;
     expect(where.textContent).toContain('Ljubljana – Koper, 10:05 does not fill an empty section of Coast and lakes.');
     expect(radio(where, 'Unclassified')?.checked).toBe(true);
-    button('Cancel')!.click();
+    button('Cancel', where)!.click();
     await settle();
 
     expect(storedJourneys().journeys[0].unclassified).toHaveLength(0);

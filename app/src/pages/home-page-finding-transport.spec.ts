@@ -3,7 +3,7 @@ import { defineComponent, h } from 'vue';
 import { RouterView } from 'vue-router';
 
 import { plannerJourney, seedJourneys } from '../test-journey-planner';
-import { itinerary, journeysPage } from '../test-journeys';
+import { itinerary, journeysPage, trip } from '../test-journeys';
 import { APP_ROUTES, flushPromises, mockApi, mockGeolocation, mountApp } from '../test-utils';
 
 vi.mock('maplibre-gl', async () => (await import('../test-utils')).maplibreFake.module);
@@ -44,7 +44,7 @@ function stopFieldText(label: string): string {
 
 function buttons(text: string): HTMLButtonElement[] {
   return [...document.body.querySelectorAll<HTMLButtonElement>('button')].filter(
-    (candidate) => candidate.textContent?.trim() === text,
+    (candidate) => candidate.textContent?.trim() === text && !candidate.closest('.df-grid-shadow-clip'),
   );
 }
 
@@ -62,6 +62,7 @@ describe('HomePage finding transport for a journey section', () => {
     mockApi('get', '/stops/nearby', [NEARBY]);
     mockApi('get', '/departures', []);
     journeyRequests = mockApi('get', '/journeys', journeysPage([itinerary()]));
+    mockApi('get', '/trips/:id', trip());
   });
   afterEach(() => {
     vi.useRealTimers();

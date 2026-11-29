@@ -269,7 +269,7 @@ describe('app', () => {
     const names = [...navigation().querySelectorAll<HTMLElement>('ul:first-of-type a')].map((link) =>
       link.textContent?.trim(),
     );
-    expect(names.slice(0, 4)).toEqual(['Departures', 'My routes', 'Settings', 'About']);
+    expect(names.slice(0, 5)).toEqual(['Departures', 'My routes', 'My journeys', 'Settings', 'About']);
     expect(navigationControl('My routes')?.getAttribute('href')).toBe('/routes');
     expect(navigationControl('My routes')?.getAttribute('aria-current')).toBe('page');
   });

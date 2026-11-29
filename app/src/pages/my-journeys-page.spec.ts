@@ -101,7 +101,7 @@ describe('MyJourneysPage', () => {
     const link = items[0].get('a');
     expect(link.text()).toBe('Ljubljana – Bled');
     expect(link.attributes('href')).toBe('/journeys/j1');
-    expect(items[0].text()).toContain('1–2 Dec 2026');
+    expect(items[0].text()).toMatch(/1\s*–\s*2 Dec 2026/);
     expect(items[0].text()).toContain('4 stays');
     expect(items[0].text()).toContain('Active');
     expect(items[1].text()).toContain('No dates yet');
