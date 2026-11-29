@@ -167,4 +167,13 @@ describe('preferences', () => {
       expect(freshStore().favouriteOperatorNames).toEqual(stored.includes('Arriva') ? { '1123': 'Arriva d.o.o.' } : {});
     },
   );
+
+  it('keeps the route card radius, 30 km by default and for an unknown value', () => {
+    expect(freshStore().routeRadius).toBe('30');
+    window.localStorage.setItem('hopwatch.routeRadius', '50');
+    expect(freshStore().routeRadius).toBe('30');
+    freshStore().setRouteRadius('nearest');
+    expect(window.localStorage.getItem('hopwatch.routeRadius')).toBe('nearest');
+    expect(freshStore().routeRadius).toBe('nearest');
+  });
 });

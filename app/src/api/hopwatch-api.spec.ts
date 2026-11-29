@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { mockApi } from '../test-utils';
 
-import { accountMe, departures, journeys, nearbyStops, searchStops, trip } from './hopwatch-api';
+import { accountMe, departures, journeys, nearbyStops, searchStops, trip, tripStatus } from './hopwatch-api';
 
 const STOP = { id: 'si:1', name: 'Ljubljana', lat: 46.0569, lon: 14.5058, modes: ['rail'] };
 
@@ -85,6 +85,46 @@ describe('Hopwatch API client', () => {
     mockApi('get', '/stops', { detail: 'down' }, { status: 503 });
 
     await expect(searchStops('Ko')).rejects.toThrow();
+  });
+
+  it('sends start, line and include_cancelled of departures only when given', async () => {
+    const requests = mockApi('get', '/departures', []);
+
+    await departures(['si:1'], 240, { start: '2026-11-29T10:00:00+01:00', line: 'LPV 2418', includeCancelled: true });
+    await departures(['si:1'], 60, { includeCancelled: false, line: '' });
+
+    expect(requests.map((request) => [...request.url.searchParams])).toEqual([
+      [
+        ['stop_id', 'si:1'],
+        ['window_minutes', '240'],
+        ['start', '2026-11-29T10:00:00+01:00'],
+        ['line', 'LPV 2418'],
+        ['include_cancelled', 'true'],
+      ],
+      [
+        ['stop_id', 'si:1'],
+        ['window_minutes', '60'],
+      ],
+    ]);
+  });
+
+  it('asks for the status of one ride between two stops, sending the exit stop and time only when given', async () => {
+    const requests = mockApi('get', '/trips/:id/status', { trip_id: 'a/b', state: 'upcoming' });
+
+    await expect(
+      tripStatus('a/b', { fromStopId: 'si:1', toStopId: 'si:2', at: '2026-11-29T10:08:00+01:00' }),
+    ).resolves.toEqual({ trip_id: 'a/b', state: 'upcoming' });
+    await tripStatus('a/b', { fromStopId: 'si:1' });
+
+    expect(requests[0].url.pathname).toBe('/api/v1/trips/a%2Fb/status');
+    expect(requests.map((request) => [...request.url.searchParams])).toEqual([
+      [
+        ['from_stop_id', 'si:1'],
+        ['to_stop_id', 'si:2'],
+        ['at', '2026-11-29T10:08:00+01:00'],
+      ],
+      [['from_stop_id', 'si:1']],
+    ]);
   });
 
   it('asks for one ride by its id, encoded as one path segment', async () => {

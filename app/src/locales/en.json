@@ -42,6 +42,9 @@
     },
     "about": {
       "title": "About Hopwatch"
+    },
+    "routes": {
+      "title": "My routes"
     }
   },
   "settings": {
@@ -59,7 +62,13 @@
     "favouritesHint": "Departures and journeys of these operators are tagged as favourites.",
     "operatorsLoading": "Loading operators…",
     "operatorsUnavailable": "Operators are not available right now. Please try again later.",
-    "operatorsEmpty": "No operators are known yet."
+    "operatorsEmpty": "No operators are known yet.",
+    "routeRadiusLegend": "Route cards on the start screen",
+    "routeRadiusHint": "Which of My routes get a card on the start screen, by the distance from you to the nearer stop of the route.",
+    "routeRadius": {
+      "within": "Within {km} km",
+      "nearest": "Nearest route only"
+    }
   },
   "auth": {
     "email": "Email",
@@ -94,7 +103,8 @@
   "errors": {
     "vue-forms": {
       "required": "This field is required.",
-      "compare_to": "The passwords do not match."
+      "compare_to": "The passwords do not match.",
+      "max_length": "Enter at most {maxLength} characters."
     },
     "hopwatch": {
       "passwords_mismatch": "The passwords do not match."
@@ -165,6 +175,38 @@
   },
   "refresh": {
     "staleSince": "Not updated since {time}"
+  },
+  "missed": {
+    "button": "Did I miss it?",
+    "buttonContext": "Departures from {stops}",
+    "title": "Did I miss it?",
+    "intro": "Find a departure from {stops} between 2 hours ago and 2 hours from now.",
+    "field": "Train, line or time",
+    "fieldHint": "For example LPV 2418, 6 or 14:30",
+    "search": "Search",
+    "cancel": "Cancel",
+    "searching": "Searching the departures…",
+    "unavailable": "Departures are not available right now. Please try again later.",
+    "noLine": "No departure of {line} from {stops} between {start} and {end}",
+    "noTime": "No departure at {time} from {stops} between {start} and {end}",
+    "choose": "Several departures match. Choose one:",
+    "chooseClosest": "No departure at {time}. The closest departures:",
+    "choice": "{ride}, {time}",
+    "choiceAtStop": "{ride}, from {stop}, {time}",
+    "choiceCancelled": "{choice}, cancelled",
+    "departsIn": "Departs in {minutes} min",
+    "departsInLate": "Departs in {minutes} min ({delay} min late)",
+    "departsInEarly": "Departs in {minutes} min ({delay} min early)",
+    "departsNow": "Departs now",
+    "departed": "Departed {minutes} min ago",
+    "departedTimetable": "Departed {minutes} min ago according to the timetable",
+    "cancelled": "Cancelled",
+    "arrived": "The ride has reached its last stop, {stop}.",
+    "statusUnavailable": "The current state of this ride is not available right now.",
+    "announce": "{title} {text}",
+    "announceRide": "{title} {ride}, from {stop}: {state}.",
+    "details": "Details",
+    "close": "Close"
   },
   "journey": {
     "columns": {
@@ -386,5 +428,36 @@
     "appHeading": "Licence of Hopwatch",
     "appLicence": "Hopwatch is open-source software under the MIT licence: {repository}.",
     "repository": "Hopwatch source code on GitHub"
+  },
+  "routes": {
+    "save": "Save route",
+    "saved": "Route saved: {name}.",
+    "duplicate": "This route is already in My routes.",
+    "full": "My routes is full ({max} routes). Remove a route first.",
+    "newerVersion": "These routes were saved by a newer version of Hopwatch and cannot be changed here.",
+    "empty": "No saved routes yet. Choose From and To in the planner and press Save route.",
+    "rename": "Rename",
+    "renameLabel": "Rename {name}",
+    "remove": "Remove",
+    "removeLabel": "Remove {name}",
+    "renameTitle": "Rename route",
+    "nameLabel": "Name",
+    "renameSave": "Save",
+    "renameCancel": "Cancel",
+    "removeTitle": "Remove route?",
+    "removeQuestion": "Remove {name} from My routes?",
+    "cardsTitle": "My routes",
+    "cardHeading": "{from} to {to}",
+    "swap": "Swap direction",
+    "noneWithin": "None of your routes has a stop within {km} km of you.",
+    "showAll": "Show all my routes",
+    "connectionsLabel": "Next connections",
+    "connectionsLoading": "Finding connections…",
+    "connectionsEmpty": "No connections found.",
+    "connectionsUnavailable": "Connections are not available right now.",
+    "announceDelay": "{from} to {to}, {time}: delay now {delay}.",
+    "announceOnTime": "{from} to {to}, {time}: now on time.",
+    "announceEarly": "{from} to {to}, {time}: now {minutes} min early.",
+    "cardsLocating": "Choosing your route cards by your location…"
   }
 }

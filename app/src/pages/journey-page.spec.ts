@@ -158,4 +158,19 @@ describe('JourneyPage', () => {
 
     expect(wrapper.emitted('back')).toHaveLength(1);
   });
+
+  it('saves the first and the last stop of the journey as a route', async () => {
+    const { wrapper } = await render();
+
+    const save = wrapper.findAll('button').find((entry) => entry.text() === 'Save route')!;
+    await save.trigger('click');
+    await flushPromises();
+    expect(wrapper.get('.journey-save-route [role="status"]').text()).toBe('Route saved: Ljubljana – Koper.');
+    const stored = JSON.parse(window.localStorage.getItem('hopwatch.routes')!);
+    expect(stored.routes[0]).toMatchObject({ from: { id: 'l1', modes: [] }, to: { id: 'id:Koper', modes: [] } });
+
+    await save.trigger('click');
+    await flushPromises();
+    expect(wrapper.get('.journey-save-route [role="status"]').text()).toBe('This route is already in My routes.');
+  });
 });

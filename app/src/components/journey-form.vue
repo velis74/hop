@@ -13,6 +13,7 @@
       </v-btn>
       <stop-search v-model="to" :label="t('journey.to')" clearable />
     </div>
+    <save-route-button :from="from" :to="to" class="journey-form-save mt-2" />
     <v-radio-group v-model="timeMode" :label="t('journey.when')" inline hide-details class="mt-2">
       <v-radio v-for="mode in TIME_MODES" :key="mode" :value="mode" :label="t(TIME_MODE_LABELS[mode])" />
     </v-radio-group>
@@ -57,6 +58,7 @@ import {
 import { formatTime } from '../composables/use-time-format';
 import { LOCALE_TAGS, type SupportedLocale } from '../i18n';
 
+import SaveRouteButton from './save-route-button.vue';
 import StopSearch from './stop-search.vue';
 
 export type TimeMode = JourneyTimeMode;

@@ -23,6 +23,7 @@ function departure(overrides: Partial<Departure> = {}): Departure {
     delay_source: null,
     platform: null,
     next_stops: [],
+    cancelled: false,
     ...overrides,
   };
 }

@@ -44,6 +44,12 @@ const routes: RouteRecordRaw[] = [
     meta: { titleKey: 'pages.signup.title' },
   },
   {
+    path: '/routes',
+    name: 'routes',
+    component: () => import('../pages/routes-page.vue'),
+    meta: { titleKey: 'pages.routes.title' },
+  },
+  {
     path: '/settings',
     name: 'settings',
     component: () => import('../pages/settings-page.vue'),

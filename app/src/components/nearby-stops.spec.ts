@@ -153,6 +153,19 @@ describe('NearbyStops', () => {
     expect(wrapper.props('modelValue')).toEqual(['si:3']);
   });
 
+  it('emits the checked stops that have a chip, in the order of their ids in the model', async () => {
+    mockApi('get', '/stops/nearby', AROUND);
+    const wrapper = await render();
+    const lastEmitted = () => (wrapper.emitted<[Stop[]]>('checkedStops') ?? []).at(-1)?.[0].map((stop) => stop.id);
+
+    await checkboxes(wrapper)[2].box.trigger('click');
+    await checkboxes(wrapper)[0].box.trigger('click');
+    expect(lastEmitted()).toEqual(['si:5', 'si:3']);
+
+    await wrapper.setProps({ modelValue: ['si:3', 'si:99', 'si:4'] });
+    expect(lastEmitted()).toEqual(['si:3', 'si:4']);
+  });
+
   it('toggles a stop with Space and Enter', async () => {
     mockApi('get', '/stops/nearby', AROUND);
     const wrapper = await render();

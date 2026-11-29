@@ -17,6 +17,14 @@
       </div>
     </template>
 
+    <div v-show="showFilter">
+      <route-cards :position="position" :located="located" class="mb-4">
+        <template #missed="{ stop }">
+          <missed-it :stops="[stop]" :heading-level="4" />
+        </template>
+      </route-cards>
+    </div>
+
     <journey-form
       v-show="showFilter"
       v-model:from="from"
@@ -37,7 +45,8 @@
       <div ref="listColumn" class="home-list-column">
         <div v-show="step !== 'details'">
           <template v-if="from && !to">
-            <nearby-stops v-model="nearbySelected" :stop="from" class="mb-4" />
+            <missed-it :stops="[from, ...nearbyChecked]" class="mb-4" />
+            <nearby-stops v-model="nearbySelected" :stop="from" class="mb-4" @checked-stops="nearbyChecked = $event" />
             <departures-board :stop="from" :stop-ids="boardStopIds" />
           </template>
           <template v-else-if="to">
@@ -84,10 +93,13 @@ import { type Itinerary, nearbyStops as fetchNearbyStops, type Stop } from '../a
 import DeparturesBoard from '../components/departures-board.vue';
 import JourneyForm, { type TimeMode } from '../components/journey-form.vue';
 import JourneyResults from '../components/journey-results.vue';
+import MissedIt from '../components/missed-it.vue';
 import NearbyStops from '../components/nearby-stops.vue';
+import RouteCards from '../components/route-cards.vue';
 import StopMap from '../components/stop-map.vue';
+import { CARD_POSITION_WAIT_MS } from '../composables/route-cards';
 import { timeZoneStop } from '../composables/time-zone';
-import { currentPosition } from '../composables/use-geolocation';
+import { type Coordinates, currentPosition } from '../composables/use-geolocation';
 import { formatTime } from '../composables/use-time-format';
 import { readDeviceValue, writeDeviceValue } from '../device-storage';
 import { LOCALE_TAGS, type SupportedLocale } from '../i18n';
@@ -120,6 +132,12 @@ const viewAnnouncement = ref('');
 const locating = ref(false);
 const locationMessage = ref('');
 const locationRetry = ref(false);
+/**
+ * The position read on opening, for the route cards; `located` once the attempt has ended or
+ * {@link CARD_POSITION_WAIT_MS} have passed.
+ */
+const position = ref<Coordinates | null>(null);
+const located = ref(false);
 
 const LAST_FROM_KEY = 'hopwatch.lastFrom';
 
@@ -148,6 +166,7 @@ const to = ref<Stop | null>(null);
 const timeMode = ref<TimeMode>('now');
 const time = ref('');
 const nearbySelected = ref<string[]>([]);
+const nearbyChecked = ref<Stop[]>([]);
 const itinerary = ref<Itinerary | null>(null);
 
 const boardStopIds = computed(() => (from.value ? [from.value.id, ...nearbySelected.value] : []));
@@ -155,7 +174,12 @@ const boardStopIds = computed(() => (from.value ? [from.value.id, ...nearbySelec
 async function locate(): Promise<void> {
   locating.value = true;
   locationMessage.value = '';
+  // An unanswered permission prompt keeps the request open; the cards do not wait for it.
+  const positionWait = setTimeout(() => (located.value = true), CARD_POSITION_WAIT_MS);
   const result = await currentPosition();
+  clearTimeout(positionWait);
+  position.value = 'failure' in result ? null : result.coords;
+  located.value = true;
   if ('failure' in result) {
     locating.value = false;
     locationMessage.value = t(`departures.locationFailure.${result.failure}`);

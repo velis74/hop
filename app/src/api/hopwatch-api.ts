@@ -46,6 +46,18 @@ export interface Departure {
   delay_source: DelaySource | null;
   platform: string | null;
   next_stops: string[];
+  /** The ride is cancelled or no longer calls at the stop; true only with `includeCancelled`. */
+  cancelled: boolean;
+}
+
+/** Selection of `departures()` beyond the stops and the window. */
+export interface DeparturesOptions {
+  /** Start of the window, ISO 8601 with an offset; now when omitted. May lie in the past. */
+  start?: string;
+  /** Only this line or train, ignoring case and spaces; digits only also match the line's last word. */
+  line?: string;
+  /** Also cancelled departures (with `cancelled` true), counted by their scheduled departure. */
+  includeCancelled?: boolean;
 }
 
 export interface LegStop {
@@ -144,6 +156,30 @@ export interface Trip {
   stops: TripStop[];
 }
 
+export type RideState = 'upcoming' | 'departed' | 'arrived' | 'cancelled';
+
+/** The state of one ride between a boarding and an exit stop. */
+export interface RideStatus {
+  /** The requested trip id. */
+  trip_id: string;
+  state: RideState;
+  /** The whole ride is cancelled. */
+  cancelled: boolean;
+  /** Real-time data covers the ride; false once it has arrived. */
+  real_time: boolean;
+  ticket_url: string | null;
+  boarding: TripStop;
+  exit: TripStop;
+}
+
+export interface RideStatusQuery {
+  fromStopId: string;
+  /** The ride's last stop when omitted. */
+  toStopId?: string;
+  /** Scheduled departure from `fromStopId`, ISO 8601 with an offset; picks the call when the ride calls there twice. */
+  at?: string;
+}
+
 export interface Account {
   id: number;
   email: string;
@@ -160,10 +196,21 @@ export async function searchStops(q: string): Promise<Stop[]> {
   return response.data;
 }
 
-/** Departures of all `stopIds`, merged and ordered by departure time. */
-export async function departures(stopIds: string[], windowMinutes = 60): Promise<Departure[]> {
+/** Departures of all `stopIds` within `windowMinutes` from the start, merged and ordered by departure time. */
+export async function departures(
+  stopIds: string[],
+  windowMinutes = 60,
+  options: DeparturesOptions = {},
+): Promise<Departure[]> {
+  const params: Record<string, string | string[] | number | boolean> = {
+    stop_id: stopIds,
+    window_minutes: windowMinutes,
+  };
+  if (options.start) params.start = options.start;
+  if (options.line) params.line = options.line;
+  if (options.includeCancelled) params.include_cancelled = true;
   const response = await api.get<Departure[]>('/departures', {
-    params: { stop_id: stopIds, window_minutes: windowMinutes },
+    params,
     // A repeated key: `stop_id=a&stop_id=b`.
     paramsSerializer: { indexes: null },
   });
@@ -181,6 +228,15 @@ export async function journeys(query: JourneyQuery): Promise<Journeys> {
 
 export async function trip(tripId: string): Promise<Trip> {
   const response = await api.get<Trip>(`/trips/${encodeURIComponent(tripId)}`);
+  return response.data;
+}
+
+/** The state of the ride `tripId` between the boarding and the exit stop of `query`. */
+export async function tripStatus(tripId: string, query: RideStatusQuery): Promise<RideStatus> {
+  const params: Record<string, string> = { from_stop_id: query.fromStopId };
+  if (query.toStopId) params.to_stop_id = query.toStopId;
+  if (query.at) params.at = query.at;
+  const response = await api.get<RideStatus>(`/trips/${encodeURIComponent(tripId)}/status`, { params });
   return response.data;
 }
 

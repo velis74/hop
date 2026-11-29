@@ -8,6 +8,9 @@ export interface RefreshClock {
   every(ms: number, tick: () => void): () => void;
 }
 
+/** Time between regular loads of a refreshing view, in ms. */
+export const REFRESH_INTERVAL_MS = 30000;
+
 export const systemClock: RefreshClock = {
   now: () => Date.now(),
   every(ms, tick) {
@@ -36,7 +39,7 @@ export interface RefreshScheduler {
  * A page that was hidden or frozen for longer loads on its first tick. Stops with the calling scope.
  */
 export function useRefreshScheduler(load: () => unknown, options: RefreshSchedulerOptions = {}): RefreshScheduler {
-  const { intervalMs = 30000, tickMs = 500, clock = systemClock } = options;
+  const { intervalMs = REFRESH_INTERVAL_MS, tickMs = 500, clock = systemClock } = options;
   const now = ref(clock.now());
   let lastLoad = now.value;
 

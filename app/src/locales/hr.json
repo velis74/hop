@@ -42,6 +42,9 @@
     },
     "about": {
       "title": "O aplikaciji Hopwatch"
+    },
+    "routes": {
+      "title": "Moje rute"
     }
   },
   "settings": {
@@ -59,7 +62,13 @@
     "favouritesHint": "Polasci i putovanja ovih prijevoznika označeni su kao omiljeni.",
     "operatorsLoading": "Učitavanje prijevoznika…",
     "operatorsUnavailable": "Prijevoznici trenutačno nisu dostupni. Pokušajte ponovno kasnije.",
-    "operatorsEmpty": "Još nije poznat nijedan prijevoznik."
+    "operatorsEmpty": "Još nije poznat nijedan prijevoznik.",
+    "routeRadiusLegend": "Kartice ruta na početnom zaslonu",
+    "routeRadiusHint": "Koje od vaših ruta dobivaju karticu na početnom zaslonu, prema udaljenosti od vas do bliže stanice rute.",
+    "routeRadius": {
+      "within": "U krugu od {km} km",
+      "nearest": "Samo najbliža ruta"
+    }
   },
   "auth": {
     "email": "E-pošta",
@@ -94,7 +103,8 @@
   "errors": {
     "vue-forms": {
       "required": "Ovo je polje obavezno.",
-      "compare_to": "Lozinke se ne podudaraju."
+      "compare_to": "Lozinke se ne podudaraju.",
+      "max_length": "Unesite najviše {maxLength} znakova."
     },
     "hopwatch": {
       "passwords_mismatch": "Lozinke se ne podudaraju."
@@ -165,6 +175,38 @@
   },
   "refresh": {
     "staleSince": "Nije ažurirano od {time}"
+  },
+  "missed": {
+    "button": "Je li mi pobjegao?",
+    "buttonContext": "Polasci sa stanice {stops} | Polasci sa stanica {stops}",
+    "title": "Je li mi pobjegao?",
+    "intro": "Pronađite polazak sa stanice {stops} od prije 2 sata do za 2 sata. | Pronađite polazak sa stanica {stops} od prije 2 sata do za 2 sata.",
+    "field": "Vlak, linija ili vrijeme",
+    "fieldHint": "Na primjer LPV 2418, 6 ili 14:30",
+    "search": "Traži",
+    "cancel": "Odustani",
+    "searching": "Traženje polazaka…",
+    "unavailable": "Polasci trenutačno nisu dostupni. Pokušajte ponovno kasnije.",
+    "noLine": "Nema polaska {line} sa stanice {stops} između {start} i {end} | Nema polaska {line} sa stanica {stops} između {start} i {end}",
+    "noTime": "Nema polaska u {time} sa stanice {stops} između {start} i {end} | Nema polaska u {time} sa stanica {stops} između {start} i {end}",
+    "choose": "Odgovara više polazaka. Odaberite jedan:",
+    "chooseClosest": "Nema polaska u {time}. Najbliži polasci:",
+    "choice": "{ride}, {time}",
+    "choiceAtStop": "{ride}, sa stanice {stop}, {time}",
+    "choiceCancelled": "{choice}, otkazan",
+    "departsIn": "Polazi za {minutes} min",
+    "departsInLate": "Polazi za {minutes} min ({delay} min kašnjenja)",
+    "departsInEarly": "Polazi za {minutes} min ({delay} min ranije)",
+    "departsNow": "Polazi sada",
+    "departed": "Otišao prije {minutes} min",
+    "departedTimetable": "Prema voznom redu otišao prije {minutes} min",
+    "cancelled": "Otkazan",
+    "arrived": "Vožnja je već stigla na posljednju stanicu {stop}.",
+    "statusUnavailable": "Trenutačno stanje ove vožnje nije dostupno.",
+    "announce": "{title} {text}",
+    "announceRide": "{title} {ride}, sa stanice {stop}: {state}.",
+    "details": "Pojedinosti",
+    "close": "Zatvori"
   },
   "journey": {
     "columns": {
@@ -386,5 +428,36 @@
     "appHeading": "Licenca aplikacije Hopwatch",
     "appLicence": "Hopwatch je softver otvorenog koda pod licencom MIT: {repository}.",
     "repository": "Izvorni kod Hopwatcha na GitHubu"
+  },
+  "routes": {
+    "save": "Spremi rutu",
+    "saved": "Ruta spremljena: {name}.",
+    "duplicate": "Ova je ruta već u Mojim rutama.",
+    "full": "Moje rute su pune ({max} ruta). Najprije uklonite jednu rutu.",
+    "newerVersion": "Ove je rute spremila novija verzija aplikacije Hopwatch i ovdje se ne mogu mijenjati.",
+    "empty": "Još nema spremljenih ruta. U planeru odaberite Od i Do te pritisnite Spremi rutu.",
+    "rename": "Preimenuj",
+    "renameLabel": "Preimenuj {name}",
+    "remove": "Ukloni",
+    "removeLabel": "Ukloni {name}",
+    "renameTitle": "Preimenuj rutu",
+    "nameLabel": "Naziv",
+    "renameSave": "Spremi",
+    "renameCancel": "Odustani",
+    "removeTitle": "Ukloniti rutu?",
+    "removeQuestion": "Ukloniti {name} iz Mojih ruta?",
+    "cardsTitle": "Moje rute",
+    "cardHeading": "{from} – {to}",
+    "swap": "Zamijeni smjer",
+    "noneWithin": "Nijedna vaša ruta nema stanicu u krugu od {km} km od vas.",
+    "showAll": "Prikaži sve moje rute",
+    "connectionsLabel": "Sljedeće veze",
+    "connectionsLoading": "Tražim veze…",
+    "connectionsEmpty": "Nema pronađenih veza.",
+    "connectionsUnavailable": "Veze trenutačno nisu dostupne.",
+    "announceDelay": "{from} – {to}, {time}: kašnjenje sada {delay}.",
+    "announceOnTime": "{from} – {to}, {time}: sada bez kašnjenja.",
+    "announceEarly": "{from} – {to}, {time}: sada {minutes} min ranije.",
+    "cardsLocating": "Kartice ruta biram prema vašoj lokaciji…"
   }
 }

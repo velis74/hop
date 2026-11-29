@@ -72,6 +72,8 @@ import { usePreferencesStore } from '../stores/preferences';
 const props = defineProps<{ stop: Stop }>();
 /** Ids of the checked stops. */
 const model = defineModel<string[]>({ required: true });
+/** `checkedStops`: the checked stops, in the order of their ids in the model. */
+const emit = defineEmits<{ checkedStops: [stops: Stop[]] }>();
 
 const RADIUS_M = 300;
 /** The departures board takes at most this many stops: From and the checked ones. */
@@ -222,6 +224,18 @@ async function load(stop: Stop): Promise<void> {
 watch(
   () => props.stop.id,
   () => load(props.stop),
+  { immediate: true },
+);
+
+watch(
+  [model, chips],
+  () => {
+    const byId = new Map(chips.value.map((chip) => [chip.stop.id, chip.stop]));
+    emit(
+      'checkedStops',
+      model.value.flatMap((id) => byId.get(id) ?? []),
+    );
+  },
   { immediate: true },
 );
 </script>

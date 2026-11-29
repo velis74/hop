@@ -14,6 +14,7 @@ import { createVuetify } from 'vuetify';
 
 import FavouriteOperatorButton from './components/favourite-operator-button.vue';
 import OperatorName from './components/operator-name.vue';
+import SaveRouteButton from './components/save-route-button.vue';
 import i18n, { type SupportedLocale, VUETIFY_MESSAGES } from './i18n';
 
 export { flushPromises, http, HttpResponse };
@@ -357,6 +358,7 @@ export const STUB_ROUTES: RouteRecordRaw[] = [
   },
   { path: '/login', name: 'login', component: Blank, meta: { titleKey: 'pages.login.title' } },
   { path: '/signup', name: 'signup', component: Blank, meta: { titleKey: 'pages.signup.title' } },
+  { path: '/routes', name: 'routes', component: Blank, meta: { titleKey: 'pages.routes.title' } },
   { path: '/settings', name: 'settings', component: Blank, meta: { titleKey: 'pages.settings.title' } },
   { path: '/about', name: 'about', component: Blank, meta: { titleKey: 'pages.about.title' } },
 ];
@@ -393,6 +395,12 @@ export const APP_ROUTES: RouteRecordRaw[] = [
     name: 'signup',
     component: () => import('./pages/signup-page.vue'),
     meta: { titleKey: 'pages.signup.title' },
+  },
+  {
+    path: '/routes',
+    name: 'routes',
+    component: () => import('./pages/routes-page.vue'),
+    meta: { titleKey: 'pages.routes.title' },
   },
   {
     path: '/settings',
@@ -488,7 +496,7 @@ export async function mountApp<C extends Component>(component: C, options: Mount
         [DynamicFormsModalFormKit, { registerComponents: true, registerVuetifyComponents: true }],
         [DynamicFormsVueGrid, { registerComponents: true }],
       ] as never,
-      components: { OperatorName, FavouriteOperatorButton },
+      components: { OperatorName, FavouriteOperatorButton, SaveRouteButton },
     },
   });
   mounted.wrapper = wrapper as never;

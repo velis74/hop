@@ -11,10 +11,22 @@ const NEARBY_MODES_KEY = 'hopwatch.nearbyModes';
 const ADDED_STOPS_KEY = 'hopwatch.addedStops';
 const FAVOURITE_OPERATORS_KEY = 'hopwatch.favouriteOperators';
 const FAVOURITE_OPERATOR_NAMES_KEY = 'hopwatch.favouriteOperatorNames';
+const ROUTE_RADIUS_KEY = 'hopwatch.routeRadius';
+
+/** Which saved routes get a card on the start screen: a stop within 10, 30 or 100 km, or the nearest route only. */
+export const ROUTE_RADII = ['10', '30', '100', 'nearest'] as const;
+export type RouteRadius = (typeof ROUTE_RADII)[number];
+export const DEFAULT_ROUTE_RADIUS: RouteRadius = '30';
 
 function storedExperience(): Experience | null {
   const value = readDeviceValue(EXPERIENCE_KEY);
   return (EXPERIENCES as readonly string[]).includes(value ?? '') ? (value as Experience) : null;
+}
+
+/** The stored route card radius; an unknown value reads as the default. */
+function storedRouteRadius(): RouteRadius {
+  const value = readDeviceValue(ROUTE_RADIUS_KEY);
+  return (ROUTE_RADII as readonly string[]).includes(value ?? '') ? (value as RouteRadius) : DEFAULT_ROUTE_RADIUS;
 }
 
 /** The stored modes in the order of {@link TRANSPORT_MODES}; unknown values are dropped. */
@@ -101,6 +113,8 @@ export const usePreferencesStore = defineStore('preferences', {
     favouriteOperators: storedFavouriteOperators(),
     /** Names of the favourite operators by id, as they were when marked. */
     favouriteOperatorNames: storedFavouriteOperatorNames(),
+    /** Which saved routes get a card on the start screen. */
+    routeRadius: storedRouteRadius(),
   }),
   getters: {
     /** The experience in effect; "lively" until the user chooses. */
@@ -115,6 +129,10 @@ export const usePreferencesStore = defineStore('preferences', {
     setExperience(experience: Experience): void {
       this.experience = experience;
       writeDeviceValue(EXPERIENCE_KEY, experience);
+    },
+    setRouteRadius(radius: RouteRadius): void {
+      this.routeRadius = radius;
+      writeDeviceValue(ROUTE_RADIUS_KEY, radius);
     },
     setNearbyModes(modes: TransportMode[]): void {
       this.nearbyModes = TRANSPORT_MODES.filter((mode) => modes.includes(mode));

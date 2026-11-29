@@ -1,8 +1,10 @@
+import json
 import re
 
 from datetime import datetime, timedelta, UTC
 
 import httpx
+import pytest
 
 from hopwatch.conftest import sample, shift_times, stop_times_from_now
 
@@ -144,13 +146,6 @@ def test_motis_failure_is_a_502(api, motis):
     assert response.json()["detail_params"] == {"reason": "http_500"}
 
 
-def test_window_is_at_most_four_hours(api, motis):
-    response = api.get(URL, params={"stop_id": LJUBLJANA, "window_minutes": 241})
-
-    assert response.status_code == 422
-    assert motis.requests == []
-
-
 AVTOBUSNA = "ijpp_1168813"
 
 
@@ -251,3 +246,104 @@ def test_each_departure_names_its_operator(api, motis):
         "name": "SŽ - Potniški promet, d.o.o.",
         "url": "https://potniski.sz.si/",
     }
+
+
+def test_every_departure_says_whether_it_is_cancelled(api, motis):
+    motis.answer("/api/v6/stoptimes", stop_times_from_now())
+
+    found = api.get(URL, params={"stop_id": LJUBLJANA}).json()
+
+    assert [departure["cancelled"] for departure in found] == [False, False, False]
+
+
+def test_departures_from_a_start(api, motis):
+    stop_times = stop_times_from_now(timedelta(minutes=-100))
+    motis.answer("/api/v6/stoptimes", stop_times)
+    start = (datetime.now(UTC) - timedelta(hours=2)).replace(microsecond=0).astimezone()
+
+    response = api.get(URL, params={"stop_id": LJUBLJANA, "start": start.isoformat(), "window_minutes": 240})
+
+    assert response.status_code == 200
+    found = response.json()
+    assert len(found) == 3
+    assert all(datetime.fromisoformat(departure["scheduled_departure"]) < datetime.now(UTC) for departure in found)
+    (request,) = motis.requests_to("/api/v6/stoptimes")
+    assert datetime.fromisoformat(request.url.params["time"]) == start
+    assert request.url.params["window"] == str(240 * 60)
+
+
+def test_start_needs_an_offset(api, motis):
+    response = api.get(URL, params={"stop_id": LJUBLJANA, "start": "2026-11-29T10:00:00"})
+
+    assert response.status_code == 422
+    body = response.json()
+    assert body["detail_code"] == "fastapi-viewsets.validation_failed"
+    assert "start" in body["field_errors"]
+    assert motis.requests == []
+
+
+@pytest.mark.parametrize("window_minutes", [0, 241])
+def test_window_is_one_minute_to_four_hours(api, motis, window_minutes):
+    response = api.get(URL, params={"stop_id": LJUBLJANA, "window_minutes": window_minutes})
+
+    assert response.status_code == 422
+    body = response.json()
+    assert body["detail_code"] == "fastapi-viewsets.validation_failed"
+    assert "window_minutes" in body["field_errors"]
+    assert motis.requests == []
+
+
+def test_departures_of_a_line(api, motis):
+    motis.answer("/api/v6/stoptimes", stop_times_from_now())
+
+    exact = api.get(URL, params={"stop_id": LJUBLJANA, "line": "MV 431"}).json()
+    compact = api.get(URL, params={"stop_id": LJUBLJANA, "line": "mv431"}).json()
+    number = api.get(URL, params={"stop_id": LJUBLJANA, "line": "431"}).json()
+    none = api.get(URL, params={"stop_id": LJUBLJANA, "line": "ZZZ 99999"})
+
+    assert [departure["line"] for departure in exact] == ["MV 431"]
+    assert compact == exact
+    assert number == exact
+    assert none.status_code == 200
+    assert none.json() == []
+
+
+def test_cancelled_departures_on_request(api, motis):
+    stop_times = stop_times_from_now()
+    stop_times["stopTimes"][0]["tripCancelled"] = True
+    motis.answer("/api/v6/stoptimes", stop_times)
+
+    default = api.get(URL, params={"stop_id": LJUBLJANA}).json()
+    explicit = api.get(URL, params={"stop_id": LJUBLJANA, "include_cancelled": "false"}).json()
+    included = api.get(URL, params={"stop_id": LJUBLJANA, "include_cancelled": "true"}).json()
+
+    assert [departure["line"] for departure in default] == ["MV 431", "LP 3211"]
+    assert explicit == default
+    assert [(departure["line"], departure["cancelled"]) for departure in included] == [
+        ("EC 214", True),
+        ("MV 431", False),
+        ("LP 3211", False),
+    ]
+
+
+def test_departure_parameters_and_errors_are_documented(api):
+    schema = api.get("/api/openapi.json").json()
+    operation = schema["paths"][URL]["get"]
+    parameters = {parameter["name"]: parameter for parameter in operation["parameters"]}
+
+    for name in ("start", "line", "include_cancelled", "window_minutes"):
+        assert parameters[name].get("description"), name
+    assert "offset" in parameters["start"]["description"]
+    assert (parameters["window_minutes"]["schema"]["minimum"], parameters["window_minutes"]["schema"]["maximum"]) == (
+        1,
+        240,
+    )
+    assert "1 to 240" in parameters["window_minutes"]["description"]
+    assert schema["components"]["schemas"]["Departure"]["properties"]["cancelled"]["description"]
+    for status in ("404", "422", "502"):
+        response = operation["responses"][status]
+        assert response["description"], status
+        assert response["content"]["application/json"]["examples"], status
+    assert "start_without_offset" in operation["responses"]["422"]["content"]["application/json"]["examples"]
+    text = json.dumps(operation) + json.dumps(schema["components"]["schemas"]["Departure"])
+    assert not re.search(r"motis|django|allauth", text, re.IGNORECASE)

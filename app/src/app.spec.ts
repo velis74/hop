@@ -262,4 +262,15 @@ describe('app', () => {
     expect(navigationControl('Settings')).toBeDefined();
     expect(document.querySelector('.vuetify-string')?.textContent).toBe('Close');
   });
+
+  it('links My routes after Departures in the navigation', async () => {
+    mockAnonymousSession();
+    await mountApp(App, { route: '/routes' });
+    const names = [...navigation().querySelectorAll<HTMLElement>('ul:first-of-type a')].map((link) =>
+      link.textContent?.trim(),
+    );
+    expect(names.slice(0, 4)).toEqual(['Departures', 'My routes', 'Settings', 'About']);
+    expect(navigationControl('My routes')?.getAttribute('href')).toBe('/routes');
+    expect(navigationControl('My routes')?.getAttribute('aria-current')).toBe('page');
+  });
 });

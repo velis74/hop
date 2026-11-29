@@ -1,0 +1,342 @@
+<template>
+  <section ref="root" :aria-labelledby="headingId" class="route-card">
+    <div class="route-card-header">
+      <div class="route-card-title">
+        <h3 :id="headingId" tabindex="-1" class="text-h6">
+          {{ t('routes.cardHeading', { from: from.name, to: to.name }) }}
+        </h3>
+        <p v-if="!hasDefaultName(route)" class="route-card-name text-body-2 text-medium-emphasis">{{ route.name }}</p>
+      </div>
+      <v-btn
+        variant="outlined"
+        size="small"
+        prepend-icon="mdi-swap-horizontal"
+        :disabled="routes.readOnly"
+        class="route-card-swap"
+        @click="swap"
+      >
+        {{ t('routes.swap') }}
+      </v-btn>
+    </div>
+
+    <stale-notice :updated-at="updatedAt" :now="scheduler.now.value" :live="false" />
+
+    <v-alert v-if="loadError && !connections" type="warning" variant="tonal" density="compact" class="my-2">
+      {{ t('routes.connectionsUnavailable') }}
+    </v-alert>
+    <p v-else-if="!connections" class="my-2">{{ t('routes.connectionsLoading') }}</p>
+    <p v-else-if="!connections.length" class="my-2">{{ t('routes.connectionsEmpty') }}</p>
+    <ul v-else role="list" class="route-card-connections" :aria-label="t('routes.connectionsLabel')">
+      <li v-for="connection in connections" :key="connection.itinerary.id">
+        <v-btn
+          variant="text"
+          block
+          height="auto"
+          class="route-connection text-none"
+          :aria-label="connection.parts.map((part) => part.text).join(', ')"
+          @click="openDetails(connection.itinerary)"
+        >
+          <span class="route-connection-content">
+            <span v-for="(part, index) in connection.parts" :key="index" :class="part.cssClass">{{ part.text }}</span>
+          </span>
+        </v-btn>
+      </li>
+    </ul>
+
+    <slot name="missed" :stop="from" :route="route" />
+  </section>
+</template>
+
+<script setup lang="ts">
+import { computed, onBeforeUnmount, onMounted, ref, useId, watch } from 'vue';
+import { useI18n } from 'vue-i18n';
+import { useRouter } from 'vue-router';
+
+import { type Itinerary, journeys as fetchJourneys, type Leg } from '../api/hopwatch-api';
+import { MAX_CARD_CONNECTIONS } from '../composables/route-cards';
+import { knownZone, toZonedIso } from '../composables/time-zone';
+import { REFRESH_INTERVAL_MS, useRefreshScheduler } from '../composables/use-refresh-scheduler';
+import { arrivalZone, departureZone, useTimeFormat } from '../composables/use-time-format';
+import { LOCALE_TAGS, type SupportedLocale } from '../i18n';
+import { usePreferencesStore } from '../stores/preferences';
+import { hasDefaultName, type SavedRoute, useRoutesStore } from '../stores/routes';
+import { useTripDetailsStore } from '../stores/trip-details';
+
+import StaleNotice from './stale-notice.vue';
+
+/**
+ * `reversed`: the card runs from the route's `to` stop. `storedSwap`: "Swap direction" stores the route in the other
+ * direction; otherwise the swap lasts while the card is shown.
+ */
+const props = defineProps<{ route: SavedRoute; reversed: boolean; storedSwap: boolean }>();
+/** `announce` carries a text for the polite live region of the cards. */
+const emit = defineEmits<{ announce: [text: string] }>();
+
+interface Part {
+  text: string;
+  cssClass?: string | Record<string, boolean>;
+}
+
+interface Connection {
+  itinerary: Itinerary;
+  parts: Part[];
+}
+
+const { t, locale } = useI18n();
+const formatTime = useTimeFormat();
+const router = useRouter();
+const routes = useRoutesStore();
+const preferences = usePreferencesStore();
+const details = useTripDetailsStore();
+const headingId = `${useId()}-heading`;
+const root = ref<HTMLElement | null>(null);
+
+const swapped = ref(false);
+const direction = computed(() => props.reversed !== swapped.value);
+const from = computed(() => (direction.value ? props.route.to : props.route.from));
+const to = computed(() => (direction.value ? props.route.from : props.route.to));
+
+const itineraries = ref<Itinerary[] | null>(null);
+const loadError = ref(false);
+const updatedAt = ref<number | null>(null);
+/** Whether the card is within the viewport; without IntersectionObserver it counts as always in view. */
+const inView = ref(typeof IntersectionObserver === 'undefined');
+/** When the last request of the card was sent, in ms since the epoch. */
+let requestedAt: number | null = null;
+let sequence = 0;
+/** The first connection of the previous load and its delay, for the delay announcement. */
+let previousFirst: { key: string; delay: number | null } | null = null;
+
+const queryKey = computed(() => `${from.value.id}|${to.value.id}`);
+
+function departureInstant(itinerary: Itinerary): number {
+  return new Date(itinerary.expected_departure ?? itinerary.scheduled_departure).getTime();
+}
+
+function firstRide(itinerary: Itinerary): Leg | undefined {
+  return itinerary.legs.find((leg) => leg.mode !== 'walk');
+}
+
+async function load(): Promise<void> {
+  if (!inView.value) return;
+  const current = ++sequence;
+  const key = queryKey.value;
+  const now = Date.now();
+  requestedAt = now;
+  try {
+    const answer = await fetchJourneys({
+      fromStopId: from.value.id,
+      toStopId: to.value.id,
+      time: toZonedIso(new Date(now), knownZone(from.value.time_zone)),
+    });
+    if (current !== sequence || key !== queryKey.value) return;
+    const upcoming = answer.itineraries
+      .filter((itinerary) => departureInstant(itinerary) >= now)
+      .sort((a, b) => departureInstant(a) - departureInstant(b))
+      .slice(0, MAX_CARD_CONNECTIONS);
+    announceDelay(upcoming[0]);
+    itineraries.value = upcoming;
+    loadError.value = false;
+    updatedAt.value = scheduler.now.value;
+    details.refreshItinerary(answer.itineraries);
+  } catch {
+    if (current === sequence) loadError.value = true;
+  }
+}
+
+const scheduler = useRefreshScheduler(load);
+
+/** Announces a changed departure delay of the same first connection; a new first connection is not announced. */
+function announceDelay(first: Itinerary | undefined): void {
+  const ride = first && firstRide(first);
+  const next = first
+    ? { key: `${ride?.trip_id ?? ''}|${first.scheduled_departure}`, delay: ride?.delay_minutes ?? null }
+    : null;
+  const before = previousFirst;
+  previousFirst = next;
+  if (!first || !next || !before || before.key !== next.key || before.delay === next.delay || next.delay === null) {
+    return;
+  }
+  const params = { from: from.value.name, to: to.value.name, time: departureText(first) };
+  if (next.delay === 0) emit('announce', t('routes.announceOnTime', params));
+  else if (next.delay < 0) emit('announce', t('routes.announceEarly', { ...params, minutes: -next.delay }));
+  else emit('announce', t('routes.announceDelay', { ...params, delay: delayText(next.delay) }));
+}
+
+watch(
+  queryKey,
+  () => {
+    sequence += 1;
+    itineraries.value = null;
+    loadError.value = false;
+    updatedAt.value = null;
+    previousFirst = null;
+    requestedAt = null;
+    scheduler.loadNow();
+  },
+  { immediate: true },
+);
+
+let observer: IntersectionObserver | null = null;
+
+onMounted(() => {
+  if (typeof IntersectionObserver === 'undefined' || !root.value) return;
+  observer = new IntersectionObserver((entries) => {
+    const visible = entries.some((entry) => entry.isIntersecting);
+    inView.value = visible;
+    if (visible && (requestedAt === null || Date.now() - requestedAt >= REFRESH_INTERVAL_MS)) scheduler.loadNow();
+  });
+  observer.observe(root.value);
+});
+
+onBeforeUnmount(() => observer?.disconnect());
+
+function swap(): void {
+  if (routes.readOnly) return;
+  if (props.storedSwap) routes.reverse(props.route.id);
+  else swapped.value = !swapped.value;
+}
+
+const dateFormatters = new Map<string, Intl.DateTimeFormat>();
+
+function dateFormatter(zone: string | undefined): Intl.DateTimeFormat {
+  const tag = LOCALE_TAGS[locale.value as SupportedLocale];
+  const key = `${tag}|${zone ?? ''}`;
+  let found = dateFormatters.get(key);
+  if (!found) {
+    found = new Intl.DateTimeFormat(tag, { weekday: 'short', day: 'numeric', month: 'short', timeZone: zone });
+    dateFormatters.set(key, found);
+  }
+  return found;
+}
+
+/** The calendar day of `instant` in `zone` (else the device's zone), as `YYYY-MM-DD`. */
+function dayOf(instant: Date, zone: string | undefined): string {
+  return new Intl.DateTimeFormat('en-CA', { year: 'numeric', month: '2-digit', day: '2-digit', timeZone: zone }).format(
+    instant,
+  );
+}
+
+/** A time, preceded by its date when its day differs from `referenceDay`. */
+function timeWithDate(value: string, zone: string | undefined, referenceDay: string): string {
+  const instant = new Date(value);
+  const time = formatTime(value, zone);
+  return dayOf(instant, zone) === referenceDay ? time : `${dateFormatter(zone).format(instant)} ${time}`;
+}
+
+function departureText(itinerary: Itinerary): string {
+  const zone = knownZone(departureZone(itinerary));
+  return timeWithDate(itinerary.scheduled_departure, zone, dayOf(new Date(), zone));
+}
+
+function arrivalText(itinerary: Itinerary): string {
+  const departureDay = dayOf(new Date(itinerary.scheduled_departure), knownZone(departureZone(itinerary)));
+  return timeWithDate(itinerary.scheduled_arrival, knownZone(arrivalZone(itinerary)), departureDay);
+}
+
+function delayText(minutes: number): string {
+  if (minutes > 0) return t('departures.delay', { minutes });
+  if (minutes < 0) return t('departures.early', { minutes: -minutes });
+  return t('departures.onTime');
+}
+
+function parts(itinerary: Itinerary): Part[] {
+  const list: Part[] = [
+    {
+      text: t('journey.times', { departure: departureText(itinerary), arrival: arrivalText(itinerary) }),
+      cssClass: 'route-connection-times',
+    },
+    { text: t('journey.transfers', { count: itinerary.transfers }, itinerary.transfers) },
+  ];
+  const ride = firstRide(itinerary);
+  if (ride?.delay_minutes !== null && ride?.delay_minutes !== undefined) {
+    list.push({
+      text: delayText(ride.delay_minutes),
+      cssClass: { 'route-connection-delay': true, 'text-error font-weight-bold': ride.delay_minutes > 0 },
+    });
+  }
+  if (ride?.from.platform) list.push({ text: t('departures.platform', { platform: ride.from.platform }) });
+  for (const leg of itinerary.legs) {
+    if (leg.mode === 'walk') continue;
+    list.push({
+      text: [t(`departures.modes.${leg.mode}`), leg.line].filter(Boolean).join(' '),
+      cssClass: 'route-connection-ride',
+    });
+    if (preferences.isFavouriteOperator(leg.operator?.id)) {
+      list.push({ text: t('operators.favourite'), cssClass: 'favourite-tag' });
+    }
+  }
+  return list;
+}
+
+const connections = computed<Connection[] | null>(
+  () => itineraries.value?.map((itinerary) => ({ itinerary, parts: parts(itinerary) })) ?? null,
+);
+
+function openDetails(itinerary: Itinerary): void {
+  details.openItinerary(itinerary);
+  void router.push({ name: 'journey', query: { id: itinerary.id } });
+}
+</script>
+
+<style scoped>
+.route-card {
+  padding: 12px 16px;
+  border: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
+  border-radius: 8px;
+}
+
+.route-card-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.route-card-title {
+  min-width: 0;
+}
+
+.route-card-connections {
+  list-style: none;
+  padding: 0;
+  margin: 8px 0 0;
+}
+
+.route-connection {
+  justify-content: flex-start;
+  padding-block: 8px;
+  text-align: start;
+  letter-spacing: normal;
+}
+
+.route-connection :deep(.v-btn__content) {
+  white-space: normal;
+  width: 100%;
+}
+
+.route-connection-content {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  font-weight: 400;
+}
+
+.route-connection-times {
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+
+.favourite-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 8px;
+  border: 1px solid rgb(var(--v-theme-primary));
+  border-radius: 12px;
+  background: rgba(var(--v-theme-primary), 0.12);
+  color: rgb(var(--v-theme-on-surface));
+  font-weight: 500;
+}
+</style>

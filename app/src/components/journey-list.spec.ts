@@ -239,4 +239,23 @@ describe('JourneyList', () => {
     expect(wrapper.get('.journey-card[data-pk="it-1"]').classes()).not.toContain('journey-card--selected');
     expect(wrapper.get('.journey-card[data-pk="it-2"]').classes()).toContain('journey-card--selected');
   });
+
+  it('saves the first and the last stop of a journey as a route', async () => {
+    const wrapper = await render({ journeys: journeysPage([itinerary()]) });
+
+    const save = rows(wrapper)[0]
+      .findAll('button')
+      .find((entry) => entry.text() === 'Save route')!;
+    expect(save.attributes('aria-describedby')).toBe(rows(wrapper)[0].get('.journey-summary').attributes('id'));
+    await save.trigger('click');
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    const stored = JSON.parse(window.localStorage.getItem('hopwatch.routes')!);
+    expect(stored.routes).toHaveLength(1);
+    expect(stored.routes[0]).toMatchObject({
+      name: 'Ljubljana – Koper',
+      from: { id: 'id:Ljubljana', modes: [] },
+      to: { id: 'id:Koper', modes: [] },
+    });
+    expect(rows(wrapper)[0].get('[role="status"]').text()).toBe('Route saved: Ljubljana – Koper.');
+  });
 });
