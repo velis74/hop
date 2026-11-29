@@ -87,6 +87,11 @@ All notable changes to this project are documented in this file. The format is b
   are filled from the trip status. Start, end, switch and delay changes are announced to screen readers.
 - Web app: "Did I miss it?" in journey mode answers the current ride at once, offers "Search another train", "I
   missed it" and the alternatives still reachable after a missed or cancelled ride.
+- API: the walking connection between the places of a journey search (`walk`).
+- Web app: "Get moving" reminders for a route card's next connection and for every ride of a journey: a notification
+  (or a banner on the page) when it is time to set off, from the expected departure, the walking time from your
+  position (opt-in), a reserve and the minutes before; rescheduled when the delay or your position changes; optional
+  loud alarm with a choice of sound; defaults in Settings; only while the app is open.
 
 ### Changed
 

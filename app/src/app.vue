@@ -125,6 +125,7 @@
         </template>
       </v-navigation-drawer>
       <v-main id="main-content" tabindex="-1">
+        <reminder-banners />
         <!-- ---- Active journey: "Journey ended" banner (F item 68) ---- -->
         <v-container v-if="activeJourneyLive.endedBanner" class="journey-ended-container pb-0">
           <section :aria-labelledby="endedBannerId" class="journey-ended-banner">
@@ -168,7 +169,9 @@ import { useDisplay, useLocale } from 'vuetify';
 
 import logo from './assets/logo.svg';
 import ExperienceDialog from './components/experience-dialog.vue';
+import ReminderBanners from './components/reminder-banners.vue';
 import { useActiveJourneyLive, useActiveJourneyScheduler } from './composables/active-journey';
+import { useReminderEngine } from './composables/reminder-engine';
 import { usePreferencesStore } from './stores/preferences';
 import { useSessionStore } from './stores/session';
 
@@ -279,6 +282,9 @@ function closeEndedBanner(): void {
   document.getElementById('main-content')?.focus();
 }
 /* ---- End of active journey ---- */
+
+/* "Get moving" reminders: scheduling and delivery while the app is open. */
+useReminderEngine();
 </script>
 
 <style scoped>

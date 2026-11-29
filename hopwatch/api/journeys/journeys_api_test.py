@@ -20,7 +20,8 @@ def test_journeys_between_two_stops(api, motis):
 
     assert response.status_code == 200
     journeys = response.json()
-    assert set(journeys) == {"itineraries", "earlier_cursor", "later_cursor"}
+    assert set(journeys) == {"itineraries", "walk", "earlier_cursor", "later_cursor"}
+    assert journeys["walk"] is None
     assert journeys["earlier_cursor"] == "EARLIER|1795791600"
     assert journeys["later_cursor"] == "LATER|1795797720"
     first, second, _ = journeys["itineraries"]
@@ -78,6 +79,31 @@ def test_journeys_from_a_position_arriving_by_a_time(api, motis):
     assert request.url.params["fromPlace"] == "46.0584,14.5127"
     assert request.url.params["time"] == "2026-11-27T17:00:00Z"
     assert request.url.params["arriveBy"] == "true"
+
+
+def test_journeys_from_a_position_give_the_walk_to_the_stop(api, motis):
+    plan = sample("plan.json")
+    walk = plan["itineraries"][1]["legs"][0]
+    plan["direct"] = [{"startTime": walk["startTime"], "endTime": walk["endTime"], "legs": [walk]}]
+    motis.answer(PLAN, plan)
+
+    response = api.get(
+        URL,
+        params={
+            "from_lat": 46.062,
+            "from_lon": 14.513,
+            "to_stop_id": LJUBLJANA,
+            "time": "2026-12-01T08:30:00+01:00",
+            "arrive_by": "true",
+        },
+    )
+
+    journeys = response.json()
+    assert journeys["walk"]["duration_minutes"] == 4
+    assert [leg["mode"] for leg in journeys["walk"]["legs"]] == ["walk"]
+    assert all(leg["mode"] != "walk" for leg in journeys["itineraries"][0]["legs"])
+    (request,) = motis.requests_to(PLAN)
+    assert (request.url.params["directModes"], request.url.params["maxDirectTime"]) == ("WALK", "3600")
 
 
 def test_later_page_by_cursor(api, motis):
@@ -171,6 +197,12 @@ def test_openapi_documents_the_endpoint(api):
     leg = schema["components"]["schemas"]["Leg"]
     assert "from" in leg["properties"]
     assert all(field.get("description") for field in leg["properties"].values())
+    assert "`walk` holds the walking connection" in operation["description"]
+    assert "MOTIS" not in operation["description"]
+    walk = schema["components"]["schemas"]["Journeys"]["properties"]["walk"]
+    assert walk["description"] == (
+        "The walking-only connection between the places, up to 60 minutes; null when there is none (too far to walk)."
+    )
     leg_stop = schema["components"]["schemas"]["LegStop"]["properties"]
     assert "IANA time zone" in leg_stop["time_zone"]["description"]
 

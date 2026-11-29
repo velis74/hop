@@ -112,7 +112,15 @@ class Itinerary(BaseModel):
 class Journeys(BaseModel):
     """A page of itineraries."""
 
-    itineraries: list[Itinerary] = Field(description="The itineraries in order of departure.")
+    itineraries: list[Itinerary] = Field(
+        description="The itineraries in order of departure; walking-only connections are in `walk`."
+    )
+    walk: Itinerary | None = Field(
+        description=(
+            "The walking-only connection between the places, up to 60 minutes; null when there is none (too far to "
+            "walk)."
+        )
+    )
     earlier_cursor: str | None = Field(
         description="`page_cursor` of the page with earlier itineraries; null when there is none."
     )
@@ -232,11 +240,21 @@ def itinerary_from(itinerary: JsonObject) -> Itinerary | None:
     )
 
 
+def direct_walk(plan: dict[str, Any]) -> Itinerary | None:
+    """The first walking-only itinerary of a MOTIS plan answer's `direct` connections; None when there is none."""
+    for direct in plan.get("direct") or []:
+        legs = direct.get("legs") or []
+        if legs and all(leg.get("mode") == "WALK" for leg in legs):
+            return itinerary_from(direct)
+    return None
+
+
 def journeys_from(plan: dict[str, Any]) -> Journeys:
-    """The page of journeys of a MOTIS plan answer; walking-only connections (`direct`) are left out."""
+    """The page of journeys of a MOTIS plan answer, with its walking-only connection (`direct`) in `walk`."""
     itineraries = [found for found in map(itinerary_from, plan.get("itineraries") or []) if found is not None]
     return Journeys(
         itineraries=itineraries,
+        walk=direct_walk(plan),
         earlier_cursor=plan.get("previousPageCursor") or None,
         later_cursor=plan.get("nextPageCursor") or None,
     )

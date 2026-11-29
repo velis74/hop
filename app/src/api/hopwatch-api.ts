@@ -102,7 +102,10 @@ export interface Itinerary {
 }
 
 export interface Journeys {
+  /** The itineraries in order of departure; walking-only connections are in `walk`. */
   itineraries: Itinerary[];
+  /** The walking-only connection between the places, up to 60 minutes; null (or absent) when it is too far to walk. */
+  walk?: Itinerary | null;
   earlier_cursor: string | null;
   later_cursor: string | null;
 }

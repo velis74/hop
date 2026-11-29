@@ -93,6 +93,8 @@ def test_plan_asks_for_the_places_time_and_page():
         "arriveBy": "true",
         "time": "2026-11-27T16:30:15Z",
         "pageCursor": "LATER|1795797720",
+        "directModes": "WALK",
+        "maxDirectTime": "3600",
     }
 
 
@@ -101,7 +103,22 @@ def test_plan_leaves_out_what_is_not_given():
 
     asyncio.run(plan_client(requests).plan("ijpp_1122804", "ijpp_1122816"))
 
-    assert dict(requests[0].url.params) == {"fromPlace": "ijpp_1122804", "toPlace": "ijpp_1122816", "arriveBy": "false"}
+    assert dict(requests[0].url.params) == {
+        "fromPlace": "ijpp_1122804",
+        "toPlace": "ijpp_1122816",
+        "arriveBy": "false",
+        "directModes": "WALK",
+        "maxDirectTime": "3600",
+    }
+
+
+def test_plan_asks_for_the_walking_connection_up_to_an_hour():
+    requests: list[httpx.Request] = []
+
+    asyncio.run(plan_client(requests).plan("46.062,14.513", "ijpp_1122804", arrive_by=True))
+
+    params = requests[0].url.params
+    assert (params["directModes"], params["maxDirectTime"]) == ("WALK", "3600")
 
 
 def test_plan_of_an_unknown_stop_raises_not_found():

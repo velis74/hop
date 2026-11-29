@@ -27,10 +27,9 @@
     <p v-else-if="!connections" class="my-2">{{ t('routes.connectionsLoading') }}</p>
     <p v-else-if="!connections.length" class="my-2">{{ t('routes.connectionsEmpty') }}</p>
     <ul v-else role="list" class="route-card-connections" :aria-label="t('routes.connectionsLabel')">
-      <li v-for="connection in connections" :key="connection.itinerary.id">
+      <li v-for="(connection, position) in connections" :key="connection.itinerary.id" class="route-connection-item">
         <v-btn
           variant="text"
-          block
           height="auto"
           class="route-connection text-none"
           :aria-label="connection.parts.map((part) => part.text).join(', ')"
@@ -44,6 +43,11 @@
             </template>
           </span>
         </v-btn>
+        <reminder-bell
+          v-if="connection.reminderRide && (position === 0 || hasReminder(connection.reminderRide))"
+          :ride="connection.reminderRide"
+          :ride-name="connection.rideName"
+        />
       </li>
     </ul>
 
@@ -60,12 +64,15 @@ import { type Itinerary, journeys as fetchJourneys, type Leg } from '../api/hopw
 import { MAX_CARD_CONNECTIONS } from '../composables/route-cards';
 import { knownZone, toZonedIso } from '../composables/time-zone';
 import { REFRESH_INTERVAL_MS, useRefreshScheduler } from '../composables/use-refresh-scheduler';
+import type { ReminderRide } from '../composables/use-reminder-text';
 import { arrivalZone, departureZone, useTimeFormat } from '../composables/use-time-format';
 import { LOCALE_TAGS, type SupportedLocale } from '../i18n';
 import { usePreferencesStore } from '../stores/preferences';
+import { routeReminderInput, useRemindersStore } from '../stores/reminders';
 import { hasDefaultName, type SavedRoute, useRoutesStore } from '../stores/routes';
 import { useTripDetailsStore } from '../stores/trip-details';
 
+import ReminderBell from './reminder-bell.vue';
 import StaleNotice from './stale-notice.vue';
 
 /**
@@ -84,6 +91,9 @@ interface Part {
 interface Connection {
   itinerary: Itinerary;
   parts: Part[];
+  /** The first ride, for its "Get moving" bell; null without a ride with a trip. */
+  reminderRide: ReminderRide | null;
+  rideName: string;
 }
 
 const { t, locale } = useI18n();
@@ -92,6 +102,7 @@ const router = useRouter();
 const routes = useRoutesStore();
 const preferences = usePreferencesStore();
 const details = useTripDetailsStore();
+const reminders = useRemindersStore();
 const headingId = `${useId()}-heading`;
 const root = ref<HTMLElement | null>(null);
 
@@ -262,10 +273,7 @@ function parts(itinerary: Itinerary): Part[] {
   if (ride?.from.platform) list.push({ text: t('departures.platform', { platform: ride.from.platform }) });
   for (const leg of itinerary.legs) {
     if (leg.mode === 'walk') continue;
-    list.push({
-      text: [t(`departures.modes.${leg.mode}`), leg.line].filter(Boolean).join(' '),
-      cssClass: 'route-connection-ride',
-    });
+    list.push({ text: rideName(leg), cssClass: 'route-connection-ride' });
     if (preferences.isFavouriteOperator(leg.operator?.id)) {
       list.push({ text: t('operators.favourite'), cssClass: 'favourite-tag' });
     }
@@ -273,8 +281,31 @@ function parts(itinerary: Itinerary): Part[] {
   return list;
 }
 
+function rideName(ride: Leg): string {
+  return [t(`departures.modes.${ride.mode}`), ride.line].filter(Boolean).join(' ');
+}
+
+/** The first ride of `itinerary` as the ride of a route reminder. */
+function reminderRide(itinerary: Itinerary): ReminderRide | null {
+  const ride = firstRide(itinerary);
+  return ride?.trip_id ? routeReminderInput(props.route.id, ride, reminders.defaults) : null;
+}
+
+function hasReminder(ride: ReminderRide): boolean {
+  return Boolean(reminders.forRoute(props.route.id, ride.tripId, ride.scheduledDeparture));
+}
+
 const connections = computed<Connection[] | null>(
-  () => itineraries.value?.map((itinerary) => ({ itinerary, parts: parts(itinerary) })) ?? null,
+  () =>
+    itineraries.value?.map((itinerary) => {
+      const ride = firstRide(itinerary);
+      return {
+        itinerary,
+        parts: parts(itinerary),
+        reminderRide: reminderRide(itinerary),
+        rideName: ride ? rideName(ride) : '',
+      };
+    }) ?? null,
 );
 
 function openDetails(itinerary: Itinerary): void {
@@ -308,7 +339,15 @@ function openDetails(itinerary: Itinerary): void {
   margin: 8px 0 0;
 }
 
+.route-connection-item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 8px;
+}
+
 .route-connection {
+  flex: 1 1 16rem;
   justify-content: flex-start;
   padding-block: 8px;
   text-align: start;

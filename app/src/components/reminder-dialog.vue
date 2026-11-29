@@ -1,0 +1,209 @@
+<template>
+  <df-modal
+    v-model="open"
+    :actions="actions"
+    size="small"
+    :aria-labelledby="titleId"
+    :aria-describedby="describedBy"
+    @keydown="onKeydown"
+  >
+    <template #title>
+      <h2 :id="titleId" class="text-h6 text-wrap">{{ t('reminders.dialog.title') }}</h2>
+    </template>
+    <template #body>
+      <p :id="rideId" class="mb-2">{{ rideLine }}</p>
+      <p v-for="(line, index) in statusLines" :id="`${statusId}-${index}`" :key="index" class="mb-2 text-body-2">
+        {{ line }}
+      </p>
+      <df-checkbox
+        :control="remindMe"
+        :label="t('reminders.dialog.remindMe')"
+        :passthrough-attrs="{ 'data-reminder-remind': '' }"
+      />
+      <reminder-settings-fields :fields="fields" />
+      <div class="reminder-dialog-notices text-body-2">
+        <p v-if="error" role="alert" class="text-error font-weight-medium">{{ error }}</p>
+        <p>{{ t('reminders.notices.openOnly') }}</p>
+        <p v-if="notificationChannel === 'blocked'">{{ t('reminders.notices.blocked') }}</p>
+        <p v-else-if="notificationChannel === 'pageOnly'">{{ t('reminders.notices.pageOnly') }}</p>
+        <p v-if="soundLocked" role="status">{{ t('reminders.notices.soundLocked') }}</p>
+        <p v-if="reminders.readOnly">{{ t('reminders.notices.readOnly') }}</p>
+      </div>
+      <reminder-location-notice @stopped="locationStopped" />
+    </template>
+    <template #actions>
+      <df-actions :actions="actions" class="d-flex justify-end ga-2" />
+    </template>
+  </df-modal>
+</template>
+
+<script setup lang="ts">
+import { ExecuteAction, Field, Group } from '@dynamicforms/vue-forms';
+import { Action } from '@dynamicforms/vuetify-inputs';
+import { computed, nextTick, ref, useId, watch, watchEffect } from 'vue';
+import { useI18n } from 'vue-i18n';
+
+import { focusInDialog, onDialogKeydown } from '../composables/dialog-focus';
+import { type ReminderRide, useReminderText } from '../composables/use-reminder-text';
+import { audioState, unlockAudio } from '../reminders/alarm-sound';
+import { notificationChannel, requestNotificationPermission } from '../reminders/notify';
+import type { Reminder } from '../reminders/types';
+import { useReminderBannersStore } from '../stores/reminder-banners';
+import { useRemindersStore } from '../stores/reminders';
+
+import ReminderLocationNotice from './reminder-location-notice.vue';
+import ReminderSettingsFields, {
+  createReminderSettingsFields,
+  reminderSettingsOf,
+  setReminderSettingsFields,
+} from './reminder-settings-fields.vue';
+
+/**
+ * The dialog "Get moving reminder" of `ride` (named `rideName`), editing `reminder` or, without one, a new reminder
+ * from the defaults. `closed` follows every close (save, "Cancel", Escape, scrim), for the opener to take focus.
+ */
+const props = defineProps<{ modelValue: boolean; ride: ReminderRide; rideName: string; reminder: Reminder | null }>();
+const emit = defineEmits<{ 'update:modelValue': [open: boolean]; closed: [] }>();
+
+/** Delay of the save announcement, so that the screen reader first reads the focused bell. */
+const ANNOUNCE_DELAY_MS = 500;
+
+const { t } = useI18n();
+const text = useReminderText();
+const reminders = useRemindersStore();
+const banners = useReminderBannersStore();
+const titleId = `${useId()}-title`;
+const rideId = `${useId()}-ride`;
+const statusId = `${useId()}-status`;
+
+const remindMe = new Field<boolean>({ value: true });
+const fields = createReminderSettingsFields(reminders.defaults);
+const form = new Group({ remindMe, ...fields });
+const error = ref<string | null>(null);
+
+const open = computed({
+  get: () => props.modelValue,
+  set: (value: boolean) => emit('update:modelValue', value),
+});
+
+const state = computed(() => (props.reminder ? reminders.states[props.reminder.id] : undefined));
+const rideLine = computed(() =>
+  text.rideLine(props.rideName, props.ride.boarding, props.ride.scheduledDeparture, state.value),
+);
+const statusLines = computed(() => (props.reminder ? text.statusLines(props.reminder, state.value) : []));
+const describedBy = computed(() => [rideId, ...statusLines.value.map((_, index) => `${statusId}-${index}`)].join(' '));
+const soundLocked = computed(
+  () => audioState.value === 'suspended' && (fields.loudAlarm.value || props.reminder !== null),
+);
+
+// The settings are disabled, not hidden, while "Remind me" is unchecked.
+watchEffect(() => {
+  const access = remindMe.value ? 'editable' : 'disabled';
+  for (const field of Object.values(fields)) field.access = access;
+});
+
+const cancelAction = new Action({
+  value: { name: 'cancel', label: () => t('reminders.dialog.cancel'), renderAs: 'text', showLabel: true },
+});
+cancelAction.registerAction(
+  new ExecuteAction((action, supr, ...params) => {
+    close();
+    return supr(action, ...params);
+  }),
+);
+const saveAction = new Action({
+  value: { name: 'save', label: () => t('reminders.dialog.save'), showLabel: true, defaultConfirm: true },
+});
+saveAction.registerAction(
+  new ExecuteAction((action, supr, ...params) => {
+    save();
+    return supr(action, ...params);
+  }),
+);
+const actions = [cancelAction, saveAction];
+
+watchEffect(() => {
+  saveAction.access = reminders.readOnly ? 'disabled' : 'editable';
+});
+
+watch(
+  () => props.modelValue,
+  (isOpen, wasOpen) => {
+    if (isOpen) void prepare();
+    else if (wasOpen) void nextTick(() => emit('closed'));
+  },
+);
+
+/** Fills the dialog from the reminder, else from the defaults, and focuses "Remind me". */
+async function prepare(): Promise<void> {
+  remindMe.value = true;
+  setReminderSettingsFields(fields, props.reminder ?? reminders.defaults);
+  form.touched = false;
+  error.value = null;
+  await focusInDialog(titleId, '[data-reminder-remind]');
+}
+
+function close(): void {
+  open.value = false;
+}
+
+function onKeydown(event: KeyboardEvent): void {
+  onDialogKeydown(event, open.value, close);
+}
+
+function announceLater(key: 'reminders.announce.on' | 'reminders.announce.off'): void {
+  const message = t(key, { ride: props.rideName, stop: props.ride.boarding.name });
+  setTimeout(() => banners.announce(message), ANNOUNCE_DELAY_MS);
+}
+
+function focusFirstInvalid(): void {
+  const name = fields.minutesBefore.valid ? 'reservePercent' : 'minutesBefore';
+  void focusInDialog(titleId, `[data-reminder-field="${name}"]`);
+}
+
+/** "Save": the audio and the notification permission first, inside the click, then validation and the change. */
+function save(): void {
+  unlockAudio();
+  if (remindMe.value) requestNotificationPermission();
+  error.value = null;
+  form.touched = true;
+  if (!remindMe.value) {
+    if (props.reminder) {
+      if (!reminders.remove(props.reminder.id)) {
+        error.value = t('reminders.errors.noRoom');
+        return;
+      }
+      announceLater('reminders.announce.off');
+    }
+    close();
+    return;
+  }
+  const settings = reminderSettingsOf(fields);
+  if (!settings) {
+    focusFirstInvalid();
+    return;
+  }
+  const result = reminders.save({ ...props.ride, ...settings, id: props.reminder?.id });
+  if (result === 'full') error.value = t('reminders.errors.full');
+  else if (result === 'noRoom') error.value = t('reminders.errors.noRoom');
+  else if (result === 'readOnly') error.value = t('reminders.notices.readOnly');
+  if (result !== 'saved') return;
+  announceLater('reminders.announce.on');
+  close();
+}
+
+function locationStopped(): void {
+  fields.useLocation.value = false;
+  void focusInDialog(titleId, '[data-reminder-field="useLocation"]');
+}
+</script>
+
+<style scoped>
+.reminder-dialog-notices {
+  margin-top: 8px;
+}
+
+.reminder-dialog-notices p {
+  margin-bottom: 8px;
+}
+</style>

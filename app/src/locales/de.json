@@ -68,6 +68,10 @@
     "routeRadius": {
       "within": "Im Umkreis von {km} km",
       "nearest": "Nur die nächste Strecke"
+    },
+    "reminders": {
+      "legend": "Aufbruch-Erinnerungen",
+      "hint": "Neue Erinnerungen beginnen mit diesen Einstellungen. Erinnerungen funktionieren nur, solange Hopwatch geöffnet ist."
     }
   },
   "auth": {
@@ -108,7 +112,9 @@
     },
     "hopwatch": {
       "passwords_mismatch": "Die Passwörter stimmen nicht überein.",
-      "rejoins_before_leaves": "Wählen Sie einen Aufenthalt nach dem, bei dem die Route abzweigt."
+      "rejoins_before_leaves": "Wählen Sie einen Aufenthalt nach dem, bei dem die Route abzweigt.",
+      "reminder_minutes_before": "Geben Sie eine ganze Zahl von 0 bis {max} ein.",
+      "reminder_reserve_percent": "Geben Sie eine ganze Zahl von 0 bis {max} ein."
     },
     "vuetify-inputs": {
       "invalid_date": "Kein gültiges Datum.",
@@ -903,6 +909,91 @@
       "transportRemoved": "Verkehrsmittel von {from} nach {to} entfernt.",
       "ridePlanSaved": "Plan und Ablauf gespeichert.",
       "connectionRemoved": "Verbindung entfernt."
+    }
+  },
+  "reminders": {
+    "bell": {
+      "name": "Aufbruch-Erinnerung für {ride} ab {stop} um {time}",
+      "on": "Erinnerung ein",
+      "setOff": "Losgehen um {time}",
+      "setOffTooFar": "Losgehen um {time}, zu Fuß zu weit bis zur Haltestelle",
+      "notified": "Zeit zum Losgehen"
+    },
+    "dialog": {
+      "title": "Aufbruch-Erinnerung",
+      "ride": "{ride} ab {stop} um {time}",
+      "rideDelayed": "{ride} ab {stop} um {time} ({delay} min)",
+      "remindMe": "Erinnern",
+      "cancel": "Abbrechen",
+      "save": "Speichern"
+    },
+    "fields": {
+      "minutesBefore": "Minuten vorher",
+      "minutesBeforeHint": "So viele Minuten vor der Abfahrt möchten Sie an der Haltestelle sein.",
+      "reservePercent": "Zeitreserve (% der Zeit bis zur Haltestelle)",
+      "reservePercentHint": "Wird zur Zeit bis zur Haltestelle addiert, für einen langsameren Weg.",
+      "useLocation": "Meinen Standort verwenden",
+      "useLocationHint": "Für die Zeit bis zur Haltestelle, nur kurz vor der Erinnerung.",
+      "loudAlarm": "Lauter Alarm",
+      "loudAlarmHint": "Spielt den Alarmton, bis Sie ihn stoppen, solange Hopwatch geöffnet ist.",
+      "sound": "Alarmton",
+      "playSound": "Ton abspielen"
+    },
+    "sounds": {
+      "chime": "Gong",
+      "bell": "Glocke",
+      "beeps": "Pieptöne"
+    },
+    "status": {
+      "walk": "Losgehen um {time}: {walk} min bis zur Haltestelle, {reserve} min Reserve, {before} min vorher.",
+      "estimated": "Losgehen um {time}: etwa {walk} min bis zur Haltestelle, {reserve} min Reserve, {before} min vorher.",
+      "atStop": "Losgehen um {time}: Sie sind an der Haltestelle, {before} min vor der Abfahrt.",
+      "noWalk": "Losgehen um {time}: {before} min vor der Abfahrt.",
+      "pending": "Die Zeit bis zur Haltestelle wird berechnet…",
+      "waiting": "Ihr Standort wird ab {time} verwendet, um die Zeit bis zur Haltestelle zu berechnen.",
+      "locationOff": "Ihr Standort ist für diese Erinnerung ausgeschaltet.",
+      "noLocation": "Ihr Standort ist nicht verfügbar.",
+      "tooFar": "Zu Fuß zu weit bis zur Haltestelle."
+    },
+    "notices": {
+      "openOnly": "Erinnerungen funktionieren nur, solange Hopwatch in diesem Browser geöffnet ist.",
+      "blocked": "Benachrichtigungen sind für diese Website blockiert. Die Erinnerung erscheint stattdessen auf der Seite.",
+      "pageOnly": "Dieser Browser zeigt Erinnerungen auf der Seite, nicht als Benachrichtigungen.",
+      "soundLocked": "Tippen Sie irgendwo auf die Seite oder drücken Sie eine Taste, um den Alarmton zu erlauben.",
+      "readOnly": "Diese Erinnerungen wurden von einer neueren Version von Hopwatch gespeichert und können hier nicht geändert werden."
+    },
+    "errors": {
+      "full": "Sie haben 20 Erinnerungen, mehr behält Hopwatch nicht. Schalten Sie zuerst eine aus.",
+      "noRoom": "Auf diesem Gerät ist kein Platz mehr für die Erinnerung."
+    },
+    "location": {
+      "inUse": "Hopwatch verwendet Ihren Standort für {count} Erinnerung. | Hopwatch verwendet Ihren Standort für {count} Erinnerungen.",
+      "stop": "Meinen Standort nicht mehr verwenden"
+    },
+    "notification": {
+      "getMovingTitle": "Zeit zum Losgehen",
+      "departure": "{ride} fährt in {stop} um {time} ab",
+      "departureDelayed": "{ride} fährt in {stop} um {time} ({delay} min) ab",
+      "platform": "Gleis {platform}",
+      "walk": "{walk} min bis zur Haltestelle.",
+      "cancelledTitle": "Fahrt fällt aus",
+      "cancelledBody": "{ride} ab {stop} um {time} fällt aus."
+    },
+    "banner": {
+      "region": "Losgehen",
+      "label": "Losgehen: {ride} ab {stop}",
+      "getMoving": "Zeit zum Losgehen: {body}",
+      "cancelled": "Fahrt fällt aus: {body}",
+      "missed": "Sie haben die Aufbruchszeit für {ride} ab {stop} um {time} verpasst.",
+      "soundBlocked": "Der Browser hat den Alarmton blockiert. Tippen Sie irgendwo auf die Seite oder drücken Sie eine Taste, um ihn zu erlauben.",
+      "stopAlarm": "Alarm stoppen",
+      "dismiss": "Schließen"
+    },
+    "announce": {
+      "on": "Erinnerung ein für {ride} ab {stop}.",
+      "off": "Erinnerung aus für {ride} ab {stop}.",
+      "setOffNow": "Jetzt um {time} losgehen für {ride} ab {stop}.",
+      "notification": "{title}. {body}"
     }
   }
 }

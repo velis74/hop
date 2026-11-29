@@ -83,6 +83,9 @@ arrival on a later day than the departure.
 
 Press a connection to open its journey details.
 
+The bell after the first connection sets a "Get moving" reminder for it: see
+[Get moving reminders](./get-moving.md).
+
 The cards refresh every 30 seconds while the screen is visible. A card outside the visible part of the screen is not
 refreshed until you scroll to it. When a card has not been updated for two minutes, it says "Not updated since" and the
 time of the last update, and keeps the connections it showed. A change in the delay of a card's first connection is

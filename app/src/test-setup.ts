@@ -1,5 +1,5 @@
 import { enableAutoUnmount } from '@vue/test-utils';
-import { afterAll, afterEach, beforeAll, vi } from 'vitest';
+import { afterAll, afterEach, beforeAll, beforeEach, vi } from 'vitest';
 
 import { listen, maplibreFake, removeGeolocation, server, unhandledRequests } from './test-utils';
 
@@ -49,6 +49,10 @@ if (!browser.visualViewport) {
 window.scrollTo = () => undefined;
 
 beforeAll(listen);
+// Node's own `BroadcastChannel` keeps the worker alive; a spec that needs tabs stubs its own channel.
+beforeEach(() => {
+  vi.stubGlobal('BroadcastChannel', undefined);
+});
 afterAll(() => server.close());
 
 // Hooks run in reverse order: the wrappers unmount before the page is cleared.

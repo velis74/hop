@@ -72,20 +72,23 @@ interest near a stop, possibly through a travel-guide service, is a later decisi
 
 2026-11-28, session 1164b4e8-b9fc-4415-a3b0-91e0f3dba77a.
 
-- For the next connection of a route card and for a ride of a journey section, the app notifies the rider when it is
-  time to set off for the boarding stop: departure (expected, with the delay) minus the time to reach the stop minus a
-  margin (setting).
-- Optional loud alarm for the same moment (alarm sound, also when the phone is silent where the platform allows it):
-  Capacitor local notifications with an alarm channel on Android, a time-sensitive / critical alert on iOS.
-- The time to reach the stop follows the current position: MOTIS plans from coordinates (`fromPlace` as
-  `lat,lon`) with the first mile on foot (`preTransitModes`), later also with public transport to the boarding stop
-  (a plan from the position to the boarding stop, arriving by the departure). The reminder is rescheduled when the
-  position or the delay changes.
-- UI: a bell button on a route card's next connection and on every ride leg of a journey opens the reminder's
-  settings: on / off, minutes before, reserve time as a percentage of the time to the stop, loud alarm, alarm
-  ringtone, and "set the alarm in the clock app instead" (Android `AlarmClock.ACTION_SET_ALARM`; iOS has no public
-  API for the Clock app). The bell shows whether a reminder is set.
-- The web version notifies only while the app is open; Capacitor local notifications and alarms follow.
+The web version reminds only while Hopwatch is open. Still to do:
+
+- Native local notifications (Capacitor) that come while the app is closed.
+- The loud alarm on the Android alarm channel and as a time-sensitive / critical alert on iOS, also when the phone is
+  silent.
+- "Set the alarm in the clock app instead": Android `AlarmClock.ACTION_SET_ALARM`; iOS has no public API for the Clock
+  app.
+- Public transport to the boarding stop for the time to the stop (a plan from the position to the boarding stop,
+  arriving by the departure), also for walks over 60 minutes.
+
+## Position in the access logs
+
+2026-11-29, session 1164b4e8-b9fc-4415-a3b0-91e0f3dba77a.
+
+The reverse proxy and the API access logs record the query string of `/api/v1/journeys`, including `from_lat` /
+`from_lon` (the rider's position, rounded to 3 decimals, sent for the walking time of a "Get moving" reminder). Strip
+the query string of that path from the logs (`ansible-docker`).
 
 ## Library work this app waits for
 

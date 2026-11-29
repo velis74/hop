@@ -68,6 +68,10 @@
     "routeRadius": {
       "within": "V radiu {km} km",
       "nearest": "Samo najbližja pot"
+    },
+    "reminders": {
+      "legend": "Opomniki za odhod",
+      "hint": "Novi opomniki začnejo s temi nastavitvami. Opomniki delujejo samo, dokler je Hopwatch odprt."
     }
   },
   "auth": {
@@ -108,7 +112,9 @@
     },
     "hopwatch": {
       "passwords_mismatch": "Gesli se ne ujemata.",
-      "rejoins_before_leaves": "Izberite postanek za tistim, pri katerem se pot odcepi."
+      "rejoins_before_leaves": "Izberite postanek za tistim, pri katerem se pot odcepi.",
+      "reminder_minutes_before": "Vnesite celo število od 0 do {max}.",
+      "reminder_reserve_percent": "Vnesite celo število od 0 do {max}."
     },
     "vuetify-inputs": {
       "invalid_date": "Datum ni veljaven.",
@@ -903,6 +909,91 @@
       "transportRemoved": "Prevoz na odseku {from} – {to} odstranjen.",
       "ridePlanSaved": "Načrt in izvedba shranjena.",
       "connectionRemoved": "Povezava odstranjena."
+    }
+  },
+  "reminders": {
+    "bell": {
+      "name": "Opomnik za odhod: {ride}, {stop}, ob {time}",
+      "on": "Opomnik vklopljen",
+      "setOff": "Odpravite se ob {time}",
+      "setOffTooFar": "Odpravite se ob {time}, do postaje je predaleč za hojo",
+      "notified": "Čas je za odhod"
+    },
+    "dialog": {
+      "title": "Opomnik za odhod",
+      "ride": "{ride}, {stop}, ob {time}",
+      "rideDelayed": "{ride}, {stop}, ob {time} ({delay} min)",
+      "remindMe": "Opomni me",
+      "cancel": "Prekliči",
+      "save": "Shrani"
+    },
+    "fields": {
+      "minutesBefore": "Minut prej",
+      "minutesBeforeHint": "Koliko minut pred odhodom želite biti na postaji.",
+      "reservePercent": "Časovna rezerva (% časa do postaje)",
+      "reservePercentHint": "Prišteje se času do postaje, za počasnejšo hojo.",
+      "useLocation": "Uporabi mojo lokacijo",
+      "useLocationHint": "Za izračun časa do postaje, samo malo pred opomnikom.",
+      "loudAlarm": "Glasen alarm",
+      "loudAlarmHint": "Zvok alarma se ponavlja, dokler ga ne ustavite, ko je Hopwatch odprt.",
+      "sound": "Zvok alarma",
+      "playSound": "Predvajaj zvok"
+    },
+    "sounds": {
+      "chime": "Zvonček",
+      "bell": "Zvon",
+      "beeps": "Piski"
+    },
+    "status": {
+      "walk": "Odpravite se ob {time}: {walk} min do postaje, {reserve} min rezerve, {before} min prej.",
+      "estimated": "Odpravite se ob {time}: približno {walk} min do postaje, {reserve} min rezerve, {before} min prej.",
+      "atStop": "Odpravite se ob {time}: ste na postaji, {before} min pred odhodom.",
+      "noWalk": "Odpravite se ob {time}: {before} min pred odhodom.",
+      "pending": "Računam čas do postaje …",
+      "waiting": "Vaša lokacija se za izračun časa do postaje uporablja od {time}.",
+      "locationOff": "Lokacija je za ta opomnik izklopljena.",
+      "noLocation": "Vaša lokacija ni na voljo.",
+      "tooFar": "Do postaje je predaleč za hojo."
+    },
+    "notices": {
+      "openOnly": "Opomniki delujejo samo, dokler je Hopwatch odprt v tem brskalniku.",
+      "blocked": "Obvestila so za to spletno mesto blokirana. Opomnik se prikaže na strani.",
+      "pageOnly": "Ta brskalnik prikazuje opomnike na strani, ne kot obvestila.",
+      "soundLocked": "Tapnite kjer koli na strani ali pritisnite tipko, da dovolite zvok alarma.",
+      "readOnly": "Te opomnike je shranila novejša različica aplikacije Hopwatch, zato jih tukaj ni mogoče spreminjati."
+    },
+    "errors": {
+      "full": "Imate 20 opomnikov, kolikor jih Hopwatch največ hrani. Najprej izklopite enega.",
+      "noRoom": "V tej napravi ni več prostora za opomnik."
+    },
+    "location": {
+      "inUse": "Hopwatch uporablja vašo lokacijo za {count} opomnik. | Hopwatch uporablja vašo lokacijo za {count} opomnika. | Hopwatch uporablja vašo lokacijo za {count} opomnike. | Hopwatch uporablja vašo lokacijo za {count} opomnikov.",
+      "stop": "Ne uporabljaj več moje lokacije"
+    },
+    "notification": {
+      "getMovingTitle": "Čas je za odhod",
+      "departure": "{ride} odpelje s postaje {stop} ob {time}",
+      "departureDelayed": "{ride} odpelje s postaje {stop} ob {time} ({delay} min)",
+      "platform": "peron {platform}",
+      "walk": "{walk} min do postaje.",
+      "cancelledTitle": "Vožnja odpovedana",
+      "cancelledBody": "{ride}, {stop}, ob {time}: vožnja je odpovedana."
+    },
+    "banner": {
+      "region": "Čas za odhod",
+      "label": "Čas za odhod: {ride}, {stop}",
+      "getMoving": "Čas je za odhod: {body}",
+      "cancelled": "Vožnja odpovedana: {body}",
+      "missed": "Zamudili ste čas za odhod na {ride}, {stop}, ob {time}.",
+      "soundBlocked": "Brskalnik je blokiral zvok alarma. Tapnite kjer koli na strani ali pritisnite tipko, da ga dovolite.",
+      "stopAlarm": "Ustavi alarm",
+      "dismiss": "Zapri"
+    },
+    "announce": {
+      "on": "Opomnik vklopljen: {ride}, {stop}.",
+      "off": "Opomnik izklopljen: {ride}, {stop}.",
+      "setOffNow": "Odpravite se zdaj, ob {time}: {ride}, {stop}.",
+      "notification": "{title}. {body}"
     }
   }
 }
