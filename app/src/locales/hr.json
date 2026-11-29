@@ -626,6 +626,8 @@
     "notFound": "Ovo putovanje nije na ovom uređaju.",
     "myJourneys": "Moja putovanja",
     "exportCsv": "Izvezi CSV",
+    "shareCsv": "Podijeli CSV",
+    "shareFailed": "Datoteku CSV nije bilo moguće podijeliti.",
     "noRides": "Ovo putovanje nema vožnji za izvoz.",
     "summary": {
       "caption": "Plan i ostvarenje",
@@ -936,6 +938,8 @@
       "useLocationHint": "Za izračun vremena do stajališta, samo malo prije podsjetnika.",
       "loudAlarm": "Glasni alarm",
       "loudAlarmHint": "Reproducira zvuk alarma dok ga ne zaustavite, dok je Hopwatch otvoren.",
+      "loudAlarmHintAndroid": "Obavijest se oglasi jednom glasnoćom alarma, i kad je zvono utišano. Način Ne uznemiravaj je zadržava, osim ako ovom kanalu ne dopustite da ga zaobiđe.",
+      "loudAlarmHintIos": "Obavijest je vremenski osjetljiva i može proći kroz fokus.",
       "sound": "Zvuk alarma",
       "playSound": "Reproduciraj zvuk"
     },
@@ -960,7 +964,12 @@
       "blocked": "Obavijesti su za ovu stranicu blokirane. Podsjetnik se umjesto toga prikazuje na stranici.",
       "pageOnly": "Ovaj preglednik prikazuje podsjetnike na stranici, a ne kao obavijesti.",
       "soundLocked": "Dodirnite bilo gdje na stranici ili pritisnite tipku kako biste dopustili zvuk alarma.",
-      "readOnly": "Ove je podsjetnike spremila novija verzija aplikacije Hopwatch i ovdje se ne mogu mijenjati."
+      "readOnly": "Ove je podsjetnike spremila novija verzija aplikacije Hopwatch i ovdje se ne mogu mijenjati.",
+      "native": "Podsjetnici stižu kao obavijesti i dok je Hopwatch zatvoren ili u pozadini. Tada Hopwatch ne prati kašnjenja ni vašu lokaciju: obavijest stiže u zadnje izračunato vrijeme polaska.",
+      "nativeBlocked": "Obavijesti su za Hopwatch isključene. Podsjetnici se prikazuju samo u aplikaciji, dok je otvorena. Uključite obavijesti u postavkama sustava.",
+      "inexact": "Hopwatch na ovom telefonu ne smije postavljati točne alarme, pa podsjetnik može stići kasnije, do otprilike sat vremena.",
+      "allowExact": "Dopusti točne alarme",
+      "scheduleFailed": "Ovaj podsjetnik nije bilo moguće zakazati na telefonu. Stiže samo dok je Hopwatch otvoren."
     },
     "errors": {
       "full": "Imate 20 podsjetnika, koliko ih Hopwatch najviše čuva. Najprije isključite jedan.",
@@ -994,6 +1003,18 @@
       "off": "Podsjetnik isključen za {ride} sa stajališta {stop}.",
       "setOffNow": "Krenite sada, u {time}, za {ride} sa stajališta {stop}.",
       "notification": "{title}. {body}"
+    },
+    "channels": {
+      "reminders": "Podsjetnici za polazak",
+      "remindersDescription": "Kada krenuti na vožnju.",
+      "alarm": "Glasni alarmi za polazak",
+      "alarmDescription": "Podsjetnici s glasnim alarmom, glasnoćom alarma."
+    },
+    "clockApp": {
+      "button": "Umjesto toga postavi alarm u aplikaciji sata",
+      "hint": "Alarm aplikacije sata ne prati kašnjenja.",
+      "set": "Alarm je postavljen za {time} u aplikaciji sata.",
+      "failed": "Nijedna aplikacija sata nije mogla postaviti alarm."
     }
   }
 }

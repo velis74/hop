@@ -626,6 +626,8 @@
     "notFound": "This journey is not on this device.",
     "myJourneys": "My journeys",
     "exportCsv": "Export CSV",
+    "shareCsv": "Share CSV",
+    "shareFailed": "The CSV file could not be shared.",
     "noRides": "This journey has no rides to export.",
     "summary": {
       "caption": "Plan and realisation",
@@ -936,6 +938,8 @@
       "useLocationHint": "To work out the time to the stop, only shortly before the reminder.",
       "loudAlarm": "Loud alarm",
       "loudAlarmHint": "Plays the alarm sound until you stop it, while Hopwatch is open.",
+      "loudAlarmHintAndroid": "The notification sounds once at alarm volume, also when the ringer is silent. Do Not Disturb holds it back unless you let this channel override it.",
+      "loudAlarmHintIos": "The notification is time-sensitive and can come through a Focus.",
       "sound": "Alarm sound",
       "playSound": "Play sound"
     },
@@ -960,7 +964,12 @@
       "blocked": "Notifications are blocked for this site. The reminder appears on the page instead.",
       "pageOnly": "This browser shows reminders on the page, not as notifications.",
       "soundLocked": "Tap or press a key anywhere on the page to allow the alarm sound.",
-      "readOnly": "These reminders were saved by a newer version of Hopwatch and cannot be changed here."
+      "readOnly": "These reminders were saved by a newer version of Hopwatch and cannot be changed here.",
+      "native": "Reminders come as notifications also while Hopwatch is closed or in the background. Then Hopwatch does not follow delays or your location: the notification comes at the last worked-out set-off time.",
+      "nativeBlocked": "Notifications are off for Hopwatch. Reminders appear only in the app, while it is open. Turn notifications on in the system settings.",
+      "inexact": "Hopwatch may not set exact alarms on this phone, so a reminder can come late, up to about an hour.",
+      "allowExact": "Allow exact alarms",
+      "scheduleFailed": "This reminder could not be scheduled on the phone. It comes only while Hopwatch is open."
     },
     "errors": {
       "full": "You have 20 reminders, the most Hopwatch keeps. Turn one off first.",
@@ -994,6 +1003,18 @@
       "off": "Reminder off for {ride} from {stop}.",
       "setOffNow": "Set off now at {time} for {ride} from {stop}.",
       "notification": "{title}. {body}"
+    },
+    "channels": {
+      "reminders": "Get moving reminders",
+      "remindersDescription": "When to set off for a ride.",
+      "alarm": "Get moving loud alarms",
+      "alarmDescription": "Reminders with the loud alarm, at alarm volume."
+    },
+    "clockApp": {
+      "button": "Set the alarm in the clock app instead",
+      "hint": "The clock app's alarm does not follow delays.",
+      "set": "Alarm set for {time} in the clock app.",
+      "failed": "No clock app could set the alarm."
     }
   }
 }

@@ -4,6 +4,14 @@ import { knownZone } from '../composables/time-zone';
 import { formatJourneyTime } from '../composables/use-journey-text';
 import { signedMinutes } from '../composables/use-reminder-text';
 import i18n, { LOCALE_TAGS, type SupportedLocale } from '../i18n';
+import {
+  confirmNativeNotice,
+  nativeNotificationPermission,
+  type NativeNoticeContent,
+  postNativeNotice,
+  requestNativeNotificationPermission,
+} from '../native/notifications';
+import { isNative } from '../native/platform';
 import { type ReminderBanner, useReminderBannersStore } from '../stores/reminder-banners';
 
 import { audioState, playSound, prepareAudio } from './alarm-sound';
@@ -12,7 +20,7 @@ import type { Reminder, ReminderNoticeKind, ReminderState } from './types';
 /**
  * How reminders reach the user: `system` notifications (permission granted or still to be asked), `blocked` (no
  * Notification API or permission denied: in-page banners) or `pageOnly` (the browser refused to create a notification
- * during this page load: in-page banners).
+ * during this page load: in-page banners). In the native app it follows the notification permission of the app.
  */
 export type NotificationChannel = 'system' | 'blocked' | 'pageOnly';
 
@@ -25,6 +33,7 @@ function notificationApi(): typeof Notification | undefined {
 }
 
 function currentChannel(): NotificationChannel {
+  if (isNative()) return nativeNotificationPermission.value === 'denied' ? 'blocked' : 'system';
   const api = notificationApi();
   return !api || api.permission === 'denied' ? 'blocked' : 'system';
 }
@@ -33,11 +42,17 @@ function refreshChannel(): void {
   if (channel.value !== 'pageOnly') channel.value = currentChannel();
 }
 
+watch(nativeNotificationPermission, refreshChannel);
+
 /**
  * Asks for the notification permission when it is not yet decided; the call is synchronous, so that it runs inside
- * the user gesture. The channel follows the answer.
+ * the user gesture. The channel follows the answer. In the native app the app's permission is asked for.
  */
 export function requestNotificationPermission(): void {
+  if (isNative()) {
+    void requestNativeNotificationPermission();
+    return;
+  }
   const api = notificationApi();
   if (!api || api.permission !== 'default') {
     refreshChannel();
@@ -151,7 +166,7 @@ export function reminderTexts(reminder: Reminder, state: ReminderState, kind: Re
 let sequence = 0;
 
 /** The page of the reminder: the start page for a route, the journey's page for a journey. */
-function reminderPath(reminder: Reminder): string {
+export function reminderPath(reminder: Reminder): string {
   return reminder.source.kind === 'journey' ? `/journeys/${encodeURIComponent(reminder.source.journeyId)}` : '/';
 }
 
@@ -220,6 +235,49 @@ function soundBanner(banner: ReminderBanner, reminder: Reminder, repeat: boolean
   banner.stop = unwatch;
 }
 
+function pushBanner(reminder: Reminder, texts: ReminderTexts, kind: ReminderNoticeKind, loud: boolean): void {
+  sequence += 1;
+  const banner = useReminderBannersStore().push({
+    id: `${reminder.id}-${kind}-${sequence}`,
+    reminderId: reminder.id,
+    kind,
+    text: texts.banner,
+    label: texts.label,
+  });
+  if (kind !== 'missed') soundBanner(banner, reminder, loud);
+}
+
+/**
+ * The native notification of a notice, when the app may post notifications: a "Get moving" notice is the scheduled
+ * notification (posted at once only when it is missing 5 s after S), a cancellation is posted at once. A notice that
+ * cannot be posted becomes a banner. False when the app may not post notifications.
+ */
+function nativeNotification(
+  reminder: Reminder,
+  state: ReminderState,
+  texts: ReminderTexts,
+  kind: ReminderNoticeKind,
+  loud: boolean,
+): boolean {
+  if (kind === 'missed' || nativeNotificationPermission.value !== 'granted') return false;
+  const content: NativeNoticeContent = {
+    reminderId: reminder.id,
+    title: texts.title,
+    body: texts.body,
+    loud,
+    path: reminderPath(reminder),
+  };
+  const outcome =
+    kind === 'getMoving'
+      ? confirmNativeNotice(content, Date.parse(state.setOff)).then((result) => result !== 'failed')
+      : postNativeNotice(content, kind);
+  void outcome.then((posted) => {
+    // A loud alarm already has its banner.
+    if (!posted && !loud) pushBanner(reminder, texts, kind, loud);
+  });
+  return true;
+}
+
 /**
  * Delivers a notice of `reminder`: a system notification when the channel is `system` and the permission granted,
  * else an in-page banner; with a loud alarm also the banner and the repeating sound. A missed set-off is a banner
@@ -233,24 +291,17 @@ export function notifyReminder(
   const store = useReminderBannersStore();
   const texts = reminderTexts(reminder, state, kind);
   const loud = kind === 'getMoving' && reminder.loudAlarm;
-  const notification = kind === 'missed' ? null : systemNotification(reminder, texts, loud);
-  if (notification && document.visibilityState === 'visible')
+  const system = isNative()
+    ? nativeNotification(reminder, state, texts, kind, loud)
+    : kind !== 'missed' && systemNotification(reminder, texts, loud) !== null;
+  if (system && document.visibilityState === 'visible')
     store.announce(
       t('reminders.announce.notification', {
         title: texts.title,
         body: texts.body,
       }),
     );
-  if (notification && !loud) return 'system';
-
-  sequence += 1;
-  const banner = store.push({
-    id: `${reminder.id}-${kind}-${sequence}`,
-    reminderId: reminder.id,
-    kind,
-    text: texts.banner,
-    label: texts.label,
-  });
-  if (kind !== 'missed') soundBanner(banner, reminder, loud);
-  return notification ? 'system' : 'banner';
+  if (system && !loud) return 'system';
+  pushBanner(reminder, texts, kind, loud);
+  return system ? 'system' : 'banner';
 }

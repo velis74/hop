@@ -626,6 +626,8 @@
     "notFound": "Tega potovanja ni na tej napravi.",
     "myJourneys": "Moja potovanja",
     "exportCsv": "Izvozi CSV",
+    "shareCsv": "Deli CSV",
+    "shareFailed": "Datoteke CSV ni bilo mogoče deliti.",
     "noRides": "To potovanje nima voženj za izvoz.",
     "summary": {
       "caption": "Načrt in izvedba",
@@ -936,6 +938,8 @@
       "useLocationHint": "Za izračun časa do postaje, samo malo pred opomnikom.",
       "loudAlarm": "Glasen alarm",
       "loudAlarmHint": "Zvok alarma se ponavlja, dokler ga ne ustavite, ko je Hopwatch odprt.",
+      "loudAlarmHintAndroid": "Obvestilo zazvoni enkrat z glasnostjo alarma, tudi ko je zvonjenje utišano. Način Ne moti ga zadrži, razen če temu kanalu dovolite, da ga preglasi.",
+      "loudAlarmHintIos": "Obvestilo je časovno občutljivo in lahko pride skozi fokus.",
       "sound": "Zvok alarma",
       "playSound": "Predvajaj zvok"
     },
@@ -960,7 +964,12 @@
       "blocked": "Obvestila so za to spletno mesto blokirana. Opomnik se prikaže na strani.",
       "pageOnly": "Ta brskalnik prikazuje opomnike na strani, ne kot obvestila.",
       "soundLocked": "Tapnite kjer koli na strani ali pritisnite tipko, da dovolite zvok alarma.",
-      "readOnly": "Te opomnike je shranila novejša različica aplikacije Hopwatch, zato jih tukaj ni mogoče spreminjati."
+      "readOnly": "Te opomnike je shranila novejša različica aplikacije Hopwatch, zato jih tukaj ni mogoče spreminjati.",
+      "native": "Opomniki pridejo kot obvestila tudi, ko je Hopwatch zaprt ali v ozadju. Takrat Hopwatch ne spremlja zamud in vaše lokacije: obvestilo pride ob nazadnje izračunanem času za odhod.",
+      "nativeBlocked": "Obvestila za Hopwatch so izklopljena. Opomniki se prikažejo samo v aplikaciji, ko je odprta. Obvestila vklopite v sistemskih nastavitvah.",
+      "inexact": "Hopwatch na tem telefonu ne sme nastavljati točnih alarmov, zato lahko opomnik pride pozneje, do približno ure.",
+      "allowExact": "Dovoli točne alarme",
+      "scheduleFailed": "Tega opomnika ni bilo mogoče nastaviti na telefonu. Pride samo, ko je Hopwatch odprt."
     },
     "errors": {
       "full": "Imate 20 opomnikov, kolikor jih Hopwatch največ hrani. Najprej izklopite enega.",
@@ -994,6 +1003,18 @@
       "off": "Opomnik izklopljen: {ride}, {stop}.",
       "setOffNow": "Odpravite se zdaj, ob {time}: {ride}, {stop}.",
       "notification": "{title}. {body}"
+    },
+    "channels": {
+      "reminders": "Opomniki za odhod",
+      "remindersDescription": "Kdaj se odpraviti na vožnjo.",
+      "alarm": "Glasni alarmi za odhod",
+      "alarmDescription": "Opomniki z glasnim alarmom, z glasnostjo alarma."
+    },
+    "clockApp": {
+      "button": "Raje nastavi alarm v aplikaciji ura",
+      "hint": "Alarm aplikacije ura ne spremlja zamud.",
+      "set": "Alarm je nastavljen ob {time} v aplikaciji ura.",
+      "failed": "Nobena aplikacija ura ni mogla nastaviti alarma."
     }
   }
 }

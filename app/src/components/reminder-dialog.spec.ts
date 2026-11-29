@@ -14,6 +14,33 @@ vi.mock('../reminders/alarm-sound', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../reminders/alarm-sound')>()),
   unlockAudio: vi.fn(),
 }));
+const native = vi.hoisted(() => ({
+  exact: null as { value: boolean | null } | null,
+  failed: null as { value: readonly string[] } | null,
+  permission: null as { value: 'granted' | 'denied' | 'prompt' | null } | null,
+  allowExact: vi.fn(async () => undefined),
+  refresh: vi.fn(async () => undefined),
+  setClockAlarm: vi.fn(async (): Promise<'set' | 'noClockApp' | 'failed'> => 'set'),
+}));
+
+vi.mock('../native/notifications', async (importOriginal) => {
+  const { ref } = await import('vue');
+  native.exact = ref<boolean | null>(null);
+  native.failed = ref<readonly string[]>([]);
+  native.permission = ref<'granted' | 'denied' | 'prompt' | null>(null);
+  return {
+    ...(await importOriginal<typeof import('../native/notifications')>()),
+    nativeExactAlarms: native.exact,
+    nativeScheduleFailed: native.failed,
+    nativeNotificationPermission: native.permission,
+    allowExactAlarms: native.allowExact,
+    refreshNativeStatus: native.refresh,
+  };
+});
+vi.mock('../native/hopwatch-alarm', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../native/hopwatch-alarm')>()),
+  setClockAlarm: native.setClockAlarm,
+}));
 vi.mock('../reminders/notify', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../reminders/notify')>()),
   requestNotificationPermission: vi.fn(),
@@ -423,5 +450,144 @@ describe('ReminderDialog', () => {
       'Opomnik za odhod',
     );
     expect(button('Shrani')).toBeDefined();
+  });
+
+  describe('in the native app', () => {
+    function stubNative(platform: 'android' | 'ios'): void {
+      vi.stubGlobal('Capacitor', { isNativePlatform: () => true, getPlatform: () => platform });
+    }
+
+    beforeEach(() => {
+      native.exact!.value = null;
+      native.failed!.value = [];
+      native.permission!.value = 'granted';
+      native.allowExact.mockClear();
+      native.refresh.mockClear();
+      native.setClockAlarm.mockClear().mockResolvedValue('set');
+    });
+
+    it('says reminders come while closed, with the Android loud alarm hint, and reads the status', async () => {
+      stubNative('android');
+      await openDialog();
+      const text = dialog()!.textContent!;
+      expect(text).toContain('Reminders come as notifications also while Hopwatch is closed or in the background.');
+      expect(text).not.toContain('Reminders work only while Hopwatch is open in this browser.');
+      expect(text).toContain('The notification sounds once at alarm volume, also when the ringer is silent.');
+      expect(native.refresh).toHaveBeenCalled();
+    });
+
+    it('has the iOS loud alarm hint', async () => {
+      stubNative('ios');
+      await openDialog();
+      expect(dialog()!.textContent).toContain('The notification is time-sensitive and can come through a Focus.');
+    });
+
+    it('says when notifications are off', async () => {
+      stubNative('ios');
+      native.permission!.value = 'denied';
+      await openDialog();
+      await settle();
+      expect(dialog()!.textContent).toContain('Notifications are off for Hopwatch.');
+    });
+
+    it('says reminders can come late without exact alarms, with "Allow exact alarms" below', async () => {
+      stubNative('android');
+      native.exact!.value = false;
+      await openDialog();
+      await settle();
+      const notice = dialog()!.querySelector('[data-reminder-inexact]')!;
+      expect(notice.textContent).toContain('a reminder can come late, up to about an hour');
+      expect(notice.nextElementSibling?.textContent?.trim()).toBe('Allow exact alarms');
+      button('Allow exact alarms')!.click();
+      expect(native.allowExact).toHaveBeenCalledTimes(1);
+    });
+
+    it("says when the reminder's notification could not be scheduled", async () => {
+      stubNative('android');
+      seed([reminder()]);
+      native.failed!.value = ['reminder-1'];
+      await openDialog();
+      await settle();
+      expect(dialog()!.textContent).toContain('This reminder could not be scheduled on the phone.');
+    });
+
+    describe('"Set the alarm in the clock app instead"', () => {
+      const CLOCK = 'Set the alarm in the clock app instead';
+
+      it('is offered on Android for a saved reminder that is on, with S less than 24 hours ahead', async () => {
+        stubNative('android');
+        seed([reminder()]);
+        const { store } = await openDialog();
+        store.setState('reminder-1', state());
+        await settle();
+        expect(button(CLOCK)).toBeDefined();
+        expect(dialog()!.textContent).toContain("The clock app's alarm does not follow delays.");
+
+        input('Remind me').click();
+        await settle();
+        expect(button(CLOCK)).toBeUndefined();
+      });
+
+      it('is not offered for a new reminder', async () => {
+        stubNative('android');
+        await openDialog();
+        expect(button(CLOCK)).toBeUndefined();
+      });
+
+      it('is not offered for a past S or one a day away', async () => {
+        stubNative('android');
+        seed([reminder()]);
+        const { store } = await openDialog();
+        store.setState('reminder-1', state({ setOff: '2026-12-01T06:40:00Z' }));
+        await settle();
+        expect(button(CLOCK)).toBeUndefined();
+        store.setState('reminder-1', state({ setOff: '2026-12-02T06:50:00Z' }));
+        await settle();
+        expect(button(CLOCK)).toBeUndefined();
+      });
+
+      it.each(['ios', 'web'] as const)('is not offered on %s', async (platform) => {
+        if (platform === 'ios') stubNative('ios');
+        seed([reminder()]);
+        const { store } = await openDialog();
+        store.setState('reminder-1', state());
+        await settle();
+        expect(button(CLOCK)).toBeUndefined();
+      });
+
+      it('sets the clock alarm at S with the message and announces the time set', async () => {
+        stubNative('android');
+        seed([reminder()]);
+        const { store, banners } = await openDialog();
+        store.setState('reminder-1', state());
+        await settle();
+        button(CLOCK)!.click();
+        await settle();
+
+        expect(native.setClockAlarm).toHaveBeenCalledWith({
+          at: new Date('2026-12-01T07:19:00Z'),
+          message: 'Get moving: Train LPV 2418 from Ljubljana',
+        });
+        const time = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit' }).format(
+          new Date('2026-12-01T07:19:00Z'),
+        );
+        expect(banners.announcement).toBe(`Alarm set for ${time} in the clock app.`);
+        expect(store.reminders).toHaveLength(1);
+      });
+
+      it.each(['noClockApp', 'failed'] as const)('shows an alert when the result is %s', async (result) => {
+        stubNative('android');
+        native.setClockAlarm.mockResolvedValue(result);
+        seed([reminder()]);
+        const { store } = await openDialog();
+        store.setState('reminder-1', state());
+        await settle();
+        button(CLOCK)!.click();
+        await settle();
+        const alert = dialog()!.querySelector('[data-reminder-clock-failed]')!;
+        expect(alert.getAttribute('role')).toBe('alert');
+        expect(alert.textContent?.trim()).toBe('No clock app could set the alarm.');
+      });
+    });
   });
 });

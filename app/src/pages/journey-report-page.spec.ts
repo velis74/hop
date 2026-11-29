@@ -1,4 +1,4 @@
-import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 
 import { pageTitle } from '../composables/page-title';
 import { exampleValue, journey, stay, ZONE } from '../journeys/test-data';
@@ -7,6 +7,9 @@ import { flushPromises, mountApp } from '../test-utils';
 
 import JourneyReportPage from './journey-report-page.vue';
 
+const shareTextFile = vi.hoisted(() => vi.fn());
+vi.mock('../native/share', () => ({ shareTextFile }));
+
 const browserZone = process.env.TZ;
 beforeAll(() => {
   process.env.TZ = ZONE;
@@ -14,6 +17,14 @@ beforeAll(() => {
 afterAll(() => {
   process.env.TZ = browserZone;
 });
+afterEach(() => {
+  vi.unstubAllGlobals();
+  shareTextFile.mockReset();
+});
+
+function stubNative(): void {
+  vi.stubGlobal('Capacitor', { isNativePlatform: () => true, getPlatform: () => 'android' });
+}
 
 function seed(value: StoredJourneys): void {
   window.localStorage.setItem(JOURNEYS_KEY, JSON.stringify(value));
@@ -132,5 +143,94 @@ describe('JourneyReportPage', () => {
     expect(wrapper.get('h1').text()).toBe('Journey not found');
     expect(wrapper.text()).toContain('This journey is not on this device.');
     expect(wrapper.get('a').attributes('href')).toBe('/journeys');
+  });
+
+  it('downloads on the web without the share sheet', async () => {
+    seed(exampleValue());
+    const original = { create: URL.createObjectURL, revoke: URL.revokeObjectURL };
+    URL.createObjectURL = vi.fn(() => 'blob:report');
+    URL.revokeObjectURL = vi.fn();
+    vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => undefined);
+    try {
+      const wrapper = await render();
+      const button = wrapper.get('[data-report-export]');
+      expect(button.text()).toBe('Export CSV');
+      expect(button.find('.mdi-download-outline').exists()).toBe(true);
+      await button.trigger('click');
+    } finally {
+      URL.createObjectURL = original.create;
+      URL.revokeObjectURL = original.revoke;
+    }
+    expect(shareTextFile).not.toHaveBeenCalled();
+  });
+
+  describe('in the native app', () => {
+    it('shares the same CSV text as the web download under its file name', async () => {
+      seed(exampleValue());
+      const createObjectURL = vi.fn((blob: Blob) => {
+        void blob;
+        return 'blob:report';
+      });
+      const original = { create: URL.createObjectURL, revoke: URL.revokeObjectURL };
+      URL.createObjectURL = createObjectURL;
+      URL.revokeObjectURL = vi.fn();
+      vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => undefined);
+      try {
+        const web = await render();
+        await web.get('[data-report-export]').trigger('click');
+        await flushPromises();
+        web.unmount();
+      } finally {
+        URL.createObjectURL = original.create;
+        URL.revokeObjectURL = original.revoke;
+      }
+
+      stubNative();
+      shareTextFile.mockResolvedValue('shared');
+      const wrapper = await render();
+      const button = wrapper.get('[data-report-export]');
+      expect(button.text()).toBe('Share CSV');
+      expect(button.find('.mdi-share-variant').exists()).toBe(true);
+      await button.trigger('click');
+      await flushPromises();
+      expect(createObjectURL).toHaveBeenCalledTimes(1);
+      expect(shareTextFile).toHaveBeenCalledTimes(1);
+      const [{ fileName, text }] = shareTextFile.mock.calls[0] as [{ fileName: string; text: string }];
+      expect(fileName).toBe('hopwatch-Ljubljana-–-Bled-2026-12-01.csv');
+      const blob = createObjectURL.mock.calls[0][0] as Blob;
+      // `Blob.text()` drops the byte order mark; compare the bytes.
+      expect(text).toBe(new TextDecoder('utf-8', { ignoreBOM: true }).decode(await blob.arrayBuffer()));
+      expect(wrapper.find('[role="alert"]').exists()).toBe(false);
+    });
+
+    it('shows nothing when the share sheet is dismissed', async () => {
+      seed(exampleValue());
+      stubNative();
+      shareTextFile.mockResolvedValue('dismissed');
+      const wrapper = await render();
+      await wrapper.get('[data-report-export]').trigger('click');
+      await flushPromises();
+      expect(wrapper.find('[data-report-share-failed]').exists()).toBe(false);
+    });
+
+    it('says when sharing fails and keeps the button usable', async () => {
+      seed(exampleValue());
+      stubNative();
+      shareTextFile.mockRejectedValueOnce(new Error('No app'));
+      const wrapper = await render();
+      const button = wrapper.get('[data-report-export]');
+      await button.trigger('click');
+      await flushPromises();
+      const alert = wrapper.get('[data-report-share-failed]');
+      expect(alert.attributes('role')).toBe('alert');
+      expect(alert.text()).toBe('The CSV file could not be shared.');
+      expect(button.attributes('disabled')).toBeUndefined();
+
+      shareTextFile.mockResolvedValueOnce('shared');
+      await button.trigger('click');
+      await flushPromises();
+      expect(shareTextFile).toHaveBeenCalledTimes(2);
+      expect(wrapper.find('[data-report-share-failed]').exists()).toBe(false);
+    });
   });
 });

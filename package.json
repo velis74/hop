@@ -24,12 +24,15 @@
     "test": "vitest run --coverage",
     "test:e2e": "playwright test -c e2e/playwright.config.ts",
     "lint": "node scripts/lint.mjs",
+    "cap:sync": "npm run build && cap sync",
+    "cap:android": "npm run build && cap sync android && cd android && ./gradlew assembleDebug",
     "docs:dev": "npm run docs:dev -w docs",
     "docs:build": "npm run docs:build -w docs",
     "docs:preview": "npm run docs:preview -w docs"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
+    "@capacitor/cli": "^8.6.3",
     "@playwright/test": "^1.65.1",
     "@types/node": "^26",
     "@vitejs/plugin-vue": "^6.0.11",
@@ -46,6 +49,14 @@
     "vue-tsc": "^3.3.14"
   },
   "dependencies": {
+    "@capacitor/android": "^8.6.3",
+    "@capacitor/app": "^8.1.2",
+    "@capacitor/core": "^8.6.3",
+    "@capacitor/filesystem": "^8.1.6",
+    "@capacitor/geolocation": "^8.2.6",
+    "@capacitor/ios": "^8.6.3",
+    "@capacitor/local-notifications": "^8.3.1",
+    "@capacitor/share": "^8.0.3",
     "@dynamicforms/fastapi-viewsets": "^0.16.3",
     "@dynamicforms/translatable": "^0.3.0",
     "@dynamicforms/vue-forms": "^3.0.0-alpha.5",

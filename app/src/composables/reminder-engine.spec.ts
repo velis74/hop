@@ -4,10 +4,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { effectScope } from 'vue';
 
 import type { Itinerary, JourneyQuery, Journeys, RideStatus, RideStatusQuery, TripStop } from '../api/hopwatch-api';
+import type { NativeNotice, NativeReminderEvents, NativeReminderRef } from '../native/notifications';
 import type { Reminder, ReminderNoticeKind, ReminderState } from '../reminders/types';
 import { REMINDERS_KEY, useRemindersStore } from '../stores/reminders';
 
-import { type ReminderEngineOptions, useReminderEngine } from './reminder-engine';
+import { type NativeReminderDelivery, type ReminderEngineOptions, useReminderEngine } from './reminder-engine';
 import type { Coordinates, LocationFailure } from './use-geolocation';
 
 /** ISO 8601 of a local time on 1 December 2026 in Ljubljana. */
@@ -587,5 +588,226 @@ describe('useReminderEngine', () => {
 
     expect(engine.cleared).toBe(1);
     expect(useRemindersStore().locationInUse).toBe(0);
+  });
+});
+
+describe('useReminderEngine in the native app', () => {
+  interface FakeDelivery extends NativeReminderDelivery {
+    plans: NativeNotice[][];
+    reconciles: NativeReminderRef[][];
+    events: NativeReminderEvents | null;
+    delivered: string[];
+    finish: () => void;
+    stopped: number;
+  }
+
+  /** A delivery whose reconciliation ends when `finish` is called, or at once with `immediate`. */
+  function delivery(immediate = true): FakeDelivery {
+    const fake: FakeDelivery = {
+      plans: [],
+      reconciles: [],
+      events: null,
+      delivered: [],
+      finish: () => undefined,
+      stopped: 0,
+      plan: (notices) => fake.plans.push(notices),
+      reconcile: (reminders) => {
+        fake.reconciles.push([...reminders]);
+        if (immediate) return Promise.resolve(fake.delivered);
+        return new Promise((resolve) => (fake.finish = () => resolve(fake.delivered)));
+      },
+      start: (events) => {
+        fake.events = events;
+        return () => (fake.stopped += 1);
+      },
+    };
+    return fake;
+  }
+
+  function lastPlan(fake: FakeDelivery): NativeNotice[] {
+    return fake.plans[fake.plans.length - 1];
+  }
+
+  it('reconciles first and checks only after it, then plans the notification at S', async () => {
+    seed(reminder({ useLocation: false }));
+    const fake = delivery(false);
+    const engine = await start({ native: fake });
+
+    expect(fake.reconciles).toEqual([[{ id: 'm1', path: '/' }]]);
+    await engine.advance(3000);
+    expect(state()).toBeUndefined();
+    expect(fake.plans).toEqual([]);
+
+    fake.finish();
+    await flushPromises();
+    expect(lastPlan(fake)).toEqual([
+      {
+        reminderId: 'm1',
+        at: '2026-12-01T07:27:00.000Z',
+        title: 'Time to get moving',
+        body: expect.stringContaining('Train LPV 2418'),
+        loud: false,
+        path: '/',
+        notified: false,
+        provisional: false,
+      },
+    ]);
+  });
+
+  it('marks S provisional until the position and the ride status are known', async () => {
+    vi.setSystemTime(new Date(at('07:50')));
+    seed(reminder());
+    let answer: (status: RideStatus) => void = () => undefined;
+    const fake = delivery();
+    const engine = await start({
+      native: fake,
+      tripStatus: () => new Promise<RideStatus>((resolve) => (answer = resolve)),
+    });
+    expect(lastPlan(fake)[0].provisional).toBe(true);
+
+    engine.watches[0].onPosition({ lat: STOP.lat, lon: STOP.lon });
+    await flushPromises();
+    expect(lastPlan(fake)[0].provisional).toBe(true);
+
+    answer(rideStatus());
+    await flushPromises();
+    expect(lastPlan(fake)[0].provisional).toBe(false);
+  });
+
+  it('stays idle when the app leaves the foreground during the reconciliation', async () => {
+    seed(reminder({ useLocation: false }));
+    const fake = delivery(false);
+    const engine = await start({ native: fake });
+    fake.events!.onActive(false);
+    fake.finish();
+    await flushPromises();
+    await engine.advance(3000);
+    expect(fake.plans).toEqual([]);
+    expect(state()).toBeUndefined();
+  });
+
+  it('names the journey page and the loud alarm in the plan', async () => {
+    seed(reminder({ useLocation: false, loudAlarm: true, source: { kind: 'journey', journeyId: 'j1', rideId: 'r1' } }));
+    const fake = delivery();
+    await start({ native: fake });
+    expect(lastPlan(fake)[0]).toMatchObject({ path: '/journeys/j1', loud: true });
+  });
+
+  it('follows a delay in the planned time', async () => {
+    seed(reminder({ useLocation: false }));
+    const fake = delivery();
+    const engine = await start({ native: fake });
+    engine.status = rideStatus('upcoming', 5);
+    await engine.advance(30000);
+    expect(lastPlan(fake)[0].at).toBe('2026-12-01T07:32:00.000Z');
+  });
+
+  it('plans no notification for a cancelled ride and none for a removed reminder', async () => {
+    seed(reminder({ useLocation: false }), reminder({ id: 'm2', tripId: 'other', useLocation: false }));
+    const fake = delivery();
+    const engine = await start({ native: fake });
+    expect(lastPlan(fake).map((notice) => notice.reminderId)).toEqual(['m1', 'm2']);
+
+    useRemindersStore().remove('m2');
+    await flushPromises();
+    expect(lastPlan(fake).map((notice) => notice.reminderId)).toEqual(['m1']);
+
+    engine.status = rideStatus('cancelled');
+    await engine.advance(30000);
+    expect(lastPlan(fake)).toEqual([]);
+  });
+
+  it('marks a reminder whose notification was delivered while closed as notified, without a notice', async () => {
+    vi.setSystemTime(new Date(at('08:40')));
+    seed(reminder({ useLocation: false }));
+    const fake = delivery();
+    fake.delivered = ['m1'];
+    const engine = await start({ native: fake });
+
+    expect(engine.notices).toEqual([]);
+    expect(useRemindersStore().reminders[0].notifiedAt).not.toBeNull();
+    expect(state().notified).toBe(true);
+    expect(lastPlan(fake)[0].notified).toBe(true);
+  });
+
+  it('applies the browser rules when no notification counts as delivered', async () => {
+    vi.setSystemTime(new Date(at('08:40')));
+    seed(reminder({ useLocation: false }));
+    const engine = await start({ native: delivery() });
+    expect(engine.notices.map((notice) => notice.kind)).toEqual(['missed']);
+  });
+
+  it('checks nothing while the app is in the background and reconciles when it comes back', async () => {
+    seed(reminder({ useLocation: false }));
+    const fake = delivery();
+    const engine = await start({ native: fake });
+    const plans = fake.plans.length;
+
+    fake.events!.onActive(false);
+    await engine.advance(60 * 60000);
+    expect(fake.plans).toHaveLength(plans);
+    expect(engine.notices).toEqual([]);
+
+    fake.delivered = ['m1'];
+    fake.events!.onActive(true);
+    await flushPromises();
+    expect(fake.reconciles).toHaveLength(2);
+    expect(engine.notices).toEqual([]);
+    expect(state().notified).toBe(true);
+  });
+
+  it('stops the position watch in the background and starts it again in the foreground', async () => {
+    vi.setSystemTime(new Date(at('07:50')));
+    seed(reminder());
+    const fake = delivery();
+    const engine = await start({ native: fake });
+    expect(engine.watches).toHaveLength(1);
+
+    fake.events!.onActive(false);
+    expect(engine.cleared).toBe(1);
+    expect(useRemindersStore().locationInUse).toBe(0);
+
+    fake.events!.onActive(true);
+    await flushPromises();
+    expect(engine.watches).toHaveLength(2);
+  });
+
+  it('reconciles when the page becomes visible again', async () => {
+    seed(reminder({ useLocation: false }));
+    const fake = delivery();
+    const engine = await start({ native: fake });
+    engine.visible = false;
+    document.dispatchEvent(new Event('visibilitychange'));
+    engine.visible = true;
+    document.dispatchEvent(new Event('visibilitychange'));
+    await flushPromises();
+    expect(fake.reconciles).toHaveLength(2);
+  });
+
+  it('delivers an arrived notification in the foreground as the notice, marks it in the background', async () => {
+    seed(reminder({ useLocation: false }), reminder({ id: 'm2', tripId: 'other', useLocation: false }));
+    const fake = delivery();
+    const engine = await start({ native: fake });
+
+    fake.events!.onReceived('m1');
+    await flushPromises();
+    expect(engine.notices.map((notice) => [notice.id, notice.kind])).toEqual([['m1', 'getMoving']]);
+
+    engine.visible = false;
+    fake.events!.onReceived('m2');
+    await flushPromises();
+    expect(engine.notices).toHaveLength(1);
+    expect(useRemindersStore().isNotified(useRemindersStore().reminders[1])).toBe(true);
+
+    fake.events!.onReceived('m1');
+    await flushPromises();
+    expect(engine.notices).toHaveLength(1);
+  });
+
+  it('stops listening with its scope', async () => {
+    const fake = delivery();
+    const engine = await start({ native: fake });
+    engine.stop();
+    expect(fake.stopped).toBe(1);
   });
 });

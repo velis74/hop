@@ -4,6 +4,8 @@ import { useLocale } from 'vuetify';
 
 import App from './app.vue';
 import i18n from './i18n';
+import type { NativeNotificationExtra } from './native/notifications';
+import { useReminderBannersStore } from './stores/reminder-banners';
 import {
   apiError,
   APP_ROUTES,
@@ -14,6 +16,16 @@ import {
   mountApp,
   STUB_ROUTES,
 } from './test-utils';
+
+const native = vi.hoisted(() => ({ onTap: null as ((extra: NativeNotificationExtra) => void) | null }));
+
+vi.mock('./native/notifications', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('./native/notifications')>()),
+  addNativeTapListener: (onTap: (extra: NativeNotificationExtra) => void) => (native.onTap = onTap),
+  planNativeReminders: () => undefined,
+  reconcileNativeReminders: async () => [],
+  startNativeReminders: () => () => undefined,
+}));
 
 function mockLoggedInSession(): void {
   mockApi('get', '/account/providers', []);
@@ -285,5 +297,37 @@ describe('app', () => {
     expect(journeys.getAttribute('href')).toBe('/journeys');
     expect(journeys.getAttribute('aria-current')).toBe('page');
     expect(journeys.querySelector('.mdi-bag-suitcase-outline')).not.toBeNull();
+  });
+
+  describe('in the native app', () => {
+    function stubNative(): void {
+      vi.stubGlobal('Capacitor', { isNativePlatform: () => true, getPlatform: () => 'android' });
+      native.onTap = null;
+    }
+
+    it('shows no account menu items', async () => {
+      stubNative();
+      mockLoggedInSession();
+      await mountApp(App, { route: '/settings' });
+      await flushPromises();
+      expect(navigationControl('Settings')).toBeDefined();
+      expect(navigationControl('Log in')).toBeUndefined();
+      expect(navigationControl('Log out')).toBeUndefined();
+      expect(navigation().querySelector('.user-email')).toBeNull();
+    });
+
+    it("opens the tapped notification's page and stops its alarm", async () => {
+      stubNative();
+      mockAnonymousSession();
+      const { router } = await mountApp(App, { route: '/settings' });
+      const banners = useReminderBannersStore();
+      const stop = vi.fn();
+      banners.push({ id: 'b1', reminderId: 'm1', kind: 'getMoving', text: 't', label: 'l', stop, alarming: true });
+
+      native.onTap!({ reminderId: 'm1', path: '/journeys/j1', kind: 'getMoving' });
+      await vi.waitFor(() => expect(router.currentRoute.value.path).toBe('/journeys/j1'));
+      expect(stop).toHaveBeenCalled();
+      expect(banners.banners[0].alarming).toBe(false);
+    });
   });
 });

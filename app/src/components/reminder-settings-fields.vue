@@ -23,7 +23,7 @@
     <df-checkbox
       :control="fields.loudAlarm"
       :label="t('reminders.fields.loudAlarm')"
-      :hint="t('reminders.fields.loudAlarmHint')"
+      :hint="t(loudAlarmHintKey)"
       :passthrough-attrs="{ 'data-reminder-field': 'loudAlarm' }"
     />
     <div class="reminder-sound">
@@ -54,6 +54,7 @@ import { DfCheckbox, DfInput, DfSelect, type SelectChoice } from '@dynamicforms/
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 
+import { nativePlatform } from '../native/platform';
 import { playSound, unlockAudio } from '../reminders/alarm-sound';
 import { ALARM_SOUNDS, type AlarmSound, type ReminderSettings } from '../reminders/types';
 
@@ -141,6 +142,14 @@ export function setReminderSettingsFields(fields: ReminderSettingsFields, settin
 const props = defineProps<{ fields: ReminderSettingsFields }>();
 
 const { t } = useI18n();
+
+/** The "Loud alarm" hint of the platform: the native notification's behaviour, or the browser's alarm. */
+const LOUD_ALARM_HINTS = {
+  android: 'reminders.fields.loudAlarmHintAndroid',
+  ios: 'reminders.fields.loudAlarmHintIos',
+  web: 'reminders.fields.loudAlarmHint',
+} as const;
+const loudAlarmHintKey = LOUD_ALARM_HINTS[nativePlatform()];
 
 const soundChoices = computed<SelectChoice[]>(() =>
   ALARM_SOUNDS.map((sound) => ({

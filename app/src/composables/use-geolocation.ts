@@ -1,3 +1,6 @@
+import { nativeCurrentPosition, nativeWatchPosition } from '../native/geolocation';
+import { isNative } from '../native/platform';
+
 export interface Coordinates {
   lat: number;
   lon: number;
@@ -10,8 +13,9 @@ export type PositionResult = { coords: Coordinates } | { failure: LocationFailur
 
 const FAILURES: Record<number, LocationFailure> = { 1: 'denied', 2: 'unavailable', 3: 'timeout' };
 
-/** The device position once, or the reason there is none. */
+/** The device position once, or the reason there is none; in the native app through the geolocation plugin. */
 export function currentPosition(timeoutMs = 20000): Promise<PositionResult> {
+  if (isNative()) return nativeCurrentPosition(timeoutMs);
   if (window.isSecureContext === false) return Promise.resolve({ failure: 'insecure' });
   if (!('geolocation' in navigator)) return Promise.resolve({ failure: 'unsupported' });
   return new Promise((resolve) => {
@@ -25,12 +29,14 @@ export function currentPosition(timeoutMs = 20000): Promise<PositionResult> {
 
 /**
  * Follows the device position: `onPosition` with every new position, `onFailure` when there is none (also at once,
- * on the next microtask, without geolocation or HTTPS). Returns the function that stops the watch.
+ * on the next microtask, without geolocation or HTTPS); in the native app through the geolocation plugin. Returns the
+ * function that stops the watch.
  */
 export function watchPosition(
   onPosition: (coords: Coordinates) => void,
   onFailure: (failure: LocationFailure) => void,
 ): () => void {
+  if (isNative()) return nativeWatchPosition(onPosition, onFailure);
   const failure: LocationFailure | null =
     window.isSecureContext === false ? 'insecure' : 'geolocation' in navigator ? null : 'unsupported';
   if (failure) {

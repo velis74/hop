@@ -21,11 +21,33 @@
         :passthrough-attrs="{ 'data-reminder-remind': '' }"
       />
       <reminder-settings-fields :fields="fields" />
+      <div v-if="clockVisible" class="reminder-clock">
+        <v-btn variant="text" prepend-icon="mdi-alarm" data-reminder-clock @click="setInClockApp">
+          {{ t('reminders.clockApp.button') }}
+        </v-btn>
+        <p class="text-body-2 text-medium-emphasis">{{ t('reminders.clockApp.hint') }}</p>
+      </div>
       <div class="reminder-dialog-notices text-body-2">
         <p v-if="error" role="alert" class="text-error font-weight-medium">{{ error }}</p>
-        <p>{{ t('reminders.notices.openOnly') }}</p>
-        <p v-if="notificationChannel === 'blocked'">{{ t('reminders.notices.blocked') }}</p>
-        <p v-else-if="notificationChannel === 'pageOnly'">{{ t('reminders.notices.pageOnly') }}</p>
+        <p v-if="clockFailed" role="alert" class="text-error font-weight-medium" data-reminder-clock-failed>
+          {{ t('reminders.clockApp.failed') }}
+        </p>
+        <template v-if="native">
+          <p>{{ t('reminders.notices.native') }}</p>
+          <p v-if="nativeBlocked">{{ t('reminders.notices.nativeBlocked') }}</p>
+          <template v-else-if="inexact">
+            <p data-reminder-inexact>{{ t('reminders.notices.inexact') }}</p>
+            <v-btn variant="outlined" class="mb-2" data-reminder-allow-exact @click="allowExact">
+              {{ t('reminders.notices.allowExact') }}
+            </v-btn>
+          </template>
+          <p v-if="scheduleFailed" data-reminder-schedule-failed>{{ t('reminders.notices.scheduleFailed') }}</p>
+        </template>
+        <template v-else>
+          <p>{{ t('reminders.notices.openOnly') }}</p>
+          <p v-if="notificationChannel === 'blocked'">{{ t('reminders.notices.blocked') }}</p>
+          <p v-else-if="notificationChannel === 'pageOnly'">{{ t('reminders.notices.pageOnly') }}</p>
+        </template>
         <p v-if="soundLocked" role="status">{{ t('reminders.notices.soundLocked') }}</p>
         <p v-if="reminders.readOnly">{{ t('reminders.notices.readOnly') }}</p>
       </div>
@@ -40,13 +62,24 @@
 <script setup lang="ts">
 import { ExecuteAction, Field, Group } from '@dynamicforms/vue-forms';
 import { Action } from '@dynamicforms/vuetify-inputs';
-import { computed, nextTick, ref, useId, watch, watchEffect } from 'vue';
+import { computed, nextTick, onBeforeUnmount, ref, useId, watch, watchEffect } from 'vue';
 import { useI18n } from 'vue-i18n';
 
 import { focusInDialog, onDialogKeydown } from '../composables/dialog-focus';
 import { type ReminderRide, useReminderText } from '../composables/use-reminder-text';
+import { formatTime } from '../composables/use-time-format';
+import { LOCALE_TAGS, type SupportedLocale } from '../i18n';
+import { clockAlarmAvailable, setClockAlarm } from '../native/hopwatch-alarm';
+import {
+  allowExactAlarms,
+  nativeExactAlarms,
+  nativeNotificationPermission,
+  nativeScheduleFailed,
+  refreshNativeStatus,
+} from '../native/notifications';
+import { isNative, nativePlatform } from '../native/platform';
 import { audioState, unlockAudio } from '../reminders/alarm-sound';
-import { notificationChannel, requestNotificationPermission } from '../reminders/notify';
+import { notificationChannel, reminderRide, requestNotificationPermission } from '../reminders/notify';
 import type { Reminder } from '../reminders/types';
 import { useReminderBannersStore } from '../stores/reminder-banners';
 import { useRemindersStore } from '../stores/reminders';
@@ -67,8 +100,11 @@ const emit = defineEmits<{ 'update:modelValue': [open: boolean]; closed: [] }>()
 
 /** Delay of the save announcement, so that the screen reader first reads the focused bell. */
 const ANNOUNCE_DELAY_MS = 500;
+/** The clock app's alarm has an hour and a minute only: offered for an S less than this far ahead. */
+const CLOCK_ALARM_MAX_MS = 24 * 60 * 60 * 1000;
+const NOW_REFRESH_MS = 30 * 1000;
 
-const { t } = useI18n();
+const { t, locale } = useI18n();
 const text = useReminderText();
 const reminders = useRemindersStore();
 const banners = useReminderBannersStore();
@@ -95,6 +131,57 @@ const describedBy = computed(() => [rideId, ...statusLines.value.map((_, index) 
 const soundLocked = computed(
   () => audioState.value === 'suspended' && (fields.loudAlarm.value || props.reminder !== null),
 );
+
+/* ---- Native app ---- */
+const native = isNative();
+const nativeBlocked = computed(() => nativeNotificationPermission.value === 'denied');
+const inexact = computed(() => nativePlatform() === 'android' && nativeExactAlarms.value === false);
+const scheduleFailed = computed(() => !!props.reminder && nativeScheduleFailed.value.includes(props.reminder.id));
+
+function allowExact(): void {
+  void allowExactAlarms();
+}
+
+/* ---- "Set the alarm in the clock app instead" (Android) ---- */
+const now = ref(Date.now());
+let nowTimer: ReturnType<typeof setInterval> | null = null;
+const clockFailed = ref(false);
+const setOff = computed(() => {
+  const value = state.value?.setOff;
+  return value ? Date.parse(value) : null;
+});
+const clockVisible = computed(
+  () =>
+    clockAlarmAvailable() &&
+    props.reminder !== null &&
+    !!remindMe.value &&
+    setOff.value !== null &&
+    setOff.value > now.value &&
+    setOff.value - now.value < CLOCK_ALARM_MAX_MS,
+);
+
+async function setInClockApp(): Promise<void> {
+  const reminder = props.reminder;
+  const at = setOff.value;
+  clockFailed.value = false;
+  if (!reminder || at === null || at <= Date.now()) return;
+  const message = t('reminders.banner.label', { ride: reminderRide(reminder), stop: reminder.boarding.name });
+  const result = await setClockAlarm({ at: new Date(at), message });
+  if (result !== 'set') {
+    clockFailed.value = true;
+    return;
+  }
+  // The clock alarm has the device-local hour and minute of S.
+  const time = formatTime(LOCALE_TAGS[locale.value as SupportedLocale], new Date(at));
+  banners.announce(t('reminders.clockApp.set', { time }));
+}
+
+function stopNowTimer(): void {
+  if (nowTimer !== null) clearInterval(nowTimer);
+  nowTimer = null;
+}
+
+onBeforeUnmount(stopNowTimer);
 
 // The settings are disabled, not hidden, while "Remind me" is unchecked.
 watchEffect(() => {
@@ -130,7 +217,10 @@ watch(
   () => props.modelValue,
   (isOpen, wasOpen) => {
     if (isOpen) void prepare();
-    else if (wasOpen) void nextTick(() => emit('closed'));
+    else if (wasOpen) {
+      stopNowTimer();
+      void nextTick(() => emit('closed'));
+    }
   },
 );
 
@@ -140,6 +230,11 @@ async function prepare(): Promise<void> {
   setReminderSettingsFields(fields, props.reminder ?? reminders.defaults);
   form.touched = false;
   error.value = null;
+  clockFailed.value = false;
+  now.value = Date.now();
+  stopNowTimer();
+  if (clockAlarmAvailable()) nowTimer = setInterval(() => (now.value = Date.now()), NOW_REFRESH_MS);
+  if (native) void refreshNativeStatus();
   await focusInDialog(titleId, '[data-reminder-remind]');
 }
 
@@ -204,6 +299,10 @@ function locationStopped(): void {
 }
 
 .reminder-dialog-notices p {
+  margin-bottom: 8px;
+}
+
+.reminder-clock {
   margin-bottom: 8px;
 }
 </style>

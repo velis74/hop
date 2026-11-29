@@ -626,6 +626,8 @@
     "notFound": "Diese Reise ist nicht auf diesem Gerät.",
     "myJourneys": "Meine Reisen",
     "exportCsv": "CSV exportieren",
+    "shareCsv": "CSV teilen",
+    "shareFailed": "Die CSV-Datei konnte nicht geteilt werden.",
     "noRides": "Diese Reise hat keine Fahrten zum Exportieren.",
     "summary": {
       "caption": "Plan und Umsetzung",
@@ -936,6 +938,8 @@
       "useLocationHint": "Für die Zeit bis zur Haltestelle, nur kurz vor der Erinnerung.",
       "loudAlarm": "Lauter Alarm",
       "loudAlarmHint": "Spielt den Alarmton, bis Sie ihn stoppen, solange Hopwatch geöffnet ist.",
+      "loudAlarmHintAndroid": "Die Benachrichtigung ertönt einmal in Weckerlautstärke, auch wenn der Klingelton stumm ist. „Bitte nicht stören“ hält sie zurück, außer Sie erlauben diesem Kanal, es zu überschreiben.",
+      "loudAlarmHintIos": "Die Benachrichtigung ist zeitkritisch und kann einen Fokus durchbrechen.",
       "sound": "Alarmton",
       "playSound": "Ton abspielen"
     },
@@ -960,7 +964,12 @@
       "blocked": "Benachrichtigungen sind für diese Website blockiert. Die Erinnerung erscheint stattdessen auf der Seite.",
       "pageOnly": "Dieser Browser zeigt Erinnerungen auf der Seite, nicht als Benachrichtigungen.",
       "soundLocked": "Tippen Sie irgendwo auf die Seite oder drücken Sie eine Taste, um den Alarmton zu erlauben.",
-      "readOnly": "Diese Erinnerungen wurden von einer neueren Version von Hopwatch gespeichert und können hier nicht geändert werden."
+      "readOnly": "Diese Erinnerungen wurden von einer neueren Version von Hopwatch gespeichert und können hier nicht geändert werden.",
+      "native": "Erinnerungen kommen als Benachrichtigungen, auch wenn Hopwatch geschlossen oder im Hintergrund ist. Dann verfolgt Hopwatch weder Verspätungen noch Ihren Standort: Die Benachrichtigung kommt zur zuletzt berechneten Aufbruchszeit.",
+      "nativeBlocked": "Benachrichtigungen sind für Hopwatch ausgeschaltet. Erinnerungen erscheinen nur in der App, solange sie geöffnet ist. Schalten Sie Benachrichtigungen in den Systemeinstellungen ein.",
+      "inexact": "Hopwatch darf auf diesem Telefon keine exakten Wecker stellen, daher kann eine Erinnerung verspätet kommen, bis zu etwa einer Stunde.",
+      "allowExact": "Exakte Wecker erlauben",
+      "scheduleFailed": "Diese Erinnerung konnte auf dem Telefon nicht geplant werden. Sie kommt nur, solange Hopwatch geöffnet ist."
     },
     "errors": {
       "full": "Sie haben 20 Erinnerungen, mehr behält Hopwatch nicht. Schalten Sie zuerst eine aus.",
@@ -994,6 +1003,18 @@
       "off": "Erinnerung aus für {ride} ab {stop}.",
       "setOffNow": "Jetzt um {time} losgehen für {ride} ab {stop}.",
       "notification": "{title}. {body}"
+    },
+    "channels": {
+      "reminders": "Aufbruch-Erinnerungen",
+      "remindersDescription": "Wann Sie zu einer Fahrt aufbrechen.",
+      "alarm": "Laute Aufbruch-Alarme",
+      "alarmDescription": "Erinnerungen mit lautem Alarm, in Weckerlautstärke."
+    },
+    "clockApp": {
+      "button": "Stattdessen den Wecker in der Uhr-App stellen",
+      "hint": "Der Wecker der Uhr-App verfolgt keine Verspätungen.",
+      "set": "Wecker in der Uhr-App auf {time} gestellt.",
+      "failed": "Keine Uhr-App konnte den Wecker stellen."
     }
   }
 }

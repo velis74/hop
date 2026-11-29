@@ -4,6 +4,25 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { type FakeAudio, FakeAudioContext, installFakeAudio } from './test-audio';
 import type { Reminder, ReminderState } from './types';
 
+const native = vi.hoisted(() => ({
+  permission: null as { value: 'granted' | 'denied' | 'prompt' | null } | null,
+  confirm: vi.fn(async (): Promise<'scheduled' | 'posted' | 'failed'> => 'scheduled'),
+  post: vi.fn(async (): Promise<boolean> => true),
+  request: vi.fn(async () => undefined),
+}));
+
+vi.mock('../native/notifications', async () => {
+  const { ref } = await import('vue');
+  const permission = ref<'granted' | 'denied' | 'prompt' | null>(null);
+  native.permission = permission;
+  return {
+    nativeNotificationPermission: permission,
+    confirmNativeNotice: native.confirm,
+    postNativeNotice: native.post,
+    requestNativeNotificationPermission: native.request,
+  };
+});
+
 const REMINDER: Reminder = {
   id: 'r1',
   source: { kind: 'route', routeId: 'R6' },
@@ -482,6 +501,90 @@ describe('notify', () => {
       expect(audio.starts).toHaveLength(2);
       vi.advanceTimersByTime(10_000);
       expect(audio.starts).toHaveLength(2);
+    });
+  });
+
+  describe('in the native app', () => {
+    beforeEach(() => {
+      vi.stubGlobal('Capacitor', { isNativePlatform: () => true, getPlatform: () => 'android' });
+      native.confirm.mockClear().mockResolvedValue('scheduled');
+      native.post.mockClear().mockResolvedValue(true);
+      native.request.mockClear();
+    });
+
+    async function loadNative(permission: 'granted' | 'denied' | 'prompt' | null) {
+      const loaded = await load();
+      native.permission!.value = permission;
+      await flushPromises();
+      return loaded;
+    }
+
+    it('leaves a due "Get moving" notice to the scheduled notification, from S on', async () => {
+      const { notify, banners } = await loadNative('granted');
+
+      expect(notify.notifyReminder(REMINDER, STATE, 'getMoving')).toBe('system');
+      expect(native.confirm).toHaveBeenCalledWith(
+        { reminderId: 'r1', title: 'Time to get moving', body: BODY, loud: false, path: '/' },
+        Date.parse(STATE.setOff),
+      );
+      expect(FakeNotification.constructed).toBe(0);
+      await flushPromises();
+      expect(banners.banners).toEqual([]);
+    });
+
+    it('posts a cancellation at once as a notification of its own kind', async () => {
+      const { notify } = await loadNative('granted');
+      const journey: Reminder = { ...REMINDER, source: { kind: 'journey', journeyId: 'j 1', rideId: 'r2' } };
+      notify.notifyReminder(journey, { ...STATE, cancelled: true }, 'cancelled');
+      expect(native.post).toHaveBeenCalledWith(
+        expect.objectContaining({ reminderId: 'r1', title: 'Ride cancelled', path: '/journeys/j%201' }),
+        'cancelled',
+      );
+    });
+
+    it('runs the loud alarm in the app beside the notification', async () => {
+      const { notify, sound, banners } = await loadNative('granted');
+      sound.unlockAudio();
+      expect(notify.notifyReminder({ ...REMINDER, loudAlarm: true }, STATE, 'getMoving')).toBe('system');
+      expect(native.confirm).toHaveBeenCalledWith(expect.objectContaining({ loud: true }), expect.any(Number));
+      expect(banners.banners[0]).toMatchObject({ kind: 'getMoving', alarming: true });
+    });
+
+    it('shows a banner when the notice could not be posted', async () => {
+      native.confirm.mockResolvedValue('failed');
+      const { notify, banners } = await loadNative('granted');
+      notify.notifyReminder(REMINDER, STATE, 'getMoving');
+      await flushPromises();
+      expect(banners.banners[0]).toMatchObject({ kind: 'getMoving', text: `Time to get moving: ${BODY}` });
+    });
+
+    it('shows banners while the app may not post notifications', async () => {
+      const { notify, banners } = await loadNative('denied');
+      expect(notify.notificationChannel.value).toBe('blocked');
+      expect(notify.notifyReminder(REMINDER, STATE, 'getMoving')).toBe('banner');
+      expect(native.confirm).not.toHaveBeenCalled();
+      expect(banners.banners).toHaveLength(1);
+
+      native.permission!.value = 'prompt';
+      await flushPromises();
+      expect(notify.notificationChannel.value).toBe('system');
+      expect(notify.notifyReminder(REMINDER, STATE, 'getMoving')).toBe('banner');
+      expect(native.confirm).not.toHaveBeenCalled();
+    });
+
+    it('shows a missed set-off as a banner only', async () => {
+      const { notify } = await loadNative('granted');
+      expect(notify.notifyReminder(REMINDER, STATE, 'missed')).toBe('banner');
+      expect(native.confirm).not.toHaveBeenCalled();
+      expect(native.post).not.toHaveBeenCalled();
+    });
+
+    it("asks for the app's permission instead of the browser's", async () => {
+      const { notify } = await loadNative('prompt');
+      installNotification('default');
+      notify.requestNotificationPermission();
+      expect(native.request).toHaveBeenCalledTimes(1);
+      expect(FakeNotification.requestPermission).not.toHaveBeenCalled();
     });
   });
 });
