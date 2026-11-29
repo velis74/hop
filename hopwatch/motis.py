@@ -49,6 +49,20 @@ DATA_ATTRIBUTION = _data_attribution(DATA_SOURCES["sources"])
 ESTIMATED_DELAY_DATASETS = frozenset(DATA_SOURCES["estimated_delays"])
 """Dataset tags whose real-time delays are predictions from vehicle positions, not the operator's data."""
 
+DATASET_ORDER: dict[str, int] = {tag: index for index, tag in enumerate(DATA_SOURCES["datasets"])}
+"""Position of each dataset tag in the manifest."""
+
+
+def stop_dataset(stop_id: str) -> str:
+    """The dataset tag of a MOTIS stop or trip id: the part before the first `_` (`ijpp_1122811` -> `ijpp`)."""
+    return stop_id.partition("_")[0]
+
+
+def dataset_rank(stop_id: str) -> int:
+    """Position of the id's dataset in the manifest; datasets not in the manifest come after all listed ones."""
+    return DATASET_ORDER.get(stop_dataset(stop_id), len(DATASET_ORDER))
+
+
 MAP_ATTRIBUTION = (
     "- Streets and walking routes: © OpenStreetMap contributors, "
     "[ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/)"

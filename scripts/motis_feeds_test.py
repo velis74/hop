@@ -214,6 +214,10 @@ def test_backend_sources_name_the_estimated_delays():
     assert backend_sources(MANIFEST)["estimated_delays"] == ["ijpp"]
 
 
+def test_backend_sources_list_the_datasets_in_manifest_order():
+    assert backend_sources(MANIFEST)["datasets"] == [dataset["tag"] for dataset in MANIFEST["datasets"]]
+
+
 def test_readme_tables_list_every_dataset_and_skipped_source():
     tables = readme_tables(MANIFEST)
 

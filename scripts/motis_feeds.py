@@ -453,9 +453,13 @@ def app_sources(manifest: Manifest) -> dict[str, Any]:
 
 
 def backend_sources(manifest: Manifest) -> dict[str, Any]:
-    """The data sources the API documentation names, and the datasets whose real-time delays are estimates."""
+    """
+    The data sources the API documentation names, the dataset tags in manifest order and the datasets whose real-time
+    delays are estimates.
+    """
     return {
         "sources": attribution_entries(manifest),
+        "datasets": [dataset["tag"] for dataset in manifest["datasets"]],
         "estimated_delays": [dataset["tag"] for dataset in manifest["datasets"] if dataset.get("delays") == "estimate"],
     }
 
