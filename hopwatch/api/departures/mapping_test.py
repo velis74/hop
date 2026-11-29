@@ -9,6 +9,7 @@ import pytest
 
 from hopwatch.api.departures.mapping import (
     calls_at,
+    delay_source,
     DelaySource,
     departure_from,
     departures,
@@ -373,3 +374,10 @@ def test_departure_without_an_operator():
     stop_time = sample("stoptimes.json")["stopTimes"][0]
     del stop_time["agencyId"]
     assert departure_from(stop_time, []).operator is None
+
+
+def test_delays_are_estimates_only_for_datasets_whose_real_time_predicts_them():
+    assert delay_source(3, "20261127_08:56_ijpp_465929") is DelaySource.ESTIMATE
+    assert delay_source(3, "20261127_08:56_de-delfi_2489_1") is DelaySource.OFFICIAL
+    assert delay_source(3, None) is DelaySource.OFFICIAL
+    assert delay_source(None, "20261127_08:56_ijpp_465929") is None

@@ -95,5 +95,5 @@ omit = ["*_test.py"]
 
 [tool.pytest.ini_options]
 DJANGO_SETTINGS_MODULE = "hopwatch.settings"
-testpaths = ["hopwatch"]
+testpaths = ["hopwatch", "scripts"]
 python_files = ["*_test.py"]

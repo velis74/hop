@@ -11,6 +11,11 @@ import {
 const LINKS: [string, string][] = [
   ['DUJPP, nap.si', 'https://nap.si'],
   ['CC BY-SA 4.0', 'https://creativecommons.org/licenses/by-sa/4.0/'],
+  [
+    'Data source: Mobilitätsverbünde Österreich OG - data.mobilitaetsverbuende.at',
+    'https://data.mobilitaetsverbuende.at',
+  ],
+  ['DELFI e.V., opendata-oepnv.de', 'https://www.opendata-oepnv.de'],
   ['Open Database Licence (ODbL)', 'https://www.openstreetmap.org/copyright'],
   ['OpenMapTiles', 'https://www.openmaptiles.org/'],
   ['OpenFreeMap', 'https://openfreemap.org'],
@@ -42,8 +47,9 @@ test('the About page names every data source and licence with a link', async ({ 
   await expect(sources).toContainText('© OpenStreetMap contributors');
   await expect(sources).toContainText('MIT');
   for (const [name, href] of LINKS)
-    await expect(sources.getByRole('link', { name, exact: true })).toHaveAttribute('href', href);
-  await expect(sources.getByRole('link')).toHaveCount(LINKS.length);
+    await expect(sources.getByRole('link', { name, exact: true }).first()).toHaveAttribute('href', href);
+  for (const country of ['Europe-wide', 'Slovenia', 'Austria', 'Germany', 'Switzerland', 'Croatia', 'Italy'])
+    await expect(sources.getByRole('heading', { level: 4, name: country, exact: true })).toBeVisible();
 
   await expectHeadingsInOrder(page);
   await expectNoSeriousViolations(page);

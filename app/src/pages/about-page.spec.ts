@@ -43,14 +43,42 @@ describe('about page', () => {
     expect(text).toContain('SŽ – Potniški promet');
     expect(text).toContain('© OpenStreetMap contributors');
     expect(text).toContain('MIT');
-    expect(links(wrapper)).toEqual([
-      ['DUJPP, nap.si', 'https://nap.si'],
-      ['CC BY-SA 4.0', 'https://creativecommons.org/licenses/by-sa/4.0/'],
+    const all = links(wrapper);
+    expect(all).toContainEqual(['DUJPP, nap.si', 'https://nap.si']);
+    expect(all).toContainEqual(['CC BY-SA 4.0', 'https://creativecommons.org/licenses/by-sa/4.0/']);
+    expect(all).toContainEqual([
+      'Data source: Mobilitätsverbünde Österreich OG - data.mobilitaetsverbuende.at',
+      'https://data.mobilitaetsverbuende.at',
+    ]);
+    expect(all).toContainEqual(['DELFI e.V., opendata-oepnv.de', 'https://www.opendata-oepnv.de']);
+    expect(all.slice(-4)).toEqual([
       ['Open Database Licence (ODbL)', 'https://www.openstreetmap.org/copyright'],
       ['OpenMapTiles', 'https://www.openmaptiles.org/'],
       ['OpenFreeMap', 'https://openfreemap.org'],
       ['Hopwatch source code on GitHub', 'https://github.com/velis74/hopwatch'],
     ]);
+  });
+
+  it('lists the timetable sources by country, Europe-wide operators first', async () => {
+    const wrapper = await render();
+
+    const countries = wrapper.findAll('h4').map((h4) => h4.text());
+    expect(countries[0]).toBe('Europe-wide');
+    expect(countries).toEqual(expect.arrayContaining(['Slovenia', 'Austria', 'Germany', 'Switzerland', 'Croatia']));
+    expect(countries.slice(1)).toEqual([...countries.slice(1)].sort((a, b) => a.localeCompare(b, 'en')));
+    const austria = wrapper.findAll('h4').find((h4) => h4.text() === 'Austria');
+    expect(austria?.element.nextElementSibling?.textContent).toContain(
+      'ÖBB / WESTbahn / Privatbahnen, Kärntner Linien, Salzburger Verkehrsverbund, Verkehrsverbund Tirol, ',
+    );
+    const germany = wrapper.findAll('h4').find((h4) => h4.text() === 'Germany');
+    expect(germany?.element.nextElementSibling?.textContent).toContain('DELFI real time: ');
+  });
+
+  it('names the real-time feeds in the interface language', async () => {
+    const { wrapper } = await mountApp(AboutPage, { locale: 'sl' });
+
+    const germany = wrapper.findAll('h4').find((h4) => h4.text() === 'Nemčija');
+    expect(germany?.element.nextElementSibling?.textContent).toContain('DELFI v realnem času: ');
   });
 
   it('opens every link in the same tab', async () => {
@@ -64,5 +92,8 @@ describe('about page', () => {
 
     expect(wrapper.get('h1').text()).toBe('O aplikaciji Hopwatch');
     expect(wrapper.get('h2').text()).toBe('Viri podatkov in navedbe avtorstva');
+    expect(wrapper.findAll('h4').map((h4) => h4.text())).toEqual(
+      expect.arrayContaining(['Po vsej Evropi', 'Avstrija']),
+    );
   });
 });

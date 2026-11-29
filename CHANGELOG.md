@@ -4,7 +4,7 @@ All notable changes to this project are documented in this file. The format is b
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [0.0.1] - 2026-11-28
+## [0.0.1] - 2026-11-29
 
 ### Added
 
@@ -38,7 +38,15 @@ All notable changes to this project are documented in this file. The format is b
 - API: the IANA time zone of every stop found by name or nearby.
 - Web app: "Depart at" and "Arrive by" in the time zone of the stop, with a hint when its time differs from the
   device's.
+- Timetables of 24 countries in Europe (EU countries, Norway and Switzerland), among them the Austrian railways,
+  DELFI for Germany and the Swiss national timetable, and Europe-wide coach and night-train operators, with their
+  real-time feeds. Not yet included: Italian national rail (only Trenord), Belgium, Portugal, Greece, Cyprus, Malta
+  and the Hungarian railways. A trip published by several datasets is merged into one trip. The feed list with
+  licences and attribution is one manifest (`motis/feeds.json`), from which the MOTIS configuration of a region
+  (`si`, `alps`, `eu`) is generated.
+- Web app: the About page lists the timetable sources by country with their attribution and licence.
 
 ### Changed
 
-- Delays from the IJPP real-time feed are labelled as estimates.
+- Delays are labelled by the dataset of the trip: estimates for IJPP, whose real-time feed predicts them from vehicle
+  positions, official for the other real-time feeds.
