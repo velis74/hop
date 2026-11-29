@@ -497,6 +497,7 @@ test.describe('with location', () => {
       expect(await storedRoutes(page)).toHaveLength(1);
 
       await navigateTo(page, 'My routes');
+      await expect(routesList(page).getByRole('listitem')).toHaveCount(1);
       expect(await listedNames(page)).toEqual([`Ljubljana${DASH}Kranj`]);
       await page.reload();
       await expect(routesList(page).getByRole('listitem')).toHaveCount(1);
@@ -1259,7 +1260,9 @@ test.describe('with location', () => {
       await page.route(
         (url) => isJourneysFrom(url.href, STOPS.ljubljana.id),
         async (route) => {
-          const response = await route.fetch();
+          // A refresh still in flight when the test ends has no page to answer.
+          const response = await route.fetch().catch(() => null);
+          if (!response) return;
           const journeys = (await response.json()) as Journeys;
           const setDelay = (itinerary: Itinerary | undefined, minutes: number) => {
             const first = itinerary && rides(itinerary)[0];

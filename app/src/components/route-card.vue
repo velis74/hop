@@ -36,8 +36,12 @@
           :aria-label="connection.parts.map((part) => part.text).join(', ')"
           @click="openDetails(connection.itinerary)"
         >
+          <!-- The spaces between the parts keep their words apart in the button's text (WCAG 2.5.3). -->
           <span class="route-connection-content">
-            <span v-for="(part, index) in connection.parts" :key="index" :class="part.cssClass">{{ part.text }}</span>
+            <template v-for="(part, index) in connection.parts" :key="index">
+              <span :class="part.cssClass">{{ part.text }}</span>
+              {{ ' ' }}
+            </template>
           </span>
         </v-btn>
       </li>

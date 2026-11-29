@@ -146,6 +146,14 @@ describe('RouteCard', () => {
     expect(name(onTime)).toBe('10:30 – 11:00, No transfers, On time, Train LPV 2418');
   });
 
+  it('keeps the words of its visible text apart, so the name contains them in the same order', async () => {
+    mockApi('get', '/journeys', journeysPage([itinerary()]));
+    const { wrapper } = await render();
+    const [button] = connectionButtons(wrapper);
+    const words = (text: string) => text.split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+    expect(words(button.textContent ?? '')).toEqual(words(name(button)));
+  });
+
   it('dates a departure on another day and an arrival on another day than the departure', async () => {
     vi.setSystemTime(new Date('2026-11-27T22:45:00Z'));
     mockApi(
