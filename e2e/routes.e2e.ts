@@ -1310,7 +1310,8 @@ test.describe('with location', () => {
 
       phase = 1;
       await page.clock.runFor(31_000);
-      await expect.poll(announcements).toMatch(announced);
+      // The refresh goes to the real timetable server, which answers slowly while other tests run.
+      await expect.poll(announcements, { timeout: 20_000 }).toMatch(announced);
       const once = (await announcements()).match(new RegExp(announced.source, 'gu'))?.length ?? 0;
       expect(once).toBe(1);
 

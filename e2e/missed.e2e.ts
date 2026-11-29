@@ -197,7 +197,8 @@ test.describe('on the start screen', () => {
       await page.getByRole('button', { name: 'Show departures', exact: true }).click();
       expect(await focusedHeading(page)).not.toBe(MISSED);
     } else {
-      const board = departuresBoard(page);
+      // Without a departure in the next 60 minutes the board shows its empty text instead of the table.
+      const board = departuresBoard(page).or(page.getByText('No departures in the next 60 minutes.', { exact: true }));
       await expect(board).toBeVisible();
       const above = await panel.evaluate(
         (element, list) => !!(element.compareDocumentPosition(list!) & Node.DOCUMENT_POSITION_FOLLOWING),
@@ -222,14 +223,20 @@ test.describe('on the start screen', () => {
     );
     test.skip(!departure, 'no suitable departure found');
 
+    const status = page.waitForResponse((response) =>
+      /^\/api\/v1\/trips\/[^/]+\/status$/u.test(new URL(response.url()).pathname),
+    );
     await search(page, missedButton(page), departure!.line);
+    const realTime = ((await (await status).json()) as { real_time: boolean }).real_time;
     const panel = panels(page);
     await expect(panel).toContainText(/Departed \d+ min ago/u);
     const text = await panel.innerText();
     const minutes = Number(/Departed (\d+) min ago/u.exec(text)![1]);
     const expected = Math.floor((Date.now() - departs(departure!)) / 60_000);
     expect(Math.abs(minutes - expected), text).toBeLessThanOrEqual(1);
-    if (departure!.delay_minutes === null) expect(text).toContain('according to the timetable');
+    // The ride's status decides: a running ride has real-time data even when its departure listed none.
+    if (realTime) expect(text).not.toContain('according to the timetable');
+    else expect(text).toContain('according to the timetable');
   });
 
   test('a search with no match names the stop and the 4-hour window', async ({ page }) => {
