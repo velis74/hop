@@ -188,12 +188,16 @@ function onKeydown(event: KeyboardEvent): void {
   onDialogKeydown(event, dialogOpen.value, cancel);
 }
 
+let refocusTimer: ReturnType<typeof setTimeout> | undefined;
+
 /** Moves focus to the panel's heading, also after the dialog's closing transition has ended. */
 async function focusPanel(): Promise<void> {
   await nextTick();
   panel.value?.focusHeading();
-  await new Promise((resolve) => setTimeout(resolve, 300));
-  if (document.activeElement === document.body || !document.activeElement) panel.value?.focusHeading();
+  clearTimeout(refocusTimer);
+  refocusTimer = setTimeout(() => {
+    if (document.activeElement === document.body || !document.activeElement) panel.value?.focusHeading();
+  }, 300);
 }
 
 function windowTimes(start: number, end: number) {
@@ -282,5 +286,8 @@ watch(
   },
 );
 
-onBeforeUnmount(clear);
+onBeforeUnmount(() => {
+  clearTimeout(refocusTimer);
+  clear();
+});
 </script>
