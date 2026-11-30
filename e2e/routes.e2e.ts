@@ -1,4 +1,4 @@
-import { expect, type Page, type Route, test } from '@playwright/test';
+import { expect, type Page, type Route } from '@playwright/test';
 
 import {
   buttonNames,
@@ -66,6 +66,7 @@ import {
   stopField,
   ljubljanaParts,
   tabTo,
+  test,
 } from './support';
 
 const SAVED = `Route saved: Ljubljana${DASH}Kranj.`;
@@ -836,10 +837,13 @@ test.describe('with location', () => {
       for (const name of names) {
         const parts = CONNECTION.exec(name);
         expect(parts, `"${name}" starts with times and transfers`).not.toBeNull();
+        // Several connections can leave in the same minute; the arrival tells them apart.
+        const at = (scheduled: string, expected: string | null, time: string) =>
+          hhmm(scheduled) === time || (!!expected && hhmm(expected) === time);
         const itinerary = journeys.itineraries.find(
           (candidate) =>
-            hhmm(candidate.scheduled_departure) === parts![1] ||
-            (candidate.expected_departure && hhmm(candidate.expected_departure) === parts![1]),
+            at(candidate.scheduled_departure, candidate.expected_departure, parts![1]) &&
+            at(candidate.scheduled_arrival, candidate.expected_arrival, parts![2]),
         );
         expect(itinerary, `a journey of the answer departs at ${parts![1]}`).toBeDefined();
         expect(Date.parse(departureOf(itinerary!)), name).toBeGreaterThanOrEqual(now - 90_000);
@@ -949,11 +953,12 @@ test.describe('with location', () => {
         async (route: Route) => {
           const response = await route.fetch();
           const journeys = (await response.json()) as Journeys;
-          const first = journeys.itineraries[0];
-          if (first) {
-            first.scheduled_arrival = arrival.toISOString();
-            first.expected_arrival = null;
-            const last = first.legs[first.legs.length - 1];
+          // Every connection departing today arrives after midnight, whichever the card lists first.
+          for (const itinerary of journeys.itineraries) {
+            if (ljubljanaParts(new Date(departureOf(itinerary))).day !== today) continue;
+            itinerary.scheduled_arrival = arrival.toISOString();
+            itinerary.expected_arrival = null;
+            const last = itinerary.legs[itinerary.legs.length - 1];
             last.to.scheduled = arrival.toISOString();
             last.to.expected = null;
           }
