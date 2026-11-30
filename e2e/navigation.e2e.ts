@@ -1,4 +1,4 @@
-import { expect, type Locator, type Page, test } from '@playwright/test';
+import { expect, type Locator, type Page } from '@playwright/test';
 
 import {
   chooseExperience,
@@ -10,6 +10,7 @@ import {
   openNavigation,
   stopField,
   tabTo,
+  test,
 } from './support';
 
 test.use({ geolocation: NEAR_LJUBLJANA, permissions: ['geolocation'] });

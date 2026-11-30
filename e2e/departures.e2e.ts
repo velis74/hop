@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect } from '@playwright/test';
 
 import {
   chooseExperience,
@@ -13,6 +13,7 @@ import {
   NEAREST_STOP,
   OTHER_STOP,
   pickStop,
+  test,
 } from './support';
 
 test.describe('with location', () => {

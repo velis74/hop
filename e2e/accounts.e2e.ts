@@ -1,4 +1,4 @@
-import { expect, type Page, test } from '@playwright/test';
+import { expect, type Page } from '@playwright/test';
 
 import {
   chooseExperience,
@@ -10,6 +10,7 @@ import {
   randomEmail,
   randomPassword,
   tabTo,
+  test,
 } from './support';
 
 const SOCIAL = [

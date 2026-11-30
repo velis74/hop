@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 
-import { expect, type Locator, type Page, test } from '@playwright/test';
+import { expect, type Locator, type Page } from '@playwright/test';
 
 import {
   at,
@@ -17,7 +17,7 @@ import {
   stored,
   type StoredJourney,
 } from './my-journeys-support';
-import { expectNoSeriousViolations, NEAR_LJUBLJANA } from './support';
+import { expectNoSeriousViolations, NEAR_LJUBLJANA, test } from './support';
 
 const REPORT = reportFixture();
 const NAME = 'Bled, "Lake" trip';

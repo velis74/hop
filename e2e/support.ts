@@ -1,5 +1,22 @@
 import AxeBuilder from '@axe-core/playwright';
-import { expect, type Locator, type Page } from '@playwright/test';
+import { test as base, expect, type Locator, type Page } from '@playwright/test';
+
+/**
+ * Playwright's `test`; in Firefox every page of the context runs without ARIA element reflection
+ * (`Element.prototype.ariaLabelledByElements`) in its own script world. Reading it there after Playwright's role and
+ * label selectors have read it in their isolated world crashes the Firefox content process (signal 11); axe,
+ * `evaluateAll` and `allInnerTexts` read it in the page world and without it resolve `aria-labelledby` by its ids.
+ */
+export const test = base.extend({
+  context: async ({ context, browserName }, use) => {
+    if (browserName === 'firefox') {
+      await context.addInitScript(() => {
+        delete (Element.prototype as { ariaLabelledByElements?: unknown }).ariaLabelledByElements;
+      });
+    }
+    await use(context);
+  },
+});
 
 /** Ljubljana railway station, ~20 m from this position (MOTIS stop ijpp_1122804). */
 export const NEAR_LJUBLJANA = { latitude: 46.0584, longitude: 14.5127 };
@@ -101,6 +118,8 @@ export async function navigateTo(page: Page, link: string): Promise<void> {
 export async function settleAnimations(page: Page): Promise<void> {
   await page.evaluate(async () => {
     for (let round = 0; round < 20; round += 1) {
+      // Firefox creates a transition started by the last change only at the next frame.
+      await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
       const running = document
         .getAnimations()
         .filter(
@@ -147,16 +166,23 @@ export async function expectHeadingsInOrder(page: Page): Promise<void> {
   }
 }
 
-/** Presses Tab until the target, or one of the elements it matches, has focus. */
+/**
+ * Presses Tab until the target, or one of the elements it matches, has focus; then Shift+Tab when Tab does not reach
+ * it. Headless Firefox has no browser toolbar to tab through: past the last element focus returns to the element after
+ * the starting point, not to the start of the page, so the elements before the starting point are reached only
+ * backwards.
+ */
 export async function tabTo(page: Page, target: Locator, maxPresses = 60): Promise<void> {
-  for (let i = 0; i < maxPresses; i += 1) {
-    await page.keyboard.press('Tab');
-    const focused = await target.evaluateAll((elements) =>
-      elements.some((element) => element === document.activeElement || element.contains(document.activeElement)),
-    );
-    if (focused) return;
+  for (const key of ['Tab', 'Shift+Tab']) {
+    for (let i = 0; i < maxPresses; i += 1) {
+      await page.keyboard.press(key);
+      const focused = await target.evaluateAll((elements) =>
+        elements.some((element) => element === document.activeElement || element.contains(document.activeElement)),
+      );
+      if (focused) return;
+    }
   }
-  throw new Error(`Tab did not reach ${target.toString()} in ${maxPresses} presses`);
+  throw new Error(`Tab and Shift+Tab did not reach ${target.toString()} in ${maxPresses} presses each`);
 }
 
 /** Chooses an option of a labelled select, native or ARIA combobox. */

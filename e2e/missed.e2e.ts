@@ -1,4 +1,4 @@
-import { expect, type Locator, type Page, test } from '@playwright/test';
+import { expect, type Locator, type Page } from '@playwright/test';
 
 import {
   card,
@@ -27,6 +27,7 @@ import {
   isApiRequest,
   NEAR_LJUBLJANA,
   tabTo,
+  test,
 } from './support';
 
 const MISSED = 'Did I miss it?';

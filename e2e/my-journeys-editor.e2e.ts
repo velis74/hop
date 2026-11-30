@@ -1,5 +1,5 @@
 import AxeBuilder from '@axe-core/playwright';
-import { expect, type Locator, type Page, test } from '@playwright/test';
+import { expect, type Locator, type Page } from '@playwright/test';
 
 import {
   addStay,
@@ -47,6 +47,7 @@ import {
   NEAR_LJUBLJANA,
   settleAnimations,
   tabTo,
+  test,
 } from './support';
 
 const MAP_TEXT = 'Map of the journey Ljubljana – Bled. The list of stays and sections is the text version of this map.';
@@ -273,6 +274,8 @@ test.describe('layout', () => {
     // A click elsewhere on the map: "Add a stay here".
     await page.goto('/journeys/jt');
     await expect(heading(page, 1, 'Two stays')).toBeVisible();
+    // The map takes clicks once it shows the stays, as a user sees it.
+    await expect(button(map, 'Stay 1: Ljubljana')).toBeVisible();
     // Focus back on the map scrolls it fully into view, so each click measures the map anew.
     const clickMap = async () => {
       const area = (await map.boundingBox())!;
@@ -306,6 +309,7 @@ test.describe('layout', () => {
     // With 30 stays the popup offers only Cancel.
     await page.goto('/journeys/full');
     await expect(heading(page, 1, 'Full')).toBeVisible();
+    await expect(button(map, 'Stay 1: Point 1')).toBeVisible();
     const full = (await map.boundingBox())!;
     await page.mouse.click(full.x + full.width * 0.15, full.y + full.height / 3);
     await expect(addPopup).toContainText('A journey holds at most 30 stays.');
@@ -1257,6 +1261,8 @@ test.describe('dialogs and the map with axe', () => {
   test('the journey with every transport state, alternatives, unclassified and its dialogs passes axe', async ({
     page,
   }) => {
+    // Nine axe scans of the full editor page.
+    test.slow();
     const value = example();
     value.journeys[0].sections[1].transport = connection(
       walkLeg('kranj', 'kranj', 10, 1),

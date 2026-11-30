@@ -1,4 +1,4 @@
-import { expect, type Page, test } from '@playwright/test';
+import { expect, type Page } from '@playwright/test';
 
 import {
   chooseExperience,
@@ -15,6 +15,7 @@ import {
   NEAREST_STOP,
   STOP_IDS,
   stopNamePattern,
+  test,
 } from './support';
 
 /** A bus station about 160 m from the fixture stop (MOTIS stop ijpp_1168813). */

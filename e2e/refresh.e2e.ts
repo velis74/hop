@@ -1,4 +1,4 @@
-import { expect, type Page, test } from '@playwright/test';
+import { expect, type Page } from '@playwright/test';
 
 import {
   chooseExperience,
@@ -9,6 +9,7 @@ import {
   isApiRequest,
   NEAR_LJUBLJANA,
   NEAREST_STOP,
+  test,
 } from './support';
 
 const DEPARTURES = '/api/v1/departures';
