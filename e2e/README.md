@@ -38,8 +38,8 @@ WCAG 2.2 A/AA violations).
 ```bash
 docker compose -f motis/docker-compose.yml up -d motis   # MOTIS on 127.0.0.1:8180 (motis/README.md)
 scripts/dev.sh                                           # Django 8100, FastAPI 8101, Vite 5180
-npx playwright install chromium                          # once
-npm run test:e2e                                         # both projects: desktop Chromium and Pixel 7
+npx playwright install chromium firefox                  # once
+npm run test:e2e                                         # all projects: desktop Chromium, desktop Firefox, Pixel 7
 npm run test:e2e -- --project=chromium departures        # one project, one file
 ```
 
