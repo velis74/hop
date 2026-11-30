@@ -1,6 +1,6 @@
 <template>
   <section class="journey-alternatives" :aria-labelledby="headingId">
-    <h2 :id="headingId" tabindex="-1" class="text-h6 mb-2" data-alternatives-heading>
+    <h2 :id="headingId" tabindex="-1" class="text-title-large mb-2" data-alternatives-heading>
       {{ t('journeyEditor.alternatives.title') }}
     </h2>
     <p v-if="!entries.length">{{ t('journeyEditor.alternatives.empty') }}</p>
@@ -14,7 +14,7 @@
       <h3 :id="editorIds.alternativeHeading(entry.alternative.id)" tabindex="-1" class="journey-alternative-heading">
         {{ entry.name }}
       </h3>
-      <p class="text-body-2">
+      <p class="text-body-medium">
         {{ t('journeyEditor.alternatives.leaves', { from: entry.from.name, to: entry.to.name }) }}
       </p>
       <ol role="list" class="journey-alternative-route" :aria-label="entry.name">

@@ -1,7 +1,7 @@
 <template>
   <df-modal v-model="open" :actions="actions" size="medium" :aria-labelledby="titleId" @keydown="onKeydown">
     <template #title>
-      <h2 :id="titleId" class="text-h6 text-wrap">{{ t('journeySave.classify.title') }}</h2>
+      <h2 :id="titleId" class="text-title-large text-wrap">{{ t('journeySave.classify.title') }}</h2>
     </template>
     <template #body>
       <p v-if="showIntro && journey" class="mb-4 classify-intro">
@@ -44,7 +44,7 @@
           :aria-describedby="newStaysAllowed ? undefined : newStaysHintId"
           data-classify-option="newStays"
         />
-        <p v-if="!newStaysAllowed" :id="newStaysHintId" class="classify-detail text-body-2 text-medium-emphasis">
+        <p v-if="!newStaysAllowed" :id="newStaysHintId" class="classify-detail text-body-medium text-medium-emphasis">
           {{ t('journeySave.classify.newStaysDisabled') }}
         </p>
         <v-radio

@@ -12,7 +12,7 @@
             {{ t('journeyEditor.ride.notInTimetable') }}
           </span>
         </div>
-        <div class="text-body-2">
+        <div class="text-body-medium">
           {{
             t('journeyEditor.ride.times', {
               departure: text.time(leg.plan.departure ?? leg.scheduledDeparture, legStopZone(leg.from)),
@@ -22,10 +22,10 @@
             })
           }}
         </div>
-        <div v-if="leg.from.platform" class="text-body-2">
+        <div v-if="leg.from.platform" class="text-body-medium">
           {{ t('journeyEditor.ride.platform', { platform: leg.from.platform }) }}
         </div>
-        <div v-if="leg.operator" class="text-body-2 text-medium-emphasis">
+        <div v-if="leg.operator" class="text-body-medium text-medium-emphasis">
           {{ leg.operator.name }}
         </div>
         <div v-if="withActions" class="journey-leg-actions">

@@ -1,6 +1,6 @@
 <template>
   <section v-if="entries.length" class="journey-unclassified" :aria-labelledby="headingId">
-    <h2 :id="headingId" tabindex="-1" class="text-h6 mb-2" data-unclassified-heading>
+    <h2 :id="headingId" tabindex="-1" class="text-title-large mb-2" data-unclassified-heading>
       {{ t('journeyEditor.unclassified.title') }}
     </h2>
     <ul role="list" class="journey-unclassified-list" :aria-labelledby="headingId">

@@ -1,7 +1,7 @@
 <template>
   <section class="current-ride" :aria-labelledby="regionId">
     <span :id="regionId" class="visually-hidden">{{ t('activeJourney.currentRide.region') }}</span>
-    <h3 data-current-ride-heading tabindex="-1" class="text-h6 mb-1">{{ heading }}</h3>
+    <h3 data-current-ride-heading tabindex="-1" class="text-title-large mb-1">{{ heading }}</h3>
 
     <p v-if="state.arrived" class="current-ride__arrived">
       {{ t('activeJourney.currentRide.arrived', { stop: state.arrived.ride.to.name }) }}
@@ -18,13 +18,13 @@
           })
         }}
       </p>
-      <p class="current-ride__state text-h6">{{ stateText }}</p>
+      <p class="current-ride__state text-title-large">{{ stateText }}</p>
       <p v-if="delay !== null" :class="{ 'text-error font-weight-bold': delay > 0 }">{{ delayText(delay) }}</p>
       <p v-if="platform">{{ t('departures.platform', { platform }) }}</p>
       <p v-if="status?.exit.cancelled" role="alert" class="text-error font-weight-bold">
         {{ t('activeJourney.currentRide.stopCancelled') }}
       </p>
-      <p v-if="lastUpdated !== null" class="text-body-2 text-medium-emphasis">
+      <p v-if="lastUpdated !== null" class="text-body-medium text-medium-emphasis">
         {{ t('activeJourney.currentRide.lastUpdated', { time: text.time(lastUpdated, undefined) }) }}
       </p>
       <stale-notice :updated-at="updatedAt" :now="live.now" :live="false" />
@@ -39,7 +39,7 @@
           })
         }}
       </p>
-      <p class="current-ride__state text-h6">{{ transportState }}</p>
+      <p class="current-ride__state text-title-large">{{ transportState }}</p>
     </template>
 
     <p v-else-if="state.done || !current">{{ t('activeJourney.currentRide.done') }}</p>
@@ -51,7 +51,7 @@
       :heading-level="4"
       :missed-mark-for="missedMarkFor"
       :mark-disabled="journeys.readOnly"
-      class="mt-2"
+      class="mt-2 mb-2"
       @mark-missed="markMissed"
     >
       <template #reachable="{ departure: answered, close }">

@@ -1,7 +1,7 @@
 <template>
   <v-dialog :model-value="open" persistent max-width="520" aria-labelledby="experience-dialog-title">
     <v-card ref="card" @keydown.tab="trapTab">
-      <v-card-title id="experience-dialog-title" tag="h2" class="text-h5 text-wrap">
+      <v-card-title id="experience-dialog-title" tag="h2" class="text-headline-small text-wrap">
         {{ t('experience.dialogTitle') }}
       </v-card-title>
       <v-card-text>

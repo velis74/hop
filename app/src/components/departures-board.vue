@@ -1,6 +1,6 @@
 <template>
   <section :aria-labelledby="headingId" class="departures-board">
-    <h2 :id="headingId" tabindex="-1" class="text-h5 mb-2">{{ stop.name }}</h2>
+    <h2 :id="headingId" tabindex="-1" class="text-headline-small mb-2">{{ stop.name }}</h2>
 
     <v-alert v-if="loadError && !departureList" type="warning" variant="tonal" class="mb-4">
       {{ t('departures.unavailable') }}
@@ -12,7 +12,7 @@
     <template v-if="departureList">
       <departures-list :departures="departureList" :label="listLabel" :show-stop="stopIds.length > 1" />
       <p v-if="!departureList.length" class="mt-2">{{ t('departures.empty', { minutes: WINDOW_MINUTES }) }}</p>
-      <p v-if="updatedAt" class="text-body-2 text-medium-emphasis mt-2">
+      <p v-if="updatedAt" class="text-body-medium text-medium-emphasis mt-2">
         {{ t('departures.updatedAt', { time: formatTime(new Date(updatedAt)) }) }}
       </p>
     </template>

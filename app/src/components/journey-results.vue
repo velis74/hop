@@ -11,7 +11,7 @@
       @earlier="turnPage(result?.earlier_cursor)"
       @later="turnPage(result?.later_cursor)"
     />
-    <p v-if="result && updatedAt" class="text-body-2 text-medium-emphasis mt-2">
+    <p v-if="result && updatedAt" class="text-body-medium text-medium-emphasis mt-2">
       {{ t('departures.updatedAt', { time: formatTime(new Date(updatedAt)) }) }}
     </p>
   </div>

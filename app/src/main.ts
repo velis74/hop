@@ -1,3 +1,5 @@
+// Vuetify's styles come first: they declare the order of its cascade layers before any component's styles load.
+import 'vuetify/styles';
 import { DynamicFormsVueGrid, translateStrings as translateGridStrings } from '@dynamicforms/vue-grid';
 import { DynamicFormsInputs, translateStrings as translateInputsStrings } from '@dynamicforms/vuetify-inputs';
 import {
@@ -19,7 +21,6 @@ import router from './router';
 import '@mdi/font/css/materialdesignicons.css';
 import '@dynamicforms/vuetify-inputs/styles.css';
 import '@dynamicforms/vue-grid/styles.css';
-import 'vuetify/styles';
 import './styles/app.css';
 
 translateInputsStrings(i18n.global.t, 'inputs');

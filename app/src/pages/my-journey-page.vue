@@ -1,13 +1,13 @@
 <template>
   <v-container class="my-journey-page">
     <template v-if="!journey">
-      <h1 ref="heading" tabindex="-1" class="text-h4 mb-4">{{ t('journeyEditor.notFound.title') }}</h1>
+      <h1 ref="heading" tabindex="-1" class="text-headline-large mb-4">{{ t('journeyEditor.notFound.title') }}</h1>
       <p class="mb-4">{{ t(JOURNEY_MESSAGES.notFound) }}</p>
       <router-link :to="{ name: 'journeys' }">{{ t('myJourneys.title') }}</router-link>
     </template>
 
     <template v-else>
-      <h1 ref="heading" tabindex="-1" class="text-h4 mb-2 my-journey-heading">{{ journey.name }}</h1>
+      <h1 ref="heading" tabindex="-1" class="text-headline-large mb-2 my-journey-heading">{{ journey.name }}</h1>
 
       <v-alert v-if="store.readOnly" type="info" variant="tonal" class="mb-4">
         {{ t(JOURNEY_MESSAGES.readOnly) }}
@@ -61,7 +61,7 @@
           {{ t('journeyEditor.report') }}
         </v-btn>
       </div>
-      <p role="status" class="my-journey-status text-body-2">{{ status.message.value }}</p>
+      <p role="status" class="my-journey-status text-body-medium">{{ status.message.value }}</p>
 
       <section v-if="mainProblems.length" :aria-label="t('journeyEditor.lineUp.region')" class="my-journey-line-up">
         <v-icon icon="mdi-alert-outline" aria-hidden="true" />
@@ -77,7 +77,7 @@
         </div>
 
         <div class="my-journey-list-column">
-          <h2 class="text-h6 mb-2">{{ t('journeyEditor.listTitle') }}</h2>
+          <h2 class="text-title-large mb-2">{{ t('journeyEditor.listTitle') }}</h2>
           <div class="my-journey-add">
             <place-search
               ref="placeSearch"
@@ -389,7 +389,7 @@ function restoreOrigin(origin: ReturnType<typeof focusOrigin>): boolean {
 }
 
 function focusAddField(): void {
-  if (!focusIfPresent(placeSearch.value?.$el?.querySelector?.('input'))) heading.value?.focus();
+  if (!focusIfPresent(placeSearch.value?.$el?.querySelector?.('input:not([type="hidden"])'))) heading.value?.focus();
 }
 
 /* ---------------------------------------------------------------------------------------------------------- */
@@ -786,8 +786,6 @@ onMounted(async () => {
 
 .my-journey-route {
   list-style: none;
-  padding: 0;
-  margin: 0;
   display: grid;
   gap: 16px;
 }

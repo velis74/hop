@@ -2,7 +2,7 @@
   <auth-card :heading="t('pages.login.title')">
     <login-form :initial-error="socialError" @logged-in="done" />
     <social-login-buttons />
-    <p class="mt-6 text-body-2">
+    <p class="mt-6 text-body-medium">
       {{ t('auth.noAccount') }}
       <router-link :to="{ name: 'signup' }">{{ t('auth.createAccountLink') }}</router-link>
     </p>

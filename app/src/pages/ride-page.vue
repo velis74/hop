@@ -3,7 +3,7 @@
     <v-btn variant="text" prepend-icon="mdi-arrow-left" class="mb-2 back-to-list" @click="emit('back')">
       {{ t('details.backToList') }}
     </v-btn>
-    <h2 :id="headingId" tabindex="-1" class="details-heading text-h5 mb-2">
+    <h2 :id="headingId" tabindex="-1" class="details-heading text-headline-small mb-2">
       <v-icon v-if="trip" :icon="MODE_ICONS[trip.mode]" size="small" aria-hidden="true" class="mr-1" />
       {{ title }}
     </h2>
@@ -18,7 +18,7 @@
 
     <template v-if="trip">
       <ride-section :trip="trip" :entry="entry" :exit="exit" />
-      <p v-if="updatedAt" class="text-body-2 text-medium-emphasis mt-2">
+      <p v-if="updatedAt" class="text-body-medium text-medium-emphasis mt-2">
         {{ t('departures.updatedAt', { time: formatTime(new Date(updatedAt)) }) }}
       </p>
     </template>

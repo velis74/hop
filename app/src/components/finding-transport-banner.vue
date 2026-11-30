@@ -44,7 +44,7 @@ function back(): void {
   padding: 12px 16px;
   border: 1px solid rgb(var(--v-theme-primary));
   border-radius: 4px;
-  background: rgba(var(--v-theme-primary), 0.08);
+  background: color-mix(in srgb, rgb(var(--v-theme-primary)) 8%, transparent);
 }
 
 .finding-transport-text {

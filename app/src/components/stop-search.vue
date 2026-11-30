@@ -29,6 +29,8 @@ import { useModeNames } from '../composables/use-mode-names';
 const props = defineProps<{ label: string; autofocus?: boolean; clearable?: boolean }>();
 const model = defineModel<Stop | null>({ default: null });
 
+/** The field's text input; the field also holds a hidden input with the chosen value. */
+const TEXT_INPUT = 'input:not([type="hidden"])';
 const SEARCH_DEBOUNCE_MS = 250;
 const MIN_QUERY_LENGTH = 2;
 
@@ -67,7 +69,7 @@ function stopChoiceText(stop: Stop): RenderContentNonCallable {
       },
       {
         componentName: 'div',
-        componentProps: { class: 'stop-search-modes text-body-2 text-medium-emphasis' },
+        componentProps: { class: 'stop-search-modes text-body-medium text-medium-emphasis' },
         children: modes,
       },
     ],
@@ -84,7 +86,7 @@ function choose(id: string | null) {
 }
 
 onMounted(() => {
-  if (props.autofocus) root.value?.querySelector('input')?.focus();
+  if (props.autofocus) root.value?.querySelector<HTMLInputElement>(TEXT_INPUT)?.focus();
 });
 </script>
 

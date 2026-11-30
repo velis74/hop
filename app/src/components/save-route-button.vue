@@ -11,7 +11,7 @@
     >
       {{ t('routes.save') }}
     </v-btn>
-    <span role="status" class="save-route-status text-body-2">{{ message }}</span>
+    <span role="status" class="save-route-status text-body-medium">{{ message }}</span>
   </span>
 </template>
 

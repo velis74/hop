@@ -43,7 +43,7 @@
         >
           {{ t('journeyEditor.section.mark') }}
         </v-btn>
-        <span v-if="noStop" :id="noStopId" class="text-body-2 text-medium-emphasis">
+        <span v-if="noStop" :id="noStopId" class="text-body-medium text-medium-emphasis">
           {{ t('journeyEditor.section.noStopTo', { name: to.name }) }}
         </span>
       </div>
@@ -51,10 +51,10 @@
 
     <template v-else>
       <template v-if="transport.kind === 'connection'">
-        <p v-if="ends" class="text-body-2">
+        <p v-if="ends" class="text-body-medium">
           {{ t('journeyEditor.section.times', { departure: ends.departure, arrival: ends.arrival }) }}
         </p>
-        <p class="text-body-2">{{ t('journey.transfers', transfers) }}</p>
+        <p class="text-body-medium">{{ t('journey.transfers', transfers) }}</p>
         <journey-legs :legs="transport.legs" :label="t('journeyEditor.section.ridesLabel', names)" with-actions />
       </template>
       <template v-else>
@@ -62,10 +62,10 @@
           <v-icon :icon="transport.kind === 'other' ? 'mdi-car-side' : 'mdi-walk'" size="small" aria-hidden="true" />
           <span>{{ transportText }}</span>
         </p>
-        <p v-if="transport.kind !== 'other' && transport.description" class="text-body-2">
+        <p v-if="transport.kind !== 'other' && transport.description" class="text-body-medium">
           {{ transport.description }}
         </p>
-        <p v-if="transportTimes" class="text-body-2">{{ transportTimes }}</p>
+        <p v-if="transportTimes" class="text-body-medium">{{ transportTimes }}</p>
       </template>
 
       <div class="journey-section-actions">

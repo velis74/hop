@@ -8,11 +8,11 @@
     @keydown="onKeydown"
   >
     <template #title>
-      <h2 :id="titleId" class="text-h6 text-wrap">{{ t('reminders.dialog.title') }}</h2>
+      <h2 :id="titleId" class="text-title-large text-wrap">{{ t('reminders.dialog.title') }}</h2>
     </template>
     <template #body>
       <p :id="rideId" class="mb-2">{{ rideLine }}</p>
-      <p v-for="(line, index) in statusLines" :id="`${statusId}-${index}`" :key="index" class="mb-2 text-body-2">
+      <p v-for="(line, index) in statusLines" :id="`${statusId}-${index}`" :key="index" class="mb-2 text-body-medium">
         {{ line }}
       </p>
       <df-checkbox
@@ -25,9 +25,9 @@
         <v-btn variant="text" prepend-icon="mdi-alarm" data-reminder-clock @click="setInClockApp">
           {{ t('reminders.clockApp.button') }}
         </v-btn>
-        <p class="text-body-2 text-medium-emphasis">{{ t('reminders.clockApp.hint') }}</p>
+        <p class="text-body-medium text-medium-emphasis">{{ t('reminders.clockApp.hint') }}</p>
       </div>
-      <div class="reminder-dialog-notices text-body-2">
+      <div class="reminder-dialog-notices text-body-medium">
         <p v-if="error" role="alert" class="text-error font-weight-medium">{{ error }}</p>
         <p v-if="clockFailed" role="alert" class="text-error font-weight-medium" data-reminder-clock-failed>
           {{ t('reminders.clockApp.failed') }}

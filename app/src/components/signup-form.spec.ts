@@ -5,6 +5,9 @@ import { flushPromises, mockApi, mockSession, mountApp, validationError } from '
 
 import SignupForm from './signup-form.vue';
 
+/** The form's error alert; the details of every Vuetify input are an alert live region of their own. */
+const ALERT = '[role="alert"]:not(.v-input__details)';
+
 const LOGGED_IN = { is_authenticated: true, session_token: null };
 
 /** The input labelled `label`. */
@@ -75,7 +78,7 @@ describe('signup form', () => {
 
     expect(requests[0].body).toEqual({ email: 'ana@example.com', password: 'long-secret' });
     expect(wrapper.emitted('signedUp')).toHaveLength(1);
-    expect(wrapper.find('[role="alert"]').exists()).toBe(false);
+    expect(wrapper.find(ALERT).exists()).toBe(false);
   });
 
   it('shows every reason the server refused the account', async () => {
@@ -85,7 +88,7 @@ describe('signup form', () => {
 
     await signUp(wrapper, 'ana@example.com', 'password', 'password');
 
-    expect(wrapper.get('[role="alert"]').text()).toBe(
+    expect(wrapper.get(ALERT).text()).toBe(
       'An account with this email address already exists. This password is too common.',
     );
     expect(wrapper.emitted('signedUp')).toBeUndefined();

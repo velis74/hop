@@ -236,7 +236,7 @@ export async function stopFieldText(field: Locator): Promise<string> {
     const input = element as HTMLInputElement;
     if (input.value) return input.value;
     const others = (node: Element) =>
-      Array.from(node.querySelectorAll('[role="combobox"], input')).some(
+      Array.from(node.querySelectorAll('[role="combobox"], input:not([type="hidden"])')).some(
         (other) => other !== element && !element.contains(other),
       );
     let container: Element = element;

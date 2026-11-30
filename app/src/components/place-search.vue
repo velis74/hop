@@ -48,6 +48,8 @@ const emit = defineEmits<{
   choose: [draft: StayDraft];
 }>();
 
+/** The field's text input; the field also holds a hidden input with the chosen value. */
+const TEXT_INPUT = 'input:not([type="hidden"])';
 const SEARCH_DEBOUNCE_MS = 250;
 const MIN_QUERY_LENGTH = 2;
 
@@ -100,7 +102,7 @@ function optionText(option: PlaceOption): RenderContentNonCallable {
       },
       {
         componentName: 'div',
-        componentProps: { class: 'place-search-details text-body-2 text-medium-emphasis' },
+        componentProps: { class: 'place-search-details text-body-medium text-medium-emphasis' },
         children: area ? `${area}, ${kind}` : kind,
       },
     ],
@@ -116,7 +118,7 @@ const fetchChoices = lookupChoices(findOptions, (option) => {
 async function choose(id: string | null) {
   const option = id == null ? undefined : known.get(id);
   if (!option) return;
-  root.value?.querySelector('input')?.focus();
+  root.value?.querySelector<HTMLInputElement>(TEXT_INPUT)?.focus();
   const draft =
     option.kind === 'point'
       ? await draftAtPoint(option.lat, option.lon, pointName)
@@ -125,6 +127,6 @@ async function choose(id: string | null) {
 }
 
 onMounted(() => {
-  if (props.autofocus) root.value?.querySelector('input')?.focus();
+  if (props.autofocus) root.value?.querySelector<HTMLInputElement>(TEXT_INPUT)?.focus();
 });
 </script>

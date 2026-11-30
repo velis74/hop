@@ -1,16 +1,16 @@
 <template>
   <v-container class="about-page">
-    <h1 class="text-h4 mb-6">{{ t('pages.about.title') }}</h1>
-    <p class="text-body-1 mb-6">{{ t('about.summary') }}</p>
+    <h1 class="text-headline-large mb-6">{{ t('pages.about.title') }}</h1>
+    <p class="text-body-large mb-6">{{ t('about.summary') }}</p>
 
     <section aria-labelledby="about-sources-heading">
-      <h2 id="about-sources-heading" class="text-h5 mb-4">{{ t('about.sourcesHeading') }}</h2>
+      <h2 id="about-sources-heading" class="text-headline-small mb-4">{{ t('about.sourcesHeading') }}</h2>
 
-      <h3 class="text-h6 mb-2">{{ t('about.timetablesHeading') }}</h3>
-      <p class="text-body-1 mb-4">{{ t('about.timetables') }}</p>
+      <h3 class="text-title-large mb-2">{{ t('about.timetablesHeading') }}</h3>
+      <p class="text-body-large mb-4">{{ t('about.timetables') }}</p>
       <template v-for="country in countries" :key="country.code">
-        <h4 class="text-subtitle-1 font-weight-bold mb-1">{{ country.name }}</h4>
-        <ul class="about-sources text-body-1 mb-4">
+        <h4 class="text-body-large font-weight-bold mb-1">{{ country.name }}</h4>
+        <ul class="about-sources text-body-large mb-4">
           <li v-for="source in country.sources" :key="source.name">
             <i18n-t keypath="about.source" tag="span" scope="global">
               <template #name>{{ source.name }}</template>
@@ -29,14 +29,14 @@
         </ul>
       </template>
 
-      <h3 class="text-h6 mb-2">{{ t('about.mapHeading') }}</h3>
-      <i18n-t keypath="about.mapData" tag="p" class="text-body-1 mb-2" scope="global">
+      <h3 class="text-title-large mb-2">{{ t('about.mapHeading') }}</h3>
+      <i18n-t keypath="about.mapData" tag="p" class="text-body-large mb-2" scope="global">
         <template #osm>© OpenStreetMap contributors</template>
         <template #odbl>
           <a href="https://www.openstreetmap.org/copyright">{{ t('about.odbl') }}</a>
         </template>
       </i18n-t>
-      <i18n-t keypath="about.mapTiles" tag="p" class="text-body-1 mb-6" scope="global">
+      <i18n-t keypath="about.mapTiles" tag="p" class="text-body-large mb-6" scope="global">
         <template #openmaptiles>
           <a href="https://www.openmaptiles.org/">OpenMapTiles</a>
         </template>
@@ -45,8 +45,8 @@
         </template>
       </i18n-t>
 
-      <h3 class="text-h6 mb-2">{{ t('about.appHeading') }}</h3>
-      <i18n-t keypath="about.appLicence" tag="p" class="text-body-1" scope="global">
+      <h3 class="text-title-large mb-2">{{ t('about.appHeading') }}</h3>
+      <i18n-t keypath="about.appLicence" tag="p" class="text-body-large" scope="global">
         <template #repository>
           <a href="https://github.com/velis74/hopwatch">{{ t('about.repository') }}</a>
         </template>

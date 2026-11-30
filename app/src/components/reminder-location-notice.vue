@@ -1,6 +1,6 @@
 <template>
   <div v-if="reminders.locationInUse > 0" class="reminder-location-notice">
-    <p class="text-body-2">
+    <p class="text-body-medium">
       <v-icon icon="mdi-crosshairs-gps" size="small" aria-hidden="true" class="me-1" />
       {{ t('reminders.location.inUse', { count: reminders.locationInUse }, reminders.locationInUse) }}
     </p>

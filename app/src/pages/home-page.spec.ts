@@ -108,13 +108,16 @@ function stopField(label: string): HTMLInputElement {
     (candidate) => candidate.querySelector('label')?.textContent?.trim() === label,
   );
   if (!field) throw new Error(`No field ${label}`);
-  return field.querySelector('input')!;
+  return field.querySelector<HTMLInputElement>('input:not([type="hidden"])')!;
 }
 
 async function pickStop(label: string, name: string): Promise<void> {
   const input = stopField(label);
   input.focus();
   await settle();
+  // Vue skips a listener attached at the event's timestamp, and the faked Date stands still: the select's capture
+  // listener stamps the event first, so the input's own listener would not run.
+  vi.advanceTimersByTime(1);
   input.value = name;
   input.dispatchEvent(new Event('input'));
   await wait(300);

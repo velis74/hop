@@ -1,6 +1,6 @@
 <template>
   <section class="alternatives-ahead" :aria-labelledby="headingId">
-    <h3 :id="headingId" class="text-h6 mb-1">{{ t('activeJourney.alternatives.heading') }}</h3>
+    <h3 :id="headingId" class="text-title-large mb-1">{{ t('activeJourney.alternatives.heading') }}</h3>
     <p v-if="!entries.length">{{ t('activeJourney.alternatives.none') }}</p>
     <ul v-else class="alternatives-ahead__list">
       <li v-for="entry in entries" :key="entry.id" class="alternatives-ahead__item">

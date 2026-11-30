@@ -3,19 +3,19 @@
     <component :is="`h${headingLevel}`" :id="editorIds.stayHeading(stay.id)" tabindex="-1" class="journey-stay-heading">
       {{ number === null ? stay.name : t('journeyEditor.stay.heading', { n: number, name: stay.name }) }}
     </component>
-    <p v-if="!first && stay.arrival" class="text-body-2">
+    <p v-if="!first && stay.arrival" class="text-body-medium">
       {{ t('journeyEditor.stay.arrives', { time: text.time(stay.arrival, zone) }) }}
     </p>
-    <p v-if="!last && stay.departure" class="text-body-2">
+    <p v-if="!last && stay.departure" class="text-body-medium">
       {{ t('journeyEditor.stay.departs', { time: text.time(stay.departure, zone) }) }}
     </p>
-    <p v-if="stay.nights > 0" class="text-body-2">{{ t('journeyEditor.stay.nights', stay.nights) }}</p>
-    <p v-if="stay.sights" class="journey-stay-sights text-body-2">{{ stay.sights }}</p>
+    <p v-if="stay.nights > 0" class="text-body-medium">{{ t('journeyEditor.stay.nights', stay.nights) }}</p>
+    <p v-if="stay.sights" class="journey-stay-sights text-body-medium">{{ stay.sights }}</p>
     <template v-if="stay.kind !== 'stop'">
-      <p v-if="stay.stop" class="text-body-2 text-medium-emphasis">
+      <p v-if="stay.stop" class="text-body-medium text-medium-emphasis">
         {{ t('journeyEditor.stay.nearestStop', { stop: stay.stop.name }) }}
       </p>
-      <p v-else class="text-body-2 text-medium-emphasis">{{ t('journeyEditor.stay.noStop') }}</p>
+      <p v-else class="text-body-medium text-medium-emphasis">{{ t('journeyEditor.stay.noStop') }}</p>
     </template>
     <div class="journey-stay-actions">
       <v-btn

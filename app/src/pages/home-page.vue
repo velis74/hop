@@ -1,6 +1,11 @@
 <template>
   <v-container class="home-page" :class="{ 'home-page--wide': wide }">
-    <h1 ref="pageHeading" tabindex="-1" class="text-h4 mb-4" :class="{ 'visually-hidden': !showFilter || journeyMode }">
+    <h1
+      ref="pageHeading"
+      tabindex="-1"
+      class="text-headline-large mb-4"
+      :class="{ 'visually-hidden': !showFilter || journeyMode }"
+    >
       {{ t('pages.home.title') }}
     </h1>
 
@@ -37,7 +42,7 @@
     <div v-if="!journeyMode" v-show="showFilter">
       <route-cards :position="position" :located="located" class="mb-4">
         <template #missed="{ stop }">
-          <missed-it :stops="[stop]" :heading-level="4" />
+          <missed-it :stops="[stop]" :heading-level="4" class="mb-2" />
         </template>
       </route-cards>
     </div>
@@ -103,7 +108,7 @@
       {{ viewAnnouncement }}
     </div>
 
-    <p class="data-attribution text-body-2 mt-6">
+    <p class="data-attribution text-body-medium mt-6">
       <router-link to="/about">{{ t('about.sourcesHeading') }}</router-link>
     </p>
   </v-container>
