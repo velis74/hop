@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { defineComponent, h } from 'vue';
 
 import { ROUTES_KEY } from '../stores/routes';
-import { flushPromises, mountApp } from '../test-utils';
+import { flushPromises, mountApp, TEXT_INPUT } from '../test-utils';
 
 import RoutesPage from './routes-page.vue';
 
@@ -92,7 +92,7 @@ describe('RoutesPage', () => {
     buttonNamed('Rename Commute')!.click();
     await settle();
     expect(dialog()?.textContent).toContain('Rename route');
-    const input = document.querySelector<HTMLInputElement>('.v-overlay--active input')!;
+    const input = document.querySelector<HTMLInputElement>(`.v-overlay--active ${TEXT_INPUT}`)!;
     expect(input.value).toBe('Commute');
     input.value = '  Work  ';
     input.dispatchEvent(new Event('input'));
@@ -108,14 +108,14 @@ describe('RoutesPage', () => {
     await render();
     buttonNamed('Rename Commute')!.click();
     await settle();
-    const input = document.querySelector<HTMLInputElement>('.v-overlay--active input')!;
+    const input = document.querySelector<HTMLInputElement>(`.v-overlay--active ${TEXT_INPUT}`)!;
     input.value = '   ';
     input.dispatchEvent(new Event('input'));
     input.dispatchEvent(new Event('blur'));
     await settle();
     dialogButton('Save')?.click();
     await settle();
-    expect(document.querySelector('.v-overlay--active input')).not.toBeNull();
+    expect(document.querySelector(`.v-overlay--active ${TEXT_INPUT}`)).not.toBeNull();
     dialogButton('Cancel')!.click();
     await settle();
     expect(stored().routes[0].name).toBe('Commute');
@@ -165,7 +165,7 @@ describe('RoutesPage', () => {
     await settle();
     const renameDialog = document.querySelector<HTMLElement>(LABELLED_DIALOG)!;
     expect(document.getElementById(renameDialog.getAttribute('aria-labelledby')!)?.textContent).toBe('Rename route');
-    expect(document.activeElement).toBe(renameDialog.querySelector('input'));
+    expect(document.activeElement).toBe(renameDialog.querySelector(TEXT_INPUT));
     dialogButton('Cancel')!.click();
     await settle();
 
@@ -184,7 +184,7 @@ describe('RoutesPage', () => {
     await render();
     buttonNamed('Rename Commute')!.click();
     await settle();
-    const input = document.querySelector<HTMLInputElement>('.v-overlay--active input')!;
+    const input = document.querySelector<HTMLInputElement>(`.v-overlay--active ${TEXT_INPUT}`)!;
     input.value = `x${'y'.repeat(60)}`;
     input.dispatchEvent(new Event('input'));
     await settle();

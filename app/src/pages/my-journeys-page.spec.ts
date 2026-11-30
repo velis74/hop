@@ -4,7 +4,7 @@ import { defineComponent, h } from 'vue';
 
 import { exampleValue, journey, stay } from '../journeys/test-data';
 import { type Journey, JOURNEYS_KEY, type StoredJourneys } from '../journeys/types';
-import { flushPromises, mountApp } from '../test-utils';
+import { flushPromises, mountApp, TEXT_INPUT } from '../test-utils';
 
 import MyJourneysPage from './my-journeys-page.vue';
 
@@ -59,7 +59,7 @@ function dialogButton(text: string): HTMLButtonElement | undefined {
 }
 
 function dialogInputs(): HTMLInputElement[] {
-  return [...document.querySelectorAll<HTMLInputElement>('.v-overlay--active input')];
+  return [...document.querySelectorAll<HTMLInputElement>(`.v-overlay--active ${TEXT_INPUT}`)];
 }
 
 function type(input: HTMLInputElement, value: string): void {

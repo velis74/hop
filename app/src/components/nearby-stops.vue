@@ -82,6 +82,7 @@ const RADIUS_M = 300;
 const MAX_BOARD_STOPS = 10;
 const SEARCH_DEBOUNCE_MS = 250;
 const MIN_QUERY_LENGTH = 2;
+const TEXT_INPUT = 'input:not([type="hidden"])';
 
 const MODE_ICONS: Record<TransportMode, string> = {
   rail: 'mdi-train',
@@ -202,7 +203,7 @@ async function remove(id: string): Promise<void> {
   setChecked(id, false);
   if (stop) announcement.value = t('nearby.removed', { name: stop.name });
   await nextTick();
-  root.value?.querySelector<HTMLElement>('.nearby-add input')?.focus();
+  root.value?.querySelector<HTMLElement>(`.nearby-add ${TEXT_INPUT}`)?.focus();
 }
 
 /** Loads the stops around `stop`; checks the added ones and those served by a mode the user includes by default. */

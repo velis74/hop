@@ -17,6 +17,7 @@ import {
   mockApi,
   mockGeolocation,
   mountApp,
+  TEXT_INPUT,
 } from '../test-utils';
 
 import HomePage from './home-page.vue';
@@ -108,7 +109,7 @@ function stopField(label: string): HTMLInputElement {
     (candidate) => candidate.querySelector('label')?.textContent?.trim() === label,
   );
   if (!field) throw new Error(`No field ${label}`);
-  return field.querySelector<HTMLInputElement>('input:not([type="hidden"])')!;
+  return field.querySelector<HTMLInputElement>(TEXT_INPUT)!;
 }
 
 async function pickStop(label: string, name: string): Promise<void> {
@@ -764,7 +765,7 @@ describe('HomePage views', () => {
     expect(missed).toBeDefined();
     await missed!.trigger('click');
     await settle();
-    const input = document.body.querySelector<HTMLInputElement>('.v-overlay--active input');
+    const input = document.body.querySelector<HTMLInputElement>(`.v-overlay--active ${TEXT_INPUT}`);
     input!.value = 'IC 502';
     input!.dispatchEvent(new Event('input'));
     await settle();

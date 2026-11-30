@@ -20,6 +20,9 @@ import i18n, { type SupportedLocale, VUETIFY_MESSAGES } from './i18n';
 
 export { flushPromises, http, HttpResponse };
 
+/** A text input of a field; selects also hold a hidden input with their value. */
+export const TEXT_INPUT = 'input:not([type="hidden"])';
+
 /* ------------------------------------------------------------------------------------------------------------ */
 /* HTTP                                                                                                          */
 /* ------------------------------------------------------------------------------------------------------------ */
