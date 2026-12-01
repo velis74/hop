@@ -19,11 +19,11 @@ its own service; only FastAPI talks to it (`MOTIS_URL`).
 
 ```sh
 uv sync --locked --no-dev
-uv run python manage.py compilemessages
-uv run python manage.py collectstatic --no-input
+uv run --no-dev python manage.py compilemessages
+uv run --no-dev python manage.py collectstatic --no-input
 npm ci
 npm run build                      # writes dist/
-uv run python manage.py migrate    # on every release, before the new processes start
+uv run --no-dev python manage.py migrate    # on every release, before the new processes start
 ```
 
 ## Settings
