@@ -39,5 +39,6 @@ export default defineConfig({
     },
   },
   preview: { host: '127.0.0.1', port: 5180, strictPort: true },
-  build: { outDir: 'dist', emptyOutDir: true },
+  // Built to the repository root's `dist`, the web directory of the Capacitor shell and of a deployment.
+  build: { outDir: join(import.meta.dirname, '..', 'dist'), emptyOutDir: true },
 });
