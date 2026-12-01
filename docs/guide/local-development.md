@@ -54,6 +54,12 @@ The API is documented at <http://127.0.0.1:8101/api/docs> (Swagger UI) and <http
 | `DATABASE_URL` | SQLite in `var/db.sqlite3` | database URL |
 | `MOTIS_URL` | `http://127.0.0.1:8180` | MOTIS API |
 | `TIMETABLE_FEEDS` | `motis/data/gtfs` | comma-separated GTFS feeds that MOTIS loads (zip files or directories of them); `/api/v1/operators` lists the operators of their `agency.txt` and every operator an answer named since the API started |
+| `STATIC_ROOT` | `var/static` | directory that `collectstatic` fills |
+| `EMAIL_BACKEND` | `django.core.mail.backends.console.EmailBackend` (prints emails to the console) | Django email backend; `django_ses.SESBackend` sends through Amazon SES |
+| `DEFAULT_FROM_EMAIL` | `webmaster@localhost` | sender address of account emails (password reset) |
+| `AWS_SES_ACCESS_KEY_ID`, `AWS_SES_SECRET_ACCESS_KEY` | unset: boto3 looks the credentials up itself | Amazon SES credentials |
+| `AWS_SES_REGION_NAME` | `eu-central-1` | Amazon SES region |
+| `LOG_LEVEL` | `INFO` | root log level |
 
 ### Social login
 

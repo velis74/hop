@@ -29,7 +29,8 @@ uv run --no-dev python manage.py migrate    # on every release, before the new p
 ## Settings
 
 Settings come from environment variables. `hopwatch/env.py`, when present, is imported before the settings read
-them; it is not in git and may set them, for example `os.environ["DEBUG"] = "false"`.
+them; it is not in git and may set them, for example `os.environ["DEBUG"] = "false"`. The defaults are in
+[Local development](./local-development.md#environment-variables).
 
 | Variable | Production value |
 | --- | --- |
@@ -44,8 +45,8 @@ them; it is not in git and may set them, for example `os.environ["DEBUG"] = "fal
 | `STATIC_ROOT` | the directory `collectstatic` fills and the reverse proxy serves (default `var/static`) |
 | `MOTIS_URL` | the MOTIS server, for example `http://motis:8080` |
 | `TIMETABLE_FEEDS` | the GTFS zip files MOTIS imported (comma-separated files or directories); FastAPI reads their `agency.txt` for `/api/v1/operators`, so they must be readable by it |
-| `EMAIL_BACKEND` | `django_ses.SESBackend` for Amazon SES |
-| `DEFAULT_FROM_EMAIL` | sender address of account emails (password reset) |
+| `EMAIL_BACKEND` | `django_ses.SESBackend` for Amazon SES (default: the console backend) |
+| `DEFAULT_FROM_EMAIL` | sender address of account emails (password reset); default `webmaster@localhost` |
 | `AWS_SES_ACCESS_KEY_ID`, `AWS_SES_SECRET_ACCESS_KEY` | SES credentials; unset, boto3 looks them up itself |
 | `AWS_SES_REGION_NAME` | SES region (default `eu-central-1`) |
 | `LOG_LEVEL` | root log level (default `INFO`) |
