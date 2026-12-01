@@ -1,4 +1,4 @@
-import { type BrowserContext, expect, type Locator, type Page, type Route, test } from '@playwright/test';
+import { type BrowserContext, expect, type Locator, type Page, type Route } from '@playwright/test';
 
 import {
   apiItinerary,
@@ -42,6 +42,7 @@ import {
   navigateTo,
   stopFieldText,
   tabTo,
+  test,
 } from './support';
 
 // Fixture (criteria 12.0).

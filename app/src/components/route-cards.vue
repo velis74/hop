@@ -1,6 +1,6 @@
 <template>
   <section v-if="routes.routes.length" ref="root" :aria-labelledby="headingId" class="route-cards">
-    <h2 :id="headingId" class="text-h5 mb-2">{{ t('routes.cardsTitle') }}</h2>
+    <h2 :id="headingId" class="text-headline-small mb-2">{{ t('routes.cardsTitle') }}</h2>
 
     <p v-if="!located" class="route-cards-locating">{{ t('routes.cardsLocating') }}</p>
     <template v-else>

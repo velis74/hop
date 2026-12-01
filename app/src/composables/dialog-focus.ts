@@ -46,7 +46,10 @@ export async function focusInDialog(titleId: string, selector: string): Promise<
   for (let attempt = 0; attempt < 20; attempt += 1) {
     await nextTick();
     const marked = document.querySelector<HTMLElement>(`[aria-labelledby="${titleId}"] ${selector}`);
-    const target = marked && !(marked instanceof HTMLInputElement) ? (marked.querySelector('input') ?? marked) : marked;
+    const target =
+      marked && !(marked instanceof HTMLInputElement)
+        ? (marked.querySelector<HTMLElement>('input:not([type="hidden"])') ?? marked)
+        : marked;
     if (target) {
       target.focus();
       return;

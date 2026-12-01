@@ -39,7 +39,7 @@
         {{ t('journeySave.addToExisting') }}
       </v-btn>
     </span>
-    <span class="save-journey-status text-body-2">
+    <span class="save-journey-status text-body-medium">
       <span role="status">{{ message }}</span>
       <router-link v-if="savedJourney" :to="journeyPagePath(savedJourney.id)" class="save-journey-open">
         {{ t('journeySave.open', { name: savedJourney.name }) }}
@@ -54,7 +54,7 @@
       @keydown="onAddKeydown"
     >
       <template #title>
-        <h2 :id="addTitleId" class="text-h6 text-wrap">{{ t('journeySave.addDialog.title') }}</h2>
+        <h2 :id="addTitleId" class="text-title-large text-wrap">{{ t('journeySave.addDialog.title') }}</h2>
       </template>
       <template #body>
         <v-radio-group v-model="journeyField.value" :label="t('journeySave.addDialog.journey')" hide-details>

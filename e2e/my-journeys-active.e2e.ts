@@ -1,4 +1,4 @@
-import { expect, type BrowserContext, type Locator, type Page, test } from '@playwright/test';
+import { expect, type BrowserContext, type Locator, type Page } from '@playwright/test';
 
 import {
   type Answers,
@@ -37,7 +37,7 @@ import {
   tripNotFound,
   walkLeg,
 } from './my-journeys-support';
-import { chooseExperience, expectNoSeriousViolations, NEAR_LJUBLJANA, navigateTo } from './support';
+import { chooseExperience, expectNoSeriousViolations, NEAR_LJUBLJANA, navigateTo, test } from './support';
 
 const NAME = 'Ljubljana – Lesce-Bled';
 const CURRENT = 'Train LPV 2418';
@@ -106,8 +106,29 @@ function pathOf(page: Page): string {
   return new URL(page.url()).pathname;
 }
 
+/**
+ * The user has refused the location: every position request fails at once with PERMISSION_DENIED. Without the
+ * permission alone, Firefox keeps the request open as an unanswered prompt and the app waits for it.
+ */
 async function withoutPosition(context: BrowserContext): Promise<void> {
   await context.clearPermissions();
+  await context.addInitScript(() => {
+    const denied = (error?: PositionErrorCallback | null) =>
+      queueMicrotask(() =>
+        error?.({
+          code: 1,
+          message: 'User denied Geolocation',
+          PERMISSION_DENIED: 1,
+          POSITION_UNAVAILABLE: 2,
+          TIMEOUT: 3,
+        }),
+      );
+    navigator.geolocation.getCurrentPosition = (_success, error) => denied(error);
+    navigator.geolocation.watchPosition = (_success, error) => {
+      denied(error);
+      return 0;
+    };
+  });
 }
 
 test.use({ geolocation: NEAR_LJUBLJANA, permissions: ['geolocation'] });

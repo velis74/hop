@@ -1,7 +1,7 @@
 <template>
   <v-container class="my-journeys-page">
-    <h1 ref="heading" tabindex="-1" class="text-h4 mb-2">{{ t('myJourneys.title') }}</h1>
-    <p role="status" class="my-journeys-status text-body-2 mb-2">{{ status.message.value }}</p>
+    <h1 ref="heading" tabindex="-1" class="text-headline-large mb-2">{{ t('myJourneys.title') }}</h1>
+    <p role="status" class="my-journeys-status text-body-medium mb-2">{{ status.message.value }}</p>
 
     <v-alert v-if="store.readOnly" type="info" variant="tonal" class="mb-4">
       {{ t(JOURNEY_MESSAGES.readOnly) }}
@@ -29,9 +29,11 @@
           >
             {{ entry.journey.name }}
           </router-link>
-          <span class="text-body-2">{{ entry.dates }}</span>
-          <span class="text-body-2 text-medium-emphasis">{{ t('myJourneys.stays', entry.journey.stays.length) }}</span>
-          <span v-if="entry.state" class="my-journeys-item-state text-body-2">{{ entry.state }}</span>
+          <span class="text-body-medium">{{ entry.dates }}</span>
+          <span class="text-body-medium text-medium-emphasis">
+            {{ t('myJourneys.stays', entry.journey.stays.length) }}
+          </span>
+          <span v-if="entry.state" class="my-journeys-item-state text-body-medium">{{ entry.state }}</span>
         </div>
         <div class="my-journeys-item-actions">
           <v-btn

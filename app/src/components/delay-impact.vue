@@ -1,6 +1,6 @@
 <template>
   <section v-if="impact" class="delay-impact" :aria-labelledby="headingId">
-    <h3 :id="headingId" class="text-h6 mb-1">{{ t('activeJourney.delay.heading') }}</h3>
+    <h3 :id="headingId" class="text-title-large mb-1">{{ t('activeJourney.delay.heading') }}</h3>
 
     <template v-if="impact.off">
       <p>{{ t('activeJourney.delay.off') }}</p>

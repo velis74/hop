@@ -15,7 +15,7 @@ function wait(ms: number): Promise<void> {
 
 async function render(props: Record<string, unknown> = {}) {
   const { wrapper } = await mountApp(StopSearch, { props: { label: 'From', ...props } });
-  const input = wrapper.get<HTMLInputElement>('input');
+  const input = wrapper.get<HTMLInputElement>('input:not([type="hidden"])');
   return { wrapper, input };
 }
 
@@ -109,7 +109,7 @@ describe('StopSearch', () => {
   it('describes the chosen stop to screen readers', async () => {
     const { wrapper } = await render({ modelValue: LJUBLJANA });
     const described = () =>
-      (wrapper.get('input').attributes('aria-describedby') ?? '')
+      (wrapper.get('input:not([type="hidden"])').attributes('aria-describedby') ?? '')
         .split(' ')
         .map((id) => document.getElementById(id)?.textContent?.trim());
     // The chip shows the name only; its modes are hidden by CSS, which jsdom does not apply to textContent.

@@ -37,7 +37,7 @@ const favourite = computed(() => preferences.isFavouriteOperator(props.operator.
   padding: 0 8px;
   border: 1px solid rgb(var(--v-theme-primary));
   border-radius: 12px;
-  background: rgba(var(--v-theme-primary), 0.12);
+  background: color-mix(in srgb, rgb(var(--v-theme-primary)) 12%, transparent);
   color: rgb(var(--v-theme-on-surface));
   font-weight: 500;
 }

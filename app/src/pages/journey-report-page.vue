@@ -1,13 +1,13 @@
 <template>
   <v-container class="journey-report-page">
     <template v-if="!journey">
-      <h1 tabindex="-1" class="text-h4 mb-4">{{ t('journeyReport.notFoundTitle') }}</h1>
+      <h1 tabindex="-1" class="text-headline-large mb-4">{{ t('journeyReport.notFoundTitle') }}</h1>
       <p class="mb-4">{{ t('journeyReport.notFound') }}</p>
       <router-link :to="{ name: 'journeys' }">{{ t('journeyReport.myJourneys') }}</router-link>
     </template>
 
     <template v-else>
-      <h1 tabindex="-1" class="text-h4 mb-2 journey-report-heading">
+      <h1 tabindex="-1" class="text-headline-large mb-2 journey-report-heading">
         {{ t('journeyReport.title', { name: journey.name }) }}
       </h1>
       <p class="mb-4">
@@ -28,17 +28,17 @@
         >
           {{ native ? t('journeyReport.shareCsv') : t('journeyReport.exportCsv') }}
         </v-btn>
-        <span v-if="!fileName" :id="noRidesId" class="text-body-2 text-medium-emphasis">
+        <span v-if="!fileName" :id="noRidesId" class="text-body-medium text-medium-emphasis">
           {{ t('journeyReport.noRides') }}
         </span>
-        <span v-if="shareFailed" role="alert" class="text-body-2 text-error" data-report-share-failed>
+        <span v-if="shareFailed" role="alert" class="text-body-medium text-error" data-report-share-failed>
           {{ t('journeyReport.shareFailed') }}
         </span>
       </div>
 
       <div class="journey-report-scroll mb-8" tabindex="0" role="region" :aria-labelledby="summaryCaptionId">
         <table class="journey-report-table" data-report-summary>
-          <caption :id="summaryCaptionId" class="text-h6">{{ t('journeyReport.summary.caption') }}</caption>
+          <caption :id="summaryCaptionId" class="text-title-large">{{ t('journeyReport.summary.caption') }}</caption>
           <thead>
             <tr>
               <td />
@@ -66,7 +66,7 @@
         :aria-labelledby="ridesCaptionId"
       >
         <table class="journey-report-table" data-report-rides>
-          <caption :id="ridesCaptionId" class="text-h6">{{ t('journeyReport.rides.caption') }}</caption>
+          <caption :id="ridesCaptionId" class="text-title-large">{{ t('journeyReport.rides.caption') }}</caption>
           <thead>
             <tr>
               <th v-for="column in RIDE_COLUMNS" :key="column" scope="col">
@@ -92,7 +92,7 @@
           </tbody>
         </table>
       </div>
-      <p v-else class="text-body-1">{{ t('journeyReport.noRides') }}</p>
+      <p v-else class="text-body-large">{{ t('journeyReport.noRides') }}</p>
     </template>
   </v-container>
 </template>

@@ -1,6 +1,12 @@
 <template>
   <section ref="root" :aria-labelledby="headingId" class="missed-panel">
-    <component :is="headingTag" :id="headingId" ref="heading" tabindex="-1" class="missed-panel__heading text-h6">
+    <component
+      :is="headingTag"
+      :id="headingId"
+      ref="heading"
+      tabindex="-1"
+      class="missed-panel__heading text-title-large"
+    >
       {{ t('missed.title') }}
     </component>
 
@@ -20,13 +26,15 @@
       </ul>
     </template>
     <template v-else-if="ride && facts">
-      <p class="missed-panel__state text-h6">{{ stateText }}</p>
+      <p class="missed-panel__state text-title-large">{{ stateText }}</p>
       <p>{{ rideLabel }}</p>
-      <p class="text-body-2">{{ rideFactsText }}</p>
-      <p v-if="facts.arrived && facts.lastStop" class="text-body-2">
+      <p class="text-body-medium">{{ rideFactsText }}</p>
+      <p v-if="facts.arrived && facts.lastStop" class="text-body-medium">
         {{ t('missed.arrived', { stop: facts.lastStop }) }}
       </p>
-      <p v-if="statusFailed && !status" class="text-body-2 text-medium-emphasis">{{ t('missed.statusUnavailable') }}</p>
+      <p v-if="statusFailed && !status" class="text-body-medium text-medium-emphasis">
+        {{ t('missed.statusUnavailable') }}
+      </p>
       <stale-notice :updated-at="updatedAt" :now="scheduler.now.value" />
       <template v-if="gone">
         <div v-if="markOffered" class="missed-panel__mark">
@@ -339,7 +347,7 @@ defineExpose({ focusHeading, focusSearchAnother });
 
 /* A choice names the ride, its headsign and its time; the text wraps on narrow screens. */
 .missed-panel__choice {
-  height: auto !important;
+  height: auto;
   min-height: 36px;
   max-width: 100%;
   padding-block: 6px;
@@ -349,6 +357,7 @@ defineExpose({ focusHeading, focusSearchAnother });
 
 .missed-panel__choice :deep(.v-btn__content) {
   white-space: normal;
+  justify-content: flex-start;
 }
 
 .missed-panel__mark {

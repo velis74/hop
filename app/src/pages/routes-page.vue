@@ -1,6 +1,6 @@
 <template>
   <v-container class="routes-page">
-    <h1 ref="heading" tabindex="-1" class="text-h4 mb-4">{{ t('pages.routes.title') }}</h1>
+    <h1 ref="heading" tabindex="-1" class="text-headline-large mb-4">{{ t('pages.routes.title') }}</h1>
 
     <v-alert v-if="routes.readOnly" type="info" variant="tonal" class="mb-4">
       {{ t('routes.newerVersion') }}
@@ -12,7 +12,7 @@
       <li v-for="route in routes.routes" :key="route.id" class="routes-item">
         <div class="routes-item-text">
           <span class="routes-item-name">{{ route.name }}</span>
-          <span v-if="!hasDefaultName(route)" class="routes-item-stops text-body-2 text-medium-emphasis">
+          <span v-if="!hasDefaultName(route)" class="routes-item-stops text-body-medium text-medium-emphasis">
             {{ routeName(route.from, route.to) }}
           </span>
         </div>
@@ -50,7 +50,7 @@
       @keydown="onRenameKeydown"
     >
       <template #title>
-        <h2 :id="renameTitleId" class="text-h6 text-wrap">{{ t('routes.renameTitle') }}</h2>
+        <h2 :id="renameTitleId" class="text-title-large text-wrap">{{ t('routes.renameTitle') }}</h2>
       </template>
       <template #body>
         <df-input
@@ -73,7 +73,7 @@
       @keydown="onRemoveKeydown"
     >
       <template #title>
-        <h2 :id="removeTitleId" class="text-h6 text-wrap">{{ t('routes.removeTitle') }}</h2>
+        <h2 :id="removeTitleId" class="text-title-large text-wrap">{{ t('routes.removeTitle') }}</h2>
       </template>
       <template #body>
         <p :id="removeQuestionId">{{ t('routes.removeQuestion', { name: removing?.name ?? '' }) }}</p>

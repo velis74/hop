@@ -14,10 +14,10 @@
         }}
         <template v-if="leg.from.platform">· {{ t('departures.platform', { platform: leg.from.platform }) }}</template>
       </p>
-      <p v-if="error" class="text-body-2 text-medium-emphasis">
+      <p v-if="error" class="text-body-medium text-medium-emphasis">
         {{ t('ride.stopsUnavailable') }}
       </p>
-      <p v-else-if="leg.trip_id" class="text-body-2">{{ t('ride.loading') }}</p>
+      <p v-else-if="leg.trip_id" class="text-body-medium">{{ t('ride.loading') }}</p>
       <v-btn
         v-if="leg.ticket_url"
         :href="leg.ticket_url"

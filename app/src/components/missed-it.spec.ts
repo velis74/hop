@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { defineComponent, h } from 'vue';
 
 import type { Departure, RideStatus, TripStop } from '../api/hopwatch-api';
-import { flushPromises, HttpResponse, mockApi, mountApp, type RecordedRequest } from '../test-utils';
+import { flushPromises, HttpResponse, mockApi, mountApp, type RecordedRequest, TEXT_INPUT } from '../test-utils';
 
 import MissedIt from './missed-it.vue';
 
@@ -108,7 +108,7 @@ async function openDialog(wrapper: VueWrapper): Promise<void> {
 
 async function search(wrapper: VueWrapper, text: string): Promise<void> {
   await openDialog(wrapper);
-  const input = dialog()?.querySelector('input');
+  const input = dialog()?.querySelector<HTMLInputElement>(TEXT_INPUT);
   if (!input) throw new Error('no field in the dialog');
   input.value = text;
   input.dispatchEvent(new Event('input'));
@@ -157,7 +157,7 @@ describe('MissedIt', () => {
     expect(label?.textContent).toContain('Train, line or time');
     expect(dialogButton('Search')).toBeTruthy();
     expect(dialogButton('Cancel')).toBeTruthy();
-    expect(document.activeElement).toBe(element?.querySelector('input'));
+    expect(document.activeElement).toBe(element?.querySelector(TEXT_INPUT));
   });
 
   it('requires the field and sends no search without it', async () => {
@@ -475,7 +475,7 @@ describe('MissedIt', () => {
     if (how === 'Cancel') dialogButton('Cancel').click();
     else
       dialog()
-        ?.querySelector('input')
+        ?.querySelector(TEXT_INPUT)
         ?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
     await settle();
 
@@ -501,7 +501,7 @@ describe('MissedIt', () => {
 
     await first.get('button').trigger('click');
     await settle();
-    const input = dialog()?.querySelector('input') as HTMLInputElement;
+    const input = dialog()?.querySelector(TEXT_INPUT) as HTMLInputElement;
     input.value = 'ZZZ 99999';
     input.dispatchEvent(new Event('input'));
     await settle();
@@ -511,7 +511,7 @@ describe('MissedIt', () => {
 
     await second.get('button').trigger('click');
     await settle();
-    const other = dialog()?.querySelector('input') as HTMLInputElement;
+    const other = dialog()?.querySelector(TEXT_INPUT) as HTMLInputElement;
     other.value = 'ZZZ 99999';
     other.dispatchEvent(new Event('input'));
     await settle();

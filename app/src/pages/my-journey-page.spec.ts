@@ -6,7 +6,7 @@ import PlaceSearch from '../components/place-search.vue';
 import { pageTitle } from '../composables/page-title';
 import { connection, exampleValue, journey, PLACES, ride, stay } from '../journeys/test-data';
 import { type Journey, JOURNEYS_KEY, type StoredJourneys } from '../journeys/types';
-import { flushPromises, mountApp } from '../test-utils';
+import { flushPromises, mountApp, TEXT_INPUT } from '../test-utils';
 
 import MyJourneyPage from './my-journey-page.vue';
 
@@ -203,7 +203,7 @@ describe('MyJourneyPage', () => {
     expect(dialogTitle()).toBe('Edit stay');
     expect(dialogText()).toContain('Arrival');
     expect(dialogText()).toContain('Departure');
-    const name = document.querySelector<HTMLInputElement>('.v-overlay--active input')!;
+    const name = document.querySelector<HTMLInputElement>(`.v-overlay--active ${TEXT_INPUT}`)!;
     expect(name.value).toBe('Kranj');
     name.value = 'Kranj centre';
     name.dispatchEvent(new Event('input'));
@@ -236,7 +236,7 @@ describe('MyJourneyPage', () => {
 
     buttonNamed('Edit Kranj')!.click();
     await settle();
-    const inputs = [...document.querySelectorAll<HTMLInputElement>('.v-overlay--active input')];
+    const inputs = [...document.querySelectorAll<HTMLInputElement>(`.v-overlay--active ${TEXT_INPUT}`)];
     const nights = inputs.find((input) => input.closest('.v-input')?.textContent?.includes('Nights'))!;
     nights.focus();
     nights.value = '366';

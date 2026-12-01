@@ -2,10 +2,12 @@
   <section ref="root" :aria-labelledby="headingId" class="route-card">
     <div class="route-card-header">
       <div class="route-card-title">
-        <h3 :id="headingId" tabindex="-1" class="text-h6">
+        <h3 :id="headingId" tabindex="-1" class="text-title-large">
           {{ t('routes.cardHeading', { from: from.name, to: to.name }) }}
         </h3>
-        <p v-if="!hasDefaultName(route)" class="route-card-name text-body-2 text-medium-emphasis">{{ route.name }}</p>
+        <p v-if="!hasDefaultName(route)" class="route-card-name text-body-medium text-medium-emphasis">
+          {{ route.name }}
+        </p>
       </div>
       <v-btn
         variant="outlined"
@@ -31,7 +33,7 @@
         <v-btn
           variant="text"
           height="auto"
-          class="route-connection text-none"
+          class="route-connection"
           :aria-label="connection.parts.map((part) => part.text).join(', ')"
           @click="openDetails(connection.itinerary)"
         >
@@ -357,6 +359,7 @@ function openDetails(itinerary: Itinerary): void {
 .route-connection :deep(.v-btn__content) {
   white-space: normal;
   width: 100%;
+  justify-content: flex-start;
 }
 
 .route-connection-content {
@@ -378,7 +381,7 @@ function openDetails(itinerary: Itinerary): void {
   padding: 0 8px;
   border: 1px solid rgb(var(--v-theme-primary));
   border-radius: 12px;
-  background: rgba(var(--v-theme-primary), 0.12);
+  background: color-mix(in srgb, rgb(var(--v-theme-primary)) 12%, transparent);
   color: rgb(var(--v-theme-on-surface));
   font-weight: 500;
 }

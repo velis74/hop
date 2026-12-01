@@ -29,7 +29,7 @@ WCAG 2.2 A/AA violations).
 | `my-journeys-active.e2e.ts` | "Start journey", auto start and auto end, "End journey", journey mode ("All stops", current ride, coming up, alternatives ahead, "Switch", delay announcements), realisation from the trip status, delay impact and paid rides (recorded fixtures), "Did I miss it?" in journey mode |
 | `my-journeys-report.e2e.ts` | report page, "Plan and realisation" and "Rides" tables, "Export CSV" (file name rules, byte-exact file) |
 | `get-moving.e2e.ts` | "Get moving" bells on route cards and journey rides (names, status texts, size), the reminder dialog (defaults, validation, "Remind me" off, Cancel and Escape, focus, keyboard), the stored value, set-off time with the walk (planned, estimated, too far, at the stop, no location), reserve and minutes before, delay and position changes, the location window, "Use my location" off and "Stop using my location", system notification (permission granted, asked on Save, refused constructor) and its click, in-page banner, alert and sound, loud alarm with "Stop alarm", Escape and the 60 s limit, cancelled and departed rides, route and journey removal, "Swap direction", reload past the set-off and past the departure, two tabs and a newer stored version, Settings defaults, Slovenian, axe in both experiences and themes |
-| `support.ts` | fixture constants and shared helpers |
+| `support.ts` | `test` (Firefox: pages without ARIA element reflection in their own script world), fixture constants and shared helpers |
 | `routes-support.ts` | saved route fixtures (`hopwatch.routes`, `hopwatch.routeRadius` seeded before the page loads), card and list helpers, Ljubljana times |
 | `my-journeys-support.ts` | journey fixtures (`hopwatch.journeys` seeded before the page loads, the stays of the fixture stops, the example of the stored value), builders from `/api/v1/journeys` itineraries, replayed trip status, journeys and departures answers, the recorded fixtures in `fixtures/my-journeys-*.json` |
 
@@ -38,8 +38,8 @@ WCAG 2.2 A/AA violations).
 ```bash
 docker compose -f motis/docker-compose.yml up -d motis   # MOTIS on 127.0.0.1:8180 (motis/README.md)
 scripts/dev.sh                                           # Django 8100, FastAPI 8101, Vite 5180
-npx playwright install chromium                          # once
-npm run test:e2e                                         # both projects: desktop Chromium and Pixel 7
+npx playwright install chromium firefox                  # once
+npm run test:e2e                                         # all projects: desktop Chromium, desktop Firefox, Pixel 7
 npm run test:e2e -- --project=chromium departures        # one project, one file
 ```
 

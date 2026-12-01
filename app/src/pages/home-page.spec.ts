@@ -17,6 +17,7 @@ import {
   mockApi,
   mockGeolocation,
   mountApp,
+  TEXT_INPUT,
 } from '../test-utils';
 
 import HomePage from './home-page.vue';
@@ -108,13 +109,16 @@ function stopField(label: string): HTMLInputElement {
     (candidate) => candidate.querySelector('label')?.textContent?.trim() === label,
   );
   if (!field) throw new Error(`No field ${label}`);
-  return field.querySelector('input')!;
+  return field.querySelector<HTMLInputElement>(TEXT_INPUT)!;
 }
 
 async function pickStop(label: string, name: string): Promise<void> {
   const input = stopField(label);
   input.focus();
   await settle();
+  // Vue skips a listener attached at the event's timestamp, and the faked Date stands still: the select's capture
+  // listener stamps the event first, so the input's own listener would not run.
+  vi.advanceTimersByTime(1);
   input.value = name;
   input.dispatchEvent(new Event('input'));
   await wait(300);
@@ -761,7 +765,7 @@ describe('HomePage views', () => {
     expect(missed).toBeDefined();
     await missed!.trigger('click');
     await settle();
-    const input = document.body.querySelector<HTMLInputElement>('.v-overlay--active input');
+    const input = document.body.querySelector<HTMLInputElement>(`.v-overlay--active ${TEXT_INPUT}`);
     input!.value = 'IC 502';
     input!.dispatchEvent(new Event('input'));
     await settle();

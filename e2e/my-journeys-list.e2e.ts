@@ -1,4 +1,4 @@
-import { expect, type Page, test } from '@playwright/test';
+import { expect, type Page } from '@playwright/test';
 
 import {
   addStay,
@@ -39,6 +39,7 @@ import {
   NEAR_LJUBLJANA,
   openNavigation,
   tabTo,
+  test,
 } from './support';
 
 const NAV = ['Departures', 'My routes', 'My journeys', 'Settings', 'About'];

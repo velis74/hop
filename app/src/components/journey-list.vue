@@ -1,6 +1,6 @@
 <template>
   <section ref="root" :aria-labelledby="headingId" class="journey-list">
-    <h2 :id="headingId" tabindex="-1" class="text-h5 mb-2">{{ t('journey.title') }}</h2>
+    <h2 :id="headingId" tabindex="-1" class="text-headline-small mb-2">{{ t('journey.title') }}</h2>
 
     <v-alert v-if="error && !journeys" type="warning" variant="tonal" class="mb-4">
       {{ t('journey.unavailable') }}
@@ -151,7 +151,7 @@ function summaryCell(itinerary: Itinerary): SimpleComponentDef {
       el('span', {}, duration(itinerary.duration_minutes)),
       el('span', {}, t('journey.transfers', { count: itinerary.transfers }, itinerary.transfers)),
     ),
-    expected && el('p', { class: 'journey-expected text-body-2' }, expected),
+    expected && el('p', { class: 'journey-expected text-body-medium' }, expected),
   );
 }
 
@@ -185,7 +185,7 @@ function legItem(leg: Leg): SimpleComponentDef {
           .join(' ');
   return el(
     'li',
-    { class: 'journey-leg text-body-2' },
+    { class: 'journey-leg text-body-medium' },
     el('VIcon', { icon: LEG_ICONS[leg.mode], size: 'small', 'aria-hidden': 'true', class: 'mr-1' }),
     el('span', { class: 'journey-leg-name' }, legName(leg)),
     leg.operator && el('OperatorName', { operator: leg.operator, class: 'journey-leg-operator' }),
@@ -308,7 +308,7 @@ defineExpose({ focusFirst });
 
 /* The column headers name the cells for assistive technology; the list shows no header row. */
 .journey-grid :deep(.df-grid.header-container) {
-  position: absolute !important;
+  position: absolute;
   width: 1px;
   height: 1px;
   overflow: hidden;
@@ -362,7 +362,7 @@ defineExpose({ focusFirst });
   }
 
   30% {
-    background-color: rgba(var(--v-theme-primary), 0.16);
+    background-color: color-mix(in srgb, rgb(var(--v-theme-primary)) 16%, transparent);
   }
 }
 
@@ -375,7 +375,7 @@ defineExpose({ focusFirst });
   .journey-grid :deep(.journey-card.state-adding),
   .journey-grid :deep(.journey-card.state-updated) {
     animation: none;
-    background-color: rgba(var(--v-theme-primary), 0.08);
+    background-color: color-mix(in srgb, rgb(var(--v-theme-primary)) 8%, transparent);
   }
 }
 

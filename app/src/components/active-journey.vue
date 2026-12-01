@@ -1,7 +1,7 @@
 <template>
   <section class="active-journey" :aria-labelledby="regionId">
     <span :id="regionId" class="visually-hidden">{{ t('activeJourney.region') }}</span>
-    <h2 data-active-journey-heading tabindex="-1" class="text-h5 mb-2">{{ journey.name }}</h2>
+    <h2 data-active-journey-heading tabindex="-1" class="text-headline-small mb-2">{{ journey.name }}</h2>
     <div class="active-journey__buttons">
       <v-btn variant="outlined" prepend-icon="mdi-map-marker-multiple-outline" @click="live.setAllStops(true)">
         {{ t('activeJourney.allStops') }}
@@ -23,7 +23,7 @@
     <delay-impact :journey="journey" :state="state" class="mb-4" />
 
     <section class="coming-up" :aria-labelledby="comingUpId">
-      <h3 :id="comingUpId" class="text-h6 mb-1">{{ t('activeJourney.comingUp.heading') }}</h3>
+      <h3 :id="comingUpId" class="text-title-large mb-1">{{ t('activeJourney.comingUp.heading') }}</h3>
       <p v-if="!comingUpItems.length">{{ t('activeJourney.comingUp.none') }}</p>
       <ul v-else :aria-labelledby="comingUpId" class="coming-up__list">
         <li v-for="(item, index) in comingUpItems" :key="index" class="coming-up__item">
@@ -43,7 +43,7 @@
       @keydown="onEndKeydown"
     >
       <template #title>
-        <h2 :id="endTitleId" class="text-h6 text-wrap">{{ t('activeJourney.endTitle') }}</h2>
+        <h2 :id="endTitleId" class="text-title-large text-wrap">{{ t('activeJourney.endTitle') }}</h2>
       </template>
       <template #body>
         <p :id="endQuestionId">{{ t('activeJourney.endQuestion', { name: journey.name }) }}</p>

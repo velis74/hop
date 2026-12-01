@@ -122,14 +122,18 @@ function renderService(_value: unknown, row: RowValue): RenderableValue {
       'span',
       { id: mainId(row), class: 'departure-name' },
       icon(MODE_ICONS[row.mode as TransportMode]),
-      element('span', { class: 'departure-mode text-body-2 text-medium-emphasis' }, t(`departures.modes.${row.mode}`)),
+      element(
+        'span',
+        { class: 'departure-mode text-body-medium text-medium-emphasis' },
+        t(`departures.modes.${row.mode}`),
+      ),
       element('strong', { class: 'departure-line' }, row.line),
       element('span', { class: 'departure-headsign' }, t('departures.toHeadsign', { headsign: row.headsign })),
     ),
     row.next_stops.length > 0 &&
       element(
         'span',
-        { class: 'departure-via text-body-2 text-medium-emphasis' },
+        { class: 'departure-via text-body-medium text-medium-emphasis' },
         t('departures.via', { stops: row.next_stops.slice(0, VIA_STOPS).join(', ') }),
       ),
   );
@@ -184,7 +188,7 @@ function renderDetails(_value: unknown, row: RowValue): RenderableValue {
 
 const columns = computed<ResponsiveColumnDefinitions>(() => {
   const unsorted = { sortable: false } as const;
-  const secondary = { ...unsorted, cssClass: 'text-body-2' } as const;
+  const secondary = { ...unsorted, cssClass: 'text-body-medium' } as const;
   // A column rendered from the whole record has rendererOptions, so that its renderer also gets the records whose
   // field of the column's name is empty.
   const list = [
@@ -206,7 +210,7 @@ const columns = computed<ResponsiveColumnDefinitions>(() => {
       ? [
           createColumn('stop_name', () => t('departures.columns.stop'), 'plain', {
             ...unsorted,
-            cssClass: 'departure-stop text-body-2',
+            cssClass: 'departure-stop text-body-medium',
             rendererOptions: { transform: (stop: string) => t('departures.atStop', { stop }) },
           }),
         ]
@@ -294,7 +298,7 @@ function delayClass(minutes: number): string {
   padding: 6px 0;
   font-size: 0.875rem;
   font-weight: 500;
-  color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
+  color: color-mix(in srgb, rgb(var(--v-theme-on-surface)) calc(var(--v-medium-emphasis-opacity) * 100%), transparent);
 }
 
 .departures-list--wide :deep(.df-grid.header-container) {
@@ -403,7 +407,7 @@ function delayClass(minutes: number): string {
 
 @keyframes hopwatch-departure-added {
   from {
-    background: rgba(var(--v-theme-primary), 0.24);
+    background: color-mix(in srgb, rgb(var(--v-theme-primary)) 24%, transparent);
   }
 
   to {
@@ -418,7 +422,7 @@ function delayClass(minutes: number): string {
   }
 
   30% {
-    background: rgba(var(--v-theme-warning), 0.24);
+    background: color-mix(in srgb, rgb(var(--v-theme-warning)) 24%, transparent);
   }
 }
 </style>

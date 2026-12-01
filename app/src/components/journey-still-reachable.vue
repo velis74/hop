@@ -1,6 +1,6 @@
 <template>
   <div v-if="location" class="still-reachable mt-3">
-    <h5 class="text-subtitle-1 font-weight-medium">{{ t('activeJourney.reachable.heading') }}</h5>
+    <h5 class="text-body-large font-weight-medium">{{ t('activeJourney.reachable.heading') }}</h5>
     <p v-if="checking">{{ t('activeJourney.reachable.checking') }}</p>
     <ul v-else-if="reachable.length" class="still-reachable__list">
       <li v-for="entry in reachable" :key="entry.id">
@@ -20,7 +20,7 @@
       >
         {{ t('activeJourney.reachable.find', { from: location.ride.from.name, to: nextStay?.name ?? '' }) }}
       </v-btn>
-      <span v-if="noStop" :id="noStopId" class="text-body-2 text-medium-emphasis">
+      <span v-if="noStop" :id="noStopId" class="text-body-medium text-medium-emphasis">
         {{ t('journeyEditor.section.noStopTo', { name: nextStay?.name ?? '' }) }}
       </span>
     </div>

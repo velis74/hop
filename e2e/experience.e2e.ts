@@ -1,4 +1,4 @@
-import { expect, type Page, test } from '@playwright/test';
+import { expect, type Page } from '@playwright/test';
 
 import {
   chooseExperience,
@@ -13,6 +13,7 @@ import {
   NEAREST_STOP,
   openNavigation,
   tabTo,
+  test,
 } from './support';
 
 test.use({ geolocation: NEAR_LJUBLJANA, permissions: ['geolocation'] });

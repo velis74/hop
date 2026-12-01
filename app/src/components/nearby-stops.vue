@@ -1,7 +1,9 @@
 <template>
   <fieldset v-if="stops" ref="root" class="nearby-stops">
-    <legend class="text-subtitle-1">{{ t('nearby.legend') }}</legend>
-    <p v-if="!stops.length" class="text-body-2 text-medium-emphasis">{{ t('nearby.none', { radius: RADIUS_M }) }}</p>
+    <legend class="text-body-large">{{ t('nearby.legend') }}</legend>
+    <p v-if="!stops.length" class="text-body-medium text-medium-emphasis">
+      {{ t('nearby.none', { radius: RADIUS_M }) }}
+    </p>
     <div v-if="chips.length" class="nearby-chips">
       <span
         v-for="chip in chips"
@@ -39,7 +41,7 @@
         </button>
       </span>
     </div>
-    <p v-if="atLimit" :id="limitHintId" class="text-body-2 text-medium-emphasis mt-2">
+    <p v-if="atLimit" :id="limitHintId" class="text-body-medium text-medium-emphasis mt-2">
       {{ t('nearby.limit', { max: MAX_BOARD_STOPS }) }}
     </p>
     <df-select
@@ -80,6 +82,7 @@ const RADIUS_M = 300;
 const MAX_BOARD_STOPS = 10;
 const SEARCH_DEBOUNCE_MS = 250;
 const MIN_QUERY_LENGTH = 2;
+const TEXT_INPUT = 'input:not([type="hidden"])';
 
 const MODE_ICONS: Record<TransportMode, string> = {
   rail: 'mdi-train',
@@ -174,7 +177,7 @@ function stopChoiceText(stop: Stop): RenderContentNonCallable {
         componentName: 'div',
         children: [stop.name, { componentName: 'span', componentProps: { class: 'd-sr-only' }, children: ', ' }],
       },
-      { componentName: 'div', componentProps: { class: 'text-caption text-medium-emphasis' }, children: modes },
+      { componentName: 'div', componentProps: { class: 'text-body-small text-medium-emphasis' }, children: modes },
     ],
   };
 }
@@ -200,7 +203,7 @@ async function remove(id: string): Promise<void> {
   setChecked(id, false);
   if (stop) announcement.value = t('nearby.removed', { name: stop.name });
   await nextTick();
-  root.value?.querySelector<HTMLElement>('.nearby-add input')?.focus();
+  root.value?.querySelector<HTMLElement>(`.nearby-add ${TEXT_INPUT}`)?.focus();
 }
 
 /** Loads the stops around `stop`; checks the added ones and those served by a mode the user includes by default. */
@@ -265,14 +268,18 @@ watch(
 .nearby-chip--checked {
   border-width: 2px;
   color: rgb(var(--v-theme-on-surface));
-  background: rgba(var(--v-theme-primary), 0.2);
+  background: color-mix(in srgb, rgb(var(--v-theme-primary)) 20%, transparent);
 }
 
 /* Dashed as well as greyed: the state does not rest on colour. */
 .nearby-chip--disabled {
   border-style: dashed;
-  border-color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
-  color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
+  border-color: color-mix(
+    in srgb,
+    rgb(var(--v-theme-on-surface)) calc(var(--v-medium-emphasis-opacity) * 100%),
+    transparent
+  );
+  color: color-mix(in srgb, rgb(var(--v-theme-on-surface)) calc(var(--v-medium-emphasis-opacity) * 100%), transparent);
 }
 
 .nearby-chip__toggle {
@@ -295,8 +302,12 @@ watch(
   min-width: 32px;
   align-items: center;
   justify-content: center;
+  padding: 0;
+  border: 0;
   border-left: 1px solid currentColor;
   border-radius: 0 16px 16px 0;
+  background: transparent;
+  color: inherit;
 }
 
 .nearby-chip:has(.nearby-chip__remove) .nearby-chip__toggle {

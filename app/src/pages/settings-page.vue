@@ -1,6 +1,6 @@
 <template>
   <v-container class="settings-page">
-    <h1 class="text-h4 mb-6">{{ t('pages.settings.title') }}</h1>
+    <h1 class="text-headline-large mb-6">{{ t('pages.settings.title') }}</h1>
     <experience-choice v-model="experience" />
     <df-select
       v-model="locale"
@@ -10,8 +10,8 @@
       :allow-null="false"
     />
     <fieldset class="settings-fieldset mb-4" aria-describedby="nearby-modes-hint">
-      <legend class="text-subtitle-1">{{ t('settings.nearbyLegend') }}</legend>
-      <p id="nearby-modes-hint" class="text-body-2 text-medium-emphasis">
+      <legend class="text-body-large">{{ t('settings.nearbyLegend') }}</legend>
+      <p id="nearby-modes-hint" class="text-body-medium text-medium-emphasis">
         {{ t('settings.nearbyHint') }}
       </p>
       <df-checkbox
@@ -23,10 +23,10 @@
       />
     </fieldset>
     <fieldset class="settings-fieldset mb-4" aria-describedby="route-radius-hint">
-      <legend id="route-radius-legend" class="text-subtitle-1">
+      <legend id="route-radius-legend" class="text-body-large">
         {{ t('settings.routeRadiusLegend') }}
       </legend>
-      <p id="route-radius-hint" class="text-body-2 text-medium-emphasis">
+      <p id="route-radius-hint" class="text-body-medium text-medium-emphasis">
         {{ t('settings.routeRadiusHint') }}
       </p>
       <v-radio-group
@@ -53,13 +53,13 @@
         defaultsReadOnly ? 'reminder-defaults-hint reminder-defaults-read-only' : 'reminder-defaults-hint'
       "
     >
-      <legend class="text-subtitle-1">
+      <legend class="text-body-large">
         {{ t('settings.reminders.legend') }}
       </legend>
-      <p id="reminder-defaults-hint" class="text-body-2 text-medium-emphasis">
+      <p id="reminder-defaults-hint" class="text-body-medium text-medium-emphasis">
         {{ t('settings.reminders.hint') }}
       </p>
-      <p v-if="defaultsReadOnly" id="reminder-defaults-read-only" class="text-body-2">
+      <p v-if="defaultsReadOnly" id="reminder-defaults-read-only" class="text-body-medium">
         {{ t('reminders.notices.readOnly') }}
       </p>
       <reminder-settings-fields :fields="reminderFields" />
@@ -69,19 +69,19 @@
       <reminder-location-notice @stopped="reminderFieldset?.focus()" />
     </fieldset>
     <fieldset class="settings-fieldset mb-4" aria-describedby="favourite-operators-hint">
-      <legend class="text-subtitle-1">
+      <legend class="text-body-large">
         {{ t('settings.favouritesLegend') }}
       </legend>
-      <p id="favourite-operators-hint" class="text-body-2 text-medium-emphasis">
+      <p id="favourite-operators-hint" class="text-body-medium text-medium-emphasis">
         {{ t('settings.favouritesHint') }}
       </p>
-      <p v-if="operatorsState === 'loading'" class="text-body-2">
+      <p v-if="operatorsState === 'loading'" class="text-body-medium">
         {{ t('settings.operatorsLoading') }}
       </p>
       <v-alert v-else-if="operatorsState === 'failed'" type="warning" variant="tonal" density="compact">
         {{ t('settings.operatorsUnavailable') }}
       </v-alert>
-      <p v-else-if="!listedOperators.length" class="text-body-2">
+      <p v-else-if="!listedOperators.length" class="text-body-medium">
         {{ t('settings.operatorsEmpty') }}
       </p>
       <df-checkbox
@@ -92,7 +92,7 @@
         @update:model-value="preferences.setFavouriteOperator(operator.id, $event, operator.name)"
       />
     </fieldset>
-    <p class="text-body-2 text-medium-emphasis">{{ t('settings.saved') }}</p>
+    <p class="text-body-medium text-medium-emphasis">{{ t('settings.saved') }}</p>
   </v-container>
 </template>
 

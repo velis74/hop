@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect } from '@playwright/test';
 
 import {
   chooseExperience,
@@ -8,6 +8,7 @@ import {
   inServiceHours,
   navigateTo,
   NEAR_LJUBLJANA,
+  test,
 } from './support';
 
 test.use({ geolocation: NEAR_LJUBLJANA, permissions: ['geolocation'] });

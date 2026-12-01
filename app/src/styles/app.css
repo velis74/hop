@@ -1,3 +1,28 @@
+/* The app spaces its text blocks with Vuetify's spacing classes: headings, paragraphs, lists and fieldsets have no
+   margins or padding of their own. The rules sit in Vuetify's core layer, so Vuetify's components and spacing classes
+   override them. */
+@layer vuetify-core.hopwatch-base {
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6,
+  p,
+  ul,
+  ol,
+  dl,
+  dd,
+  figure,
+  blockquote,
+  pre,
+  fieldset,
+  legend {
+    margin: 0;
+    padding: 0;
+  }
+}
+
 /* Experience modes: the root element carries `experience-simple` or `experience-lively`. Sizes are relative,
    so the system font size still applies. */
 html.experience-simple {
@@ -28,14 +53,14 @@ html .v-theme--light {
 
 /* A visible focus indicator on every focusable element, in both themes. */
 :focus-visible {
-  outline: 3px solid rgb(var(--v-theme-primary)) !important;
+  outline: 3px solid rgb(var(--v-theme-primary));
   outline-offset: 2px;
 }
 
 /* A text field shows focus with its own border and label colour; browsers match :focus-visible on a clicked text field. */
 .v-field input:focus-visible,
 .v-field textarea:focus-visible {
-  outline: none !important;
+  outline: none;
 }
 
 .skip-link {

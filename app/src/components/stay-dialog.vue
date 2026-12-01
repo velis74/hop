@@ -7,7 +7,7 @@
     @keydown="onKeydown"
   >
     <template #title>
-      <h2 :id="titleId" class="text-h6 text-wrap">{{ t('journeyEditor.stayDialog.title') }}</h2>
+      <h2 :id="titleId" class="text-title-large text-wrap">{{ t('journeyEditor.stayDialog.title') }}</h2>
     </template>
     <template #body>
       <df-input

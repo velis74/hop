@@ -6,7 +6,7 @@
         :label="t(`experience.${experience}`)"
         :aria-describedby="descriptionId(experience)"
       />
-      <p :id="descriptionId(experience)" class="text-body-2 text-medium-emphasis ml-10">
+      <p :id="descriptionId(experience)" class="text-body-medium text-medium-emphasis ml-10">
         {{ t(`experience.${experience}Description`) }}
       </p>
     </div>

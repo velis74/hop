@@ -1,4 +1,4 @@
-import { expect, type Locator, type Page, test } from '@playwright/test';
+import { expect, type Locator, type Page } from '@playwright/test';
 
 import {
   apiRides,
@@ -42,7 +42,11 @@ import {
   itineraryItems,
   journeysList,
   ljubljanaParts,
+  DESTINATION,
   NEAR_LJUBLJANA,
+  NEAREST_STOP,
+  STOP_IDS,
+  test,
 } from './support';
 
 const SKIP = 'no suitable connection found';
@@ -79,12 +83,17 @@ async function planToKranj(page: Page): Promise<{ journeys: Journeys; index: num
   expect(response.status()).toBe(200);
   const journeys = (await response.json()) as Journeys;
   const now = Date.now();
-  const index = journeys.itineraries.findIndex(
-    (itinerary) =>
-      apiRides(itinerary).length > 0 &&
+  // The stays are the fixture stops; a feed that lists the same train under its own stop ids does not match them.
+  const index = journeys.itineraries.findIndex((itinerary) => {
+    const rides = apiRides(itinerary);
+    return (
+      rides.length > 0 &&
+      rides[0].from.id === STOP_IDS[NEAREST_STOP] &&
+      rides[rides.length - 1].to.id === STOP_IDS[DESTINATION] &&
       Date.parse(itinerary.scheduled_departure) - now >= DEPARTURE_MARGIN_MS &&
-      apiRides(itinerary).every((leg) => !!leg.trip_id),
-  );
+      rides.every((leg) => !!leg.trip_id)
+    );
+  });
   if (index < 0) return null;
   await expect(itineraryItems(journeysList(page)).nth(index)).toBeVisible();
   return { journeys, index, itinerary: journeys.itineraries[index] };

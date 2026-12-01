@@ -5,6 +5,9 @@ import { apiError, flushPromises, HttpResponse, mockApi, mockSession, mountApp, 
 
 import LoginForm from './login-form.vue';
 
+/** The form's error alert; the details of every Vuetify input are an alert live region of their own. */
+const ALERT = '[role="alert"]:not(.v-input__details)';
+
 const LOGGED_IN = { is_authenticated: true, session_token: null };
 
 /** The input labelled `label`. */
@@ -40,7 +43,7 @@ describe('login form', () => {
       type: 'password',
       autocomplete: 'current-password',
     });
-    expect(wrapper.find('[role="alert"]').exists()).toBe(false);
+    expect(wrapper.find(ALERT).exists()).toBe(false);
   });
 
   it('requires both fields and sends nothing without them', async () => {
@@ -64,7 +67,7 @@ describe('login form', () => {
 
     expect(requests[0].body).toEqual({ email: 'ana@example.com', password: ' secret ' });
     expect(wrapper.emitted('loggedIn')).toHaveLength(1);
-    expect(wrapper.find('[role="alert"]').exists()).toBe(false);
+    expect(wrapper.find(ALERT).exists()).toBe(false);
   });
 
   it('shows why the server refused the login and keeps the user on the form', async () => {
@@ -75,7 +78,7 @@ describe('login form', () => {
 
     await logIn(wrapper, 'ana@example.com', 'wrong');
 
-    expect(wrapper.get('[role="alert"]').text()).toBe('The email address or password is incorrect.');
+    expect(wrapper.get(ALERT).text()).toBe('The email address or password is incorrect.');
     expect(wrapper.emitted('loggedIn')).toBeUndefined();
     expect(button(wrapper, 'Log in').attributes('disabled')).toBeUndefined();
   });
@@ -98,7 +101,7 @@ describe('login form', () => {
     answer();
     await flushPromises();
     expect(wrapper.find('.v-btn--loading').exists()).toBe(false);
-    expect(wrapper.get('[role="alert"]').text()).toBe('Something went wrong. Please try again.');
+    expect(wrapper.get(ALERT).text()).toBe('Something went wrong. Please try again.');
   });
 
   it('shows the error it was opened with until the next attempt', async () => {
@@ -106,10 +109,10 @@ describe('login form', () => {
     mockSession({ id: 7, email: 'ana@example.com', display_name: 'Ana' });
     const { wrapper } = await mountApp(LoginForm, { props: { initialError: 'The provider login failed.' } });
 
-    expect(wrapper.get('[role="alert"]').text()).toBe('The provider login failed.');
+    expect(wrapper.get(ALERT).text()).toBe('The provider login failed.');
 
     await logIn(wrapper, 'ana@example.com', 'secret');
 
-    expect(wrapper.find('[role="alert"]').exists()).toBe(false);
+    expect(wrapper.find(ALERT).exists()).toBe(false);
   });
 });

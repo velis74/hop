@@ -6,6 +6,9 @@ import { flushPromises, mockApi, mockSession, mountApp } from '../test-utils';
 
 import LoginPage from './login-page.vue';
 
+/** The form's error alert; the details of every Vuetify input are an alert live region of their own. */
+const ALERT = '[role="alert"]:not(.v-input__details)';
+
 const LOGGED_IN = { is_authenticated: true, session_token: null };
 
 function input(wrapper: VueWrapper, label: string) {
@@ -25,7 +28,7 @@ describe('login page', () => {
     await flushPromises();
 
     expect(wrapper.get('h2').text()).toBe('Log in');
-    expect(wrapper.find('[role="alert"]').exists()).toBe(false);
+    expect(wrapper.find(ALERT).exists()).toBe(false);
     expect(wrapper.findAll('button').map((button) => button.text())).toEqual(['Log in', 'Continue with Google']);
     expect(wrapper.text()).toContain('No account yet?');
     expect(wrapper.get('a').text()).toBe('Create an account');
@@ -48,9 +51,7 @@ describe('login page', () => {
   it('explains a failed provider login the server returned with', async () => {
     const { wrapper } = await mountApp(LoginPage, { route: '/login?error=cancelled' });
 
-    expect(wrapper.get('[role="alert"]').text()).toBe(
-      'Logging in with the provider did not succeed. Please try again.',
-    );
+    expect(wrapper.get(ALERT).text()).toBe('Logging in with the provider did not succeed. Please try again.');
   });
 
   it('opens the home page when the session turns out to be logged in already', async () => {

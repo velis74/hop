@@ -1,4 +1,4 @@
-import { expect, type Locator, type Page, test } from '@playwright/test';
+import { expect, type Locator, type Page } from '@playwright/test';
 
 import {
   changeSearch,
@@ -22,6 +22,7 @@ import {
   searchStop,
   stopField,
   tripResponse,
+  test,
 } from './support';
 
 type Box = { x: number; y: number; width: number; height: number };

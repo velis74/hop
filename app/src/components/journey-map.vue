@@ -24,9 +24,9 @@
         <h2 :id="popupTitleId" class="journey-map-popup-title">{{ popupTitle }}</h2>
 
         <template v-if="popup.kind === 'add'">
-          <p v-if="staysFull" class="text-body-2">{{ t('journeyEditor.addStay.full', { max: MAX_STAYS }) }}</p>
-          <p v-else-if="!popup.draft" class="text-body-2">{{ t('journeyEditor.map.finding') }}</p>
-          <p v-else class="text-body-2">{{ popup.draft.name }}</p>
+          <p v-if="staysFull" class="text-body-medium">{{ t('journeyEditor.addStay.full', { max: MAX_STAYS }) }}</p>
+          <p v-else-if="!popup.draft" class="text-body-medium">{{ t('journeyEditor.map.finding') }}</p>
+          <p v-else class="text-body-medium">{{ popup.draft.name }}</p>
           <div class="journey-map-popup-actions">
             <template v-if="!staysFull">
               <v-btn
@@ -132,7 +132,7 @@
       </div>
     </section>
 
-    <ul role="list" class="journey-map-legend text-body-2" :aria-label="t('journeyEditor.map.legend')">
+    <ul role="list" class="journey-map-legend text-body-medium" :aria-label="t('journeyEditor.map.legend')">
       <li v-for="item in legend" :key="item.key" class="journey-map-legend-item">
         <span
           v-if="item.marker"

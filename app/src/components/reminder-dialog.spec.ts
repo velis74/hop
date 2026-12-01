@@ -150,7 +150,14 @@ async function openDialog(ride: ReminderRide = RIDE) {
   bell.click();
   await settle();
   await vi.waitFor(() => expect(dialog()).not.toBeNull());
-  return { ...mounted, bell, store: useRemindersStore(), banners: useReminderBannersStore() };
+  // The stores of this app: a pending timer of an earlier test's dialog that calls a store action makes that test's
+  // pinia the active one.
+  return {
+    ...mounted,
+    bell,
+    store: useRemindersStore(mounted.pinia),
+    banners: useReminderBannersStore(mounted.pinia),
+  };
 }
 
 describe('ReminderDialog', () => {

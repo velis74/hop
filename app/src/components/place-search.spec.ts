@@ -54,7 +54,7 @@ function wait(ms: number): Promise<void> {
 
 async function render(props: Record<string, unknown> = {}) {
   const { wrapper } = await mountApp(PlaceSearch, { props });
-  const input = wrapper.get<HTMLInputElement>('input');
+  const input = wrapper.get<HTMLInputElement>('input:not([type="hidden"])');
   return { wrapper, input };
 }
 

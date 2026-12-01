@@ -3,7 +3,7 @@
     <v-btn variant="text" prepend-icon="mdi-arrow-left" class="mb-2 back-to-list" @click="emit('back')">
       {{ t('details.backToList') }}
     </v-btn>
-    <h2 :id="headingId" tabindex="-1" class="details-heading text-h5 mb-2">{{ title }}</h2>
+    <h2 :id="headingId" tabindex="-1" class="details-heading text-headline-small mb-2">{{ title }}</h2>
 
     <p v-if="!itinerary" class="mb-4">{{ t('journeyDetails.notAvailable') }}</p>
 
@@ -64,7 +64,7 @@
             <span>{{ walkText(step.leg) }}</span>
           </li>
           <li v-else class="journey-step journey-step--ride">
-            <h3 class="text-h6 mb-1">
+            <h3 class="text-title-large mb-1">
               <v-icon :icon="MODE_ICONS[step.leg.mode]" size="small" aria-hidden="true" class="mr-1" />
               {{ rideName(step.leg.mode, step.leg.line, step.leg.headsign) }}
             </h3>
@@ -160,7 +160,7 @@ onBeforeUnmount(() => details.setMapRoute(null));
 .journey-totals dt {
   font-weight: 500;
   font-size: 0.875rem;
-  color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
+  color: color-mix(in srgb, rgb(var(--v-theme-on-surface)) calc(var(--v-medium-emphasis-opacity) * 100%), transparent);
 }
 
 .journey-totals dd {

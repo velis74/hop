@@ -1,4 +1,4 @@
-import { expect, type Locator, type Page, type Response, test } from '@playwright/test';
+import { expect, type Locator, type Page, type Response } from '@playwright/test';
 
 import {
   changeSearch,
@@ -26,6 +26,7 @@ import {
   type Trip,
   type TripStop,
   tripResponse,
+  test,
 } from './support';
 
 const JOURNEYS = '/api/v1/journeys';

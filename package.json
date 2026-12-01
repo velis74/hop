@@ -57,12 +57,12 @@
     "@capacitor/ios": "^8.6.3",
     "@capacitor/local-notifications": "^8.3.1",
     "@capacitor/share": "^8.0.3",
-    "@dynamicforms/fastapi-viewsets": "^0.16.3",
+    "@dynamicforms/fastapi-viewsets": "^0.16.5",
     "@dynamicforms/translatable": "^0.3.0",
     "@dynamicforms/vue-forms": "^3.0.0-alpha.5",
-    "@dynamicforms/vue-grid": "^0.9.3",
-    "@dynamicforms/vuetify-inputs": "^0.16.6",
-    "@dynamicforms/vuetify-modal-form-kit": "^0.11.2",
+    "@dynamicforms/vue-grid": "^0.10.0",
+    "@dynamicforms/vuetify-inputs": "^0.17.0",
+    "@dynamicforms/vuetify-modal-form-kit": "^0.12.1",
     "@mdi/font": "^7.4.47",
     "axios": "^1.21.1",
     "date-fns": "^4.4.0",
@@ -70,9 +70,9 @@
     "maplibre-gl": "^6.19.0",
     "pinia": "^4.1.0",
     "vue": "^3.5.46",
-    "vue-cached-icon": "^3.2.3",
+    "vue-cached-icon": "^3.3.1",
     "vue-i18n": "^11.4.24",
     "vue-router": "^5.5.3",
-    "vuetify": "^3.13.8"
+    "vuetify": "^4.3.5"
   }
 }

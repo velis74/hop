@@ -4,7 +4,7 @@ All notable changes to this project are documented in this file. The format is b
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [0.0.1] - 2026-11-29
+## [0.0.1] - 2026-11-30
 
 ### Added
 
@@ -107,6 +107,10 @@ All notable changes to this project are documented in this file. The format is b
 
 ### Changed
 
+- Web app: Vuetify 4 with Material Design 3: button labels are not uppercase, MD3 typography and elevation, and
+  Vuetify 4's display breakpoints (the wide layout with the map beside the list from 840 px, sized dialogs and page
+  widths by the new thresholds). DynamicForms inputs, grid and dialogs, fastapi-viewsets and vue-cached-icon are
+  updated with it.
 - Delays are labelled by the dataset of the trip: estimates for IJPP, whose real-time feed predicts them from vehicle
   positions, official for the other real-time feeds.
 - Licence: the logo files are not covered by the MIT licence; the use of the Hopwatch name and the logo, also in

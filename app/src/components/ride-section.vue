@@ -4,7 +4,7 @@
       {{ t('ride.cancelled') }}
     </v-alert>
 
-    <div v-if="trip.operator" class="ride-operator text-body-2">
+    <div v-if="trip.operator" class="ride-operator text-body-medium">
       <operator-name :operator="trip.operator" />
       <favourite-operator-button :operator="trip.operator" />
     </div>
@@ -53,7 +53,7 @@
     </dl>
 
     <ul v-if="amenities.length" role="list" class="ride-amenities" :aria-label="t('ride.amenities')">
-      <li v-for="amenity in amenities" :key="amenity.key" class="ride-amenity text-body-2">
+      <li v-for="amenity in amenities" :key="amenity.key" class="ride-amenity text-body-medium">
         <v-icon :icon="amenity.icon" size="small" aria-hidden="true" />
         <span>{{ amenity.text }}</span>
       </li>
@@ -90,7 +90,7 @@
           <span class="ride-stop-name">{{ stop.name }}</span>
           <span v-if="index === 0" class="ride-stop-tag">{{ t('ride.boardHere') }}</span>
           <span v-else-if="index === sectionStops.length - 1" class="ride-stop-tag">{{ t('ride.getOffHere') }}</span>
-          <span class="ride-stop-details text-body-2">
+          <span class="ride-stop-details text-body-medium">
             <span>{{ stopTimes(stop, index) }}</span>
             <span v-if="stopExpected(stop, index)">{{ stopExpected(stop, index) }}</span>
             <span v-if="stop.delay_minutes" :class="delayClass(stop.delay_minutes)">
@@ -204,7 +204,7 @@ function delayClass(minutes: number): string {
 .ride-fact dt {
   font-weight: 500;
   font-size: 0.875rem;
-  color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
+  color: color-mix(in srgb, rgb(var(--v-theme-on-surface)) calc(var(--v-medium-emphasis-opacity) * 100%), transparent);
 }
 
 .ride-fact dd {
@@ -250,7 +250,7 @@ function delayClass(minutes: number): string {
   top: 0;
   bottom: 0;
   width: 2px;
-  background: rgba(var(--v-theme-on-surface), 0.3);
+  background: color-mix(in srgb, rgb(var(--v-theme-on-surface)) 30%, transparent);
 }
 
 .ride-stop:first-child::before {
@@ -303,7 +303,7 @@ function delayClass(minutes: number): string {
 }
 
 .ride-stop--passed {
-  color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
+  color: color-mix(in srgb, rgb(var(--v-theme-on-surface)) calc(var(--v-medium-emphasis-opacity) * 100%), transparent);
 }
 
 .ride-stop--passed .ride-stop-dot {

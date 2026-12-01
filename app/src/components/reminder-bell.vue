@@ -12,7 +12,7 @@
     >
       <v-icon :icon="reminder ? 'mdi-bell-ring' : 'mdi-bell-outline'" aria-hidden="true" />
     </v-btn>
-    <span v-if="status" :id="statusId" class="reminder-bell-status text-body-2">{{ status }}</span>
+    <span v-if="status" :id="statusId" class="reminder-bell-status text-body-medium">{{ status }}</span>
     <reminder-dialog v-model="dialogOpen" :ride="ride" :ride-name="rideName" :reminder="reminder" @closed="focus" />
   </div>
 </template>

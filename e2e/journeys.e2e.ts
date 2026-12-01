@@ -1,4 +1,4 @@
-import { expect, type Page, type Response, test } from '@playwright/test';
+import { expect, type Page, type Response } from '@playwright/test';
 
 import {
   chooseExperience,
@@ -21,6 +21,7 @@ import {
   stopField,
   stopFieldText,
   tabTo,
+  test,
 } from './support';
 
 const JOURNEYS = '/api/v1/journeys';
