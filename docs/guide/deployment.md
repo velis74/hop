@@ -61,9 +61,9 @@ and its configuration, generated from the manifest `motis/feeds.json`:
 
 ```sh
 python3 scripts/motis_feeds.py fetch --region eu --data-dir /srv/motis   # gtfs/*.zip, OSM, config.yml, scripts/
-docker run --rm -v /srv/motis:/data -w /data ghcr.io/motis-project/motis:2.11.4 \
+docker run --rm --user "$(id -u):$(id -g)" -v /srv/motis:/data -w /data ghcr.io/motis-project/motis:2.11.4 \
   /motis import -c /data/config.yml -d /data/import
-docker run -d -p 8080:8080 -v /srv/motis:/data -w /data ghcr.io/motis-project/motis:2.11.4 \
+docker run -d --user "$(id -u):$(id -g)" -p 8080:8080 -v /srv/motis:/data -w /data ghcr.io/motis-project/motis:2.11.4 \
   /motis server -d /data/import
 ```
 
@@ -72,6 +72,8 @@ docker run -d -p 8080:8080 -v /srv/motis:/data -w /data ghcr.io/motis-project/mo
 - Datasets that need credentials (`HOPWATCH_MVO_USERNAME`, `HOPWATCH_MVO_PASSWORD`, `HOPWATCH_NAP_ES_API_KEY`,
   `HOPWATCH_OTD_CH_API_KEY`) are left out when their variables are not set during the fetch. `config.yml` holds the
   real-time API keys.
+- Both containers run as the user who ran the fetch (`--user`): `config.yml` is readable only by that user, and
+  MOTIS writes `import/` into the data directory.
 - Health check: `GET /api/v1/health` on port 8080.
 - The static timetables cover the service days of the downloaded feeds. They are refreshed by running the fetch and
   the import again and restarting the server; files that have not changed are not downloaded again.
