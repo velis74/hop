@@ -11,7 +11,7 @@ The Android and iOS app is the web app in a [Capacitor](https://capacitorjs.com/
 adds to the web version is described in the guide
 [Android and iOS app](https://github.com/velis74/hop/blob/main/docs/guide/android-ios-app.md).
 
-Prerequisites: Node 22, JDK 21 and the Android SDK (platform 36) for Android; macOS with Xcode for iOS.
+Prerequisites: Node.js, JDK 21 and the Android SDK (platform 36) for Android; macOS with Xcode for iOS.
 
 Build the bundle with the API it calls and copy it into the native projects:
 
