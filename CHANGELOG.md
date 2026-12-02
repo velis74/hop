@@ -4,7 +4,7 @@ All notable changes to this project are documented in this file. The format is b
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [0.0.1] - 2026-12-01
+## [0.0.1] - 2026-12-02
 
 ### Added
 
@@ -120,8 +120,8 @@ All notable changes to this project are documented in this file. The format is b
 
 - Web app, stop and place search fields: opening the menu after typing lists the matches for the typed text, in the
   order the search returns them. In Firefox, Shift+Tab from a field's clear button back into the field keeps the
-  focus, and Tab or Shift+Tab from an open menu moves the focus in one press. In a narrow field the search text stays
-  beside the chosen stop.
+  focus, and Tab or Shift+Tab from an open menu moves the focus in one press. Keys pressed while the menu opens act as
+  they do once it has opened. In a narrow field the search text stays beside the chosen stop.
 - Web app, date and time fields in Firefox: a typed time replaces the selected part instead of being appended to it.
 - API: stop search and nearby stops list a station published by several timetables once, under the id of the dataset
   listed first in the feed manifest (IJPP for Slovenian stations), so stop ids do not depend on the datasets imported.
