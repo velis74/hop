@@ -66,7 +66,11 @@ function rides(value: StoredJourneys): { r1: RideLeg; r2: RideLeg } {
   return { r1: storedRides(x1.transport)[0], r2: storedRides(x2.transport)[0] };
 }
 
-/** Seeds the journeys, replays the answers and opens `path` with the clock at `now` (Ljubljana time on 1 Dec). */
+/**
+ * Seeds the journeys, replays the answers and opens `path` with the clock at `now` (Ljubljana time on 1 Dec). A
+ * journey page is ready once its heading is shown and, when the answers have ride statuses, its first status request
+ * is made: the scheduler polls only the journey shown, so a test advancing the clock earlier sees no statuses.
+ */
 async function open(
   page: Page,
   value: StoredJourneys,
@@ -79,6 +83,14 @@ async function open(
   await page.clock.install({ time: new Date(now) });
   await page.goto(path);
   await chooseExperience(page);
+  const journeyId = /^\/journeys\/([^/]+)$/u.exec(path)?.[1];
+  const shown = value.journeys.find((candidate) => candidate.id === journeyId);
+  if (shown) {
+    await expect(heading(page, 1, shown.name)).toBeVisible();
+    if (Object.keys(replayed.answers.statuses).length) {
+      await expect.poll(() => replayed.statusRequests.length).toBeGreaterThan(0);
+    }
+  }
   return replayed;
 }
 
