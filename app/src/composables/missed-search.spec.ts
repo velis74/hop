@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import type { Departure, RideStatus, TripStop } from '../api/hopwatch-api';
+import type { Departure, RideStatus, TripStop } from '../api/hop-api';
 
 import { announcedKey, clockText, countdown, matchTime, parseQuery, rideFacts, timeTargets } from './missed-search';
 

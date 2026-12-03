@@ -45,13 +45,13 @@ describe('useAuthErrorText', () => {
   });
 
   it.each([
-    ['hopwatch.email_password_mismatch', 'The email address or password is incorrect.'],
-    ['hopwatch.email_taken', 'An account with this email address already exists.'],
-    ['hopwatch.password_too_short', 'The password is too short. It must contain at least 8 characters.'],
-    ['hopwatch.password_too_common', 'This password is too common.'],
-    ['hopwatch.password_entirely_numeric', 'The password cannot consist of digits only.'],
-    ['hopwatch.password_too_similar', 'The password is too similar to the email address.'],
-    ['hopwatch.too_many_login_attempts', 'Too many failed login attempts. Try again later.'],
+    ['hop.email_password_mismatch', 'The email address or password is incorrect.'],
+    ['hop.email_taken', 'An account with this email address already exists.'],
+    ['hop.password_too_short', 'The password is too short. It must contain at least 8 characters.'],
+    ['hop.password_too_common', 'This password is too common.'],
+    ['hop.password_entirely_numeric', 'The password cannot consist of digits only.'],
+    ['hop.password_too_similar', 'The password is too similar to the email address.'],
+    ['hop.too_many_login_attempts', 'Too many failed login attempts. Try again later.'],
   ])('explains the code %s in the interface language', async (code, text) => {
     const error = await refusedFields({ password: [{ code, detail: 'server text' }] });
 
@@ -76,8 +76,8 @@ describe('useAuthErrorText', () => {
   it('shows every reported error, one after another', async () => {
     const error = await refusedFields({
       password: [
-        { code: 'hopwatch.password_too_short', detail: 'too short' },
-        { code: 'hopwatch.unlisted', detail: 'Something else.' },
+        { code: 'hop.password_too_short', detail: 'too short' },
+        { code: 'hop.unlisted', detail: 'Something else.' },
       ],
     });
 
@@ -87,14 +87,14 @@ describe('useAuthErrorText', () => {
   });
 
   it('explains too many requests from the address', async () => {
-    const error = await refused(apiError('hopwatch.too_many_requests'), 429);
+    const error = await refused(apiError('hop.too_many_requests'), 429);
 
     expect(await shown(error)).toBe('Too many failed login attempts. Try again later.');
   });
 
   it('translates into Slovenian', async () => {
     const error = await refusedFields({
-      password: [{ code: 'hopwatch.email_password_mismatch', detail: 'server text' }],
+      password: [{ code: 'hop.email_password_mismatch', detail: 'server text' }],
     });
 
     const text = await shown(error, 'sl');
@@ -104,7 +104,7 @@ describe('useAuthErrorText', () => {
   });
 
   it('gives a general message for an error without a known code', async () => {
-    expect(await shown(await refused(apiError('hopwatch.csrf_failed'), 403))).toBe(
+    expect(await shown(await refused(apiError('hop.csrf_failed'), 403))).toBe(
       'Something went wrong. Please try again.',
     );
   });

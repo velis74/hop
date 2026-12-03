@@ -1,7 +1,7 @@
 import type { DOMWrapper } from '@vue/test-utils';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import type { Stop } from '../api/hopwatch-api';
+import type { Stop } from '../api/hop-api';
 import { flushPromises, mountApp } from '../test-utils';
 
 import JourneyForm, { type TimeMode } from './journey-form.vue';

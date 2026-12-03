@@ -25,7 +25,7 @@
 import { computed, ref, useId, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 
-import { type Departure, departures as fetchDepartures, type Stop } from '../api/hopwatch-api';
+import { type Departure, departures as fetchDepartures, type Stop } from '../api/hop-api';
 import { useRefreshScheduler } from '../composables/use-refresh-scheduler';
 import { useTimeFormat } from '../composables/use-time-format';
 

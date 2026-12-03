@@ -1,7 +1,7 @@
 import { createPinia, setActivePinia } from 'pinia';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import type { TransportMode } from '../api/hopwatch-api';
+import type { TransportMode } from '../api/hop-api';
 
 import { MAX_ROUTES, parseRoutes, ROUTES_KEY, type SavedRoute, useRoutesStore } from './routes';
 

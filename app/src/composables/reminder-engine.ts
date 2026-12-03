@@ -7,7 +7,7 @@ import {
   type RideStatus,
   type RideStatusQuery,
   tripStatus as fetchTripStatus,
-} from '../api/hopwatch-api';
+} from '../api/hop-api';
 import i18n from '../i18n';
 import { distanceM } from '../journeys/model';
 import {

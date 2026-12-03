@@ -1,4 +1,4 @@
-import type { Itinerary, Journeys, Leg, LegStop, Trip, TripStop } from './api/hopwatch-api';
+import type { Itinerary, Journeys, Leg, LegStop, Trip, TripStop } from './api/hop-api';
 
 /** Test data of the journey specs. */
 export function legStop(name: string, scheduled: string, overrides: Partial<LegStop> = {}): LegStop {

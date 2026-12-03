@@ -1,4 +1,4 @@
-import type { Itinerary, Leg, Trip, TripStop } from '../api/hopwatch-api';
+import type { Itinerary, Leg, Trip, TripStop } from '../api/hop-api';
 
 export interface MapPoint {
   lat: number;

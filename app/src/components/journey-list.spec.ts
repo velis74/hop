@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 
-import type { Journeys } from '../api/hopwatch-api';
+import type { Journeys } from '../api/hop-api';
 import { itinerary, journeysPage, leg } from '../test-journeys';
 import { mountApp } from '../test-utils';
 
@@ -189,7 +189,7 @@ describe('JourneyList', () => {
   });
 
   it('names the operator of each ride and tags a favourite one', async () => {
-    window.localStorage.setItem('hopwatch.favouriteOperators', '["1123"]');
+    window.localStorage.setItem('hop.favouriteOperators', '["1123"]');
     const wrapper = await render({ journeys: journeysPage([itinerary()]) });
 
     const [train, walk, bus] = wrapper.findAll('.journey-leg');
@@ -249,7 +249,7 @@ describe('JourneyList', () => {
     expect(save.attributes('aria-describedby')).toBe(rows(wrapper)[0].get('.journey-summary').attributes('id'));
     await save.trigger('click');
     await new Promise((resolve) => setTimeout(resolve, 0));
-    const stored = JSON.parse(window.localStorage.getItem('hopwatch.routes')!);
+    const stored = JSON.parse(window.localStorage.getItem('hop.routes')!);
     expect(stored.routes).toHaveLength(1);
     expect(stored.routes[0]).toMatchObject({
       name: 'Ljubljana – Koper',

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import type { TransportMode } from '../api/hopwatch-api';
+import type { TransportMode } from '../api/hop-api';
 import { ROUTES_KEY } from '../stores/routes';
 import { flushPromises, mountApp } from '../test-utils';
 

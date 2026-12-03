@@ -2,21 +2,21 @@ apply plugin: 'com.android.application'
 apply plugin: 'org.jetbrains.kotlin.android'
 
 // The id and the name of the installed app, set at build time (README, "Native app").
-def hopwatchAppId = System.getenv('HOPWATCH_APP_ID') ?: 'net.hopwatch.app'
-def hopwatchAppName = System.getenv('HOPWATCH_APP_NAME') ?: 'Hopwatch'
+def hopAppId = System.getenv('HOP_APP_ID') ?: 'si.velis.hop'
+def hopAppName = System.getenv('HOP_APP_NAME') ?: 'hop!'
 
 android {
-    namespace = "net.hopwatch.app"
+    namespace = "si.velis.hop"
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
-        applicationId hopwatchAppId
+        applicationId hopAppId
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode 1
         versionName "1.0"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
-        resValue 'string', 'app_name', hopwatchAppName
-        resValue 'string', 'title_activity_main', hopwatchAppName
+        resValue 'string', 'app_name', hopAppName
+        resValue 'string', 'title_activity_main', hopAppName
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
              // Default: https://android.googlesource.com/platform/frameworks/base/+/282e181b58cf72b6ca770dc7ca5f91f135444502/tools/aapt/AaptAssets.cpp#61

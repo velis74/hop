@@ -11,7 +11,7 @@ import {
   journeys as fetchJourneys,
   type RideStatus,
   tripStatus,
-} from '../api/hopwatch-api';
+} from '../api/hop-api';
 import {
   autoEndTime,
   autoStartCandidate,
@@ -37,7 +37,7 @@ import { legStopZone, useJourneyText } from './use-journey-text';
 import { REFRESH_INTERVAL_MS, type RefreshClock, systemClock, useRefreshScheduler } from './use-refresh-scheduler';
 
 /** The tab keeps the ordinary start page ("All stops") instead of journey mode until "Back to the journey". */
-export const ALL_STOPS_KEY = 'hopwatch.activeJourney.allStops';
+export const ALL_STOPS_KEY = 'hop.activeJourney.allStops';
 
 const MINUTE_MS = 60 * 1000;
 
@@ -248,7 +248,7 @@ export function statusUpdate(
 
 function isTripNotFound(failure: unknown): boolean {
   const response = (failure as { response?: { status?: number; data?: { detail_code?: string } } }).response;
-  return response?.status === 404 && response.data?.detail_code === 'hopwatch.trip_not_found';
+  return response?.status === 404 && response.data?.detail_code === 'hop.trip_not_found';
 }
 
 function sameLine(a: string | null, b: string | null): boolean {

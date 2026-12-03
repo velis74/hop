@@ -120,7 +120,7 @@ import { useI18n } from 'vue-i18n';
 import { type RouteLocationRaw, useRoute, useRouter } from 'vue-router';
 import { useDisplay } from 'vuetify';
 
-import { type Itinerary, nearbyStops as fetchNearbyStops, type Stop } from '../api/hopwatch-api';
+import { type Itinerary, nearbyStops as fetchNearbyStops, type Stop } from '../api/hop-api';
 import ActiveJourney from '../components/active-journey.vue';
 import DeparturesBoard from '../components/departures-board.vue';
 import FindingTransportBanner from '../components/finding-transport-banner.vue';
@@ -181,7 +181,7 @@ const locationRetry = ref(false);
 const position = ref<Coordinates | null>(null);
 const located = ref(false);
 
-const LAST_FROM_KEY = 'hopwatch.lastFrom';
+const LAST_FROM_KEY = 'hop.lastFrom';
 
 const from = ref<Stop | null>(null);
 

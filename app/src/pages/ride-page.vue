@@ -32,7 +32,7 @@ import { computed, onBeforeUnmount, ref, useId, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRoute } from 'vue-router';
 
-import type { Trip } from '../api/hopwatch-api';
+import type { Trip } from '../api/hop-api';
 import RideSection from '../components/ride-section.vue';
 import StaleNotice from '../components/stale-notice.vue';
 import { rideRoute, stopIndex } from '../composables/map-route';

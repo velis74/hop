@@ -340,6 +340,6 @@
       }
     ]
   },
-  "fileName": "hopwatch-Bled,-Lake-trip-2026-12-01.csv",
+  "fileName": "hop-Bled,-Lake-trip-2026-12-01.csv",
   "csv": "\ufeffjourney,section,route,alternative,ride,line,operator,from,to,planned_departure,planned_arrival,actual_departure,actual_arrival,departure_delay_minutes,arrival_delay_minutes,planned_price,price_paid,currency,used,paid,has_ticket,trip_id\r\n\"Bled, \"\"Lake\"\" trip\",1,main,,1,LPV 2418,,Ljubljana,Kranj,2026-12-01T08:05:00+01:00,2026-12-01T08:35:00+01:00,2026-12-01T08:05:00+01:00,2026-12-01T08:39:00+01:00,0,4,4.20,4.20,EUR,true,true,true,e2e-trip-1\r\n\"Bled, \"\"Lake\"\" trip\",2,main,,1,LPV 2420,\"SŽ - Potniški promet, d.o.o.\",Kranj,Lesce-Bled,2026-12-01T09:05:00+01:00,2026-12-01T09:30:00+01:00,2026-12-01T09:05:00+01:00,2026-12-01T09:40:00+01:00,0,10,3.10,3.10,EUR,true,true,false,e2e-trip-2\r\n\"Bled, \"\"Lake\"\" trip\",1,alternative,Skip Kranj,1,400,,Ljubljana,Lesce-Bled,2026-12-01T08:10:00+01:00,2026-12-01T09:20:00+01:00,,,,,,,EUR,false,false,false,e2e-trip-8\r\n\"Bled, \"\"Lake\"\" trip\",2,alternative,Other way from Kranj to Lesce-Bled,1,A6335,,Kranj,Lesce-Bled,2026-12-01T09:10:00+01:00,2026-12-01T09:35:00+01:00,2026-12-01T09:10:00+01:00,2026-12-01T09:36:00+01:00,0,1,2.40,2.50,EUR,true,true,false,e2e-trip-9\r\n"
 }

@@ -2,14 +2,14 @@ import { type ApiErrorBody, errorBodyOf } from '@dynamicforms/fastapi-viewsets';
 import { useI18n } from 'vue-i18n';
 
 const CODE_MESSAGES: Record<string, string> = {
-  'hopwatch.email_password_mismatch': 'auth.errors.invalidCredentials',
-  'hopwatch.email_taken': 'auth.errors.emailTaken',
-  'hopwatch.password_too_short': 'auth.errors.passwordTooShort',
-  'hopwatch.password_too_common': 'auth.errors.passwordTooCommon',
-  'hopwatch.password_entirely_numeric': 'auth.errors.passwordEntirelyNumeric',
-  'hopwatch.password_too_similar': 'auth.errors.passwordTooSimilar',
-  'hopwatch.too_many_login_attempts': 'auth.errors.tooManyAttempts',
-  'hopwatch.too_many_requests': 'auth.errors.tooManyAttempts',
+  'hop.email_password_mismatch': 'auth.errors.invalidCredentials',
+  'hop.email_taken': 'auth.errors.emailTaken',
+  'hop.password_too_short': 'auth.errors.passwordTooShort',
+  'hop.password_too_common': 'auth.errors.passwordTooCommon',
+  'hop.password_entirely_numeric': 'auth.errors.passwordEntirelyNumeric',
+  'hop.password_too_similar': 'auth.errors.passwordTooSimilar',
+  'hop.too_many_login_attempts': 'auth.errors.tooManyAttempts',
+  'hop.too_many_requests': 'auth.errors.tooManyAttempts',
 };
 
 function messageKey(field: string, code: string): string | undefined {

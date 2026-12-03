@@ -11,7 +11,7 @@ import type { GeoJSONSource, Map as MapLibreMap, Marker } from 'maplibre-gl';
 import { computed, onMounted, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 
-import type { Itinerary, Stop } from '../api/hopwatch-api';
+import type { Itinerary, Stop } from '../api/hop-api';
 import { itineraryRoute, type MapRoute } from '../composables/map-route';
 import { DEFAULT_MAP_CENTER, type LonLat, type MapLibrary, useMapBase } from '../composables/use-map-base';
 

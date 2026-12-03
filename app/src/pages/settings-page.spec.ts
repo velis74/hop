@@ -51,7 +51,7 @@ async function typeInto(input: HTMLInputElement, text: string): Promise<void> {
 }
 
 function storedDefaults(): Record<string, unknown> | null {
-  const raw = window.localStorage.getItem('hopwatch.reminderDefaults');
+  const raw = window.localStorage.getItem('hop.reminderDefaults');
   return raw ? JSON.parse(raw) : null;
 }
 
@@ -79,14 +79,14 @@ describe('settings-page', () => {
   });
 
   it('applies and keeps a new experience', async () => {
-    window.localStorage.setItem('hopwatch.experience', 'lively');
+    window.localStorage.setItem('hop.experience', 'lively');
     await mountApp(SettingsPage, { route: '/settings' });
 
     radio('simple').click();
     await flushPromises();
 
     expect(usePreferencesStore().effectiveExperience).toBe('simple');
-    expect(window.localStorage.getItem('hopwatch.experience')).toBe('simple');
+    expect(window.localStorage.getItem('hop.experience')).toBe('simple');
     expect(radio('simple').checked).toBe(true);
   });
 
@@ -119,7 +119,7 @@ describe('settings-page', () => {
     expect(wrapper.text()).toContain('Shranjeno na tej napravi.');
     expect(wrapper.get('.v-autocomplete__selection [lang]').text()).toBe('Slovenščina');
     expect(document.documentElement.lang).toBe('sl-SI');
-    expect(window.localStorage.getItem('hopwatch.locale')).toBe('sl');
+    expect(window.localStorage.getItem('hop.locale')).toBe('sl');
   });
 
   it('switches to Serbian in Latin script and names the languages in themselves also there', async () => {
@@ -151,7 +151,7 @@ describe('settings-page', () => {
     await flushPromises();
 
     expect(usePreferencesStore().nearbyModes).toEqual(['rail', 'tram']);
-    expect(window.localStorage.getItem('hopwatch.nearbyModes')).toBe('["rail","tram"]');
+    expect(window.localStorage.getItem('hop.nearbyModes')).toBe('["rail","tram"]');
 
     await boxes[2].trigger('click');
     await flushPromises();
@@ -161,7 +161,7 @@ describe('settings-page', () => {
   });
 
   it('lists the operators and keeps the favourites on the device', async () => {
-    window.localStorage.setItem('hopwatch.favouriteOperators', '["1161"]');
+    window.localStorage.setItem('hop.favouriteOperators', '["1161"]');
     mockApi('get', '/operators', OPERATORS);
     await mountApp(SettingsPage, { route: '/settings' });
 
@@ -176,7 +176,7 @@ describe('settings-page', () => {
     await flushPromises();
 
     expect(usePreferencesStore().favouriteOperators).toEqual(['1123']);
-    expect(window.localStorage.getItem('hopwatch.favouriteOperators')).toBe('["1123"]');
+    expect(window.localStorage.getItem('hop.favouriteOperators')).toBe('["1123"]');
   });
 
   it('says so while the operators load, when there are none and when they are not available', async () => {
@@ -190,8 +190,8 @@ describe('settings-page', () => {
   });
 
   it('lists a stored favourite the operators do not include, so it can be removed', async () => {
-    window.localStorage.setItem('hopwatch.favouriteOperators', '["1161", "9"]');
-    window.localStorage.setItem('hopwatch.favouriteOperatorNames', '{"9": "Avtobusni prevozi Čuk"}');
+    window.localStorage.setItem('hop.favouriteOperators', '["1161", "9"]');
+    window.localStorage.setItem('hop.favouriteOperatorNames', '{"9": "Avtobusni prevozi Čuk"}');
     mockApi('get', '/operators', OPERATORS);
     await mountApp(SettingsPage, { route: '/settings', locale: 'sl' });
 
@@ -215,7 +215,7 @@ describe('settings-page', () => {
   });
 
   it('chooses which routes get a card on the start screen', async () => {
-    window.localStorage.setItem('hopwatch.routeRadius', 'everywhere');
+    window.localStorage.setItem('hop.routeRadius', 'everywhere');
     await mountApp(SettingsPage);
     await flushPromises();
     const group = fieldset('Route cards on the start screen');
@@ -226,7 +226,7 @@ describe('settings-page', () => {
     radios[3].click();
     await flushPromises();
     expect(usePreferencesStore().routeRadius).toBe('nearest');
-    expect(window.localStorage.getItem('hopwatch.routeRadius')).toBe('nearest');
+    expect(window.localStorage.getItem('hop.routeRadius')).toBe('nearest');
   });
 
   it('has the defaults of "Get moving" reminders between the route cards and the favourite operators', async () => {
@@ -240,7 +240,7 @@ describe('settings-page', () => {
     const group = fieldset('Get moving reminders');
     const hint = document.getElementById(group.getAttribute('aria-describedby')!.split(' ')[0])!;
     expect(hint.textContent?.trim()).toBe(
-      'New reminders start with these settings. Reminders work only while Hopwatch is open.',
+      'New reminders start with these settings. Reminders work only while hop! is open.',
     );
     expect(reminderInput('minutesBefore').value).toBe('3');
     expect(reminderInput('reservePercent').value).toBe('20');
@@ -309,7 +309,7 @@ describe('settings-page', () => {
   it('follows defaults changed in another tab', async () => {
     await mountApp(SettingsPage, { route: '/settings' });
     window.localStorage.setItem(
-      'hopwatch.reminderDefaults',
+      'hop.reminderDefaults',
       JSON.stringify({
         version: 1,
         minutesBefore: 7,
@@ -331,7 +331,7 @@ describe('settings-page', () => {
 
   it('shows defaults saved by a newer version without letting them change', async () => {
     window.localStorage.setItem(
-      'hopwatch.reminderDefaults',
+      'hop.reminderDefaults',
       JSON.stringify({
         version: 2,
         minutesBefore: 5,
@@ -345,7 +345,7 @@ describe('settings-page', () => {
 
     const group = fieldset('Get moving reminders');
     expect(group.textContent).toContain(
-      'These reminders were saved by a newer version of Hopwatch and cannot be changed here.',
+      'These reminders were saved by a newer version of hop! and cannot be changed here.',
     );
     expect(group.getAttribute('aria-describedby')).toContain('reminder-defaults-read-only');
     expect(reminderInput('minutesBefore').value).toBe('5');
@@ -360,7 +360,7 @@ describe('settings-page', () => {
 
     useRemindersStore().setLocationIds(['r1', 'r2']);
     await flushPromises();
-    expect(group.textContent).toContain('Hopwatch is using your location for 2 reminders.');
+    expect(group.textContent).toContain('hop! is using your location for 2 reminders.');
     const stop = [...group.querySelectorAll('button')].find(
       (button) => button.textContent?.trim() === 'Stop using my location',
     )!;

@@ -1,7 +1,7 @@
 import { defineStore } from 'pinia';
 import { computed, ref } from 'vue';
 
-import type { Itinerary } from '../api/hopwatch-api';
+import type { Itinerary } from '../api/hop-api';
 import { readDeviceValue, writeDeviceValue } from '../device-storage';
 import i18n, { LOCALE_TAGS } from '../i18n';
 import {
@@ -77,7 +77,7 @@ export interface JourneyChangeResult {
 export const JOURNEY_MESSAGES = {
   /** "My journeys is full ({max} journeys). Delete a journey first." */
   full: 'myJourneys.status.full',
-  /** "These journeys were saved by a newer version of Hopwatch and cannot be changed here." */
+  /** "These journeys were saved by a newer version of hop! and cannot be changed here." */
   readOnly: 'myJourneys.status.readOnly',
   /** "This device has no room for the change. Delete a journey or an unclassified connection." */
   noRoom: 'myJourneys.status.noRoom',
@@ -591,7 +591,7 @@ function followReminders(before: StoredJourneys, after: StoredJourneys): void {
 
 /**
  * The journeys ("My journeys"), kept on the device. Every change re-reads the stored value, applies the change and
- * writes the result inside the `hopwatch.journeys` Web Lock; a change in another tab reloads it.
+ * writes the result inside the `hop.journeys` Web Lock; a change in another tab reloads it.
  */
 export const useJourneysStore = defineStore('journeys', () => {
   /** The value while device storage is unavailable; the journeys then last for the page load. */

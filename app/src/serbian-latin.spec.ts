@@ -16,7 +16,7 @@ describe('serbianLatinText', () => {
   });
 
   it('leaves Latin letters, digits and punctuation as they are', () => {
-    expect(serbianLatinText('Hopwatch, HTTPS-а, 30 секунди…')).toBe('Hopwatch, HTTPS-a, 30 sekundi…');
+    expect(serbianLatinText('hop!, HTTPS-а, 30 секунди…')).toBe('hop!, HTTPS-a, 30 sekundi…');
   });
 });
 

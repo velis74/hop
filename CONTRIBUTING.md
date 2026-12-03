@@ -1,14 +1,14 @@
-# Contributing to Hopwatch
+# Contributing to hop!
 
 ## Licence of contributions
 
-Hopwatch is licensed under the MIT licence. By opening a pull request you agree that your contribution is
+hop! is licensed under the MIT licence. By opening a pull request you agree that your contribution is
 licensed under the same licence and that you have the right to license it so. You keep the copyright of your
 contribution.
 
 ## Data sources
 
-Hopwatch reads timetables, real-time updates and vehicle positions from many sources. Every source is
+hop! reads timetables, real-time updates and vehicle positions from many sources. Every source is
 implemented as an adapter. An adapter is accepted into this repository only if the data it reads may be used
 without individual permission:
 

@@ -1,6 +1,6 @@
 import { useI18n } from 'vue-i18n';
 
-import type { DelaySource, Leg, TransportMode } from '../api/hopwatch-api';
+import type { DelaySource, Leg, TransportMode } from '../api/hop-api';
 
 export const MODE_ICONS: Record<Leg['mode'], string> = {
   rail: 'mdi-train',

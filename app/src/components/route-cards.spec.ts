@@ -25,7 +25,7 @@ const R4: SavedRoute = { id: 'r4', name: 'Maribor – Ptuj', from: MARIBOR, to: 
 
 function seed(routes: SavedRoute[], radius?: string): void {
   window.localStorage.setItem(ROUTES_KEY, JSON.stringify({ version: 1, routes }));
-  if (radius) window.localStorage.setItem('hopwatch.routeRadius', radius);
+  if (radius) window.localStorage.setItem('hop.routeRadius', radius);
 }
 
 async function render(props: Record<string, unknown>) {

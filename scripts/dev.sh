@@ -16,7 +16,7 @@ trap cleanup INT TERM EXIT
 uv run python manage.py migrate --no-input
 uv run python manage.py runserver 127.0.0.1:8100 &
 pids+=($!)
-uv run uvicorn hopwatch.api.main:app --host 127.0.0.1 --port 8101 --reload --reload-dir hopwatch &
+uv run uvicorn hop.api.main:app --host 127.0.0.1 --port 8101 --reload --reload-dir hop &
 pids+=($!)
 npm run dev &
 pids+=($!)

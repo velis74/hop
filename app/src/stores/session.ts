@@ -1,7 +1,7 @@
 import { defineStore } from 'pinia';
 
 import * as accountApi from '../api/account';
-import type { Account } from '../api/hopwatch-api';
+import type { Account } from '../api/hop-api';
 
 export const SOCIAL_PROVIDERS = ['google', 'apple'] as const;
 export type SocialProvider = (typeof SOCIAL_PROVIDERS)[number];

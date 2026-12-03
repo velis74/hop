@@ -28,7 +28,7 @@ describe('trip details store', () => {
   });
 
   it('ignores a damaged stored journey', () => {
-    window.sessionStorage.setItem('hopwatch.detailsItinerary', '{not json');
+    window.sessionStorage.setItem('hop.detailsItinerary', '{not json');
 
     expect(useTripDetailsStore().itinerary).toBeNull();
   });

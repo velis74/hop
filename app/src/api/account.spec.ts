@@ -59,9 +59,9 @@ describe('fetchSession and fetchProviders', () => {
   });
 
   it('reports a failed answer with its error body', async () => {
-    mockApi('get', '/account/session', apiError('hopwatch.anything'), { status: 503 });
+    mockApi('get', '/account/session', apiError('hop.anything'), { status: 503 });
 
-    expect(errorBodyOf(await failure(fetchSession())).detail_code).toBe('hopwatch.anything');
+    expect(errorBodyOf(await failure(fetchSession())).detail_code).toBe('hop.anything');
   });
 });
 
@@ -104,13 +104,13 @@ describe('login and signup', () => {
 
   it('reports a refused login with its field errors', async () => {
     document.cookie = 'csrftoken=known-token; path=/';
-    mockApi('post', '/account/login', validationError({ password: ['hopwatch.email_password_mismatch'] }), {
+    mockApi('post', '/account/login', validationError({ password: ['hop.email_password_mismatch'] }), {
       status: 422,
     });
 
     const body = errorBodyOf(await failure(login('ana@example.com', 'wrong')));
 
-    expect(body.field_errors.password[0].code).toBe('hopwatch.email_password_mismatch');
+    expect(body.field_errors.password[0].code).toBe('hop.email_password_mismatch');
   });
 });
 
@@ -127,9 +127,9 @@ describe('logout', () => {
 
   it('reports a refused logout', async () => {
     mockSessionSettingCookie();
-    mockApi('post', '/account/logout', apiError('hopwatch.csrf_failed'), { status: 403 });
+    mockApi('post', '/account/logout', apiError('hop.csrf_failed'), { status: 403 });
 
-    expect(errorBodyOf(await failure(logout())).detail_code).toBe('hopwatch.csrf_failed');
+    expect(errorBodyOf(await failure(logout())).detail_code).toBe('hop.csrf_failed');
   });
 });
 
@@ -139,16 +139,16 @@ describe('redirectToProvider', () => {
     const requests = mockApi('post', '/account/social/redirect', { location: 'https://accounts.example/auth' });
     const navigate = vi.spyOn(browser, 'navigate').mockImplementation(() => undefined);
 
-    await redirectToProvider('google', 'https://hopwatch.test/login');
+    await redirectToProvider('google', 'https://hop.test/login');
 
-    expect(requests[0].body).toEqual({ provider: 'google', callback_url: 'https://hopwatch.test/login' });
+    expect(requests[0].body).toEqual({ provider: 'google', callback_url: 'https://hop.test/login' });
     expect(requests[0].headers.get('X-CSRFToken')).toBe('redirect-token');
     expect(navigate).toHaveBeenCalledWith('https://accounts.example/auth');
   });
 
   it('stays on the page when the server refuses', async () => {
     document.cookie = 'csrftoken=known-token; path=/';
-    mockApi('post', '/account/social/redirect', validationError({ provider: ['hopwatch.unknown_provider'] }), {
+    mockApi('post', '/account/social/redirect', validationError({ provider: ['hop.unknown_provider'] }), {
       status: 422,
     });
     const navigate = vi.spyOn(browser, 'navigate').mockImplementation(() => undefined);

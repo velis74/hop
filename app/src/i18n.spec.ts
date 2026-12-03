@@ -86,7 +86,7 @@ describe('i18n', () => {
   });
 
   it('starts in the language chosen earlier on the device, over the browser languages', async () => {
-    window.localStorage.setItem('hopwatch.locale', 'sl');
+    window.localStorage.setItem('hop.locale', 'sl');
 
     const { default: i18n } = await load(['en-GB']);
 
@@ -94,7 +94,7 @@ describe('i18n', () => {
   });
 
   it('ignores an unknown stored language', async () => {
-    window.localStorage.setItem('hopwatch.locale', 'xx');
+    window.localStorage.setItem('hop.locale', 'xx');
 
     const { default: i18n } = await load(['en-US']);
 

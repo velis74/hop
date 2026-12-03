@@ -23,7 +23,7 @@ vi.mock('@capacitor/share', () => {
 
 import { shareTextFile } from './share';
 
-const URI = 'file:///data/user/0/net.hopwatch.app/cache/share/report.csv';
+const URI = 'file:///data/user/0/si.velis.hop/cache/share/report.csv';
 
 function stubNative(platform: 'android' | 'ios' = 'android'): void {
   vi.stubGlobal('Capacitor', { isNativePlatform: () => true, getPlatform: () => platform });

@@ -47,7 +47,7 @@ import { computed, ref, shallowRef, useId, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRouter } from 'vue-router';
 
-import type { Itinerary, Leg, TransportMode } from '../api/hopwatch-api';
+import type { Itinerary, Leg, TransportMode } from '../api/hop-api';
 import {
   focusCurrentRideHeading,
   planPages,

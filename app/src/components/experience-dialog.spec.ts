@@ -60,13 +60,13 @@ describe('experience-dialog', () => {
     await flushPromises();
 
     expect(usePreferencesStore().experience).toBe('simple');
-    expect(window.localStorage.getItem('hopwatch.experience')).toBe('simple');
+    expect(window.localStorage.getItem('hop.experience')).toBe('simple');
     const title = document.getElementById('experience-dialog-title');
     expect(title?.closest('.v-overlay--active') ?? null).toBeNull();
   });
 
   it('does not ask again once the experience is chosen', async () => {
-    window.localStorage.setItem('hopwatch.experience', 'lively');
+    window.localStorage.setItem('hop.experience', 'lively');
     await mountApp(ExperienceDialog);
 
     expect(document.getElementById('experience-dialog-title')).toBeNull();

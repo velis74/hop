@@ -12,34 +12,34 @@ describe('device storage', () => {
   afterEach(() => vi.restoreAllMocks());
 
   it('has no value for a key that was never written', () => {
-    expect(readDeviceValue('hopwatch.unknown')).toBeNull();
+    expect(readDeviceValue('hop.unknown')).toBeNull();
   });
 
   it('reads back a written value, also from another copy of the page', () => {
-    writeDeviceValue('hopwatch.example', 'kept');
+    writeDeviceValue('hop.example', 'kept');
 
-    expect(readDeviceValue('hopwatch.example')).toBe('kept');
-    expect(window.localStorage.getItem('hopwatch.example')).toBe('kept');
+    expect(readDeviceValue('hop.example')).toBe('kept');
+    expect(window.localStorage.getItem('hop.example')).toBe('kept');
   });
 
   it('replaces an earlier value', () => {
-    writeDeviceValue('hopwatch.example', 'first');
-    writeDeviceValue('hopwatch.example', 'second');
+    writeDeviceValue('hop.example', 'first');
+    writeDeviceValue('hop.example', 'second');
 
-    expect(readDeviceValue('hopwatch.example')).toBe('second');
+    expect(readDeviceValue('hop.example')).toBe('second');
   });
 
   it('reads nothing when site data is blocked', () => {
-    window.localStorage.setItem('hopwatch.example', 'kept');
+    window.localStorage.setItem('hop.example', 'kept');
     blockStorage();
 
-    expect(readDeviceValue('hopwatch.example')).toBeNull();
+    expect(readDeviceValue('hop.example')).toBeNull();
   });
 
   it('accepts a write when site data is blocked', () => {
     blockStorage();
 
-    expect(() => writeDeviceValue('hopwatch.example', 'lost')).not.toThrow();
+    expect(() => writeDeviceValue('hop.example', 'lost')).not.toThrow();
   });
 
   it('accepts a write when the storage is full', () => {
@@ -47,21 +47,21 @@ describe('device storage', () => {
       throw new DOMException('Quota exceeded', 'QuotaExceededError');
     });
 
-    expect(() => writeDeviceValue('hopwatch.example', 'lost')).not.toThrow();
-    expect(readDeviceValue('hopwatch.example')).toBeNull();
+    expect(() => writeDeviceValue('hop.example', 'lost')).not.toThrow();
+    expect(readDeviceValue('hop.example')).toBeNull();
   });
 
   it('tells a written value from a full device and from missing storage', () => {
-    expect(writeDeviceValue('hopwatch.example', 'kept')).toBe('written');
+    expect(writeDeviceValue('hop.example', 'kept')).toBe('written');
 
     const setItem = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
       throw new DOMException('Quota exceeded', 'QuotaExceededError');
     });
-    expect(writeDeviceValue('hopwatch.example', 'too big')).toBe('full');
-    expect(readDeviceValue('hopwatch.example')).toBe('kept');
+    expect(writeDeviceValue('hop.example', 'too big')).toBe('full');
+    expect(readDeviceValue('hop.example')).toBe('kept');
 
     setItem.mockRestore();
     blockStorage();
-    expect(writeDeviceValue('hopwatch.example', 'lost')).toBe('unavailable');
+    expect(writeDeviceValue('hop.example', 'lost')).toBe('unavailable');
   });
 });

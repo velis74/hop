@@ -159,7 +159,7 @@ test.describe('layout', () => {
     page,
   }) => {
     await openExample(page);
-    await expect(page).toHaveTitle('Ljubljana – Bled – Hopwatch');
+    await expect(page).toHaveTitle('Ljubljana – Bled – hop!');
     for (const name of ['Edit journey', 'Delete journey', 'Start journey'])
       await expect(button(page, name)).toBeVisible();
     await expect(page.getByRole('link', { name: 'Report', exact: true })).toHaveAttribute(
@@ -1337,7 +1337,7 @@ test.describe('dialogs and the map with axe', () => {
     await field(form, 'Name').fill('Lakes');
     await button(form, 'Save').press('Enter');
     await expect(heading(page, 1, 'Lakes')).toBeVisible();
-    await expect(page).toHaveTitle('Lakes – Hopwatch');
+    await expect(page).toHaveTitle('Lakes – hop!');
     await expect(button(page, 'Edit journey')).toBeFocused();
   });
 });

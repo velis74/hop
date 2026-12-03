@@ -47,7 +47,7 @@ export function trimmedRequired(when: () => boolean = () => true): Validators.Va
  * group of the messages has no entry for these codes.
  */
 export function journeyError(code: string, text: string): ValidationError {
-  return new ValidationError(`hopwatch.${code}`, {}, text);
+  return new ValidationError(`hop.${code}`, {}, text);
 }
 
 const AMOUNT = /^\d+(?:[.,]\d{1,2})?$/u;

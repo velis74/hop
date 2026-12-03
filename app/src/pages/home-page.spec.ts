@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { defineComponent, h } from 'vue';
 import { type Router, RouterView } from 'vue-router';
 
-import type { Departure } from '../api/hopwatch-api';
+import type { Departure } from '../api/hop-api';
 import { CARD_POSITION_WAIT_MS } from '../composables/route-cards';
 import { usePreferencesStore } from '../stores/preferences';
 import { useTripDetailsStore } from '../stores/trip-details';
@@ -259,7 +259,7 @@ describe('HomePage', () => {
   });
 
   it('ignores a damaged last stop', async () => {
-    localStorage.setItem('hopwatch.lastFrom', '{not json');
+    localStorage.setItem('hop.lastFrom', '{not json');
     mockGeolocation('denied');
     mockApi('get', '/stops/nearby', []);
     const { wrapper } = await render();
@@ -664,7 +664,7 @@ describe('HomePage views', () => {
   it('shows the route cards above the journey form with the position read once', async () => {
     const kranj = { id: 'si:4', name: 'Kranj', lat: 46.24, lon: 14.35, modes: ['rail'] };
     window.localStorage.setItem(
-      'hopwatch.routes',
+      'hop.routes',
       JSON.stringify({ version: 1, routes: [{ id: 'r1', name: 'Kranj – Ljubljana', from: kranj, to: LJUBLJANA }] }),
     );
     const geolocation = mockGeolocation(HERE);
@@ -685,7 +685,7 @@ describe('HomePage views', () => {
   it('shows the route cards without a position while the device does not answer in time', async () => {
     const kranj = { id: 'si:4', name: 'Kranj', lat: 46.24, lon: 14.35, modes: ['rail'] };
     window.localStorage.setItem(
-      'hopwatch.routes',
+      'hop.routes',
       JSON.stringify({ version: 1, routes: [{ id: 'r1', name: 'Kranj – Ljubljana', from: kranj, to: LJUBLJANA }] }),
     );
     const realSetTimeout = globalThis.setTimeout;
@@ -726,7 +726,7 @@ describe('HomePage views', () => {
   it('searches "Did I miss it?" from a route card at the card\'s start stop', async () => {
     const kranj = { id: 'si:4', name: 'Kranj', lat: 46.24, lon: 14.35, modes: ['rail'] };
     window.localStorage.setItem(
-      'hopwatch.routes',
+      'hop.routes',
       JSON.stringify({ version: 1, routes: [{ id: 'r1', name: 'Kranj – Ljubljana', from: kranj, to: LJUBLJANA }] }),
     );
     mockGeolocation(HERE);

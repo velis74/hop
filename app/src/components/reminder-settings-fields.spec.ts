@@ -78,7 +78,7 @@ describe('reminder-settings-fields', () => {
     expect(text).toContain('Minutes you want to be at the stop before the departure.');
     expect(text).toContain('Added to the time to the stop, for a slower walk.');
     expect(text).toContain('To work out the time to the stop, only shortly before the reminder.');
-    expect(text).toContain('Plays the alarm sound until you stop it, while Hopwatch is open.');
+    expect(text).toContain('Plays the alarm sound until you stop it, while hop! is open.');
     expect(text).not.toContain('Remind me');
     expect(text).not.toContain('clock app');
 

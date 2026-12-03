@@ -1,9 +1,9 @@
 {
   "app": {
-    "title": "Hopwatch",
+    "title": "hop!",
     "mainNavigation": "Main navigation",
     "menu": "Menu",
-    "home": "Hopwatch, departures",
+    "home": "hop!, departures",
     "settings": "Settings",
     "login": "Log in",
     "logout": "Log out",
@@ -41,7 +41,7 @@
       "title": "Journey details"
     },
     "about": {
-      "title": "About Hopwatch"
+      "title": "About hop!"
     },
     "routes": {
       "title": "My routes"
@@ -71,7 +71,7 @@
     },
     "reminders": {
       "legend": "Get moving reminders",
-      "hint": "New reminders start with these settings. Reminders work only while Hopwatch is open."
+      "hint": "New reminders start with these settings. Reminders work only while hop! is open."
     }
   },
   "auth": {
@@ -110,7 +110,7 @@
       "compare_to": "The passwords do not match.",
       "max_length": "Enter at most {maxLength} characters."
     },
-    "hopwatch": {
+    "hop": {
       "passwords_mismatch": "The passwords do not match.",
       "rejoins_before_leaves": "Choose a stay after the one it leaves from.",
       "reminder_minutes_before": "Enter a whole number from 0 to {max}.",
@@ -421,7 +421,7 @@
     "NullValue": "null"
   },
   "about": {
-    "summary": "Hopwatch shows the next departures of buses and trains at the stops near you, the stops of each ride and connections between two places, with real-time delays where the operators publish them.",
+    "summary": "hop! shows the next departures of buses and trains at the stops near you, the stops of each ride and connections between two places, with real-time delays where the operators publish them.",
     "sourcesHeading": "Data sources and attributions",
     "timetablesHeading": "Timetables and real-time data",
     "timetables": "Timetables and real-time data come from the following sources, each under the licence named with it.",
@@ -432,16 +432,16 @@
     "mapData": "Map data {osm}, available under the {odbl}.",
     "odbl": "Open Database Licence (ODbL)",
     "mapTiles": "Vector tiles and map style by {openmaptiles}, served by {openfreemap}.",
-    "appHeading": "Licence of Hopwatch",
-    "appLicence": "Hopwatch is open-source software under the MIT licence: {repository}.",
-    "repository": "Hopwatch source code on GitHub"
+    "appHeading": "Licence of hop!",
+    "appLicence": "hop! is open-source software under the MIT licence: {repository}.",
+    "repository": "hop! source code on GitHub"
   },
   "routes": {
     "save": "Save route",
     "saved": "Route saved: {name}.",
     "duplicate": "This route is already in My routes.",
     "full": "My routes is full ({max} routes). Remove a route first.",
-    "newerVersion": "These routes were saved by a newer version of Hopwatch and cannot be changed here.",
+    "newerVersion": "These routes were saved by a newer version of hop! and cannot be changed here.",
     "empty": "No saved routes yet. Choose From and To in the planner and press Save route.",
     "rename": "Rename",
     "renameLabel": "Rename {name}",
@@ -690,7 +690,7 @@
     },
     "status": {
       "full": "My journeys is full ({max} journeys). Delete a journey first.",
-      "readOnly": "These journeys were saved by a newer version of Hopwatch and cannot be changed here.",
+      "readOnly": "These journeys were saved by a newer version of hop! and cannot be changed here.",
       "noRoom": "This device has no room for the change. Delete a journey or an unclassified connection.",
       "notFound": "This journey is not on this device.",
       "updated": "{name} saved.",
@@ -937,7 +937,7 @@
       "useLocation": "Use my location",
       "useLocationHint": "To work out the time to the stop, only shortly before the reminder.",
       "loudAlarm": "Loud alarm",
-      "loudAlarmHint": "Plays the alarm sound until you stop it, while Hopwatch is open.",
+      "loudAlarmHint": "Plays the alarm sound until you stop it, while hop! is open.",
       "loudAlarmHintAndroid": "The notification sounds once at alarm volume, also when the ringer is silent. Do Not Disturb holds it back unless you let this channel override it.",
       "loudAlarmHintIos": "The notification is time-sensitive and can come through a Focus.",
       "sound": "Alarm sound",
@@ -960,23 +960,23 @@
       "tooFar": "Too far to walk to the stop."
     },
     "notices": {
-      "openOnly": "Reminders work only while Hopwatch is open in this browser.",
+      "openOnly": "Reminders work only while hop! is open in this browser.",
       "blocked": "Notifications are blocked for this site. The reminder appears on the page instead.",
       "pageOnly": "This browser shows reminders on the page, not as notifications.",
       "soundLocked": "Tap or press a key anywhere on the page to allow the alarm sound.",
-      "readOnly": "These reminders were saved by a newer version of Hopwatch and cannot be changed here.",
-      "native": "Reminders come as notifications also while Hopwatch is closed or in the background. Then Hopwatch does not follow delays or your location: the notification comes at the last worked-out set-off time.",
-      "nativeBlocked": "Notifications are off for Hopwatch. Reminders appear only in the app, while it is open. Turn notifications on in the system settings.",
-      "inexact": "Hopwatch may not set exact alarms on this phone, so a reminder can come late, up to about an hour.",
+      "readOnly": "These reminders were saved by a newer version of hop! and cannot be changed here.",
+      "native": "Reminders come as notifications also while hop! is closed or in the background. Then hop! does not follow delays or your location: the notification comes at the last worked-out set-off time.",
+      "nativeBlocked": "Notifications are off for hop! Reminders appear only in the app, while it is open. Turn notifications on in the system settings.",
+      "inexact": "hop! may not set exact alarms on this phone, so a reminder can come late, up to about an hour.",
       "allowExact": "Allow exact alarms",
-      "scheduleFailed": "This reminder could not be scheduled on the phone. It comes only while Hopwatch is open."
+      "scheduleFailed": "This reminder could not be scheduled on the phone. It comes only while hop! is open."
     },
     "errors": {
-      "full": "You have 20 reminders, the most Hopwatch keeps. Turn one off first.",
+      "full": "You have 20 reminders, the most hop! keeps. Turn one off first.",
       "noRoom": "This device has no room left for the reminder."
     },
     "location": {
-      "inUse": "Hopwatch is using your location for {count} reminder. | Hopwatch is using your location for {count} reminders.",
+      "inUse": "hop! is using your location for {count} reminder. | hop! is using your location for {count} reminders.",
       "stop": "Stop using my location"
     },
     "notification": {

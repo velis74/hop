@@ -19,7 +19,7 @@ describe('FavouriteOperatorButton', () => {
     await flushPromises();
 
     expect(usePreferencesStore().favouriteOperators).toEqual(['1119']);
-    expect(window.localStorage.getItem('hopwatch.favouriteOperators')).toBe('["1119"]');
+    expect(window.localStorage.getItem('hop.favouriteOperators')).toBe('["1119"]');
     expect(button.attributes('aria-label')).toBe('Favourite operator: Nomago d.o.o.');
     expect(button.attributes('aria-pressed')).toBe('true');
 

@@ -71,7 +71,7 @@ describe('login form', () => {
   });
 
   it('shows why the server refused the login and keeps the user on the form', async () => {
-    mockApi('post', '/account/login', validationError({ password: ['hopwatch.email_password_mismatch'] }), {
+    mockApi('post', '/account/login', validationError({ password: ['hop.email_password_mismatch'] }), {
       status: 422,
     });
     const { wrapper } = await mountApp(LoginForm);
@@ -90,7 +90,7 @@ describe('login form', () => {
       '/account/login',
       () =>
         new Promise<Response>((resolve) => {
-          answer = () => resolve(HttpResponse.json(apiError('hopwatch.unknown'), { status: 400 }));
+          answer = () => resolve(HttpResponse.json(apiError('hop.unknown'), { status: 400 }));
         }),
     );
     const { wrapper } = await mountApp(LoginForm);

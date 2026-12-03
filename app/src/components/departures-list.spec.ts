@@ -1,7 +1,7 @@
 import type { VueWrapper } from '@vue/test-utils';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import type { Departure } from '../api/hopwatch-api';
+import type { Departure } from '../api/hop-api';
 import i18n from '../i18n';
 import { mountApp } from '../test-utils';
 
@@ -190,7 +190,7 @@ describe('DeparturesList', () => {
   });
 
   it('names the operator and tags a favourite one', async () => {
-    window.localStorage.setItem('hopwatch.favouriteOperators', '["1161"]');
+    window.localStorage.setItem('hop.favouriteOperators', '["1161"]');
     const wrapper = await render([
       departure({
         operator: {

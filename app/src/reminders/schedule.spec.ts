@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import type { RideStatus, TripStop } from '../api/hopwatch-api';
+import type { RideStatus, TripStop } from '../api/hop-api';
 
 import {
   departureFromStatus,

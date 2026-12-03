@@ -1,6 +1,6 @@
 # Local development
 
-Hopwatch runs locally as four processes:
+hop! runs locally as four processes:
 
 | Process | Address | Serves |
 | --- | --- | --- |
@@ -23,13 +23,13 @@ uv run python manage.py createsuperuser   # optional, for /admin/
 ```
 
 The database is SQLite in `var/db.sqlite3`. `DATABASE_URL` selects another database, for example
-`postgres://user:password@localhost/hopwatch`.
+`postgres://user:password@localhost/hop`.
 
 ## MOTIS
 
 MOTIS runs in Docker from the `motis/` directory. Downloading the feeds, importing them and starting the
 server are described in
-[motis/README.md](https://github.com/velis74/hopwatch/blob/main/motis/README.md).
+[motis/README.md](https://github.com/velis74/hop/blob/main/motis/README.md).
 
 ## Running
 

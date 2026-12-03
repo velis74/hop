@@ -39,7 +39,7 @@
 import { computed, toRef, useId } from 'vue';
 import { useI18n } from 'vue-i18n';
 
-import type { Leg, Trip } from '../api/hopwatch-api';
+import type { Leg, Trip } from '../api/hop-api';
 import { stopIndex } from '../composables/map-route';
 import { useTimeFormat } from '../composables/use-time-format';
 import { useTrip } from '../composables/use-trip';

@@ -1,10 +1,10 @@
 # Architecture
 
-Design of Hopwatch and the reference for its implementation; not every part described here is implemented yet.
+Design of hop! and the reference for its implementation; not every part described here is implemented yet.
 
 ## Purpose
 
-Hopwatch shows public transport (trains, buses, later shared mobility) in real time on an OpenStreetMap map. It
+hop! shows public transport (trains, buses, later shared mobility) in real time on an OpenStreetMap map. It
 fills the gap where operators hold real-time data but do not publish it: rider-shared vehicle positions and
 sources read with the operator's permission provide delays that other journey planners do not show.
 
@@ -12,11 +12,11 @@ sources read with the operator's permission provide delays that other journey pl
 
 | Component | Repository | Licence | Role |
 | --- | --- | --- | --- |
-| Core (`hopwatch`, Python) | `velis74/hopwatch` | MIT | source adapter interface, open adapters, rider position matching, public API |
-| App (Vue, Capacitor) | `velis74/hopwatch` | MIT | app for the web, Android and iOS, native shell and build-time configuration |
+| Core (`hop`, Python) | `velis74/hop` | MIT | source adapter interface, open adapters, rider position matching, public API |
+| App (Vue, Capacitor) | `velis74/hop` | MIT | app for the web, Android and iOS, native shell and build-time configuration |
 | Routing engine | MOTIS (upstream) | MIT | timetables, journey planning, real-time updates |
-| Release pipeline (`hopwatch-app`) | `velis-doo/hopwatch-app` (private) | proprietary | signing, store metadata, production configuration |
-| Server (`hopwatch-server`) | `velis-doo/hopwatch-server` (private) | proprietary | adapters for sources used with permission, purchase receipts and supporter rights, update server, deployment |
+| Release pipeline (`hop-app`) | `velis-doo/hop-app` (private) | proprietary | signing, store metadata, production configuration |
+| Server (`hop-server`) | `velis-doo/hop-server` (private) | proprietary | adapters for sources used with permission, purchase receipts and supporter rights, update server, deployment |
 
 The server package depends on the core and registers its adapters through Python entry points. The core finds
 every installed adapter; only Velis d.o.o. servers have the server package installed. The adapter interface is
@@ -29,13 +29,13 @@ MOTIS reads three kinds of input:
 - feeds that the server package's adapters produce from sources used with permission;
 - the GTFS-RT feed that the core derives from rider-shared positions.
 
-Hopwatch runs its own MOTIS instance and does not use the public Transitous API.
+hop! runs its own MOTIS instance and does not use the public Transitous API.
 
 The open feeds are listed in one manifest, `motis/feeds.json`: per dataset the tag (stop and trip ids carry it as
 prefix), country, URLs of the static and real-time feeds, credentials, licence and attribution, and the regions that
 include it. Everything else is generated from it (`scripts/motis_feeds.py`): the MOTIS configuration of a region, the
 data source tables of `motis/README.md`, the About page list (`app/src/data-sources.json`) and the attribution of the
-API description with the datasets whose delays are estimates (`hopwatch/data_sources.json`). A feed is listed only when
+API description with the datasets whose delays are estimates (`hop/data_sources.json`). A feed is listed only when
 its licence or terms allow reuse without an individual agreement; credentials of self-service accounts and free API
 keys come from environment variables.
 
@@ -50,25 +50,25 @@ keys come from environment variables.
   listed first in the manifest (datasets not in the manifest last); stops of one dataset stay apart. Stop search
   replaces each match by that stop (from the map stops within 100 m of it) and nearby stops list each station once,
   with the transport modes of all its stops. Saved stop ids therefore stay the same when datasets are added. The
-  dataset order is in `hopwatch/data_sources.json`.
+  dataset order is in `hop/data_sources.json`.
 - Delays are `estimate` for datasets whose real-time feed predicts them from vehicle positions (`delays` in the
   manifest), otherwise `official`; the dataset is the one in the trip id, so a merged trip is labelled by the dataset
   MOTIS names it after.
 
 ### Repositories and distribution
 
-- `velis74/hopwatch` holds the whole working app: every screen, the native Capacitor shell (`android/`, `ios/`,
+- `velis74/hop` holds the whole working app: every screen, the native Capacitor shell (`android/`, `ios/`,
   without signing data) and its build-time configuration (API URL, app id, app name). Anyone can build and run the app
   from this repository against their own server.
-- Planned in `velis74/hopwatch`: the "Support this project" purchase screen and the build-time configuration of the
+- Planned in `velis74/hop`: the "Support this project" purchase screen and the build-time configuration of the
   in-app purchase product ids and the update server URL.
-- `velis-doo/hopwatch-app` (private) holds the release pipeline: signing, store metadata and the production
+- `velis-doo/hop-app` (private) holds the release pipeline: signing, store metadata and the production
   configuration of the published app.
-- `velis-doo/hopwatch-server` (private) is planned to validate in-app purchase receipts, keep the supporter rights
+- `velis-doo/hop-server` (private) is planned to validate in-app purchase receipts, keep the supporter rights
   (with allowances) and run the self-hosted Capgo update server.
 - Closed client code, where it is needed, is added at build time through an entry point of the app; the app loads
   no third-party plugins at run time.
-- The MIT licence covers the code; the use of the name "Hopwatch" and of the logo follows `TRADEMARKS.md`. The logo
+- The MIT licence covers the code; the use of the name "hop!" and of the logo follows `TRADEMARKS.md`. The logo
   files (`app/src/assets/logo.svg` and the icons made from it) are excluded from the MIT grant, as `TRADEMARKS.md`
   states.
 
@@ -107,8 +107,8 @@ Requests for permission ask for redistribution through the public API, not only 
 - Every operation the apps call is a fastapi-viewsets action under `/api/v1` and is documented in the OpenAPI
   schema. Sign-up, login, logout, social login and the session state are actions of `/api/v1/account`; no other
   URL is called by the apps.
-- The account actions run django-allauth's flows (`hopwatch.accounts.flows`) in a Django request built from the
-  API request (`hopwatch.accounts.bridge`), prepared as allauth's headless views prepare theirs; the API does not
+- The account actions run django-allauth's flows (`hop.accounts.flows`) in a Django request built from the
+  API request (`hop.accounts.bridge`), prepared as allauth's headless views prepare theirs; the API does not
   reimplement authentication.
 - The web app is a `browser` client: the session is Django's session cookie, `GET /api/v1/account/session` sets
   the CSRF cookie, and every `POST` passes Django's CSRF check (origin and `X-CSRFToken`).
@@ -125,7 +125,7 @@ Requests for permission ask for redistribution through the public API, not only 
 
 ## Public API
 
-- Standard formats first: GTFS, GTFS-RT and, where needed, SIRI. A Hopwatch API (REST, muxws push) covers what
+- Standard formats first: GTFS, GTFS-RT and, where needed, SIRI. A hop! API (REST, muxws push) covers what
   the standards do not: rider reports and subscriptions to a trip or a stop.
 - Access requires an API key. A free key has a quota above the use of one phone; higher quotas are paid and
   managed with allowances.
@@ -139,11 +139,11 @@ Requests for permission ask for redistribution through the public API, not only 
   the shell injects (`globalThis.Capacitor`) and import nothing. Every `@capacitor/*` module and plugin is loaded only
   there, by dynamic `import()` behind `isNative()`, so the web entry chunk contains no Capacitor code and the web
   behaves as without the shell.
-- Build-time configuration: `HOPWATCH_APP_ID` (default `net.hopwatch.app`) and `HOPWATCH_APP_NAME` (default
-  `Hopwatch`) are read by `capacitor.config.ts` at `npx cap sync` and by the Gradle build (Android `applicationId` and
+- Build-time configuration: `HOP_APP_ID` (default `si.velis.hop`) and `HOP_APP_NAME` (default
+  `hop!`) are read by `capacitor.config.ts` at `npx cap sync` and by the Gradle build (Android `applicationId` and
   `resValue` app name; the `namespace` is fixed); on iOS the bundle id is the `PRODUCT_BUNDLE_IDENTIFIER` build setting.
-  `HOPWATCH_API_URL` (default `http://127.0.0.1:8101`) is embedded by `vite build` as `__HOPWATCH_API_URL__`; the
-  native app calls `<HOPWATCH_API_URL>/api/v1`, the web app `/api/v1` on its own origin.
+  `HOP_API_URL` (default `http://127.0.0.1:8101`) is embedded by `vite build` as `__HOP_API_URL__`; the
+  native app calls `<HOP_API_URL>/api/v1`, the web app `/api/v1` on its own origin.
 - CapacitorHttp is enabled: every `fetch` and XHR of the WebView, MapLibre's style, sprite and glyph requests included,
   goes through the native HTTP stack, so native requests need no CORS, and cookies are kept in the native cookie store.
   Android debug builds allow cleartext HTTP only to `127.0.0.1`, `localhost` and `10.0.2.2`, Android release builds
@@ -151,7 +151,7 @@ Requests for permission ask for redistribution through the public API, not only 
 - Native reminder delivery: each stored reminder that is not notified and whose set-off S is in the future has one
   local notification (`@capacitor/local-notifications`) at S, so it comes while the app is closed, also after a reboot.
   The schedule record (`reminderId` → notification id, time, title, body, loud, exact) and the id counter
-  (1 … 2^31 − 1, wrapping, skipping ids in use) are the device value `hopwatch.nativeNotifications`; `extra` carries
+  (1 … 2^31 − 1, wrapping, skipping ids in use) are the device value `hop.nativeNotifications`; `extra` carries
   `reminderId`, the reminder's page and `kind` (`getMoving` or `cancelled`). A recompute that changes S or the texts
   replaces the notification; one that changes nothing makes no plugin call. Removing a reminder, turning it off, its
   ride being cancelled or departed cancel it; S passing does not. Calls are serialised and the last computed plan
@@ -174,21 +174,21 @@ Requests for permission ask for redistribution through the public API, not only 
   pending; on Android: did not arrive and is not on the notifications screen) is cancelled and posted at once with the
   same id, so an inexact alarm does not come late while the app is open; a reminder without a record is posted at
   once.
-- Channels and interruption levels: Android channel `hopwatch-reminders` (high importance, vibration, private on the
-  lock screen, default notification sound) is created from JS; `hopwatch-alarm` is created by the local plugin, because
+- Channels and interruption levels: Android channel `hop-reminders` (high importance, vibration, private on the
+  lock screen, default notification sound) is created from JS; `hop-alarm` is created by the local plugin, because
   the notification plugin's channels always use `USAGE_NOTIFICATION`: high importance, the system alarm sound with
   `USAGE_ALARM`, once, vibration, private. Channel names follow the app language. iOS uses `interruptionLevel`
   `active`, and `timeSensitive` for the loud alarm (entitlement `time-sensitive`, no critical alerts), with the bundled
-  sound `hopwatch-alert.wav` on every notification. The chosen alarm sound plays only in the app.
+  sound `hop-alert.wav` on every notification. The chosen alarm sound plays only in the app.
 - Permissions: scheduling runs only with the notification permission granted and never shows a system prompt; the
   only request is on "Save" of a reminder with "Remind me" on. Exact alarms use `SCHEDULE_EXACT_ALARM`, not
-  `USE_EXACT_ALARM`: Google Play restricts `USE_EXACT_ALARM` to alarm-clock and calendar apps, and Hopwatch is
+  `USE_EXACT_ALARM`: Google Play restricts `USE_EXACT_ALARM` to alarm-clock and calendar apps, and hop! is
   neither. `SCHEDULE_EXACT_ALARM` is denied by default on Android 14 and later, so a notification is exact only when
   the check right before scheduling says granted, otherwise inexact (`setAndAllowWhileIdle`, up to about an hour late);
   only "Allow exact alarms" opens the system setting, and returning from it reschedules.
-- Local plugin `HopwatchAlarm` (Kotlin, `android/app`, registered in `MainActivity`, no iOS counterpart): sets an
+- Local plugin `HopAlarm` (Kotlin, `android/app`, registered in `MainActivity`, no iOS counterpart): sets an
   alarm in the clock app with `AlarmClock.ACTION_SET_ALARM` (hour, minutes, message, the clock app's confirmation
-  shown) and creates the `hopwatch-alarm` channel.
+  shown) and creates the `hop-alarm` channel.
 - Native location: `@capacitor/geolocation` replaces `navigator.geolocation` for the reminder watch (same location
   windows, 60 s interval) and for the current position (nearby stops, route cards, the active journey), with one
   permission flow (when in use, coarse or fine; never background). While the app is closed or in the background no
@@ -197,7 +197,7 @@ Requests for permission ask for redistribution through the public API, not only 
   opens the system share sheet (`@capacitor/share`); Android exposes only that directory through the file provider.
 - Planned: a newer bundle downloads in the background and becomes active on the next start; a bundle that does not
   confirm a successful start is rolled back. The updater is Capgo (`@capgo/capacitor-updater`) with the self-hosted
-  update server of `hopwatch-server`. The bundle declares the minimum native shell version it needs, and the server
+  update server of `hop-server`. The bundle declares the minimum native shell version it needs, and the server
   offers each shell the newest compatible bundle. The API supports a window of older bundle versions, because a bundle
   stays in use until the app restarts. The API, the bundle and the native shell each follow semantic versioning.
 - Offline: when a journey is planned, the app stores its stops, timetable, route shape, transfers and map tiles
@@ -309,13 +309,13 @@ Requests for permission ask for redistribution through the public API, not only 
 - A trip that has arrived answers with its scheduled times and `real_time` false; the trip of an earlier service
   day resolves as long as the timetable holds it.
 - Errors:
-  - 404 `hopwatch.trip_not_found` (`detail_params.trip_id`): an unknown or malformed trip id. This includes the id of
+  - 404 `hop.trip_not_found` (`detail_params.trip_id`): an unknown or malformed trip id. This includes the id of
     a service day the ride does not run on and any id of a timetable that has been replaced.
-  - 404 `hopwatch.stop_not_on_trip` (`detail_params.trip_id`, `detail_params.stop_id`): the ride neither calls at
+  - 404 `hop.stop_not_on_trip` (`detail_params.trip_id`, `detail_params.stop_id`): the ride neither calls at
     `from_stop_id` nor departs anywhere at `at`, does not call at `to_stop_id`, or calls at `to_stop_id` only before
     the boarding stop.
   - 422 `fastapi-viewsets.validation_failed`: a missing `from_stop_id` or an `at` without an offset.
-  - 502 `hopwatch.timetable_unavailable`: the timetable service does not answer.
+  - 502 `hop.timetable_unavailable`: the timetable service does not answer.
 - The OpenAPI schema describes every parameter, every `RideStatus` field and each error with an example.
 
 ### My routes
@@ -339,7 +339,7 @@ Requests for permission ask for redistribution through the public API, not only 
   returns to the row's "Rename" button.
 - "Remove" asks in a dialog "Remove route?" ("Remove Ljubljana – Kranj from My routes?", "Yes" and "No"). After
   removal focus moves to the "Rename" button of the next row, else of the previous row, else to the page heading.
-- Storage: one device value `hopwatch.routes`, read and written through `app/src/device-storage.ts`:
+- Storage: one device value `hop.routes`, read and written through `app/src/device-storage.ts`:
   `{"version": 1, "routes": [{"id", "name", "from", "to"}]}`. `from` and `to` are stops with `id`, `name`, `lat`,
   `lon`, `modes` and an optional `time_zone`. A stop taken from a journey has no modes and is stored with `modes: []`.
 - On reading:
@@ -351,7 +351,7 @@ Requests for permission ask for redistribution through the public API, not only 
   - entries after the 50th are dropped;
   - unparseable JSON, a value that is not an object, or a `version` that is not a number reads as no routes.
 - A `version` above 1 is shown and never written. "Save route", "Rename", "Remove" and "Swap direction" are disabled
-  with the notice "These routes were saved by a newer version of Hopwatch and cannot be changed here."
+  with the notice "These routes were saved by a newer version of hop! and cannot be changed here."
 - Every change re-reads the value, applies the change and writes the result. A `storage` event reloads the value,
   so tabs do not overwrite each other's changes. Without device storage the routes last for the page load.
 
@@ -360,7 +360,7 @@ Requests for permission ask for redistribution through the public API, not only 
 - When at least one route is saved, the start screen shows a section "My routes" (heading level 2) above the journey
   form; on narrow screens it is part of the form view. It holds route cards, chosen as below.
 - The setting is a radio group "Route cards on the start screen" in Settings: "Within 10 km", "Within 30 km"
-  (default), "Within 100 km" and "Nearest route only". It is stored as the device value `hopwatch.routeRadius`
+  (default), "Within 100 km" and "Nearest route only". It is stored as the device value `hop.routeRadius`
   through `app/src/device-storage.ts`, a raw string `10`, `30`, `100` or `nearest`; any other value reads as 30 km.
 - The position is the one the start screen reads for the nearest stop, once per opening of the page while the app is
   open. While it is read, the section says "Choosing your route cards by your location…". After 10 seconds without an
@@ -474,20 +474,20 @@ Requests for permission ask for redistribution through the public API, not only 
   "Minutes before" (0–60), "Reserve time (% of the time to the stop)" (0–100), "Use my location", "Loud alarm", "Alarm
   sound" ("Chime", "Bell", "Beeps") and "Play sound", prefilled from the reminder, else from the defaults; with "Remind
   me" unchecked the other inputs are disabled. The status line names the set-off time and its parts. Notices: reminders
-  work only while Hopwatch is open; notifications blocked, or shown on the page only; the alarm sound needs a tap or key
+  work only while hop! is open; notifications blocked, or shown on the page only; the alarm sound needs a tap or key
   press; the location notice with "Stop using my location"; reminders of a newer version. "Save" unlocks the audio and,
   with "Remind me" checked, asks for the notification permission in its click handler before anything else, validates
   (errors shown once touched; focus to the first invalid field), stores or removes the reminder, closes the dialog,
   returns focus to the bell and announces "Reminder on for <ride> from <stop>." or "Reminder off …" 500 ms later.
   "Cancel", Escape and the scrim change nothing. The web version has no "Set the alarm in the clock app". Changes in
   the dialog and of the defaults do not affect each other.
-- Storage: the device value `hopwatch.reminders`, `{"version": 1, "reminders": [...]}` through
+- Storage: the device value `hop.reminders`, `{"version": 1, "reminders": [...]}` through
   `app/src/device-storage.ts`; a reminder holds `id`, `source` (`{kind: "route", routeId}` or `{kind: "journey",
   journeyId, rideId}`), `tripId`, `mode`, `line`, `boarding` (`id`, `name`, `lat`, `lon`, `timeZone`),
   `scheduledDeparture`, `notifiedAt` and its settings `minutesBefore`, `reservePercent`, `useLocation`, `loudAlarm`,
   `sound`. Reading drops malformed entries one by one; a newer version is read and never written (the dialog's "Save"
   and "Stop using my location" are disabled). At most 20 reminders. Defaults for new reminders are
-  `hopwatch.reminderDefaults` (`{"version": 1, ...}` with the settings; each malformed field reads as its default: 3
+  `hop.reminderDefaults` (`{"version": 1, ...}` with the settings; each malformed field reads as its default: 3
   minutes before, 20 % reserve, location off, loud alarm off, "Chime"), edited in the Settings fieldset "Get moving
   reminders". A `storage` event reloads both. Without device storage they last for the page load. Nothing about
   reminders is stored on the server.
@@ -510,7 +510,7 @@ Requests for permission ask for redistribution through the public API, not only 
   window is open and is cleared as soon as none is; the browser's permission prompt appears only then. A refused or
   failing position notifies at D − M. A move of at least 100 m from the position of the last request repeats it, at
   most once per 60 s per rounded position and stop. The position stays in memory on the device. While the watch runs,
-  the dialog and the Settings fieldset say "Hopwatch is using your location for <n> reminders." with "Stop using my
+  the dialog and the Settings fieldset say "hop! is using your location for <n> reminders." with "Stop using my
   location", which turns location off for every reminder.
 - Rescheduling: per stored reminder with a boarding stop id the app requests
   `GET /api/v1/trips/{trip_id}/status?from_stop_id=&at=<scheduled departure>` at start, then every 30 seconds while D is
@@ -522,7 +522,7 @@ Requests for permission ask for redistribution through the public API, not only 
   hidden), and at once when the page becomes visible, is shown, focused or resumed, or a tick comes more than 5 seconds
   late. A reminder notifies once when the clock reaches S, before D. With the notification permission granted it shows
   a system notification "Time to get moving" ("Train LPV 2418 leaves Ljubljana at 08:34 (+4 min), platform 2. 6 min to
-  the stop."; tag `hopwatch-reminder-<id>`, `requireInteraction` with loud alarm). Clicking it focuses the window,
+  the stop."; tag `hop-reminder-<id>`, `requireInteraction` with loud alarm). Clicking it focuses the window,
   closes it, stops the alarm and opens `/` or `/journeys/<id>`. Without the permission, without `Notification`, or when
   its constructor throws (browsers that need a service worker, as on Android; then for the page load), the reminder is
   an in-page banner in the region "Get moving" at the top of the main content (newest first, with "Stop alarm" while a
@@ -535,16 +535,16 @@ Requests for permission ask for redistribution through the public API, not only 
   banner plays its sound once; a loud alarm repeats every 3 seconds (`setTimeout`) until "Stop alarm", "Dismiss",
   Escape with no dialog or menu open, a click on the notification, or 60 seconds. A blocked sound is named in the
   banner and starts when the page allows audio.
-- Two tabs: before notifying, the app takes the Web Lock `hopwatch.reminders`, re-reads the value and checks the ids
-  received on the `BroadcastChannel` `hopwatch.reminders`; it notifies only when the reminder has not notified, then
+- Two tabs: before notifying, the app takes the Web Lock `hop.reminders`, re-reads the value and checks the ids
+  received on the `BroadcastChannel` `hop.reminders`; it notifies only when the reminder has not notified, then
   writes `notifiedAt` and posts the id, so one tab notifies. For a value of a newer version, which is never written,
-  the claim is the device value `hopwatch.reminderClaims` (`{"<id>": <removal time in ms>}`, expired entries dropped),
+  the claim is the device value `hop.reminderClaims` (`{"<id>": <removal time in ms>}`, expired entries dropped),
   read and written inside the lock.
 - The native app schedules each reminder as a local notification at S, which comes also while the app is closed, and
   reads the position through `@capacitor/geolocation` (see [App](#app)). Its dialog names that in place of the web's
   "only while open" notice, shows the exact-alarm, blocked and scheduling-failure notices, and on Android offers "Set
   the alarm in the clock app instead" for a saved reminder whose S is less than 24 hours away.
-- The web version notifies only while Hopwatch is open: a hidden tab on a computer may be up to a minute late, a hidden
+- The web version notifies only while hop! is open: a hidden tab on a computer may be up to a minute late, a hidden
   or locked page on a phone runs nothing until it is shown again (then the reminder notifies at once, or the missed
   notice appears).
 
@@ -566,7 +566,7 @@ Requests for permission ask for redistribution through the public API, not only 
 
 ### Journeys
 
-- A journey is kept on the device (`hopwatch.journeys`) with a name, a currency (EUR by default) and an ordered list
+- A journey is kept on the device (`hop.journeys`) with a name, a currency (EUR by default) and an ordered list
   of stays with a section between each two consecutive stays.
 - Storage: one versioned device value `{"version": 1, "activeJourneyId", "journeys": [...]}`. A journey holds `id`,
   `name`, `currency`, `startedAt`, `endedAt`, `reportOpened`, `stays`, `sections`, `alternatives` and `unclassified`;
@@ -574,7 +574,7 @@ Requests for permission ask for redistribution through the public API, not only 
   drops malformed entries one by one (a journey, stay, section, alternative or connection, never the whole value),
   duplicate ids and entries above the limits. A value of a newer version is shown and never written: every control
   that changes journeys is disabled. Every change re-reads, changes and writes the value inside the Web Locks lock
-  `hopwatch.journeys`; a `storage` event reloads it in the other tabs; a write whose read-back differs is discarded
+  `hop.journeys`; a `storage` event reloads it in the other tabs; a write whose read-back differs is discarded
   with "This device has no room for the change."
 - A stay's kind is `stop`, `place`, `address` or `point` (a map point or typed coordinates). A stay that is not a stop
   keeps the nearest stop within 1000 m, else within 5000 m, to plan from and to it. A stay's zone is the zone of the
@@ -585,7 +585,7 @@ Requests for permission ask for redistribution through the public API, not only 
   interest are left out) whose name starts a word with the query, biased towards the position when given.
   `GET /api/v1/places/reverse?lat=&lon=` answers the stops within 300 m first, then addresses and settlements, nearest
   first, each with `distance_m`. Both answer `Place` (`kind`, `id`, `name`, `area`, `lat`, `lon`, `time_zone`,
-  `modes`), 422 for invalid parameters and 502 `hopwatch.timetable_unavailable`. The field "Add a stay" also takes
+  `modes`), 422 for invalid parameters and 502 `hop.timetable_unavailable`. The field "Add a stay" also takes
   typed coordinates (`46.1, 14.2`, `46,1; 14,2`).
 - A stay is a place (name and coordinates, a stop id when it is a stop) with an arrival date and time (none for the
   first stay), a departure date and time (none for the last), the number of nights and a list of sights entered by
@@ -653,7 +653,7 @@ Requests for permission ask for redistribution through the public API, not only 
   (planned, used, not used, cancelled), the time from the first departure to the last arrival, the time on board,
   the price, and the difference of each (realisation minus plan). Values without data are shown as unknown and left
   out of the sums, which then name how many rides they cover.
-- "Export CSV" (disabled for a journey without rides) downloads `hopwatch-<name>-<date>.csv`; the date is the first
+- "Export CSV" (disabled for a journey without rides) downloads `hop-<name>-<date>.csv`; the date is the first
   departure's date in its stop's zone (`YYYY-MM-DD`). The native app shares the file instead.
 - `<name>` is the journey's name with the characters a file system forbids (`< > : " / \ | ? *` and control
   characters) and whitespace replaced by `-`. Runs of `-` collapse into one. Trailing dots and leading and trailing

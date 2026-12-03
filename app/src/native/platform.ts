@@ -24,8 +24,8 @@ export function isNative(): boolean {
   return nativePlatform() !== 'web';
 }
 
-/** The base URL of the Hopwatch API: `/api/v1` on the web, `<serverUrl>/api/v1` when native. */
-export function apiBaseUrl(serverUrl: string = __HOPWATCH_API_URL__): string {
+/** The base URL of the hop! API: `/api/v1` on the web, `<serverUrl>/api/v1` when native. */
+export function apiBaseUrl(serverUrl: string = __HOP_API_URL__): string {
   if (!isNative()) return '/api/v1';
   return `${serverUrl.replace(/\/+$/u, '')}/api/v1`;
 }

@@ -1,17 +1,17 @@
 import { defineStore } from 'pinia';
 
-import { type Stop, TRANSPORT_MODES, type TransportMode } from '../api/hopwatch-api';
+import { type Stop, TRANSPORT_MODES, type TransportMode } from '../api/hop-api';
 import { readDeviceValue, writeDeviceValue } from '../device-storage';
 
 export const EXPERIENCES = ['simple', 'lively'] as const;
 export type Experience = (typeof EXPERIENCES)[number];
 
-const EXPERIENCE_KEY = 'hopwatch.experience';
-const NEARBY_MODES_KEY = 'hopwatch.nearbyModes';
-const ADDED_STOPS_KEY = 'hopwatch.addedStops';
-const FAVOURITE_OPERATORS_KEY = 'hopwatch.favouriteOperators';
-const FAVOURITE_OPERATOR_NAMES_KEY = 'hopwatch.favouriteOperatorNames';
-const ROUTE_RADIUS_KEY = 'hopwatch.routeRadius';
+const EXPERIENCE_KEY = 'hop.experience';
+const NEARBY_MODES_KEY = 'hop.nearbyModes';
+const ADDED_STOPS_KEY = 'hop.addedStops';
+const FAVOURITE_OPERATORS_KEY = 'hop.favouriteOperators';
+const FAVOURITE_OPERATOR_NAMES_KEY = 'hop.favouriteOperatorNames';
+const ROUTE_RADIUS_KEY = 'hop.routeRadius';
 
 /** Which saved routes get a card on the start screen: a stop within 10, 30 or 100 km, or the nearest route only. */
 export const ROUTE_RADII = ['10', '30', '100', 'nearest'] as const;

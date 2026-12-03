@@ -162,7 +162,7 @@ const rejoinsAtField = new Field<string | null>({
     new Validators.CompareTo(
       leavesFromField,
       (mine: string | null, other: string | null) => !mine || !other || stayIndex(mine) > stayIndex(other),
-      { code: 'hopwatch.rejoins_before_leaves', detail: 'Choose a stay after the one it leaves from.' },
+      { code: 'hop.rejoins_before_leaves', detail: 'Choose a stay after the one it leaves from.' },
     ),
   ],
 });

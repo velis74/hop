@@ -2,7 +2,7 @@ import type { VueWrapper } from '@vue/test-utils';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { defineComponent, h } from 'vue';
 
-import type { Departure, RideStatus, TripStop } from '../api/hopwatch-api';
+import type { Departure, RideStatus, TripStop } from '../api/hop-api';
 import { flushPromises, HttpResponse, mockApi, mountApp, type RecordedRequest, TEXT_INPUT } from '../test-utils';
 
 import MissedIt from './missed-it.vue';

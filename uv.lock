@@ -510,7 +510,7 @@ wheels = [
 ]
 
 [[package]]
-name = "hopwatch"
+name = "hop"
 version = "0.0.1"
 source = { editable = "." }
 dependencies = [

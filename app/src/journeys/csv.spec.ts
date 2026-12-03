@@ -23,14 +23,14 @@ afterAll(() => {
 
 describe('file name', () => {
   it('follows the file name rules', () => {
-    const name = (text: string) => `hopwatch-${fileNamePart(text)}-2026-12-01.csv`;
-    expect(name('Ljubljana – Kranj')).toBe('hopwatch-Ljubljana-–-Kranj-2026-12-01.csv');
-    expect(name('Bled & Salzburg: 2026/12')).toBe('hopwatch-Bled-&-Salzburg-2026-12-2026-12-01.csv');
-    expect(name('  ..trip.. ')).toBe('hopwatch-..trip-2026-12-01.csv');
-    expect(name('***')).toBe('hopwatch-journey-2026-12-01.csv');
-    expect(name(`${'a'.repeat(59)} b${'c'.repeat(20)}`)).toBe(`hopwatch-${'a'.repeat(59)}-2026-12-01.csv`);
-    expect(name('a'.repeat(70))).toBe(`hopwatch-${'a'.repeat(60)}-2026-12-01.csv`);
-    expect(name(`${'a'.repeat(59)}😀b`)).toBe(`hopwatch-${'a'.repeat(59)}😀-2026-12-01.csv`);
+    const name = (text: string) => `hop-${fileNamePart(text)}-2026-12-01.csv`;
+    expect(name('Ljubljana – Kranj')).toBe('hop-Ljubljana-–-Kranj-2026-12-01.csv');
+    expect(name('Bled & Salzburg: 2026/12')).toBe('hop-Bled-&-Salzburg-2026-12-2026-12-01.csv');
+    expect(name('  ..trip.. ')).toBe('hop-..trip-2026-12-01.csv');
+    expect(name('***')).toBe('hop-journey-2026-12-01.csv');
+    expect(name(`${'a'.repeat(59)} b${'c'.repeat(20)}`)).toBe(`hop-${'a'.repeat(59)}-2026-12-01.csv`);
+    expect(name('a'.repeat(70))).toBe(`hop-${'a'.repeat(60)}-2026-12-01.csv`);
+    expect(name(`${'a'.repeat(59)}😀b`)).toBe(`hop-${'a'.repeat(59)}😀-2026-12-01.csv`);
     expect(fileNamePart('tab\there\u0007bell')).toBe('tab-here-bell');
   });
 
@@ -48,7 +48,7 @@ describe('file name', () => {
       ),
     ];
     expect(exportFileName({ ...onlyAlternative, name: 'Ljubljana – Kranj' })).toBe(
-      'hopwatch-Ljubljana-–-Kranj-2026-12-02.csv',
+      'hop-Ljubljana-–-Kranj-2026-12-02.csv',
     );
     const noRides = journey([stay('ljubljana'), stay('kranj')]);
     expect(exportFileName(noRides)).toBeNull();

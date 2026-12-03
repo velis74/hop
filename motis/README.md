@@ -1,6 +1,6 @@
 # MOTIS for local development
 
-Hopwatch runs its own [MOTIS](https://github.com/motis-project/motis) instance (v2.11.4, official image
+hop! runs its own [MOTIS](https://github.com/motis-project/motis) instance (v2.11.4, official image
 `ghcr.io/motis-project/motis:2.11.4`) for timetables, real-time updates, stop search and street routing. The API
 listens on <http://127.0.0.1:8180>; the MOTIS web UI is served on the same address.
 
@@ -22,7 +22,7 @@ curl http://127.0.0.1:8180/api/v1/health                           # {"rt":true,
 docker compose -f motis/docker-compose.yml down                    # stop
 ```
 
-The region is the script's argument, else `HOPWATCH_MOTIS_REGION`, else `eu`. The script runs
+The region is the script's argument, else `HOP_MOTIS_REGION`, else `eu`. The script runs
 `scripts/motis_feeds.py fetch`; `uv run python scripts/motis_feeds.py config --region <region>` writes the
 configuration again from the files already downloaded. A dataset whose file is missing (failed download, credentials
 not set) is left out of the configuration and reported; a download that is not a zip archive keeps the previous file.
@@ -34,7 +34,7 @@ The fetch removes zip files in `data/gtfs/` that belong to no dataset of the man
   through train such as Lesce-Bled – München).
 - `eu`: every dataset in the manifest.
 
-`HOPWATCH_MOTIS_OSM` (space-separated Geofabrik paths, e.g. `europe/dach europe/slovenia`) replaces the region's OSM
+`HOP_MOTIS_OSM` (space-separated Geofabrik paths, e.g. `europe/dach europe/slovenia`) replaces the region's OSM
 extracts. Several extracts are merged with `osmium merge` (package `osmium-tool`) into
 `data/osm/merged-<hash>.osm.pbf`, named after the extract set, so regions with the same extracts share it; the merge
 runs only when an extract is newer than the merged file.
@@ -104,8 +104,8 @@ All times are UTC (ISO 8601). Stop ids carry the dataset tag as prefix (`ijpp_11
 ## Data sources, licences and attribution
 
 The feed list follows [Transitous](https://github.com/public-transport/transitous) (`feeds/*.json`). Only feeds
-whose licence or terms allow reuse in Hopwatch are configured. The tables below, `app/src/data-sources.json` (About
-page) and `hopwatch/data_sources.json` (API documentation, delay source) are generated from `feeds.json`:
+whose licence or terms allow reuse in hop! are configured. The tables below, `app/src/data-sources.json` (About
+page) and `hop/data_sources.json` (API documentation, delay source) are generated from `feeds.json`:
 
 ```bash
 uv run python scripts/motis_feeds.py docs           # after every change of feeds.json
@@ -180,9 +180,9 @@ uv run python scripts/motis_feeds.py docs --check   # exit code 1 when a generat
 
 | Credentials | Environment variables | Description |
 | --- | --- | --- |
-| `mvo` | `HOPWATCH_MVO_USERNAME`, `HOPWATCH_MVO_PASSWORD` | Free account of the Austrian data platform (data.mobilitaetsverbuende.at) |
-| `nap-es` | `HOPWATCH_NAP_ES_API_KEY` | Free API key of the Spanish NAP (nap.transportes.gob.es), sent as the `ApiKey` header |
-| `otd-ch` | `HOPWATCH_OTD_CH_API_KEY` | Free API key of opentransportdata.swiss, sent as `Authorization: Bearer <key>` |
+| `mvo` | `HOP_MVO_USERNAME`, `HOP_MVO_PASSWORD` | Free account of the Austrian data platform (data.mobilitaetsverbuende.at) |
+| `nap-es` | `HOP_NAP_ES_API_KEY` | Free API key of the Spanish NAP (nap.transportes.gob.es), sent as the `ApiKey` header |
+| `otd-ch` | `HOP_OTD_CH_API_KEY` | Free API key of opentransportdata.swiss, sent as `Authorization: Bearer <key>` |
 
 Not configured:
 
@@ -219,7 +219,7 @@ OSM data (streets, addresses, map tiles) is © OpenStreetMap contributors under
 A real-time feed derived by a third party from the operator's data is configured only when its publisher states
 terms that allow reuse; the others are listed under "Not configured".
 
-CC BY-SA 4.0 and ODbL require that timetable data Hopwatch redistributes in adapted form is published under the same
+CC BY-SA 4.0 and ODbL require that timetable data hop! redistributes in adapted form is published under the same
 licence. The Austrian data licence asks that apps using the data are reported to `services@mobilitaetsverbuende.at`.
 The route classes of Austrian and German long-distance trains are taken from the feeds as published (rail without
 a finer class).

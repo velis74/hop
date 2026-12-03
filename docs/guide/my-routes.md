@@ -1,7 +1,7 @@
 # My routes
 
 A route is a pair of stops you travel between, for example Lesce-Bled – Salzburg Hbf. A saved route holds for both
-directions. Hopwatch keeps your routes on your device and shows the next connections of the nearest ones on the start
+directions. hop! keeps your routes on your device and shows the next connections of the nearest ones on the start
 screen.
 
 ## Saving a route
@@ -16,7 +16,7 @@ The message under the button tells you the result:
 | --- | --- |
 | Route saved: Ljubljana – Kranj. | The route is saved and comes first in My routes. |
 | This route is already in My routes. | The same two stops are saved already, in either direction. Nothing changes. |
-| My routes is full (50 routes). Remove a route first. | You have 50 routes, the most Hopwatch keeps. |
+| My routes is full (50 routes). Remove a route first. | You have 50 routes, the most hop! keeps. |
 
 A new route is named after its stops, "Ljubljana – Kranj".
 
@@ -28,8 +28,8 @@ A new route is named after its stops, "Ljubljana – Kranj".
   start and end are dropped.
 - **Remove** asks **Remove route?** and removes the route when you answer **Yes**.
 
-Routes saved by a newer version of Hopwatch are shown but cannot be changed: the page then says "These routes were
-saved by a newer version of Hopwatch and cannot be changed here."
+Routes saved by a newer version of hop! are shown but cannot be changed: the page then says "These routes were
+saved by a newer version of hop! and cannot be changed here."
 
 ## Route cards on the start screen
 
@@ -38,7 +38,7 @@ each route chosen below.
 
 ### Which routes get a card
 
-Hopwatch reads your position when you open the start screen, only while the app is open, and measures the distance
+hop! reads your position when you open the start screen, only while the app is open, and measures the distance
 from you to the nearer stop of each route. Choose the distance in **Settings**, under **Route cards on the start
 screen**:
 
@@ -53,7 +53,7 @@ At most 3 cards are shown, nearest first. When no route is close enough, the sec
 routes has a stop within 30 km of you." and offers **Show all my routes**, which shows a card for every route. The
 section goes back to the cards chosen by distance when your position, the distance setting or your routes change.
 
-While Hopwatch reads your position, the section says "Choosing your route cards by your location…". When there is no
+While hop! reads your position, the section says "Choosing your route cards by your location…". When there is no
 position after 10 seconds, for example because the question for location access is still open, the cards are shown as
 without a position until it arrives.
 
@@ -101,7 +101,7 @@ chosen and **To** is empty, and on every route card.
    `14.30`, `9:05`).
 3. Press **Search**.
 
-Hopwatch searches the departures from 2 hours before now to 2 hours after now, cancelled ones included:
+hop! searches the departures from 2 hours before now to 2 hours after now, cancelled ones included:
 
 - on the start screen, at the stops of the departures list;
 - on a route card, at the card's first stop (the stop the card runs from).

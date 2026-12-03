@@ -47,9 +47,9 @@ describe('apiBaseUrl', () => {
     expect(apiBaseUrl('https://api.example.org')).toBe('/api/v1');
   });
 
-  it('defaults to HOPWATCH_API_URL of the build when native', () => {
+  it('defaults to HOP_API_URL of the build when native', () => {
     stubBridge('android');
-    expect(apiBaseUrl()).toBe(`${__HOPWATCH_API_URL__.replace(/\/+$/u, '')}/api/v1`);
+    expect(apiBaseUrl()).toBe(`${__HOP_API_URL__.replace(/\/+$/u, '')}/api/v1`);
   });
 
   it('is on the configured server when native', () => {

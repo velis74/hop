@@ -209,7 +209,7 @@ describe('reminder-banners', () => {
     document.body.dispatchEvent(new MouseEvent('pointerdown', { bubbles: true }));
     expect(audio.resumes).toBe(0);
 
-    window.localStorage.setItem('hopwatch.reminders', JSON.stringify({ version: 1, reminders: [REMINDER] }));
+    window.localStorage.setItem('hop.reminders', JSON.stringify({ version: 1, reminders: [REMINDER] }));
     useRemindersStore().reload();
     expect(useRemindersStore().reminders).toHaveLength(1);
     await flushPromises();
@@ -218,7 +218,7 @@ describe('reminder-banners', () => {
     document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', bubbles: true }));
     expect(audio.resumes).toBe(2);
 
-    window.localStorage.removeItem('hopwatch.reminders');
+    window.localStorage.removeItem('hop.reminders');
     useRemindersStore().reload();
     await flushPromises();
     document.body.dispatchEvent(new MouseEvent('pointerdown', { bubbles: true }));

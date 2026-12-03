@@ -81,7 +81,7 @@ import { computed, onBeforeUnmount, useId, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRoute } from 'vue-router';
 
-import type { Leg } from '../api/hopwatch-api';
+import type { Leg } from '../api/hop-api';
 import JourneyRideLeg from '../components/journey-ride-leg.vue';
 import SaveJourneyButtons from '../components/save-journey-buttons.vue';
 import SaveRouteButton from '../components/save-route-button.vue';

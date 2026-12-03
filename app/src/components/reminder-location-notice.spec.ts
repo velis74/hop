@@ -41,17 +41,17 @@ describe('reminder-location-notice', () => {
 
     reminders.setLocationIds(['r1']);
     await flushPromises();
-    expect(wrapper.text()).toContain('Hopwatch is using your location for 1 reminder.');
+    expect(wrapper.text()).toContain('hop! is using your location for 1 reminder.');
 
     reminders.setLocationIds(['r1', 'r2']);
     await flushPromises();
-    expect(wrapper.text()).toContain('Hopwatch is using your location for 2 reminders.');
+    expect(wrapper.text()).toContain('hop! is using your location for 2 reminders.');
     expect(stopButton()?.disabled).toBe(false);
   });
 
   it('turns "Use my location" off on every reminder and tells the parent', async () => {
     window.localStorage.setItem(
-      'hopwatch.reminders',
+      'hop.reminders',
       JSON.stringify({ version: 1, reminders: [REMINDER, { ...REMINDER, id: 'r2', tripId: 'other' }] }),
     );
     const { wrapper } = await mountApp(ReminderLocationNotice);
@@ -69,7 +69,7 @@ describe('reminder-location-notice', () => {
   });
 
   it('is disabled for reminders saved by a newer version', async () => {
-    window.localStorage.setItem('hopwatch.reminders', JSON.stringify({ version: 2, reminders: [REMINDER] }));
+    window.localStorage.setItem('hop.reminders', JSON.stringify({ version: 2, reminders: [REMINDER] }));
     await mountApp(ReminderLocationNotice);
     useRemindersStore().setLocationIds(['r1']);
     await flushPromises();

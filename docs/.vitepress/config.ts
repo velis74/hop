@@ -1,7 +1,7 @@
 import { defineConfig } from 'vitepress';
 
 export default defineConfig({
-  title: 'Hopwatch',
+  title: 'hop!',
   description: 'Real-time public transport information: timetables, vehicle positions and rider reports.',
   // docs/design/ holds design documents that are not part of the published site.
   srcExclude: ['design/**'],
@@ -15,14 +15,14 @@ export default defineConfig({
         {
           rel: 'icon',
           type: 'image/svg+xml',
-          href: `${base}hopwatch-icon.svg`,
+          href: `${base}hop-icon.svg`,
         },
       ],
       ['link', { rel: 'canonical', href: `https://docs.velis.si${base}${path}` }],
     ];
   },
   themeConfig: {
-    logo: '/hopwatch-icon.svg',
+    logo: '/hop-icon.svg',
     nav: [
       { text: 'Home', link: '/' },
       { text: 'My routes', link: '/guide/my-routes' },
@@ -31,6 +31,6 @@ export default defineConfig({
       { text: 'Local development', link: '/guide/local-development' },
       { text: 'Contributing', link: '/contributing' },
     ],
-    socialLinks: [{ icon: 'github', link: 'https://github.com/velis74/hopwatch' }],
+    socialLinks: [{ icon: 'github', link: 'https://github.com/velis74/hop' }],
   },
 });

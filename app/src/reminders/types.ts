@@ -1,4 +1,4 @@
-import type { TransportMode } from '../api/hopwatch-api';
+import type { TransportMode } from '../api/hop-api';
 
 export const ALARM_SOUNDS = ['chime', 'bell', 'beeps'] as const;
 export type AlarmSound = (typeof ALARM_SOUNDS)[number];

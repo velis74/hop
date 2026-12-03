@@ -69,7 +69,7 @@ import { focusInDialog, onDialogKeydown } from '../composables/dialog-focus';
 import { type ReminderRide, useReminderText } from '../composables/use-reminder-text';
 import { formatTime } from '../composables/use-time-format';
 import { LOCALE_TAGS, type SupportedLocale } from '../i18n';
-import { clockAlarmAvailable, setClockAlarm } from '../native/hopwatch-alarm';
+import { clockAlarmAvailable, setClockAlarm } from '../native/hop-alarm';
 import {
   allowExactAlarms,
   nativeExactAlarms,

@@ -7,12 +7,12 @@ import { chooseExperience, escapeRegExp } from './support';
 
 export { DASH, statusMessage };
 
-export const JOURNEYS_KEY = 'hopwatch.journeys';
+export const JOURNEYS_KEY = 'hop.journeys';
 export const ZONE = 'Europe/Ljubljana';
 /** A moment two days before the fixture journeys of 1 and 2 December 2026: nothing is polled or started. */
 export const BEFORE_TRIP = '2026-11-29T12:00:00+01:00';
 
-export const NEWER_VERSION = 'These journeys were saved by a newer version of Hopwatch and cannot be changed here.';
+export const NEWER_VERSION = 'These journeys were saved by a newer version of hop! and cannot be changed here.';
 export const EMPTY_JOURNEYS =
   'No journeys yet. Create one with New journey, or plan a connection and press Save as my journey.';
 export const FULL = 'My journeys is full (20 journeys). Delete a journey first.';
@@ -366,7 +366,7 @@ export function emptyJourneys(count: number, prefix = 'j'): StoredJourney[] {
   return Array.from({ length: count }, (_, i) => journey(`${prefix}${i + 1}`, `Journey ${i + 1}`, []));
 }
 
-/** Seeds `hopwatch.journeys` (and other values) before the first page of the tab loads (as `hopwatch.routes`). */
+/** Seeds `hop.journeys` (and other values) before the first page of the tab loads (as `hop.routes`). */
 export async function seedJourneys(
   page: Page,
   value: StoredJourneys | string,
@@ -567,7 +567,7 @@ const UNAVAILABLE: HttpAnswer = {
   http: 503,
   body: {
     detail: 'The timetable is not available right now.',
-    detail_code: 'hopwatch.timetable_unavailable',
+    detail_code: 'hop.timetable_unavailable',
     detail_params: {},
     field_errors: {},
   },
@@ -578,7 +578,7 @@ export function tripNotFound(tripId: string): HttpAnswer {
     http: 404,
     body: {
       detail: `Trip ${tripId} not found`,
-      detail_code: 'hopwatch.trip_not_found',
+      detail_code: 'hop.trip_not_found',
       detail_params: { trip_id: tripId },
       field_errors: {},
     },

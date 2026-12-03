@@ -5,7 +5,7 @@ Timetable feeds of the MOTIS instance, from the manifest `motis/feeds.json`.
     motis_feeds.py config [--region R]   write `motis/data/config.yml` from the feeds already downloaded
     motis_feeds.py docs [--check]        write the data source lists derived from the manifest
 
-The region defaults to `HOPWATCH_MOTIS_REGION`, else `eu`. Credentials named in the manifest come from
+The region defaults to `HOP_MOTIS_REGION`, else `eu`. Credentials named in the manifest come from
 environment variables; a dataset or real-time feed whose credentials are not set is left out.
 """
 
@@ -32,12 +32,12 @@ MANIFEST = ROOT / "motis" / "feeds.json"
 DATA_DIR = ROOT / "motis" / "data"
 README = ROOT / "motis" / "README.md"
 APP_SOURCES = ROOT / "app" / "src" / "data-sources.json"
-BACKEND_SOURCES = ROOT / "hopwatch" / "data_sources.json"
+BACKEND_SOURCES = ROOT / "hop" / "data_sources.json"
 DEFAULT_REGION = "eu"
 GEOFABRIK = "https://download.geofabrik.de"
 MVO_TOKEN_URL = "https://user.mobilitaetsverbuende.at/auth/realms/dbp-public/protocol/openid-connect/token"  # noqa: S105
 TILES_DB_SIZE = 68719476736
-USER_AGENT = "hopwatch"
+USER_AGENT = "hop"
 
 Manifest = dict[str, Any]
 Env = Mapping[str, str]
@@ -126,8 +126,8 @@ def drop_script(names: list[str]) -> str:
 
 
 def osm_extracts(manifest: Manifest, region: str, env: Env) -> list[str]:
-    """Geofabrik extract paths of `region` (`europe/slovenia`); `HOPWATCH_MOTIS_OSM` (space-separated) overrides."""
-    override = env.get("HOPWATCH_MOTIS_OSM", "").split()
+    """Geofabrik extract paths of `region` (`europe/slovenia`); `HOP_MOTIS_OSM` (space-separated) overrides."""
+    override = env.get("HOP_MOTIS_OSM", "").split()
     return override or list(manifest["regions"][region]["osm"])
 
 
@@ -155,9 +155,9 @@ def credentials_set(manifest: Manifest, name: str | None, env: Env) -> bool:
 def credential_headers(name: str | None, env: Env) -> dict[str, str]:
     """Request headers of a feed with the credentials `name`."""
     if name == "otd-ch":
-        return {"Authorization": f"Bearer {env['HOPWATCH_OTD_CH_API_KEY']}"}
+        return {"Authorization": f"Bearer {env['HOP_OTD_CH_API_KEY']}"}
     if name == "nap-es":
-        return {"ApiKey": env["HOPWATCH_NAP_ES_API_KEY"]}
+        return {"ApiKey": env["HOP_NAP_ES_API_KEY"]}
     return {}
 
 
@@ -316,8 +316,8 @@ def static_headers(name: str | None, env: Env) -> dict[str, str]:
                 "client_id": "dbp-public-ui",
                 "grant_type": "password",
                 "scope": "openid",
-                "username": env["HOPWATCH_MVO_USERNAME"],
-                "password": env["HOPWATCH_MVO_PASSWORD"],
+                "username": env["HOP_MVO_USERNAME"],
+                "password": env["HOP_MVO_PASSWORD"],
             }
         ).encode()
         return {"Authorization": f"Bearer {http_json(MVO_TOKEN_URL, form)['access_token']}"}
@@ -581,7 +581,7 @@ def main(argv: Iterable[str] | None = None) -> int:
     commands = parser.add_subparsers(dest="command", required=True)
     for name in ("fetch", "config"):
         command = commands.add_parser(name)
-        command.add_argument("--region", default=os.environ.get("HOPWATCH_MOTIS_REGION") or DEFAULT_REGION)
+        command.add_argument("--region", default=os.environ.get("HOP_MOTIS_REGION") or DEFAULT_REGION)
         command.add_argument("--data-dir", type=Path, default=DATA_DIR)
     commands.add_parser("docs").add_argument("--check", action="store_true")
     arguments = parser.parse_args(list(argv) if argv is not None else None)

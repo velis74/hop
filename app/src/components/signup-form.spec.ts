@@ -82,7 +82,7 @@ describe('signup form', () => {
   });
 
   it('shows every reason the server refused the account', async () => {
-    const errors = validationError({ email: ['hopwatch.email_taken'], password: ['hopwatch.password_too_common'] });
+    const errors = validationError({ email: ['hop.email_taken'], password: ['hop.password_too_common'] });
     mockApi('post', '/account/signup', errors, { status: 422 });
     const { wrapper } = await mountApp(SignupForm);
 

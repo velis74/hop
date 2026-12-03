@@ -22,7 +22,7 @@ import { computed, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRouter } from 'vue-router';
 
-import { type Itinerary, type Journeys, journeys as fetchJourneys, type Stop } from '../api/hopwatch-api';
+import { type Itinerary, type Journeys, journeys as fetchJourneys, type Stop } from '../api/hop-api';
 import { withPlanningQuery } from '../composables/finding-transport';
 import { useRefreshScheduler } from '../composables/use-refresh-scheduler';
 import { useTimeFormat } from '../composables/use-time-format';

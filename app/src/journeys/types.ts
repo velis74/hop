@@ -1,7 +1,7 @@
-import type { Operator, Stop, TransportMode } from '../api/hopwatch-api';
+import type { Operator, Stop, TransportMode } from '../api/hop-api';
 
 /** The device value that holds the journeys. */
-export const JOURNEYS_KEY = 'hopwatch.journeys';
+export const JOURNEYS_KEY = 'hop.journeys';
 /** The storage format this version of the app reads and writes. */
 export const JOURNEYS_VERSION = 1;
 export const MAX_JOURNEYS = 20;

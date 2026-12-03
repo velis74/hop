@@ -63,7 +63,7 @@ test.describe('the report page', () => {
   test('has its title, heading and the link back to the journey', async ({ page }) => {
     await seedJourneys(page, REPORT.storage);
     await openReport(page, 'jr', NAME);
-    await expect(page).toHaveTitle(`Report: ${NAME} – Hopwatch`);
+    await expect(page).toHaveTitle(`Report: ${NAME} – hop!`);
     await expectNoSeriousViolations(page);
     await page.getByRole('link', { name: 'Back to the journey', exact: true }).click();
     await expect(page).toHaveURL(/\/journeys\/jr$/u);
@@ -190,13 +190,13 @@ test.describe('CSV export', () => {
   });
 
   const names: [string, string][] = [
-    ['Ljubljana – Kranj', 'hopwatch-Ljubljana-–-Kranj-2026-12-01.csv'],
-    ['Bled & Salzburg: 2026/12', 'hopwatch-Bled-&-Salzburg-2026-12-2026-12-01.csv'],
-    ['  ..trip.. ', 'hopwatch-..trip-2026-12-01.csv'],
-    ['***', 'hopwatch-journey-2026-12-01.csv'],
-    [`${'a'.repeat(59)} b${'c'.repeat(20)}`, `hopwatch-${'a'.repeat(59)}-2026-12-01.csv`],
-    ['a'.repeat(70), `hopwatch-${'a'.repeat(60)}-2026-12-01.csv`],
-    [`${'a'.repeat(59)}😀b`, `hopwatch-${'a'.repeat(59)}😀-2026-12-01.csv`],
+    ['Ljubljana – Kranj', 'hop-Ljubljana-–-Kranj-2026-12-01.csv'],
+    ['Bled & Salzburg: 2026/12', 'hop-Bled-&-Salzburg-2026-12-2026-12-01.csv'],
+    ['  ..trip.. ', 'hop-..trip-2026-12-01.csv'],
+    ['***', 'hop-journey-2026-12-01.csv'],
+    [`${'a'.repeat(59)} b${'c'.repeat(20)}`, `hop-${'a'.repeat(59)}-2026-12-01.csv`],
+    ['a'.repeat(70), `hop-${'a'.repeat(60)}-2026-12-01.csv`],
+    [`${'a'.repeat(59)}😀b`, `hop-${'a'.repeat(59)}😀-2026-12-01.csv`],
   ];
 
   test('the file name is made safe from the journey name', async ({ page }) => {
@@ -252,7 +252,7 @@ test.describe('CSV export', () => {
     await seedJourneys(page, value);
     await openReport(page, 'ja', 'Only an alternative');
     const file = await download(page);
-    expect(file.name).toBe('hopwatch-Only-an-alternative-2026-12-04.csv');
+    expect(file.name).toBe('hop-Only-an-alternative-2026-12-04.csv');
     const lines = file.bytes.toString('utf8').split('\r\n');
     expect(lines[1]).toMatch(/^Only an alternative,1,alternative,Skip Kranj,1,400,/u);
   });

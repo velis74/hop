@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import type { RideStatus, TripStop } from '../api/hopwatch-api';
+import type { RideStatus, TripStop } from '../api/hop-api';
 import type { RideLeg } from '../journeys/types';
 import { itinerary, journeysPage } from '../test-journeys';
 import { apiError, mockApi } from '../test-utils';
@@ -193,7 +193,7 @@ describe('relookupRide', () => {
   });
 
   it('gives nothing when the lookup fails, so that it is tried again', async () => {
-    mockApi('get', '/departures', apiError('hopwatch.timetable_unavailable'), { status: 502 });
+    mockApi('get', '/departures', apiError('hop.timetable_unavailable'), { status: 502 });
     expect(await relookupRide(ride())).toBeNull();
   });
 });

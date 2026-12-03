@@ -1,7 +1,7 @@
 {
-  "name": "hopwatch-docs",
+  "name": "hop-docs",
   "version": "1.0.0",
-  "description": "Documentation for Hopwatch",
+  "description": "Documentation for hop!",
   "type": "module",
   "private": true,
   "scripts": {

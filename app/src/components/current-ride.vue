@@ -65,7 +65,7 @@
 import { computed, ref, useId } from 'vue';
 import { useI18n } from 'vue-i18n';
 
-import type { Departure } from '../api/hopwatch-api';
+import type { Departure } from '../api/hop-api';
 import { rideDeparture, useActiveJourneyLive, useActiveJourneyText } from '../composables/active-journey';
 import { countdown, departureKey } from '../composables/missed-search';
 import { legStopZone } from '../composables/use-journey-text';

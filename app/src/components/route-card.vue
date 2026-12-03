@@ -62,7 +62,7 @@ import { computed, onBeforeUnmount, onMounted, ref, useId, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRouter } from 'vue-router';
 
-import { type Itinerary, journeys as fetchJourneys, type Leg } from '../api/hopwatch-api';
+import { type Itinerary, journeys as fetchJourneys, type Leg } from '../api/hop-api';
 import { MAX_CARD_CONNECTIONS } from '../composables/route-cards';
 import { knownZone, toZonedIso } from '../composables/time-zone';
 import { REFRESH_INTERVAL_MS, useRefreshScheduler } from '../composables/use-refresh-scheduler';

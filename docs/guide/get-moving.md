@@ -4,7 +4,7 @@ A "Get moving" reminder tells you when it is time to set off for a train or bus.
 departure at your boarding stop: the time you need to walk there, a reserve for a slower walk, and the minutes you want
 to be at the stop before the departure. When the ride is delayed, or you move, the reminder moves with it.
 
-In the browser, reminders work only while Hopwatch is open (see [While Hopwatch is open](#while-hopwatch-is-open)).
+In the browser, reminders work only while hop! is open (see [While hop! is open](#while-hop-is-open)).
 The [Android and iOS app](./android-ios-app) also reminds you while it is closed.
 
 ## Where the bell is
@@ -62,33 +62,33 @@ is 4 minutes late, the reminder moves to 08:23.
 Without the time to the stop, for example with **Use my location** off, the reminder counts only the minutes before:
 "Set off at 08:27: 3 min before the departure."
 
-Hopwatch checks the ride's status regularly, more often in the last hours before the departure. When the set-off time
+hop! checks the ride's status regularly, more often in the last hours before the departure. When the set-off time
 moves by a minute or more, screen readers hear "Set off now at 08:23 for Train LPV 2418 from Ljubljana.".
 
 When the ride is cancelled, you get the notice "Ride cancelled" and the reminder is removed.
 
 ## Your location
 
-**Use my location** is off unless you turn it on, for each reminder separately. With it on, Hopwatch reads your
+**Use my location** is off unless you turn it on, for each reminder separately. With it on, hop! reads your
 position only from two hours before the departure minus the minutes before, until the reminder comes; before that the
 dialog says when it starts ("Your location is used from 06:27 to work out the time to the stop."). Your browser asks
 for location access when it starts, not before.
 
-To work out the time to the stop, Hopwatch sends your position, rounded to about 100 m, to the Hopwatch server with each
+To work out the time to the stop, hop! sends your position, rounded to about 100 m, to the hop! server with each
 request for the walking time to the boarding stop. To follow the ride's delay, it sends the ride and the boarding stop
-with each status request, so the server learns which ride you intend to take. Hopwatch keeps no record of either with
+with each status request, so the server learns which ride you intend to take. hop! keeps no record of either with
 any account or reminder. A new walking time is requested when you have moved at least 100 m.
 
 When the walk is longer than 60 minutes, the reminder says "too far to walk to the stop" and counts only the minutes
 before. Without location access, the reminder still comes, at the departure minus the minutes before.
 
 To stop the use of your location, uncheck **Use my location** in the reminder's dialog and save, or press **Stop using
-my location** under "Hopwatch is using your location for 2 reminders." in the dialog or in **Settings**: that turns
+my location** under "hop! is using your location for 2 reminders." in the dialog or in **Settings**: that turns
 location off for every reminder.
 
 ## Notifications and the banner
 
-When you save the first reminder, your browser asks whether Hopwatch may show notifications. With your permission the
+When you save the first reminder, your browser asks whether hop! may show notifications. With your permission the
 reminder is a notification "Time to get moving", for example "Train LPV 2418 leaves Ljubljana at 08:34 (+4 min),
 platform 2. 6 min to the stop.". Clicking it opens the start screen (route card) or the journey.
 
@@ -105,18 +105,18 @@ Without the loud alarm, a banner plays its sound once and a notification plays n
 the sound repeats every 3 seconds for at most a minute, until you press **Stop alarm** or **Dismiss** in the banner,
 press Escape, or click the notification.
 
-## While Hopwatch is open
+## While hop! is open
 
-In the browser, reminders work only while Hopwatch is open (for the app, see
-[Reminders while Hopwatch is closed](./android-ios-app#reminders-while-hopwatch-is-closed)):
+In the browser, reminders work only while hop! is open (for the app, see
+[Reminders while hop! is closed](./android-ios-app#reminders-while-hop-is-closed)):
 
 - On a computer, a reminder in a background tab may be up to a minute late.
-- On a phone, the reminder comes only while Hopwatch is on screen. When you return to it after the set-off time, the
+- On a phone, the reminder comes only while hop! is on screen. When you return to it after the set-off time, the
   reminder comes at once.
-- When the departure has passed before Hopwatch could remind you, the banner says "You missed the set-off time for
+- When the departure has passed before hop! could remind you, the banner says "You missed the set-off time for
   Train LPV 2418 from Ljubljana at 08:30.".
 
-With Hopwatch open in two tabs, only one of them reminds you.
+With hop! open in two tabs, only one of them reminds you.
 
 ## When a reminder ends
 

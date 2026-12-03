@@ -366,7 +366,7 @@ describe('MyJourneyPage', () => {
     const { wrapper } = await render();
 
     expect(wrapper.text()).toContain(
-      'These journeys were saved by a newer version of Hopwatch and cannot be changed here.',
+      'These journeys were saved by a newer version of hop! and cannot be changed here.',
     );
     for (const name of [
       'Edit journey',

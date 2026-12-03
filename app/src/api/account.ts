@@ -1,4 +1,4 @@
-import { api, type Account } from './hopwatch-api';
+import { api, type Account } from './hop-api';
 
 /** The session after a call that may change it. */
 export interface SessionResult {

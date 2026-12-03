@@ -78,7 +78,7 @@ import { type ComponentPublicInstance, computed, nextTick, onBeforeUnmount, onMo
 import { useI18n } from 'vue-i18n';
 import { useRouter } from 'vue-router';
 
-import { type Departure, type RideStatus, tripStatus } from '../api/hopwatch-api';
+import { type Departure, type RideStatus, tripStatus } from '../api/hop-api';
 import {
   announcedKey,
   countdown,
