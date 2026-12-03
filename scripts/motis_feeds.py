@@ -37,7 +37,7 @@ DEFAULT_REGION = "eu"
 GEOFABRIK = "https://download.geofabrik.de"
 MVO_TOKEN_URL = "https://user.mobilitaetsverbuende.at/auth/realms/dbp-public/protocol/openid-connect/token"  # noqa: S105
 TILES_DB_SIZE = 68719476736
-USER_AGENT = "hop"
+USER_AGENT = "velis-hop"
 
 Manifest = dict[str, Any]
 Env = Mapping[str, str]

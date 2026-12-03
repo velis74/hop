@@ -88,7 +88,7 @@ def test_real_time_feeds_with_credentials_need_them_set():
 def test_feeds_send_the_headers_their_providers_ask_for():
     config = motis_config(MANIFEST, "eu", ALL_FILES, NO_ENV)
 
-    assert config["user_agent"] == "hop"
+    assert config["user_agent"] == "velis-hop"
     entur = config["timetable"]["datasets"]["no-entur"]
     assert all(feed["headers"] == {"ET-Client-Name": "velis-hop"} for feed in entur["rt"])
 

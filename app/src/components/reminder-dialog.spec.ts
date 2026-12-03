@@ -494,7 +494,7 @@ describe('ReminderDialog', () => {
       native.permission!.value = 'denied';
       await openDialog();
       await settle();
-      expect(dialog()!.textContent).toContain('Notifications are off for hop!');
+      expect(dialog()!.textContent).toContain('Notifications for hop! are off.');
     });
 
     it('says reminders can come late without exact alarms, with "Allow exact alarms" below', async () => {

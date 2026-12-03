@@ -966,7 +966,7 @@
       "soundLocked": "Tap or press a key anywhere on the page to allow the alarm sound.",
       "readOnly": "These reminders were saved by a newer version of hop! and cannot be changed here.",
       "native": "Reminders come as notifications also while hop! is closed or in the background. Then hop! does not follow delays or your location: the notification comes at the last worked-out set-off time.",
-      "nativeBlocked": "Notifications are off for hop! Reminders appear only in the app, while it is open. Turn notifications on in the system settings.",
+      "nativeBlocked": "Notifications for hop! are off. Reminders appear only in the app, while it is open. Turn notifications on in the system settings.",
       "inexact": "hop! may not set exact alarms on this phone, so a reminder can come late, up to about an hour.",
       "allowExact": "Allow exact alarms",
       "scheduleFailed": "This reminder could not be scheduled on the phone. It comes only while hop! is open."

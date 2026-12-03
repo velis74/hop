@@ -54,7 +54,7 @@ about an hour, later with battery saver on; the reminder dialog then says "hop! 
 phone".
 
 To allow exact alarms, press **Allow exact alarms** below that notice and turn on **Allow setting alarms and
-reminders** for hop! When you return to the app, the scheduled reminders are moved to exact notifications. The
+reminders** for hop!; when you return to the app, the scheduled reminders are moved to exact notifications. The
 same setting is in the system settings under **Apps** › **hop!** › **Alarms & reminders**.
 
 ## The loud alarm

@@ -3,7 +3,7 @@ requires = ["uv_build>=0.13.6,<0.14"]
 build-backend = "uv_build"
 
 [project]
-name = "hop"
+name = "velis-hop"
 version = "0.0.1"
 description = "Real-time public transport information: timetables, vehicle positions and rider reports."
 readme = "README.md"

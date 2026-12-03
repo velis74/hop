@@ -1,5 +1,5 @@
 """
-Django settings of hop! Every deployment-specific value comes from an environment variable; the defaults
+Django settings of hop!: every deployment-specific value comes from an environment variable; the defaults
 are for local development.
 """
 
