@@ -10,7 +10,6 @@ export default [
       'node_modules/*',
       'docs/.vitepress/cache/*',
       'docs/.vitepress/dist/*',
-      'app/dist/*',
       'test-results/*',
       'playwright-report/*',
       'android/*',

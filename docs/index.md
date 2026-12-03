@@ -7,5 +7,6 @@ hop! is in early development and has no release yet.
 
 - [My routes](./guide/my-routes.md)
 - [Local development](./guide/local-development.md)
+- [Deployment](./guide/deployment.md)
 - [Contributing](./contributing.md)
 - [Source code](https://github.com/velis74/hop)

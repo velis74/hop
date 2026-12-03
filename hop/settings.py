@@ -11,6 +11,13 @@ import dj_database_url
 
 from django.core.exceptions import ImproperlyConfigured
 
+# `hop/env.py` (optional, not in git) sets environment variables of a deployment before they are read below.
+try:
+    import hop.env  # noqa: F401
+except ModuleNotFoundError as error:
+    if error.name != "hop.env":
+        raise
+
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 
@@ -127,9 +134,15 @@ USE_I18N = True
 USE_TZ = True
 
 STATIC_URL = "static/"
-STATIC_ROOT = BASE_DIR / "var" / "static"
+STATIC_ROOT = Path(os.environ.get("STATIC_ROOT", BASE_DIR / "var" / "static"))
+LOCALE_PATHS = [BASE_DIR / "locale"]
 
 EMAIL_BACKEND = os.environ.get("EMAIL_BACKEND", "django.core.mail.backends.console.EmailBackend")
+DEFAULT_FROM_EMAIL = os.environ.get("DEFAULT_FROM_EMAIL", "webmaster@localhost")
+# Amazon SES (`EMAIL_BACKEND=django_ses.SESBackend`); without the keys boto3 finds the credentials itself.
+AWS_SES_ACCESS_KEY_ID = os.environ.get("AWS_SES_ACCESS_KEY_ID")
+AWS_SES_SECRET_ACCESS_KEY = os.environ.get("AWS_SES_SECRET_ACCESS_KEY")
+AWS_SES_REGION_NAME = os.environ.get("AWS_SES_REGION_NAME", "eu-central-1")
 
 # allauth: email address as the login, no username; its flows run through the API (hop.accounts.bridge).
 ACCOUNT_LOGIN_METHODS = {"email"}

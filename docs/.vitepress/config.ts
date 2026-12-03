@@ -29,6 +29,7 @@ export default defineConfig({
       { text: 'Get moving reminders', link: '/guide/get-moving' },
       { text: 'Android and iOS app', link: '/guide/android-ios-app' },
       { text: 'Local development', link: '/guide/local-development' },
+      { text: 'Deployment', link: '/guide/deployment' },
       { text: 'Contributing', link: '/contributing' },
     ],
     socialLinks: [{ icon: 'github', link: 'https://github.com/velis74/hop' }],

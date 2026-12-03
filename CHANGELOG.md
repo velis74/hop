@@ -104,6 +104,9 @@ All notable changes to this project are documented in this file. The format is b
 - Android app: "Set the alarm in the clock app instead" in the reminder dialog.
 - Android and iOS app: the position through the native location service, only while in use.
 - Android and iOS app: "Share CSV" in the journey report opens the system share sheet with the CSV file.
+- Deployment: PostgreSQL through psycopg, email through Amazon SES (`django-ses`, `AWS_SES_*`), the sender
+  `DEFAULT_FROM_EMAIL`, `STATIC_ROOT` and an optional `hop/env.py` that sets environment variables before the
+  settings read them; a `locale/` directory for Django translations; the deployment guide.
 
 ### Changed
 
@@ -113,6 +116,7 @@ All notable changes to this project are documented in this file. The format is b
   updated with it.
 - Delays are labelled by the dataset of the trip: estimates for IJPP, whose real-time feed predicts them from vehicle
   positions, official for the other real-time feeds.
+- The web app is built to `dist/` in the repository root (also the Capacitor `webDir`).
 - Licence: the logo files are not covered by the MIT licence; the use of the hop! name and the logo, also in
   forks, is set out in `TRADEMARKS.md`.
 
