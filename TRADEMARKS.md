@@ -4,6 +4,11 @@ The hop! source code is licensed under the MIT licence (see [LICENSE](LICENSE)).
 lets you copy, change and redistribute it. It does not grant any right to the name "hop!" or to the hop! logo,
 which identify the project run by Velis d.o.o.
 
+The timetable and real-time data that hop! shows and that its API returns are not covered by the MIT licence either.
+Each dataset is under its owner's licence, listed with the required attribution in
+[Data sources, licences and attribution](motis/README.md#data-sources-licences-and-attribution), on the app's About
+page and in the API documentation.
+
 ## Logo files
 
 The hop! logo and the icons made from it are not covered by the MIT licence:
