@@ -285,7 +285,7 @@ describe('notify', () => {
       expect(shown.title).toBe('Time to get moving');
       expect(shown.options).toEqual({
         body: BODY,
-        tag: 'hopwatch-reminder-r1',
+        tag: 'hop-reminder-r1',
         requireInteraction: false,
       });
       expect(banners.banners).toEqual([]);

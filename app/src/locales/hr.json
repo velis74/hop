@@ -1,9 +1,9 @@
 {
   "app": {
-    "title": "Hopwatch",
+    "title": "hop!",
     "mainNavigation": "Glavna navigacija",
     "menu": "Izbornik",
-    "home": "Hopwatch, polasci",
+    "home": "hop!, polasci",
     "settings": "Postavke",
     "login": "Prijava",
     "logout": "Odjava",
@@ -41,7 +41,7 @@
       "title": "Pojedinosti putovanja"
     },
     "about": {
-      "title": "O aplikaciji Hopwatch"
+      "title": "O aplikaciji hop!"
     },
     "routes": {
       "title": "Moje rute"
@@ -71,7 +71,7 @@
     },
     "reminders": {
       "legend": "Podsjetnici za polazak",
-      "hint": "Novi podsjetnici počinju s ovim postavkama. Podsjetnici rade samo dok je Hopwatch otvoren."
+      "hint": "Novi podsjetnici počinju s ovim postavkama. Podsjetnici rade samo dok je hop! otvoren."
     }
   },
   "auth": {
@@ -110,7 +110,7 @@
       "compare_to": "Lozinke se ne podudaraju.",
       "max_length": "Unesite najviše {maxLength} znakova."
     },
-    "hopwatch": {
+    "hop": {
       "passwords_mismatch": "Lozinke se ne podudaraju.",
       "rejoins_before_leaves": "Odaberite boravak nakon onoga kod kojeg se ruta odvaja.",
       "reminder_minutes_before": "Unesite cijeli broj od 0 do {max}.",
@@ -421,7 +421,7 @@
     "NullValue": "prazno"
   },
   "about": {
-    "summary": "Hopwatch prikazuje sljedeće polaske autobusa i vlakova sa stajališta u vašoj blizini, stajališta pojedine vožnje i veze između dvaju mjesta, s kašnjenjima u stvarnom vremenu gdje ih prijevoznici objavljuju.",
+    "summary": "hop! prikazuje sljedeće polaske autobusa i vlakova sa stajališta u vašoj blizini, stajališta pojedine vožnje i veze između dvaju mjesta, s kašnjenjima u stvarnom vremenu gdje ih prijevoznici objavljuju.",
     "sourcesHeading": "Izvori podataka i navođenje autorstva",
     "timetablesHeading": "Vozni redovi i podaci u stvarnom vremenu",
     "timetables": "Vozni redovi i podaci u stvarnom vremenu potječu iz sljedećih izvora, svaki pod licencom navedenom uz njega.",
@@ -432,16 +432,16 @@
     "mapData": "Podaci karte {osm}, dostupni pod licencom {odbl}.",
     "odbl": "Open Database Licence (ODbL)",
     "mapTiles": "Vektorske pločice i stil karte {openmaptiles}, poslužuje ih {openfreemap}.",
-    "appHeading": "Licenca aplikacije Hopwatch",
-    "appLicence": "Hopwatch je softver otvorenog koda pod licencom MIT: {repository}.",
-    "repository": "Izvorni kod Hopwatcha na GitHubu"
+    "appHeading": "Licenca aplikacije hop!",
+    "appLicence": "hop! je softver otvorenog koda pod licencom MIT: {repository}.",
+    "repository": "Izvorni kod aplikacije hop! na GitHubu"
   },
   "routes": {
     "save": "Spremi rutu",
     "saved": "Ruta spremljena: {name}.",
     "duplicate": "Ova je ruta već u Mojim rutama.",
     "full": "Moje rute su pune ({max} ruta). Najprije uklonite jednu rutu.",
-    "newerVersion": "Ove je rute spremila novija verzija aplikacije Hopwatch i ovdje se ne mogu mijenjati.",
+    "newerVersion": "Ove je rute spremila novija verzija aplikacije hop! i ovdje se ne mogu mijenjati.",
     "empty": "Još nema spremljenih ruta. U planeru odaberite Od i Do te pritisnite Spremi rutu.",
     "rename": "Preimenuj",
     "renameLabel": "Preimenuj {name}",
@@ -690,7 +690,7 @@
     },
     "status": {
       "full": "Moja putovanja su puna ({max} putovanja). Najprije izbrišite jedno putovanje.",
-      "readOnly": "Ova putovanja spremila je novija verzija Hopwatcha i ovdje ih nije moguće mijenjati.",
+      "readOnly": "Ova putovanja spremila je novija verzija aplikacije hop! i ovdje ih nije moguće mijenjati.",
       "noRoom": "Na ovom uređaju nema mjesta za promjenu. Izbrišite putovanje ili nerazvrstanu vezu.",
       "notFound": "Ovo putovanje nije na ovom uređaju.",
       "updated": "Putovanje {name} spremljeno.",
@@ -937,7 +937,7 @@
       "useLocation": "Koristi moju lokaciju",
       "useLocationHint": "Za izračun vremena do stajališta, samo malo prije podsjetnika.",
       "loudAlarm": "Glasni alarm",
-      "loudAlarmHint": "Reproducira zvuk alarma dok ga ne zaustavite, dok je Hopwatch otvoren.",
+      "loudAlarmHint": "Reproducira zvuk alarma dok ga ne zaustavite, dok je hop! otvoren.",
       "loudAlarmHintAndroid": "Obavijest se oglasi jednom glasnoćom alarma, i kad je zvono utišano. Način Ne uznemiravaj je zadržava, osim ako ovom kanalu ne dopustite da ga zaobiđe.",
       "loudAlarmHintIos": "Obavijest je vremenski osjetljiva i može proći kroz fokus.",
       "sound": "Zvuk alarma",
@@ -960,23 +960,23 @@
       "tooFar": "Do stajališta je predaleko za hodanje."
     },
     "notices": {
-      "openOnly": "Podsjetnici rade samo dok je Hopwatch otvoren u ovom pregledniku.",
+      "openOnly": "Podsjetnici rade samo dok je hop! otvoren u ovom pregledniku.",
       "blocked": "Obavijesti su za ovu stranicu blokirane. Podsjetnik se umjesto toga prikazuje na stranici.",
       "pageOnly": "Ovaj preglednik prikazuje podsjetnike na stranici, a ne kao obavijesti.",
       "soundLocked": "Dodirnite bilo gdje na stranici ili pritisnite tipku kako biste dopustili zvuk alarma.",
-      "readOnly": "Ove je podsjetnike spremila novija verzija aplikacije Hopwatch i ovdje se ne mogu mijenjati.",
-      "native": "Podsjetnici stižu kao obavijesti i dok je Hopwatch zatvoren ili u pozadini. Tada Hopwatch ne prati kašnjenja ni vašu lokaciju: obavijest stiže u zadnje izračunato vrijeme polaska.",
-      "nativeBlocked": "Obavijesti su za Hopwatch isključene. Podsjetnici se prikazuju samo u aplikaciji, dok je otvorena. Uključite obavijesti u postavkama sustava.",
-      "inexact": "Hopwatch na ovom telefonu ne smije postavljati točne alarme, pa podsjetnik može stići kasnije, do otprilike sat vremena.",
+      "readOnly": "Ove je podsjetnike spremila novija verzija aplikacije hop! i ovdje se ne mogu mijenjati.",
+      "native": "Podsjetnici stižu kao obavijesti i dok je hop! zatvoren ili u pozadini. Tada hop! ne prati kašnjenja ni vašu lokaciju: obavijest stiže u zadnje izračunato vrijeme polaska.",
+      "nativeBlocked": "Obavijesti su za hop! isključene. Podsjetnici se prikazuju samo u aplikaciji, dok je otvorena. Uključite obavijesti u postavkama sustava.",
+      "inexact": "hop! na ovom telefonu ne smije postavljati točne alarme, pa podsjetnik može stići kasnije, do otprilike sat vremena.",
       "allowExact": "Dopusti točne alarme",
-      "scheduleFailed": "Ovaj podsjetnik nije bilo moguće zakazati na telefonu. Stiže samo dok je Hopwatch otvoren."
+      "scheduleFailed": "Ovaj podsjetnik nije bilo moguće zakazati na telefonu. Stiže samo dok je hop! otvoren."
     },
     "errors": {
-      "full": "Imate 20 podsjetnika, koliko ih Hopwatch najviše čuva. Najprije isključite jedan.",
+      "full": "Imate 20 podsjetnika, koliko ih hop! najviše čuva. Najprije isključite jedan.",
       "noRoom": "Na ovom uređaju nema više mjesta za podsjetnik."
     },
     "location": {
-      "inUse": "Hopwatch koristi vašu lokaciju za {count} podsjetnik. | Hopwatch koristi vašu lokaciju za {count} podsjetnika. | Hopwatch koristi vašu lokaciju za {count} podsjetnika.",
+      "inUse": "hop! koristi vašu lokaciju za {count} podsjetnik. | hop! koristi vašu lokaciju za {count} podsjetnika. | hop! koristi vašu lokaciju za {count} podsjetnika.",
       "stop": "Prestani koristiti moju lokaciju"
     },
     "notification": {

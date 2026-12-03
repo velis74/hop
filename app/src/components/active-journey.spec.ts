@@ -1,7 +1,7 @@
 import type { VueWrapper } from '@vue/test-utils';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import type { RideStatus, TripStop } from '../api/hopwatch-api';
+import type { RideStatus, TripStop } from '../api/hop-api';
 import { ALL_STOPS_KEY, useActiveJourneyLive } from '../composables/active-journey';
 import type { Journey, JourneyLegStop, RideLeg, Stay, StoredJourneys } from '../journeys/types';
 import { JOURNEYS_KEY } from '../journeys/types';

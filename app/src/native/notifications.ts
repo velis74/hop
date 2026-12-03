@@ -3,11 +3,11 @@ import { readonly, type Ref, ref, watch } from 'vue';
 import { readDeviceValue, writeDeviceValue } from '../device-storage';
 import i18n from '../i18n';
 
-import { ALARM_CHANNEL_ID, ensureAlarmChannel, IOS_SOUND, REMINDER_CHANNEL_ID } from './hopwatch-alarm';
+import { ALARM_CHANNEL_ID, ensureAlarmChannel, IOS_SOUND, REMINDER_CHANNEL_ID } from './hop-alarm';
 import { isNative, nativePlatform } from './platform';
 
 /** Device storage key of the scheduled "Get moving" notifications and the id counter. */
-export const NATIVE_NOTIFICATIONS_KEY = 'hopwatch.nativeNotifications';
+export const NATIVE_NOTIFICATIONS_KEY = 'hop.nativeNotifications';
 /** The storage format this version of the app reads and writes. */
 export const NATIVE_NOTIFICATIONS_VERSION = 1;
 /** The largest notification id; the counter wraps to 1 after it. */

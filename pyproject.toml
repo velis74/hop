@@ -3,7 +3,7 @@ requires = ["uv_build>=0.13.6,<0.14"]
 build-backend = "uv_build"
 
 [project]
-name = "hopwatch"
+name = "velis-hop"
 version = "0.0.1"
 description = "Real-time public transport information: timetables, vehicle positions and rider reports."
 readme = "README.md"
@@ -40,13 +40,13 @@ dev = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/velis74/hopwatch"
-Repository = "https://github.com/velis74/hopwatch"
-Issues = "https://github.com/velis74/hopwatch/issues"
-Documentation = "https://docs.velis.si/hopwatch/"
+Homepage = "https://github.com/velis74/hop"
+Repository = "https://github.com/velis74/hop"
+Issues = "https://github.com/velis74/hop/issues"
+Documentation = "https://docs.velis.si/hop/"
 
 [tool.uv.build-backend]
-module-name = "hopwatch"
+module-name = "hop"
 module-root = ""
 
 [tool.ruff]
@@ -94,6 +94,6 @@ order-by-type = false
 omit = ["*_test.py"]
 
 [tool.pytest.ini_options]
-DJANGO_SETTINGS_MODULE = "hopwatch.settings"
-testpaths = ["hopwatch", "scripts"]
+DJANGO_SETTINGS_MODULE = "hop.settings"
+testpaths = ["hop", "scripts"]
 python_files = ["*_test.py"]

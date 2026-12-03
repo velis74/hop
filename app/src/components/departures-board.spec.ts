@@ -1,7 +1,7 @@
 import { config } from '@vue/test-utils';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import type { Departure } from '../api/hopwatch-api';
+import type { Departure } from '../api/hop-api';
 import { flushPromises, HttpResponse, mockApi, mountApp } from '../test-utils';
 
 import DeparturesBoard from './departures-board.vue';

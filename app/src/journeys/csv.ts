@@ -139,10 +139,10 @@ export function exportDate(journey: Journey): string | null {
   return first ? isoDate(planDeparture(first), first.from.timeZone) : null;
 }
 
-/** `hopwatch-<name>-<date>.csv`, null for a journey without rides (export disabled). */
+/** `hop-<name>-<date>.csv`, null for a journey without rides (export disabled). */
 export function exportFileName(journey: Journey): string | null {
   const date = exportDate(journey);
-  return date ? `hopwatch-${fileNamePart(journey.name)}-${date}.csv` : null;
+  return date ? `hop-${fileNamePart(journey.name)}-${date}.csv` : null;
 }
 
 /** RFC 4180 quoting: a field with a comma, quote, CR or LF is quoted, its quotes doubled. */

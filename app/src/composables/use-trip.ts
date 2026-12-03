@@ -1,6 +1,6 @@
 import { type Ref, ref, watch } from 'vue';
 
-import { type Trip, trip as fetchTrip } from '../api/hopwatch-api';
+import { type Trip, trip as fetchTrip } from '../api/hop-api';
 
 import { type RefreshScheduler, useRefreshScheduler } from './use-refresh-scheduler';
 

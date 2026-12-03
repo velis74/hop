@@ -32,7 +32,7 @@ import { computed, onMounted, ref, useId } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRouter } from 'vue-router';
 
-import type { Departure } from '../api/hopwatch-api';
+import type { Departure } from '../api/hop-api';
 import { planFrom, useActiveJourneyLive, useSwitchAlternative } from '../composables/active-journey';
 import { departureKey } from '../composables/missed-search';
 import { allRides, reachabilityChecks, routeSections, searchReaches } from '../journeys/model';

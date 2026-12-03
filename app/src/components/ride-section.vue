@@ -110,7 +110,7 @@
 import { computed, useId } from 'vue';
 import { useI18n } from 'vue-i18n';
 
-import type { Trip, TripStop } from '../api/hopwatch-api';
+import type { Trip, TripStop } from '../api/hop-api';
 import { useRideText } from '../composables/use-ride-text';
 import { useTimeFormat } from '../composables/use-time-format';
 

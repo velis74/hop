@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Notification small icon: the hop! pin, white on transparent. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="1024"
+    android:viewportHeight="1024">
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:fillType="evenOdd"
+        android:pathData="M512,136C684,136 824,267.2 824,432C824,587.2 688,712 545.6,867.2A45.6,45.6 0,0 1,478.4 867.2C336,712 200,587.2 200,432C200,267.2 340,136 512,136Z M424.64,379.2L599.36,379.2C639.68,379.2 669.92,411.456 669.92,453.12L669.92,580.8C669.92,619.776 647.072,642.624 616.16,651.36L599.36,674.88L424.64,674.88L407.84,651.36C376.928,642.624 354.08,619.776 354.08,580.8L354.08,453.12C354.08,411.456 384.32,379.2 424.64,379.2Z" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M431.36,426.24L592.64,426.24A33.6,33.6 0,0 1,626.24 459.84L626.24,506.88A33.6,33.6 0,0 1,592.64 540.48L431.36,540.48A33.6,33.6 0,0 1,397.76 506.88L397.76,459.84A33.6,33.6 0,0 1,431.36 426.24Z" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M405.15,597.6a22.85,22.85 0,1 0,45.7 0a22.85,22.85 0,1 0,-45.7 0Z M573.15,597.6a22.85,22.85 0,1 0,45.7 0a22.85,22.85 0,1 0,-45.7 0Z" />
+</vector>

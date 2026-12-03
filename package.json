@@ -1,18 +1,18 @@
 {
-  "name": "hopwatch",
+  "name": "hop",
   "private": true,
   "version": "0.0.1",
   "type": "module",
   "description": "Real-time public transport information: timetables, vehicle positions and rider reports",
   "author": "Jure Erznožnik <jure.erznoznik@velis.si>",
   "license": "MIT",
-  "homepage": "https://docs.velis.si/hopwatch/",
+  "homepage": "https://docs.velis.si/hop/",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/velis74/hopwatch.git"
+    "url": "git+https://github.com/velis74/hop.git"
   },
   "bugs": {
-    "url": "https://github.com/velis74/hopwatch/issues"
+    "url": "https://github.com/velis74/hop/issues"
   },
   "workspaces": [
     "docs"

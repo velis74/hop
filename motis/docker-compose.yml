@@ -1,7 +1,7 @@
 # MOTIS for local development. Fetch data and write data/config.yml first (scripts/fetch-motis-data.sh), then:
 #   docker compose -f motis/docker-compose.yml run --rm motis-import
 #   docker compose -f motis/docker-compose.yml up -d motis
-name: hopwatch-motis
+name: hop-motis
 
 x-motis: &motis
   image: ghcr.io/motis-project/motis:2.11.4

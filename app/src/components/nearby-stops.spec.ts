@@ -1,7 +1,7 @@
 import { createPinia, setActivePinia } from 'pinia';
 import { describe, expect, it } from 'vitest';
 
-import type { NearbyStop, Stop } from '../api/hopwatch-api';
+import type { NearbyStop, Stop } from '../api/hop-api';
 import { usePreferencesStore } from '../stores/preferences';
 import { flushPromises, HttpResponse, mockApi, mountApp } from '../test-utils';
 
@@ -18,7 +18,7 @@ const AROUND: NearbyStop[] = [
   { id: 'si:5', name: 'Navje', lat: 46.0597, lon: 14.5094, modes: [], distance_m: 292 },
 ];
 
-const ADDED_STOPS_KEY = 'hopwatch.addedStops';
+const ADDED_STOPS_KEY = 'hop.addedStops';
 const DEBOUNCE_MS = 250;
 
 function wait(ms: number): Promise<void> {

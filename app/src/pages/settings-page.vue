@@ -101,7 +101,7 @@ import { DfCheckbox, DfSelect, type SelectChoice } from '@dynamicforms/vuetify-i
 import { computed, onMounted, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 
-import { type Operator, operators, TRANSPORT_MODES, type TransportMode } from '../api/hopwatch-api';
+import { type Operator, operators, TRANSPORT_MODES, type TransportMode } from '../api/hop-api';
 import ExperienceChoice from '../components/experience-choice.vue';
 import ReminderLocationNotice from '../components/reminder-location-notice.vue';
 import ReminderSettingsFields, {

@@ -42,7 +42,7 @@ describe('preferences', () => {
   });
 
   it('ignores an unknown stored value', () => {
-    window.localStorage.setItem('hopwatch.experience', 'flashy');
+    window.localStorage.setItem('hop.experience', 'flashy');
 
     const preferences = freshStore();
 
@@ -60,11 +60,11 @@ describe('preferences', () => {
     const next = freshStore();
 
     expect(next.nearbyModes).toEqual(['rail', 'tram']);
-    expect(window.localStorage.getItem('hopwatch.nearbyModes')).toBe('["rail","tram"]');
+    expect(window.localStorage.getItem('hop.nearbyModes')).toBe('["rail","tram"]');
   });
 
   it.each(['not json', '{"rail": true}', '["rail", "plane"]'])('ignores the unusable stored modes %s', (stored) => {
-    window.localStorage.setItem('hopwatch.nearbyModes', stored);
+    window.localStorage.setItem('hop.nearbyModes', stored);
 
     expect(freshStore().nearbyModes).toEqual(stored.startsWith('[') ? ['rail'] : []);
   });
@@ -82,13 +82,13 @@ describe('preferences', () => {
 
     preferences.removeStop('si:9', 'si:7');
     preferences.removeStop('si:1', 'si:2');
-    expect(JSON.parse(window.localStorage.getItem('hopwatch.addedStops')!)).toEqual({ 'si:1': [kranj] });
+    expect(JSON.parse(window.localStorage.getItem('hop.addedStops')!)).toEqual({ 'si:1': [kranj] });
   });
 
   it('keeps the time zone of an added stop for the next start, and only a text one', () => {
     const kranj = { id: 'si:7', name: 'Kranj', lat: 46.2389, lon: 14.3556, modes: [] };
     window.localStorage.setItem(
-      'hopwatch.addedStops',
+      'hop.addedStops',
       JSON.stringify({
         'si:1': [
           { ...kranj, time_zone: 'Europe/Ljubljana' },
@@ -108,7 +108,7 @@ describe('preferences', () => {
   it.each(['not json', '[]', '{"si:1": "si:2"}', '{"si:1": [{"id": "si:2"}]}'])(
     'ignores the unusable stored added stops %s',
     (stored) => {
-      window.localStorage.setItem('hopwatch.addedStops', stored);
+      window.localStorage.setItem('hop.addedStops', stored);
 
       expect(freshStore().addedStops).toEqual({});
     },
@@ -135,7 +135,7 @@ describe('preferences', () => {
 
     next.setFavouriteOperator('1123', false);
     expect(next.isFavouriteOperator('1123')).toBe(false);
-    expect(JSON.parse(window.localStorage.getItem('hopwatch.favouriteOperators')!)).toEqual(['1161']);
+    expect(JSON.parse(window.localStorage.getItem('hop.favouriteOperators')!)).toEqual(['1161']);
   });
 
   it.each([
@@ -143,7 +143,7 @@ describe('preferences', () => {
     ['{"1161": true}', []],
     ['["1161", 7, "", "1161", "1123"]', ['1161', '1123']],
   ])('ignores the unusable stored favourite operators in %s', (stored, expected) => {
-    window.localStorage.setItem('hopwatch.favouriteOperators', stored);
+    window.localStorage.setItem('hop.favouriteOperators', stored);
 
     expect(freshStore().favouriteOperators).toEqual(expected);
   });
@@ -162,7 +162,7 @@ describe('preferences', () => {
   it.each(['not json', '["Nomago"]', '{"1119": 7, "1123": "Arriva d.o.o."}'])(
     'ignores the unusable stored favourite operator names in %s',
     (stored) => {
-      window.localStorage.setItem('hopwatch.favouriteOperatorNames', stored);
+      window.localStorage.setItem('hop.favouriteOperatorNames', stored);
 
       expect(freshStore().favouriteOperatorNames).toEqual(stored.includes('Arriva') ? { '1123': 'Arriva d.o.o.' } : {});
     },
@@ -170,10 +170,10 @@ describe('preferences', () => {
 
   it('keeps the route card radius, 30 km by default and for an unknown value', () => {
     expect(freshStore().routeRadius).toBe('30');
-    window.localStorage.setItem('hopwatch.routeRadius', '50');
+    window.localStorage.setItem('hop.routeRadius', '50');
     expect(freshStore().routeRadius).toBe('30');
     freshStore().setRouteRadius('nearest');
-    expect(window.localStorage.getItem('hopwatch.routeRadius')).toBe('nearest');
+    expect(window.localStorage.getItem('hop.routeRadius')).toBe('nearest');
     expect(freshStore().routeRadius).toBe('nearest');
   });
 });

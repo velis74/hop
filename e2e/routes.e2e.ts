@@ -72,7 +72,7 @@ import {
 const SAVED = `Route saved: Ljubljana${DASH}Kranj.`;
 const DUPLICATE = 'This route is already in My routes.';
 const FULL = 'My routes is full (50 routes). Remove a route first.';
-const NEWER = 'These routes were saved by a newer version of Hopwatch and cannot be changed here.';
+const NEWER = 'These routes were saved by a newer version of hop! and cannot be changed here.';
 const DENIED = /^Location access is turned off for this page\./u;
 /** An optional date before a time: "Mon 30 Nov ". */
 const DAY = '(?:[A-Z][a-z]{2} \\d{1,2} [A-Z][a-z]{2} )?';
@@ -1219,8 +1219,8 @@ test.describe('with location', () => {
       test.skip(!operator, 'no suitable departure found');
       await seed(page, {
         [ROUTES_KEY]: stored([R1]),
-        'hopwatch.favouriteOperators': JSON.stringify([operator!.id]),
-        'hopwatch.favouriteOperatorNames': JSON.stringify({
+        'hop.favouriteOperators': JSON.stringify([operator!.id]),
+        'hop.favouriteOperatorNames': JSON.stringify({
           [operator!.id]: operator!.name,
         }),
       });

@@ -47,8 +47,8 @@ import {
 
 // Fixture (criteria 12.0).
 
-const REMINDERS_KEY = 'hopwatch.reminders';
-const DEFAULTS_KEY = 'hopwatch.reminderDefaults';
+const REMINDERS_KEY = 'hop.reminders';
+const DEFAULTS_KEY = 'hop.reminderDefaults';
 /** About 400 m north of the boarding stop Ljubljana (ijpp_1122804). */
 const REMINDER_POSITION = { latitude: 46.0621, longitude: 14.5129 };
 /** The default clock: 1 December 2026, 07:50 in Ljubljana. */
@@ -75,18 +75,18 @@ const BANNER_TEXT = `Time to get moving: ${BODY}`;
 const ON = `Reminder on for ${RIDE} from Ljubljana.`;
 const OFF = `Reminder off for ${RIDE} from Ljubljana.`;
 const NOTIFIED = 'Time to get moving';
-const OPEN_ONLY = 'Reminders work only while Hopwatch is open in this browser.';
+const OPEN_ONLY = 'Reminders work only while hop! is open in this browser.';
 const BLOCKED = 'Notifications are blocked for this site. The reminder appears on the page instead.';
 const PAGE_ONLY = 'This browser shows reminders on the page, not as notifications.';
 const SOUND_BLOCKED = 'The browser blocked the alarm sound. Tap or press a key anywhere on the page to allow it.';
-const READ_ONLY = 'These reminders were saved by a newer version of Hopwatch and cannot be changed here.';
+const READ_ONLY = 'These reminders were saved by a newer version of hop! and cannot be changed here.';
 const MINUTES_INVALID = 'Enter a whole number from 0 to 60.';
 const RESERVE_INVALID = 'Enter a whole number from 0 to 100.';
 const MINUTES = 'Minutes before';
 const RESERVE = 'Reserve time (% of the time to the stop)';
 const CLOCK_APP = /clock app/iu;
 const MISSED = `You missed the set-off time for ${RIDE} from Ljubljana at 08:30.`;
-const SETTINGS_HINT = 'New reminders start with these settings. Reminders work only while Hopwatch is open.';
+const SETTINGS_HINT = 'New reminders start with these settings. Reminders work only while hop! is open.';
 
 // Answers of the API.
 
@@ -536,7 +536,7 @@ interface SetUpOptions {
 
 const UNAVAILABLE = {
   detail: 'The timetable is not available right now.',
-  detail_code: 'hopwatch.timetable_unavailable',
+  detail_code: 'hop.timetable_unavailable',
   detail_params: {},
   field_errors: {},
 };
@@ -750,7 +750,7 @@ function settingsGroup(page: Page): Locator {
 }
 
 function locationNotice(count: number): string {
-  return `Hopwatch is using your location for ${count} ${count === 1 ? 'reminder' : 'reminders'}.`;
+  return `hop! is using your location for ${count} ${count === 1 ? 'reminder' : 'reminders'}.`;
 }
 
 interface Choice {
@@ -1056,7 +1056,7 @@ test.describe('set-off notification', () => {
     const [shown] = await notifications(page);
     expect(shown.title).toBe(TITLE);
     expect(shown.body).toBe(BODY);
-    expect(shown.tag).toMatch(/^hopwatch-reminder-.+/u);
+    expect(shown.tag).toMatch(/^hop-reminder-.+/u);
     expect(shown.requireInteraction).toBe(false);
     await expect(bannerHost(page)).toHaveCount(0);
     expect(await plays(page), 'a notification without loud alarm plays no sound').toBe(0);

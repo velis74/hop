@@ -67,7 +67,7 @@ import { DfSelect, type RenderContentNonCallable } from '@dynamicforms/vuetify-i
 import { computed, nextTick, ref, useId, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 
-import { nearbyStops, type NearbyStop, searchStops, type Stop, type TransportMode } from '../api/hopwatch-api';
+import { nearbyStops, type NearbyStop, searchStops, type Stop, type TransportMode } from '../api/hop-api';
 import { useModeNames } from '../composables/use-mode-names';
 import { usePreferencesStore } from '../stores/preferences';
 

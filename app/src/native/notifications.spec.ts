@@ -76,12 +76,12 @@ vi.mock('@capacitor/app', () => {
   fake.appFactory();
   return { App: { addListener: fake.api.addListener } };
 });
-vi.mock('./hopwatch-alarm', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('./hopwatch-alarm')>()),
+vi.mock('./hop-alarm', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('./hop-alarm')>()),
   ensureAlarmChannel: fake.ensureAlarmChannel,
 }));
 
-const KEY = 'hopwatch.nativeNotifications';
+const KEY = 'hop.nativeNotifications';
 /** 08:00 UTC on 1 December 2026. */
 const NOW = Date.parse('2026-12-01T08:00:00Z');
 const S = '2026-12-01T08:20:00.000Z';
@@ -187,7 +187,7 @@ describe('scheduling at S', () => {
       extra: { reminderId: 'm1', path: '/journeys/j1', kind: 'getMoving' },
       schedule: { at: new Date(S), allowWhileIdle: true },
       foreground: true,
-      channelId: 'hopwatch-reminders',
+      channelId: 'hop-reminders',
       isExactNotification: true,
     });
     const order = (mock: { mock: { invocationCallOrder: number[] } }): number => mock.mock.invocationCallOrder[0];
@@ -203,7 +203,7 @@ describe('scheduling at S', () => {
     const native = await load();
     native.planNativeReminders([notice({ loud: true })]);
     await settle();
-    expect(scheduled().channelId).toBe('hopwatch-alarm');
+    expect(scheduled().channelId).toBe('hop-alarm');
   });
 
   it('creates both channels in the current language before scheduling', async () => {
@@ -212,7 +212,7 @@ describe('scheduling at S', () => {
     native.planNativeReminders([notice()]);
     await settle();
     expect(fake.api.createChannel).toHaveBeenCalledWith({
-      id: 'hopwatch-reminders',
+      id: 'hop-reminders',
       name: 'Get moving reminders',
       description: 'When to set off for a ride.',
       importance: 4,
@@ -234,8 +234,8 @@ describe('scheduling at S', () => {
     native.planNativeReminders([notice(), notice({ reminderId: 'm2', loud: true })]);
     await settle();
 
-    expect(scheduled(0)).toMatchObject({ sound: 'hopwatch-alert.wav', interruptionLevel: 'active', foreground: true });
-    expect(scheduled(1)).toMatchObject({ sound: 'hopwatch-alert.wav', interruptionLevel: 'timeSensitive' });
+    expect(scheduled(0)).toMatchObject({ sound: 'hop-alert.wav', interruptionLevel: 'active', foreground: true });
+    expect(scheduled(1)).toMatchObject({ sound: 'hop-alert.wav', interruptionLevel: 'timeSensitive' });
     expect(scheduled(0)).not.toHaveProperty('isExactNotification');
     expect(scheduled(0)).not.toHaveProperty('channelId');
     expect(fake.api.checkExactNotificationSetting).not.toHaveBeenCalled();
@@ -383,7 +383,7 @@ describe('notification ids', () => {
     const posted = scheduled(1);
     expect(posted).toMatchObject({ id: 2, title: 'Ride cancelled', extra: { reminderId: 'm1', kind: 'cancelled' } });
     expect(posted).not.toHaveProperty('schedule');
-    expect(posted.channelId).toBe('hopwatch-reminders');
+    expect(posted.channelId).toBe('hop-reminders');
   });
 });
 

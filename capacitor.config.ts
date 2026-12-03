@@ -5,13 +5,13 @@ import type { CapacitorConfig } from '@capacitor/cli';
  * projects and `capacitor.config.json`; the Android and iOS builds take their own id and name (README, "Native app").
  */
 const config: CapacitorConfig = {
-  appId: process.env.HOPWATCH_APP_ID || 'net.hopwatch.app',
-  appName: process.env.HOPWATCH_APP_NAME || 'Hopwatch',
+  appId: process.env.HOP_APP_ID || 'si.velis.hop',
+  appName: process.env.HOP_APP_NAME || 'hop!',
   webDir: 'app/dist',
   plugins: {
     // Every fetch and XHR of the WebView goes through the native HTTP stack: no CORS, native cookie store.
     CapacitorHttp: { enabled: true },
-    LocalNotifications: { smallIcon: 'ic_stat_hopwatch', iconColor: '#075757' },
+    LocalNotifications: { smallIcon: 'ic_stat_hop', iconColor: '#075757' },
   },
 };
 

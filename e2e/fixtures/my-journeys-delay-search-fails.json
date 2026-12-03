@@ -289,7 +289,7 @@
     "http": 502,
     "body": {
       "detail": "The timetable is not available right now.",
-      "detail_code": "hopwatch.timetable_unavailable",
+      "detail_code": "hop.timetable_unavailable",
       "detail_params": {},
       "field_errors": {}
     }

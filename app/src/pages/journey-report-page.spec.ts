@@ -123,7 +123,7 @@ describe('JourneyReportPage', () => {
       URL.createObjectURL = original.create;
       URL.revokeObjectURL = original.revoke;
     }
-    expect(downloaded).toBe('hopwatch-Ljubljana-–-Bled-2026-12-01.csv');
+    expect(downloaded).toBe('hop-Ljubljana-–-Bled-2026-12-01.csv');
     expect(createObjectURL).toHaveBeenCalledTimes(1);
     expect(createObjectURL.mock.calls[0][0].type).toBe('text/csv;charset=utf-8');
   });
@@ -196,7 +196,7 @@ describe('JourneyReportPage', () => {
       expect(createObjectURL).toHaveBeenCalledTimes(1);
       expect(shareTextFile).toHaveBeenCalledTimes(1);
       const [{ fileName, text }] = shareTextFile.mock.calls[0] as [{ fileName: string; text: string }];
-      expect(fileName).toBe('hopwatch-Ljubljana-–-Bled-2026-12-01.csv');
+      expect(fileName).toBe('hop-Ljubljana-–-Bled-2026-12-01.csv');
       const blob = createObjectURL.mock.calls[0][0] as Blob;
       // `Blob.text()` drops the byte order mark; compare the bytes.
       expect(text).toBe(new TextDecoder('utf-8', { ignoreBOM: true }).decode(await blob.arrayBuffer()));

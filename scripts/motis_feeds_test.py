@@ -79,7 +79,7 @@ def test_datasets_without_a_downloaded_file_are_left_out():
 
 def test_real_time_feeds_with_credentials_need_them_set():
     without = motis_config(MANIFEST, "alps", ALL_FILES, NO_ENV)["timetable"]["datasets"]["ch-2026"]
-    with_key = motis_config(MANIFEST, "alps", ALL_FILES, {"HOPWATCH_OTD_CH_API_KEY": "k"})["timetable"]["datasets"]
+    with_key = motis_config(MANIFEST, "alps", ALL_FILES, {"HOP_OTD_CH_API_KEY": "k"})["timetable"]["datasets"]
 
     assert "rt" not in without
     assert with_key["ch-2026"]["rt"][0]["headers"] == {"Authorization": "Bearer k"}
@@ -88,9 +88,9 @@ def test_real_time_feeds_with_credentials_need_them_set():
 def test_feeds_send_the_headers_their_providers_ask_for():
     config = motis_config(MANIFEST, "eu", ALL_FILES, NO_ENV)
 
-    assert config["user_agent"] == "hopwatch"
+    assert config["user_agent"] == "velis-hop"
     entur = config["timetable"]["datasets"]["no-entur"]
-    assert all(feed["headers"] == {"ET-Client-Name": "velis-hopwatch"} for feed in entur["rt"])
+    assert all(feed["headers"] == {"ET-Client-Name": "velis-hop"} for feed in entur["rt"])
 
 
 def test_datasets_that_need_a_time_zone_get_one():
@@ -135,7 +135,7 @@ def test_write_config_writes_a_private_config_and_the_scripts(tmp_path):
 def test_each_austrian_download_gets_a_new_token(monkeypatch):
     answers = iter([{"access_token": "a"}, {"access_token": "b"}])
     monkeypatch.setattr(motis_feeds, "http_json", lambda *_args, **_kwargs: next(answers))
-    env = {"HOPWATCH_MVO_USERNAME": "u", "HOPWATCH_MVO_PASSWORD": "p"}
+    env = {"HOP_MVO_USERNAME": "u", "HOP_MVO_PASSWORD": "p"}
 
     assert motis_feeds.static_headers("mvo", env) == {"Authorization": "Bearer a"}
     assert motis_feeds.static_headers("mvo", env) == {"Authorization": "Bearer b"}
@@ -148,7 +148,7 @@ def test_siri_feeds_name_their_protocol():
 
 
 def test_osm_override_replaces_the_region_extracts():
-    config = motis_config(MANIFEST, "eu", ALL_FILES, {"HOPWATCH_MOTIS_OSM": "europe/dach"})
+    config = motis_config(MANIFEST, "eu", ALL_FILES, {"HOP_MOTIS_OSM": "europe/dach"})
 
     assert config["osm"] == "osm/dach-latest.osm.pbf"
 

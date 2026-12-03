@@ -12,7 +12,7 @@
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 
-import type { Operator } from '../api/hopwatch-api';
+import type { Operator } from '../api/hop-api';
 import { usePreferencesStore } from '../stores/preferences';
 
 const props = defineProps<{ operator: Operator }>();

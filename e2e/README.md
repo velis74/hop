@@ -30,8 +30,8 @@ WCAG 2.2 A/AA violations).
 | `my-journeys-report.e2e.ts` | report page, "Plan and realisation" and "Rides" tables, "Export CSV" (file name rules, byte-exact file) |
 | `get-moving.e2e.ts` | "Get moving" bells on route cards and journey rides (names, status texts, size), the reminder dialog (defaults, validation, "Remind me" off, Cancel and Escape, focus, keyboard), the stored value, set-off time with the walk (planned, estimated, too far, at the stop, no location), reserve and minutes before, delay and position changes, the location window, "Use my location" off and "Stop using my location", system notification (permission granted, asked on Save, refused constructor) and its click, in-page banner, alert and sound, loud alarm with "Stop alarm", Escape and the 60 s limit, cancelled and departed rides, route and journey removal, "Swap direction", reload past the set-off and past the departure, two tabs and a newer stored version, Settings defaults, Slovenian, axe in both experiences and themes |
 | `support.ts` | `test` (Firefox: pages without ARIA element reflection in their own script world), fixture constants and shared helpers |
-| `routes-support.ts` | saved route fixtures (`hopwatch.routes`, `hopwatch.routeRadius` seeded before the page loads), card and list helpers, Ljubljana times |
-| `my-journeys-support.ts` | journey fixtures (`hopwatch.journeys` seeded before the page loads, the stays of the fixture stops, the example of the stored value), builders from `/api/v1/journeys` itineraries, replayed trip status, journeys and departures answers, the recorded fixtures in `fixtures/my-journeys-*.json` |
+| `routes-support.ts` | saved route fixtures (`hop.routes`, `hop.routeRadius` seeded before the page loads), card and list helpers, Ljubljana times |
+| `my-journeys-support.ts` | journey fixtures (`hop.journeys` seeded before the page loads, the stays of the fixture stops, the example of the stored value), builders from `/api/v1/journeys` itineraries, replayed trip status, journeys and departures answers, the recorded fixtures in `fixtures/my-journeys-*.json` |
 
 ## Running
 
@@ -43,7 +43,7 @@ npm run test:e2e                                         # all projects: desktop
 npm run test:e2e -- --project=chromium departures        # one project, one file
 ```
 
-`HOPWATCH_BASE_URL` points the tests at another address than `http://127.0.0.1:5180`.
+`HOP_BASE_URL` points the tests at another address than `http://127.0.0.1:5180`.
 
 ## Fixture
 
@@ -52,13 +52,13 @@ The browser is placed at 46.0584, 14.5127, about 20 m from Ljubljana railway sta
 uses "Ljubljana" and "Lesce-Bled", and the nearby stop is the bus station "Ljubljana AP" (`ijpp_1168813`, about
 160 m away). Some scenarios run with geolocation denied.
 
-Route scenarios seed `localStorage['hopwatch.routes']` and `hopwatch.routeRadius` with an init script before the
+Route scenarios seed `localStorage['hop.routes']` and `hop.routeRadius` with an init script before the
 first page of the tab loads; a reload keeps what the app stored since. The fixture routes use Ljubljana, Kranj,
 Lesce-Bled, Jesenice, Celje, Koper, Maribor and Ptuj, and made-up stops about 700 km away. Scenarios that need a
 departure or a connection take it from the API first and are skipped with "no suitable departure found" when none
 fits; delays, platforms and failures are rewritten with `page.route`.
 
-Journey scenarios seed `localStorage['hopwatch.journeys']` the same way and set the browser time with Playwright's
+Journey scenarios seed `localStorage['hop.journeys']` the same way and set the browser time with Playwright's
 clock: journeys of 1 and 2 December 2026 seen from 29 November 2026, so nothing is polled or started. Scenarios of the
 active journey, delays, cancellations, the paid-ride search and "Did I miss it?" use synthetic trip ids, and every
 trip status, journeys and departures request they make is answered from `fixtures/my-journeys-*.json` or a status

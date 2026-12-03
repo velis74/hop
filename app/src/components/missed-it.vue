@@ -64,7 +64,7 @@ import { Action } from '@dynamicforms/vuetify-inputs';
 import { type ComponentPublicInstance, computed, nextTick, onBeforeUnmount, ref, useId, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 
-import { type Departure, departures as fetchDepartures, type Stop } from '../api/hopwatch-api';
+import { type Departure, departures as fetchDepartures, type Stop } from '../api/hop-api';
 import { focusInDialog, onDialogKeydown } from '../composables/dialog-focus';
 import {
   clockText,

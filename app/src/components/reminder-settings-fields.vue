@@ -96,11 +96,11 @@ export function createReminderSettingsFields(settings: ReminderSettings): Remind
   return {
     minutesBefore: new Field<number | null>({
       value: settings.minutesBefore,
-      validators: [wholeNumberValidator(60, 'hopwatch.reminder_minutes_before')],
+      validators: [wholeNumberValidator(60, 'hop.reminder_minutes_before')],
     }),
     reservePercent: new Field<number | null>({
       value: settings.reservePercent,
-      validators: [wholeNumberValidator(100, 'hopwatch.reminder_reserve_percent')],
+      validators: [wholeNumberValidator(100, 'hop.reminder_reserve_percent')],
     }),
     useLocation: new Field<boolean>({ value: settings.useLocation }),
     loudAlarm: new Field<boolean>({ value: settings.loudAlarm }),

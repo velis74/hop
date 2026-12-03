@@ -1,4 +1,4 @@
-import { api, nearbyStops, type Stop, type TransportMode } from './hopwatch-api';
+import { api, nearbyStops, type Stop, type TransportMode } from './hop-api';
 
 export type PlaceKind = 'stop' | 'place' | 'address';
 

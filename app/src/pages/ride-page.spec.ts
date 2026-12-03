@@ -164,7 +164,7 @@ describe('RidePage', () => {
   });
 
   it('says so when the ride is not in the timetable', async () => {
-    mockApi('get', '/trips/:id', apiError('hopwatch.trip_not_found'), { status: 404 });
+    mockApi('get', '/trips/:id', apiError('hop.trip_not_found'), { status: 404 });
     const { wrapper } = await render();
 
     expect(wrapper.text()).toContain('This ride was not found in the timetable.');

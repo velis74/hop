@@ -1,4 +1,4 @@
-import { TRANSPORT_MODES, type Operator, type TransportMode } from '../api/hopwatch-api';
+import { TRANSPORT_MODES, type Operator, type TransportMode } from '../api/hop-api';
 
 import {
   type Alternative,

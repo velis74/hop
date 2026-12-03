@@ -1,7 +1,7 @@
 import { createPinia, setActivePinia } from 'pinia';
 import { describe, expect, it } from 'vitest';
 
-import type { Itinerary } from '../api/hopwatch-api';
+import type { Itinerary } from '../api/hop-api';
 import { useTripDetailsStore } from '../stores/trip-details';
 import { itinerary, leg, legStop, trip, tripStop } from '../test-journeys';
 import { flushPromises, HttpResponse, mockApi, mountApp } from '../test-utils';
@@ -166,7 +166,7 @@ describe('JourneyPage', () => {
     await save.trigger('click');
     await flushPromises();
     expect(wrapper.get('.journey-save-route [role="status"]').text()).toBe('Route saved: Ljubljana – Koper.');
-    const stored = JSON.parse(window.localStorage.getItem('hopwatch.routes')!);
+    const stored = JSON.parse(window.localStorage.getItem('hop.routes')!);
     expect(stored.routes[0]).toMatchObject({ from: { id: 'l1', modes: [] }, to: { id: 'id:Koper', modes: [] } });
 
     await save.trigger('click');

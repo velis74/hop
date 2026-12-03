@@ -4,7 +4,7 @@ All notable changes to this project are documented in this file. The format is b
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [0.0.1] - 2026-12-02
+## [0.0.1] - 2026-12-03
 
 ### Added
 
@@ -72,7 +72,7 @@ All notable changes to this project are documented in this file. The format is b
 - Web app: the journey report (`/journeys/:journeyId/report`) compares the plan (the main route) with the
   realisation (every used ride, alternatives included): rides, rides not used and cancelled, travel time, time on
   board and price, each with its difference; a table of every ride; "Export CSV" downloads the rides as
-  `hopwatch-<name>-<date>.csv` (UTF-8 with a byte order mark, RFC 4180).
+  `hop-<name>-<date>.csv` (UTF-8 with a byte order mark, RFC 4180).
 - Web app: every planner connection and its details can be saved as a new journey or added to an existing one, into
   the empty section it fills or, when it fills none, into a chosen section, an alternative route, new stays or
   "Unclassified connections"; "Find a connection" of a journey section opens the planner from that section's stays
@@ -93,7 +93,7 @@ All notable changes to this project are documented in this file. The format is b
   position (opt-in), a reserve and the minutes before; rescheduled when the delay or your position changes; optional
   loud alarm with a choice of sound; defaults in Settings; in the browser, only while the app is open.
 - Android and iOS app: the web app in a Capacitor shell (`android/`, `ios/`, no signing data), with the app id, app
-  name and API URL set at build time (`HOPWATCH_APP_ID`, `HOPWATCH_APP_NAME`, `HOPWATCH_API_URL`); no login in this
+  name and API URL set at build time (`HOP_APP_ID`, `HOP_APP_NAME`, `HOP_API_URL`); no login in this
   version.
 - Android and iOS app: "Get moving" reminders as local notifications that come also while the app is closed or in the
   background, at the last worked-out set-off time, moved when the app recomputes them; tapping one opens the ride.
@@ -113,7 +113,7 @@ All notable changes to this project are documented in this file. The format is b
   updated with it.
 - Delays are labelled by the dataset of the trip: estimates for IJPP, whose real-time feed predicts them from vehicle
   positions, official for the other real-time feeds.
-- Licence: the logo files are not covered by the MIT licence; the use of the Hopwatch name and the logo, also in
+- Licence: the logo files are not covered by the MIT licence; the use of the hop! name and the logo, also in
   forks, is set out in `TRADEMARKS.md`.
 
 ### Fixed

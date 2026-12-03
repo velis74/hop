@@ -1,15 +1,15 @@
 {
   "app": {
-    "title": "Hopwatch",
+    "title": "hop!",
     "mainNavigation": "Hauptnavigation",
     "menu": "Menü",
-    "home": "Hopwatch, Abfahrten",
+    "home": "hop!, Abfahrten",
     "settings": "Einstellungen",
     "login": "Anmelden",
     "logout": "Abmelden",
     "loggedInAs": "Angemeldet als",
     "skipToContent": "Zum Hauptinhalt springen",
-    "about": "Über Hopwatch"
+    "about": "Über hop!"
   },
   "experience": {
     "dialogTitle": "Wählen Sie Ihre Darstellung",
@@ -41,7 +41,7 @@
       "title": "Reisedetails"
     },
     "about": {
-      "title": "Über Hopwatch"
+      "title": "Über hop!"
     },
     "routes": {
       "title": "Meine Strecken"
@@ -71,7 +71,7 @@
     },
     "reminders": {
       "legend": "Aufbruch-Erinnerungen",
-      "hint": "Neue Erinnerungen beginnen mit diesen Einstellungen. Erinnerungen funktionieren nur, solange Hopwatch geöffnet ist."
+      "hint": "Neue Erinnerungen beginnen mit diesen Einstellungen. Erinnerungen funktionieren nur, solange hop! geöffnet ist."
     }
   },
   "auth": {
@@ -110,7 +110,7 @@
       "compare_to": "Die Passwörter stimmen nicht überein.",
       "max_length": "Geben Sie höchstens {maxLength} Zeichen ein."
     },
-    "hopwatch": {
+    "hop": {
       "passwords_mismatch": "Die Passwörter stimmen nicht überein.",
       "rejoins_before_leaves": "Wählen Sie einen Aufenthalt nach dem, bei dem die Route abzweigt.",
       "reminder_minutes_before": "Geben Sie eine ganze Zahl von 0 bis {max} ein.",
@@ -421,7 +421,7 @@
     "NullValue": "leer"
   },
   "about": {
-    "summary": "Hopwatch zeigt die nächsten Abfahrten von Bussen und Zügen an den Haltestellen in Ihrer Nähe, die Halte jeder Fahrt und Verbindungen zwischen zwei Orten, mit Echtzeit-Verspätungen, wo die Verkehrsunternehmen sie veröffentlichen.",
+    "summary": "hop! zeigt die nächsten Abfahrten von Bussen und Zügen an den Haltestellen in Ihrer Nähe, die Halte jeder Fahrt und Verbindungen zwischen zwei Orten, mit Echtzeit-Verspätungen, wo die Verkehrsunternehmen sie veröffentlichen.",
     "sourcesHeading": "Datenquellen und Quellenangaben",
     "timetablesHeading": "Fahrpläne und Echtzeitdaten",
     "timetables": "Fahrpläne und Echtzeitdaten stammen aus den folgenden Quellen, jeweils unter der dort genannten Lizenz.",
@@ -432,16 +432,16 @@
     "mapData": "Kartendaten {osm}, verfügbar unter der {odbl}.",
     "odbl": "Open Database License (ODbL)",
     "mapTiles": "Vektorkacheln und Kartenstil von {openmaptiles}, bereitgestellt von {openfreemap}.",
-    "appHeading": "Lizenz von Hopwatch",
-    "appLicence": "Hopwatch ist Open-Source-Software unter der MIT-Lizenz: {repository}.",
-    "repository": "Quellcode von Hopwatch auf GitHub"
+    "appHeading": "Lizenz von hop!",
+    "appLicence": "hop! ist Open-Source-Software unter der MIT-Lizenz: {repository}.",
+    "repository": "Quellcode von hop! auf GitHub"
   },
   "routes": {
     "save": "Strecke speichern",
     "saved": "Strecke gespeichert: {name}.",
     "duplicate": "Diese Strecke ist bereits in Meine Strecken.",
     "full": "Meine Strecken ist voll ({max} Strecken). Entfernen Sie zuerst eine Strecke.",
-    "newerVersion": "Diese Strecken wurden von einer neueren Version von Hopwatch gespeichert und können hier nicht geändert werden.",
+    "newerVersion": "Diese Strecken wurden von einer neueren Version von hop! gespeichert und können hier nicht geändert werden.",
     "empty": "Noch keine gespeicherten Strecken. Wählen Sie im Planer Von und Nach und drücken Sie Strecke speichern.",
     "rename": "Umbenennen",
     "renameLabel": "Umbenennen: {name}",
@@ -690,7 +690,7 @@
     },
     "status": {
       "full": "Meine Reisen ist voll ({max} Reisen). Löschen Sie zuerst eine Reise.",
-      "readOnly": "Diese Reisen wurden von einer neueren Version von Hopwatch gespeichert und können hier nicht geändert werden.",
+      "readOnly": "Diese Reisen wurden von einer neueren Version von hop! gespeichert und können hier nicht geändert werden.",
       "noRoom": "Auf diesem Gerät ist kein Platz für die Änderung. Löschen Sie eine Reise oder eine nicht zugeordnete Verbindung.",
       "notFound": "Diese Reise ist nicht auf diesem Gerät.",
       "updated": "{name} gespeichert.",
@@ -937,7 +937,7 @@
       "useLocation": "Meinen Standort verwenden",
       "useLocationHint": "Für die Zeit bis zur Haltestelle, nur kurz vor der Erinnerung.",
       "loudAlarm": "Lauter Alarm",
-      "loudAlarmHint": "Spielt den Alarmton, bis Sie ihn stoppen, solange Hopwatch geöffnet ist.",
+      "loudAlarmHint": "Spielt den Alarmton, bis Sie ihn stoppen, solange hop! geöffnet ist.",
       "loudAlarmHintAndroid": "Die Benachrichtigung ertönt einmal in Weckerlautstärke, auch wenn der Klingelton stumm ist. „Bitte nicht stören“ hält sie zurück, außer Sie erlauben diesem Kanal, es zu überschreiben.",
       "loudAlarmHintIos": "Die Benachrichtigung ist zeitkritisch und kann einen Fokus durchbrechen.",
       "sound": "Alarmton",
@@ -960,23 +960,23 @@
       "tooFar": "Zu Fuß zu weit bis zur Haltestelle."
     },
     "notices": {
-      "openOnly": "Erinnerungen funktionieren nur, solange Hopwatch in diesem Browser geöffnet ist.",
+      "openOnly": "Erinnerungen funktionieren nur, solange hop! in diesem Browser geöffnet ist.",
       "blocked": "Benachrichtigungen sind für diese Website blockiert. Die Erinnerung erscheint stattdessen auf der Seite.",
       "pageOnly": "Dieser Browser zeigt Erinnerungen auf der Seite, nicht als Benachrichtigungen.",
       "soundLocked": "Tippen Sie irgendwo auf die Seite oder drücken Sie eine Taste, um den Alarmton zu erlauben.",
-      "readOnly": "Diese Erinnerungen wurden von einer neueren Version von Hopwatch gespeichert und können hier nicht geändert werden.",
-      "native": "Erinnerungen kommen als Benachrichtigungen, auch wenn Hopwatch geschlossen oder im Hintergrund ist. Dann verfolgt Hopwatch weder Verspätungen noch Ihren Standort: Die Benachrichtigung kommt zur zuletzt berechneten Aufbruchszeit.",
-      "nativeBlocked": "Benachrichtigungen sind für Hopwatch ausgeschaltet. Erinnerungen erscheinen nur in der App, solange sie geöffnet ist. Schalten Sie Benachrichtigungen in den Systemeinstellungen ein.",
-      "inexact": "Hopwatch darf auf diesem Telefon keine exakten Wecker stellen, daher kann eine Erinnerung verspätet kommen, bis zu etwa einer Stunde.",
+      "readOnly": "Diese Erinnerungen wurden von einer neueren Version von hop! gespeichert und können hier nicht geändert werden.",
+      "native": "Erinnerungen kommen als Benachrichtigungen, auch wenn hop! geschlossen oder im Hintergrund ist. Dann verfolgt hop! weder Verspätungen noch Ihren Standort: Die Benachrichtigung kommt zur zuletzt berechneten Aufbruchszeit.",
+      "nativeBlocked": "Benachrichtigungen sind für hop! ausgeschaltet. Erinnerungen erscheinen nur in der App, solange sie geöffnet ist. Schalten Sie Benachrichtigungen in den Systemeinstellungen ein.",
+      "inexact": "hop! darf auf diesem Telefon keine exakten Wecker stellen, daher kann eine Erinnerung verspätet kommen, bis zu etwa einer Stunde.",
       "allowExact": "Exakte Wecker erlauben",
-      "scheduleFailed": "Diese Erinnerung konnte auf dem Telefon nicht geplant werden. Sie kommt nur, solange Hopwatch geöffnet ist."
+      "scheduleFailed": "Diese Erinnerung konnte auf dem Telefon nicht geplant werden. Sie kommt nur, solange hop! geöffnet ist."
     },
     "errors": {
-      "full": "Sie haben 20 Erinnerungen, mehr behält Hopwatch nicht. Schalten Sie zuerst eine aus.",
+      "full": "Sie haben 20 Erinnerungen, mehr behält hop! nicht. Schalten Sie zuerst eine aus.",
       "noRoom": "Auf diesem Gerät ist kein Platz mehr für die Erinnerung."
     },
     "location": {
-      "inUse": "Hopwatch verwendet Ihren Standort für {count} Erinnerung. | Hopwatch verwendet Ihren Standort für {count} Erinnerungen.",
+      "inUse": "hop! verwendet Ihren Standort für {count} Erinnerung. | hop! verwendet Ihren Standort für {count} Erinnerungen.",
       "stop": "Meinen Standort nicht mehr verwenden"
     },
     "notification": {

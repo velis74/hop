@@ -1,7 +1,7 @@
 /* The app spaces its text blocks with Vuetify's spacing classes: headings, paragraphs, lists and fieldsets have no
    margins or padding of their own. The rules sit in Vuetify's core layer, so Vuetify's components and spacing classes
    override them. */
-@layer vuetify-core.hopwatch-base {
+@layer vuetify-core.hop-base {
   h1,
   h2,
   h3,
@@ -80,7 +80,7 @@ html .v-theme--light {
 /* Decorative animation: only in the lively experience and only when the system allows motion. */
 @media (prefers-reduced-motion: no-preference) {
   html.experience-lively .decorative-pulse {
-    animation: hopwatch-pulse 2s ease-in-out infinite;
+    animation: hop-pulse 2s ease-in-out infinite;
   }
 
   html.experience-lively .departure-enter-active,
@@ -97,7 +97,7 @@ html .v-theme--light {
   }
 }
 
-@keyframes hopwatch-pulse {
+@keyframes hop-pulse {
   0%,
   100% {
     opacity: 1;

@@ -11,7 +11,7 @@ describe('auth card', () => {
       slots: { default: '<p>Form goes here</p>' },
     });
 
-    expect(wrapper.get('h1').text()).toBe('Hopwatch');
+    expect(wrapper.get('h1').text()).toBe('hop!');
     expect(wrapper.get('h2').text()).toBe('Log in');
     expect(wrapper.text()).toContain('Form goes here');
   });

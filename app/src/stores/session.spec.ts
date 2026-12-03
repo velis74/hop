@@ -113,7 +113,7 @@ describe('session store', () => {
   });
 
   it('leaves the session logged out when the login is refused', async () => {
-    mockApi('post', '/account/login', validationError({ password: ['hopwatch.email_password_mismatch'] }), {
+    mockApi('post', '/account/login', validationError({ password: ['hop.email_password_mismatch'] }), {
       status: 422,
     });
     const session = useSessionStore();
@@ -153,7 +153,7 @@ describe('session store', () => {
     it('reloads the session and reports the error when the logout fails', async () => {
       const session = useSessionStore();
       await session.refresh();
-      mockApi('post', '/account/logout', apiError('hopwatch.csrf_failed'), { status: 403 });
+      mockApi('post', '/account/logout', apiError('hop.csrf_failed'), { status: 403 });
       mockSession({ ...ACCOUNT, display_name: 'Ana N.' });
 
       await expect(session.logout()).rejects.toThrow();

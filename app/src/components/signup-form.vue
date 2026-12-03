@@ -49,7 +49,7 @@ const fields = {
     validators: [
       new Validators.Required({ trim: false }),
       new Validators.CompareTo('password', (mine: string, other: string) => mine === other, {
-        code: 'hopwatch.passwords_mismatch',
+        code: 'hop.passwords_mismatch',
       }),
     ],
   }),

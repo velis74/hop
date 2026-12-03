@@ -3,7 +3,7 @@ import { createPinia, setActivePinia } from 'pinia';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { effectScope } from 'vue';
 
-import type { Itinerary, JourneyQuery, Journeys, RideStatus, RideStatusQuery, TripStop } from '../api/hopwatch-api';
+import type { Itinerary, JourneyQuery, Journeys, RideStatus, RideStatusQuery, TripStop } from '../api/hop-api';
 import type { NativeNotice, NativeReminderEvents, NativeReminderRef } from '../native/notifications';
 import type { Reminder, ReminderNoticeKind, ReminderState } from '../reminders/types';
 import { REMINDERS_KEY, useRemindersStore } from '../stores/reminders';
@@ -569,7 +569,7 @@ describe('useReminderEngine', () => {
     vi.setSystemTime(new Date(at('08:28')));
     seed(reminder({ useLocation: false }));
     useRemindersStore();
-    new FakeChannel('hopwatch.reminders').postMessage({
+    new FakeChannel('hop.reminders').postMessage({
       type: 'notified',
       id: 'm1',
     });

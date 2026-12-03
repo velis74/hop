@@ -1,4 +1,4 @@
-import type { Itinerary, LegStop, RideStatus } from '../api/hopwatch-api';
+import type { Itinerary, LegStop, RideStatus } from '../api/hop-api';
 import { knownZone, toZonedIso } from '../composables/time-zone';
 
 import {

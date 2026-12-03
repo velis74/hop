@@ -22,7 +22,7 @@
 import { computed, ref, useId, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 
-import type { Itinerary } from '../api/hopwatch-api';
+import type { Itinerary } from '../api/hop-api';
 import {
   planFrom,
   useActiveJourneyLive,

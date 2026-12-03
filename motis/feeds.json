@@ -66,15 +66,15 @@
   "credentials": {
     "mvo": {
       "description": "Free account of the Austrian data platform (data.mobilitaetsverbuende.at)",
-      "env": ["HOPWATCH_MVO_USERNAME", "HOPWATCH_MVO_PASSWORD"]
+      "env": ["HOP_MVO_USERNAME", "HOP_MVO_PASSWORD"]
     },
     "nap-es": {
       "description": "Free API key of the Spanish NAP (nap.transportes.gob.es), sent as the `ApiKey` header",
-      "env": ["HOPWATCH_NAP_ES_API_KEY"]
+      "env": ["HOP_NAP_ES_API_KEY"]
     },
     "otd-ch": {
       "description": "Free API key of opentransportdata.swiss, sent as `Authorization: Bearer <key>`",
-      "env": ["HOPWATCH_OTD_CH_API_KEY"]
+      "env": ["HOP_OTD_CH_API_KEY"]
     }
   },
   "datasets": [
@@ -799,11 +799,11 @@
       "rt": [
         {
           "url": "https://api.entur.io/realtime/v1/gtfs-rt/trip-updates",
-          "headers": {"ET-Client-Name": "velis-hopwatch"}
+          "headers": {"ET-Client-Name": "velis-hop"}
         },
         {
           "url": "https://api.entur.io/realtime/v1/gtfs-rt/alerts",
-          "headers": {"ET-Client-Name": "velis-hopwatch"}
+          "headers": {"ET-Client-Name": "velis-hop"}
         }
       ]
     },

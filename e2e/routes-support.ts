@@ -2,8 +2,8 @@ import { type APIRequestContext, expect, type Locator, type Page } from '@playwr
 
 import { changeSearch, chooseExperience, escapeRegExp, isApiRequest, ljubljanaParts } from './support';
 
-export const ROUTES_KEY = 'hopwatch.routes';
-export const RADIUS_KEY = 'hopwatch.routeRadius';
+export const ROUTES_KEY = 'hop.routes';
+export const RADIUS_KEY = 'hop.routeRadius';
 export const JOURNEYS = '/api/v1/journeys';
 export const DEPARTURES = '/api/v1/departures';
 export const ZONE = 'Europe/Ljubljana';

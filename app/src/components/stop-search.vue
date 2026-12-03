@@ -23,7 +23,7 @@ import { DfSelect, type RenderContentNonCallable } from '@dynamicforms/vuetify-i
 import { onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 
-import { searchStops, type Stop } from '../api/hopwatch-api';
+import { searchStops, type Stop } from '../api/hop-api';
 import { useModeNames } from '../composables/use-mode-names';
 
 const props = defineProps<{ label: string; autofocus?: boolean; clearable?: boolean }>();

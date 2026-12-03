@@ -30,7 +30,7 @@ import { computed, ref, useId, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { type RouteLocationRaw } from 'vue-router';
 
-import type { Departure, TransportMode } from '../api/hopwatch-api';
+import type { Departure, TransportMode } from '../api/hop-api';
 import { useTimeFormat } from '../composables/use-time-format';
 
 const props = defineProps<{ departures: Departure[]; label: string; showStop?: boolean }>();
@@ -397,15 +397,15 @@ function delayClass(minutes: number): string {
 /* New and changed departures flash: only in the lively experience and only when the system allows motion. */
 @media (prefers-reduced-motion: no-preference) {
   html.experience-lively .departures-list .df-grid.card.state-adding {
-    animation: hopwatch-departure-added 1.2s ease-out;
+    animation: hop-departure-added 1.2s ease-out;
   }
 
   html.experience-lively .departures-list .df-grid.card.state-updated {
-    animation: hopwatch-departure-updated 1.2s ease-in-out;
+    animation: hop-departure-updated 1.2s ease-in-out;
   }
 }
 
-@keyframes hopwatch-departure-added {
+@keyframes hop-departure-added {
   from {
     background: color-mix(in srgb, rgb(var(--v-theme-primary)) 24%, transparent);
   }
@@ -415,7 +415,7 @@ function delayClass(minutes: number): string {
   }
 }
 
-@keyframes hopwatch-departure-updated {
+@keyframes hop-departure-updated {
   0%,
   100% {
     background: transparent;

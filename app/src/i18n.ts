@@ -53,7 +53,7 @@ export const VUETIFY_MESSAGES = {
   'sr-Latn': vuetifySrLatn,
 } satisfies Record<SupportedLocale, unknown>;
 
-const LOCALE_KEY = 'hopwatch.locale';
+const LOCALE_KEY = 'hop.locale';
 
 function isSupported(locale: string | null | undefined): locale is SupportedLocale {
   return (SUPPORTED_LOCALES as readonly string[]).includes(locale ?? '');

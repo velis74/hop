@@ -84,7 +84,7 @@ describe('HomePage finding transport for a journey section', () => {
     expect(buttons('Use for Ljubljana to Koper')).toHaveLength(1);
     expect(buttons('Save as my journey')).toHaveLength(1);
     expect(buttons('Add to existing journey')).toHaveLength(1);
-    expect(window.localStorage.getItem('hopwatch.lastFrom')).toBeNull();
+    expect(window.localStorage.getItem('hop.lastFrom')).toBeNull();
     expect(router.currentRoute.value.fullPath).toBe('/?journey=j1&section=x1');
   });
 
@@ -134,7 +134,7 @@ describe('HomePage finding transport for a journey section', () => {
   });
 
   it('returns from details opened in journey mode to the start page', async () => {
-    window.sessionStorage.setItem('hopwatch.detailsItinerary', JSON.stringify(itinerary()));
+    window.sessionStorage.setItem('hop.detailsItinerary', JSON.stringify(itinerary()));
     const { router } = await renderApp('/journey?id=it-1&return=active-journey');
 
     document.querySelector<HTMLButtonElement>('.back-to-list')!.click();

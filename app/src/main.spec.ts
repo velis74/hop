@@ -30,21 +30,21 @@ describe('main', () => {
   });
 
   it('starts the app in the language chosen on this device, at the page of the address', async () => {
-    window.localStorage.setItem('hopwatch.experience', 'lively');
-    window.localStorage.setItem('hopwatch.locale', 'sl');
+    window.localStorage.setItem('hop.experience', 'lively');
+    window.localStorage.setItem('hop.locale', 'sl');
     mockAnonymousSession();
     mockApi('get', '/operators', []);
 
     await openApp('/settings');
 
     await vi.waitFor(() => expect(document.querySelector('h1')?.textContent).toBe('Nastavitve'));
-    expect(document.querySelector('.v-app-bar a.app-title')?.textContent?.trim()).toBe('Hopwatch');
-    expect(document.title).toBe('Nastavitve – Hopwatch');
+    expect(document.querySelector('.v-app-bar a.app-title')?.textContent?.trim()).toBe('hop!');
+    expect(document.title).toBe('Nastavitve – hop!');
     expect(document.documentElement.lang).toBe('sl-SI');
   });
 
   it('shows form errors in the interface language', async () => {
-    window.localStorage.setItem('hopwatch.experience', 'lively');
+    window.localStorage.setItem('hop.experience', 'lively');
     mockAnonymousSession();
 
     await openApp('/login');

@@ -3,7 +3,7 @@ import { createPinia, setActivePinia } from 'pinia';
 import { describe, expect, it, vi } from 'vitest';
 import { defineComponent, h, onMounted, ref } from 'vue';
 
-import type { Itinerary, Leg } from '../api/hopwatch-api';
+import type { Itinerary, Leg } from '../api/hop-api';
 import { itineraryRoute, rideRoute } from '../composables/map-route';
 import { usePreferencesStore } from '../stores/preferences';
 import { trip } from '../test-journeys';

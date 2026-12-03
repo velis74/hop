@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { defineComponent, h, type PropType } from 'vue';
 
-import type { TransportMode } from '../api/hopwatch-api';
+import type { TransportMode } from '../api/hop-api';
 import type { SupportedLocale } from '../i18n';
 import { mountApp } from '../test-utils';
 

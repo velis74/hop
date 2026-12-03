@@ -210,7 +210,7 @@ test.describe('saving a connection as a journey', () => {
     if (transport.kind === 'connection') expect(transport.legs).toHaveLength(itinerary.legs.length);
     expectStoredConnection(storedRides(transport), itinerary);
     // My routes stay independent of journeys.
-    expect(await page.evaluate(() => window.localStorage.getItem('hopwatch.routes'))).toBeNull();
+    expect(await page.evaluate(() => window.localStorage.getItem('hop.routes'))).toBeNull();
 
     // The same connection again is another journey.
     await row(page, index).getByRole('button', { name: 'Save as my journey', exact: true }).click();

@@ -15,11 +15,11 @@ function links(wrapper: Awaited<ReturnType<typeof render>>): [string, string | u
 }
 
 describe('about page', () => {
-  it('says what Hopwatch is under a level-one heading', async () => {
+  it('says what hop! is under a level-one heading', async () => {
     const wrapper = await render();
 
-    expect(wrapper.get('h1').text()).toBe('About Hopwatch');
-    expect(wrapper.get('h1 + p').text()).toContain('Hopwatch');
+    expect(wrapper.get('h1').text()).toBe('About hop!');
+    expect(wrapper.get('h1 + p').text()).toContain('hop!');
   });
 
   it('groups the attributions in a section named by its heading', async () => {
@@ -32,7 +32,7 @@ describe('about page', () => {
     expect(section.findAll('h3').map((h3) => h3.text())).toEqual([
       'Timetables and real-time data',
       'Map',
-      'Licence of Hopwatch',
+      'Licence of hop!',
     ]);
   });
 
@@ -55,7 +55,7 @@ describe('about page', () => {
       ['Open Database Licence (ODbL)', 'https://www.openstreetmap.org/copyright'],
       ['OpenMapTiles', 'https://www.openmaptiles.org/'],
       ['OpenFreeMap', 'https://openfreemap.org'],
-      ['Hopwatch source code on GitHub', 'https://github.com/velis74/hopwatch'],
+      ['hop! source code on GitHub', 'https://github.com/velis74/hop'],
     ]);
   });
 
@@ -90,7 +90,7 @@ describe('about page', () => {
   it('is translated', async () => {
     const { wrapper } = await mountApp(AboutPage, { locale: 'sl' });
 
-    expect(wrapper.get('h1').text()).toBe('O aplikaciji Hopwatch');
+    expect(wrapper.get('h1').text()).toBe('O aplikaciji hop!');
     expect(wrapper.get('h2').text()).toBe('Viri podatkov in navedbe avtorstva');
     expect(wrapper.findAll('h4').map((h4) => h4.text())).toEqual(
       expect.arrayContaining(['Po vsej Evropi', 'Avstrija']),

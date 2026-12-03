@@ -48,7 +48,7 @@
       <h3 class="text-title-large mb-2">{{ t('about.appHeading') }}</h3>
       <i18n-t keypath="about.appLicence" tag="p" class="text-body-large" scope="global">
         <template #repository>
-          <a href="https://github.com/velis74/hopwatch">{{ t('about.repository') }}</a>
+          <a href="https://github.com/velis74/hop">{{ t('about.repository') }}</a>
         </template>
       </i18n-t>
     </section>

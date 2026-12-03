@@ -203,9 +203,7 @@ describe('RoutesPage', () => {
   it('shows routes of a newer version without letting them change', async () => {
     seed([R6], 2);
     const wrapper = await render();
-    expect(wrapper.text()).toContain(
-      'These routes were saved by a newer version of Hopwatch and cannot be changed here.',
-    );
+    expect(wrapper.text()).toContain('These routes were saved by a newer version of hop! and cannot be changed here.');
     expect(buttonNamed('Rename Commute')!.disabled).toBe(true);
     expect(buttonNamed('Remove Commute')!.disabled).toBe(true);
   });

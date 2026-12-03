@@ -1,10 +1,10 @@
 import { defineStore } from 'pinia';
 import { ref } from 'vue';
 
-import type { Itinerary } from '../api/hopwatch-api';
+import type { Itinerary } from '../api/hop-api';
 import type { MapRoute } from '../composables/map-route';
 
-const ITINERARY_KEY = 'hopwatch.detailsItinerary';
+const ITINERARY_KEY = 'hop.detailsItinerary';
 
 function storedItinerary(): Itinerary | null {
   try {

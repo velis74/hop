@@ -1,4 +1,4 @@
-import type { Stop } from '../api/hopwatch-api';
+import type { Stop } from '../api/hop-api';
 import { findNearestStop, type Place, type ReversePlace, reversePlaces } from '../api/places';
 import { chooseStayZone, type StayDraft } from '../journeys/model';
 

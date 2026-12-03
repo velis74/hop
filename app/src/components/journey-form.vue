@@ -47,7 +47,7 @@ import { de, enGB, hr, sl, sr, srLatn } from 'date-fns/locale';
 import { computed, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 
-import type { Stop } from '../api/hopwatch-api';
+import type { Stop } from '../api/hop-api';
 import {
   sameDay,
   type TimeMode as JourneyTimeMode,

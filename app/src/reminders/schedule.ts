@@ -1,4 +1,4 @@
-import type { RideStatus } from '../api/hopwatch-api';
+import type { RideStatus } from '../api/hop-api';
 import { distanceM, walkMinutes, zonedIso } from '../journeys/model';
 
 import type { Reminder, ReminderSettings } from './types';

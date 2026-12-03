@@ -20,7 +20,7 @@ const LINKS: [string, string][] = [
   ['Open Database Licence (ODbL)', 'https://www.openstreetmap.org/copyright'],
   ['OpenMapTiles', 'https://www.openmaptiles.org/'],
   ['OpenFreeMap', 'https://openfreemap.org'],
-  ['Hopwatch source code on GitHub', 'https://github.com/velis74/hopwatch'],
+  ['hop! source code on GitHub', 'https://github.com/velis74/hop'],
 ];
 
 test.use({ geolocation: NEAR_LJUBLJANA, permissions: ['geolocation'] });
@@ -31,8 +31,8 @@ test('the results link to the data sources and attributions on the About page', 
   await page.getByRole('link', { name: 'Data sources and attributions', exact: true }).click();
 
   await expect(page).toHaveURL(/\/about$/);
-  await expect(page.getByRole('heading', { level: 1, name: 'About Hopwatch', exact: true })).toBeVisible();
-  await expect(page).toHaveTitle('About Hopwatch – Hopwatch');
+  await expect(page.getByRole('heading', { level: 1, name: 'About hop!', exact: true })).toBeVisible();
+  await expect(page).toHaveTitle('About hop! – hop!');
   await expect(page.locator('#main-content')).toBeFocused();
 });
 
@@ -42,7 +42,7 @@ test('the About page names every data source and licence with a link', async ({ 
 
   const sources = page.getByRole('region', { name: 'Data sources and attributions', exact: true });
   await expect(sources.getByRole('heading', { level: 2, name: 'Data sources and attributions' })).toBeVisible();
-  for (const heading of ['Timetables and real-time data', 'Map', 'Licence of Hopwatch'])
+  for (const heading of ['Timetables and real-time data', 'Map', 'Licence of hop!'])
     await expect(sources.getByRole('heading', { level: 3, name: heading, exact: true })).toBeVisible();
   await expect(sources).toContainText('SŽ – Potniški promet');
   await expect(sources).toContainText('© OpenStreetMap contributors');
@@ -60,5 +60,5 @@ test('the menu opens the About page', async ({ page }) => {
   await page.goto('/');
   await chooseExperience(page);
   await navigateTo(page, 'About');
-  await expect(page.getByRole('heading', { name: 'About Hopwatch', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'About hop!', exact: true })).toBeVisible();
 });

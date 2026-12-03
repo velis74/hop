@@ -107,7 +107,7 @@ test.describe('navigation and the empty list', () => {
     ).toBe(true);
     await links[2].click();
     await expect(page).toHaveURL(/\/journeys$/u);
-    await expect(page).toHaveTitle('My journeys – Hopwatch');
+    await expect(page).toHaveTitle('My journeys – hop!');
     await expect(heading(page, 1, 'My journeys')).toBeVisible();
     await expectFocusWithin(page.getByRole('main'), 'focus moves to the main region');
     const current = await openNavigation(page);

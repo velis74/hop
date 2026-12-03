@@ -71,7 +71,7 @@ describe('app', () => {
     expect(document.getElementById('main-content')?.tagName).toBe('MAIN');
 
     const title = document.querySelector<HTMLAnchorElement>('.v-app-bar a.app-title')!;
-    expect(title.textContent?.trim()).toBe('Hopwatch');
+    expect(title.textContent?.trim()).toBe('hop!');
     expect(title.getAttribute('href')).toBe('/');
     expect(title.querySelector('img')?.getAttribute('alt')).toBe('');
 
@@ -98,7 +98,7 @@ describe('app', () => {
   });
 
   it('gives the simple experience larger controls and switches the layout when the choice changes', async () => {
-    window.localStorage.setItem('hopwatch.experience', 'simple');
+    window.localStorage.setItem('hop.experience', 'simple');
     mockAnonymousSession();
     mockApi('get', '/operators', []);
     const { wrapper } = await mountApp(App, { routes: APP_ROUTES, route: '/settings' });
@@ -118,7 +118,7 @@ describe('app', () => {
   });
 
   it('shows who is logged in and logs out to the home page', async () => {
-    window.localStorage.setItem('hopwatch.experience', 'lively');
+    window.localStorage.setItem('hop.experience', 'lively');
     document.cookie = 'csrftoken=x; path=/';
     mockLoggedInSession();
     const { router } = await mountLoggedIn('/settings');
@@ -141,12 +141,12 @@ describe('app', () => {
   });
 
   it('tells the user when logging out fails and keeps them logged in', async () => {
-    window.localStorage.setItem('hopwatch.experience', 'lively');
+    window.localStorage.setItem('hop.experience', 'lively');
     document.cookie = 'csrftoken=x; path=/';
     mockLoggedInSession();
     const { router } = await mountLoggedIn('/settings');
 
-    mockApi('post', '/account/logout', apiError('hopwatch.anything'), { status: 500 });
+    mockApi('post', '/account/logout', apiError('hop.anything'), { status: 500 });
     navigationControl('Log out')!.click();
     await vi.waitFor(() => expect(document.body.textContent).toContain('Logging out did not succeed.'));
 
@@ -161,11 +161,11 @@ describe('app', () => {
   it('hides the logout failure message after a while', async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
     try {
-      window.localStorage.setItem('hopwatch.experience', 'lively');
+      window.localStorage.setItem('hop.experience', 'lively');
       document.cookie = 'csrftoken=x; path=/';
       mockLoggedInSession();
       await mountLoggedIn('/');
-      mockApi('post', '/account/logout', apiError('hopwatch.anything'), { status: 500 });
+      mockApi('post', '/account/logout', apiError('hop.anything'), { status: 500 });
       navigationControl('Log out')!.click();
       await vi.waitFor(() => expect(document.body.textContent).toContain('Logging out did not succeed.'));
 
@@ -251,7 +251,7 @@ describe('app', () => {
   });
 
   it('follows the interface language, also in Vuetify’s own strings', async () => {
-    window.localStorage.setItem('hopwatch.experience', 'lively');
+    window.localStorage.setItem('hop.experience', 'lively');
     mockAnonymousSession();
     // A page that shows one of Vuetify's own strings, as its components do (e.g. a dialog's close button).
     const Page = defineComponent(() => {

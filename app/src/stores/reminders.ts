@@ -1,7 +1,7 @@
 import { defineStore } from 'pinia';
 import { computed, ref } from 'vue';
 
-import { type Leg, type LegStop, TRANSPORT_MODES, type TransportMode } from '../api/hopwatch-api';
+import { type Leg, type LegStop, TRANSPORT_MODES, type TransportMode } from '../api/hop-api';
 import { readDeviceValue, writeDeviceValue } from '../device-storage';
 import { usableZone, zonedIso } from '../journeys/model';
 import type { JourneyLegStop, RideLeg } from '../journeys/types';
@@ -16,15 +16,15 @@ import {
   type ReminderStop,
 } from '../reminders/types';
 
-export const REMINDERS_KEY = 'hopwatch.reminders';
-export const REMINDER_DEFAULTS_KEY = 'hopwatch.reminderDefaults';
+export const REMINDERS_KEY = 'hop.reminders';
+export const REMINDER_DEFAULTS_KEY = 'hop.reminderDefaults';
 /** Notified ids of read-only reminders with their removal times (ms), shared by the tabs. */
-export const REMINDER_CLAIMS_KEY = 'hopwatch.reminderClaims';
+export const REMINDER_CLAIMS_KEY = 'hop.reminderClaims';
 /** The storage format this version of the app reads and writes. */
 export const REMINDERS_VERSION = 1;
 export const MAX_REMINDERS = 20;
 /** Name of the Web Lock and of the `BroadcastChannel` that keep two tabs from notifying the same reminder. */
-export const REMINDERS_CHANNEL = 'hopwatch.reminders';
+export const REMINDERS_CHANNEL = 'hop.reminders';
 export const MAX_MINUTES_BEFORE = 60;
 export const MAX_RESERVE_PERCENT = 100;
 

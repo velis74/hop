@@ -93,7 +93,7 @@ export function mockHttp(method: HttpMethod, url: string, answer: MockAnswer, in
   return requests;
 }
 
-/** {@link mockHttp} for the Hopwatch API: `path` is relative to `/api/v1`, e.g. `/stops/nearby`. */
+/** {@link mockHttp} for the hop! API: `path` is relative to `/api/v1`, e.g. `/stops/nearby`. */
 export function mockApi(method: HttpMethod, path: string, answer: MockAnswer, init?: MockInit): RecordedRequest[] {
   return mockHttp(method, `/api/v1${path}`, answer, init);
 }

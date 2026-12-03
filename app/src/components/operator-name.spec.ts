@@ -28,7 +28,7 @@ describe('OperatorName', () => {
   });
 
   it('tags in the interface language', async () => {
-    window.localStorage.setItem('hopwatch.favouriteOperators', '["1123"]');
+    window.localStorage.setItem('hop.favouriteOperators', '["1123"]');
     const { wrapper } = await mountApp(OperatorName, { props: { operator: ARRIVA }, locale: 'sl' });
 
     expect(wrapper.get('.favourite-tag').text()).toBe('Priljubljen');

@@ -16,7 +16,7 @@ import { useI18n } from 'vue-i18n';
 import { useRemindersStore } from '../stores/reminders';
 
 /**
- * "Hopwatch is using your location for n reminders." with "Stop using my location", while the position watch of
+ * "hop! is using your location for n reminders." with "Stop using my location", while the position watch of
  * reminders runs. The button turns off "Use my location" on every reminder and emits `stopped`; the notice then goes,
  * so the parent moves focus.
  */

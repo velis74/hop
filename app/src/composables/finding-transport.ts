@@ -2,7 +2,7 @@ import { computed, type ComputedRef } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { type LocationQuery, type RouteLocationRaw, useRoute } from 'vue-router';
 
-import type { Stop } from '../api/hopwatch-api';
+import type { Stop } from '../api/hop-api';
 import { LOCALE_TAGS, type SupportedLocale } from '../i18n';
 import { findRide, ridesOf, routeSections, routeStays, stayZone } from '../journeys/model';
 import { positionStop } from '../journeys/position-stop';

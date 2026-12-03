@@ -1,6 +1,6 @@
 import { shallowRef } from 'vue';
 
-import type { Departure, RideStatus } from '../api/hopwatch-api';
+import type { Departure, RideStatus } from '../api/hop-api';
 
 import { zoneOffsetMinutes } from './time-zone';
 

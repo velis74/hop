@@ -7,7 +7,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>en</string>
 	<key>CFBundleDisplayName</key>
-	<string>Hopwatch</string>
+	<string>hop!</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -39,9 +39,9 @@
 		<true/>
 	</dict>
 	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
-	<string>Hopwatch uses your location to show stops near you and, shortly before a Get moving reminder, to work out the walk to the stop.</string>
+	<string>hop! uses your location to show stops near you and, shortly before a Get moving reminder, to work out the walk to the stop.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>Hopwatch uses your location to show stops near you and, shortly before a Get moving reminder, to work out the walk to the stop.</string>
+	<string>hop! uses your location to show stops near you and, shortly before a Get moving reminder, to work out the walk to the stop.</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

@@ -286,7 +286,7 @@
       "http": 503,
       "body": {
         "detail": "Unavailable",
-        "detail_code": "hopwatch.timetable_unavailable",
+        "detail_code": "hop.timetable_unavailable",
         "detail_params": {},
         "field_errors": {}
       }
@@ -295,7 +295,7 @@
       "http": 503,
       "body": {
         "detail": "Unavailable",
-        "detail_code": "hopwatch.timetable_unavailable",
+        "detail_code": "hop.timetable_unavailable",
         "detail_params": {},
         "field_errors": {}
       }

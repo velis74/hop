@@ -5,6 +5,8 @@
     "MD024": { "siblings_only": true },
     // VitePress containers and embedded HTML
     "MD033": false,
+    // The project name "hop!" ends headings with "!"
+    "MD026": { "punctuation": ".,;:。，；：" },
     // VitePress builds heading anchors differently from markdownlint's GitHub slugs
     "MD051": false
   },

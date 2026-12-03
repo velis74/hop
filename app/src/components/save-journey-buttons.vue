@@ -91,7 +91,7 @@ import { type ComponentPublicInstance, computed, nextTick, ref, useId, watch } f
 import { useI18n } from 'vue-i18n';
 import { useRouter } from 'vue-router';
 
-import type { Itinerary } from '../api/hopwatch-api';
+import type { Itinerary } from '../api/hop-api';
 import { focusInDialog, onDialogKeydown } from '../composables/dialog-focus';
 import { useFindingTransport } from '../composables/finding-transport';
 import { journeyPagePath, openJourneyPage } from '../journeys/page-handoff';

@@ -77,7 +77,7 @@ describe('social login buttons', () => {
 
   it('tells the user when the provider login cannot start, and is no longer busy', async () => {
     document.cookie = 'csrftoken=test-token; path=/';
-    mockApi('post', '/account/social/redirect', validationError({ provider: ['hopwatch.unknown_provider'] }), {
+    mockApi('post', '/account/social/redirect', validationError({ provider: ['hop.unknown_provider'] }), {
       status: 422,
     });
     const navigate = vi.spyOn(browser, 'navigate').mockImplementation(() => undefined);

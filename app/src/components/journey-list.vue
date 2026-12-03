@@ -43,7 +43,7 @@ import { RenderableValue, type RenderContentNonCallable, type SimpleComponentDef
 import { nextTick, ref, useId, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 
-import type { Itinerary, Journeys, Leg } from '../api/hopwatch-api';
+import type { Itinerary, Journeys, Leg } from '../api/hop-api';
 import { arrivalZone, departureZone, useTimeFormat } from '../composables/use-time-format';
 
 const props = defineProps<{ journeys: Journeys | null; error?: boolean; selectedId: string | null }>();

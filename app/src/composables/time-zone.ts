@@ -1,4 +1,4 @@
-import type { Stop } from '../api/hopwatch-api';
+import type { Stop } from '../api/hop-api';
 
 const partFormatters = new Map<string, Intl.DateTimeFormat>();
 

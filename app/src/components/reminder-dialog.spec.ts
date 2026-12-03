@@ -37,8 +37,8 @@ vi.mock('../native/notifications', async (importOriginal) => {
     refreshNativeStatus: native.refresh,
   };
 });
-vi.mock('../native/hopwatch-alarm', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('../native/hopwatch-alarm')>()),
+vi.mock('../native/hop-alarm', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../native/hop-alarm')>()),
   setClockAlarm: native.setClockAlarm,
 }));
 vi.mock('../reminders/notify', async (importOriginal) => ({
@@ -213,7 +213,7 @@ describe('ReminderDialog', () => {
     expect(button('Save')).toBeDefined();
     expect(button('Play sound')).toBeDefined();
     expect(dialog()!.textContent).not.toContain('clock app');
-    expect(dialog()!.textContent).toContain('Reminders work only while Hopwatch is open in this browser.');
+    expect(dialog()!.textContent).toContain('Reminders work only while hop! is open in this browser.');
   });
 
   it('disables the settings, without hiding them, while "Remind me" is unchecked', async () => {
@@ -421,7 +421,7 @@ describe('ReminderDialog', () => {
     expect(dialog()).not.toBeNull();
     expect(store.reminders).toHaveLength(20);
     const alert = dialog()!.querySelector('p[role="alert"]');
-    expect(alert?.textContent?.trim()).toBe('You have 20 reminders, the most Hopwatch keeps. Turn one off first.');
+    expect(alert?.textContent?.trim()).toBe('You have 20 reminders, the most hop! keeps. Turn one off first.');
   });
 
   it('disables "Save" and says so for reminders of a newer version', async () => {
@@ -429,7 +429,7 @@ describe('ReminderDialog', () => {
     await openDialog();
     expect(button('Save')!.disabled).toBe(true);
     expect(dialog()!.textContent).toContain(
-      'These reminders were saved by a newer version of Hopwatch and cannot be changed here.',
+      'These reminders were saved by a newer version of hop! and cannot be changed here.',
     );
   });
 
@@ -438,7 +438,7 @@ describe('ReminderDialog', () => {
     const { store } = await openDialog();
     store.setLocationIds(['reminder-1']);
     await settle();
-    await vi.waitFor(() => expect(dialog()!.textContent).toContain('Hopwatch is using your location for 1 reminder.'));
+    await vi.waitFor(() => expect(dialog()!.textContent).toContain('hop! is using your location for 1 reminder.'));
     button('Stop using my location')!.click();
     await settle();
     expect(store.reminders[0].useLocation).toBe(false);
@@ -477,8 +477,8 @@ describe('ReminderDialog', () => {
       stubNative('android');
       await openDialog();
       const text = dialog()!.textContent!;
-      expect(text).toContain('Reminders come as notifications also while Hopwatch is closed or in the background.');
-      expect(text).not.toContain('Reminders work only while Hopwatch is open in this browser.');
+      expect(text).toContain('Reminders come as notifications also while hop! is closed or in the background.');
+      expect(text).not.toContain('Reminders work only while hop! is open in this browser.');
       expect(text).toContain('The notification sounds once at alarm volume, also when the ringer is silent.');
       expect(native.refresh).toHaveBeenCalled();
     });
@@ -494,7 +494,7 @@ describe('ReminderDialog', () => {
       native.permission!.value = 'denied';
       await openDialog();
       await settle();
-      expect(dialog()!.textContent).toContain('Notifications are off for Hopwatch.');
+      expect(dialog()!.textContent).toContain('Notifications for hop! are off.');
     });
 
     it('says reminders can come late without exact alarms, with "Allow exact alarms" below', async () => {

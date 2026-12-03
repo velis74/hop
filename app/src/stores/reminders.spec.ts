@@ -1,7 +1,7 @@
 import { createPinia, setActivePinia } from 'pinia';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import type { Leg } from '../api/hopwatch-api';
+import type { Leg } from '../api/hop-api';
 import { connection, journey, ride, stay } from '../journeys/test-data';
 import { JOURNEYS_KEY } from '../journeys/types';
 import type { Reminder, ReminderSettings } from '../reminders/types';
@@ -535,7 +535,7 @@ describe('markNotified', () => {
 
     expect(await useRemindersStore().markNotified('m1')).toBe(true);
 
-    expect(names).toEqual(['hopwatch.reminders']);
+    expect(names).toEqual(['hop.reminders']);
   });
 
   it('marks the live state of a reminder notified when another tab notified it', async () => {

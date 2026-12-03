@@ -179,7 +179,7 @@ function systemNotification(reminder: Reminder, texts: ReminderTexts, loud: bool
   try {
     notification = new api(texts.title, {
       body: texts.body,
-      tag: `hopwatch-reminder-${reminder.id}`,
+      tag: `hop-reminder-${reminder.id}`,
       requireInteraction: loud,
     });
   } catch {

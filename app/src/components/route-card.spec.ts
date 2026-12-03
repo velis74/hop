@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { h } from 'vue';
 
-import type { Itinerary } from '../api/hopwatch-api';
+import type { Itinerary } from '../api/hop-api';
 import { REMINDERS_KEY } from '../stores/reminders';
 import { ROUTES_KEY, type SavedRoute } from '../stores/routes';
 import { useTripDetailsStore } from '../stores/trip-details';
@@ -177,7 +177,7 @@ describe('RouteCard', () => {
   });
 
   it('tags a ride of a favourite operator', async () => {
-    window.localStorage.setItem('hopwatch.favouriteOperators', JSON.stringify(['1161']));
+    window.localStorage.setItem('hop.favouriteOperators', JSON.stringify(['1161']));
     mockApi('get', '/journeys', journeysPage([itinerary()]));
     const { wrapper } = await render();
     const button = connectionButtons(wrapper)[0];

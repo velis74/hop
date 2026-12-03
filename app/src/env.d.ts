@@ -1,7 +1,7 @@
 /// <reference types="vite/client" />
 
-/** `HOPWATCH_API_URL` at build time: the API server of the native app. */
-declare const __HOPWATCH_API_URL__: string;
+/** `HOP_API_URL` at build time: the API server of the native app. */
+declare const __HOP_API_URL__: string;
 
 declare module '*.vue' {
   import type { DefineComponent } from 'vue';

@@ -641,7 +641,7 @@ test.describe('alternatives ahead', () => {
       statuses: { [r1.tripId]: rideStatus(r1, 'departed'), [r2.tripId]: rideStatus(r2, 'upcoming') },
       journeys: {
         http: 502,
-        body: { detail: 'x', detail_code: 'hopwatch.timetable_unavailable', detail_params: {}, field_errors: {} },
+        body: { detail: 'x', detail_code: 'hop.timetable_unavailable', detail_params: {}, field_errors: {} },
       },
     });
     await expect(alternativesAhead(page)).toContainText('Via Bled');

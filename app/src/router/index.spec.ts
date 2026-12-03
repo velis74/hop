@@ -32,10 +32,10 @@ describe('router', () => {
   });
 
   it.each([
-    ['/', 'Departures – Hopwatch'],
-    ['/login', 'Log in – Hopwatch'],
-    ['/signup', 'Create an account – Hopwatch'],
-    ['/settings', 'Settings – Hopwatch'],
+    ['/', 'Departures – hop!'],
+    ['/login', 'Log in – hop!'],
+    ['/signup', 'Create an account – hop!'],
+    ['/settings', 'Settings – hop!'],
   ])('titles the document of %s', async (path, title) => {
     await go(path);
 
@@ -76,7 +76,7 @@ describe('router', () => {
     i18n.global.locale.value = 'sl';
     await nextTick();
 
-    expect(document.title).toBe('Nastavitve – Hopwatch');
+    expect(document.title).toBe('Nastavitve – hop!');
   });
 
   it('titles a page without its own title with the app name', async () => {
@@ -84,7 +84,7 @@ describe('router', () => {
 
     await go('/untitled');
 
-    expect(document.title).toBe('Hopwatch');
+    expect(document.title).toBe('hop!');
   });
 
   it('keeps the title and focus when a navigation is cancelled', async () => {
@@ -95,13 +95,13 @@ describe('router', () => {
     stop();
 
     expect(router.currentRoute.value.path).toBe('/settings');
-    expect(document.title).toBe('Settings – Hopwatch');
+    expect(document.title).toBe('Settings – hop!');
     expect(document.activeElement).not.toBe(main);
   });
 
   it.each([
-    ['/ride/trip-1', 'Ride details – Hopwatch'],
-    ['/journey', 'Journey details – Hopwatch'],
+    ['/ride/trip-1', 'Ride details – hop!'],
+    ['/journey', 'Journey details – hop!'],
   ])('titles the details at %s', async (path, title) => {
     await go(path);
 
@@ -122,7 +122,7 @@ describe('router', () => {
   it('titles My journeys', async () => {
     await go('/journeys');
 
-    expect(document.title).toBe('My journeys – Hopwatch');
+    expect(document.title).toBe('My journeys – hop!');
   });
 
   it('titles a journey page with the title the page sets, and follows a change of it', async () => {
@@ -130,14 +130,14 @@ describe('router', () => {
     pageTitle.value = 'Ljubljana – Bled';
 
     await go('/journeys/j1');
-    expect(document.title).toBe('Ljubljana – Bled – Hopwatch');
+    expect(document.title).toBe('Ljubljana – Bled – hop!');
 
     pageTitle.value = 'Bled';
     await nextTick();
-    expect(document.title).toBe('Bled – Hopwatch');
+    expect(document.title).toBe('Bled – hop!');
 
     pageTitle.value = null;
     await nextTick();
-    expect(document.title).toBe('Hopwatch');
+    expect(document.title).toBe('hop!');
   });
 });

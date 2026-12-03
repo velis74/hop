@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
-import type { Stop } from '../api/hopwatch-api';
+import type { Stop } from '../api/hop-api';
 
 import { knownZone, sameDay, timeZoneStop, toZonedIso, zoneOffsetMinutes } from './time-zone';
 

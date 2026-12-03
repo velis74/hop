@@ -1,13 +1,13 @@
 import { defineStore } from 'pinia';
 import { computed, ref } from 'vue';
 
-import { type Stop, TRANSPORT_MODES } from '../api/hopwatch-api';
+import { type Stop, TRANSPORT_MODES } from '../api/hop-api';
 import { readDeviceValue, writeDeviceValue } from '../device-storage';
 import { isPositionStop } from '../journeys/position-stop';
 
 import { useRemindersStore } from './reminders';
 
-export const ROUTES_KEY = 'hopwatch.routes';
+export const ROUTES_KEY = 'hop.routes';
 /** The storage format this version of the app reads and writes. */
 export const ROUTES_VERSION = 1;
 export const MAX_ROUTES = 50;
