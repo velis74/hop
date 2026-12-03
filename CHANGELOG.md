@@ -105,7 +105,7 @@ All notable changes to this project are documented in this file. The format is b
 - Android and iOS app: the position through the native location service, only while in use.
 - Android and iOS app: "Share CSV" in the journey report opens the system share sheet with the CSV file.
 - Deployment: PostgreSQL through psycopg, email through Amazon SES (`django-ses`, `AWS_SES_*`), the sender
-  `DEFAULT_FROM_EMAIL`, `STATIC_ROOT` and an optional `hopwatch/env.py` that sets environment variables before the
+  `DEFAULT_FROM_EMAIL`, `STATIC_ROOT` and an optional `hop/env.py` that sets environment variables before the
   settings read them; a `locale/` directory for Django translations; the deployment guide.
 
 ### Changed

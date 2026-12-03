@@ -11,11 +11,11 @@ import dj_database_url
 
 from django.core.exceptions import ImproperlyConfigured
 
-# `hopwatch/env.py` (optional, not in git) sets environment variables of a deployment before they are read below.
+# `hop/env.py` (optional, not in git) sets environment variables of a deployment before they are read below.
 try:
-    import hopwatch.env  # noqa: F401
+    import hop.env  # noqa: F401
 except ModuleNotFoundError as error:
-    if error.name != "hopwatch.env":
+    if error.name != "hop.env":
         raise
 
 BASE_DIR = Path(__file__).resolve().parent.parent

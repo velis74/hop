@@ -1,14 +1,14 @@
 # Deployment
 
-A production instance of Hopwatch serves the web app, the API and the account pages from one origin: Django and
+A production instance of hop! serves the web app, the API and the account pages from one origin: Django and
 FastAPI share the session cookie and the CSRF token, so a different host or port for either breaks login.
 
 ## Processes and paths
 
 | Path | Served by |
 | --- | --- |
-| `/api/` | FastAPI, `uvicorn hopwatch.api.main:app`: the API (`/api/v1/`) and its documentation (`/api/redoc`, `/api/docs`) |
-| `/accounts/`, `/admin/` | Django, `uvicorn hopwatch.asgi:application`: social login callbacks and the admin |
+| `/api/` | FastAPI, `uvicorn hop.api.main:app`: the API (`/api/v1/`) and its documentation (`/api/redoc`, `/api/docs`) |
+| `/accounts/`, `/admin/` | Django, `uvicorn hop.asgi:application`: social login callbacks and the admin |
 | `/static/` | the reverse proxy, from `STATIC_ROOT` (`manage.py collectstatic`) |
 | every other path | the reverse proxy, from `dist/` (`npm run build`); a path that is not a file answers `dist/index.html` |
 
@@ -28,7 +28,7 @@ uv run --no-dev python manage.py migrate    # on every release, before the new p
 
 ## Settings
 
-Settings come from environment variables. `hopwatch/env.py`, when present, is imported before the settings read
+Settings come from environment variables. `hop/env.py`, when present, is imported before the settings read
 them; it is not in git and may set them, for example `os.environ["DEBUG"] = "false"`. The defaults are in
 [Local development](./local-development.md#environment-variables).
 
@@ -41,7 +41,7 @@ them; it is not in git and may set them, for example `os.environ["DEBUG"] = "fal
 | `FRONTEND_URL` | the public origin; links in account emails point at it |
 | `BEHIND_TLS_PROXY` | `true` when the reverse proxy terminates TLS and sends `X-Forwarded-Proto` |
 | `SECURE_COOKIES` | defaults to `true` when `DEBUG` is off |
-| `DATABASE_URL` | `postgres://user:password@host:5432/hopwatch` (PostgreSQL through psycopg) |
+| `DATABASE_URL` | `postgres://user:password@host:5432/hop` (PostgreSQL through psycopg) |
 | `STATIC_ROOT` | the directory `collectstatic` fills and the reverse proxy serves (default `var/static`) |
 | `MOTIS_URL` | the MOTIS server, for example `http://motis:8080` |
 | `TIMETABLE_FEEDS` | the GTFS zip files MOTIS imported (comma-separated files or directories); FastAPI reads their `agency.txt` for `/api/v1/operators`, so they must be readable by it |
@@ -70,8 +70,8 @@ docker run -d --user "$(id -u):$(id -g)" -p 8080:8080 -v /srv/motis:/data -w /da
 
 - Regions are `si`, `alps` and `eu`; `alps` and `eu` merge several OSM extracts with `osmium` (package
   `osmium-tool`). The fetch needs Python 3 and `curl`.
-- Datasets that need credentials (`HOPWATCH_MVO_USERNAME`, `HOPWATCH_MVO_PASSWORD`, `HOPWATCH_NAP_ES_API_KEY`,
-  `HOPWATCH_OTD_CH_API_KEY`) are left out when their variables are not set during the fetch. `config.yml` holds the
+- Datasets that need credentials (`HOP_MVO_USERNAME`, `HOP_MVO_PASSWORD`, `HOP_NAP_ES_API_KEY`,
+  `HOP_OTD_CH_API_KEY`) are left out when their variables are not set during the fetch. `config.yml` holds the
   real-time API keys.
 - Both containers run as the user who ran the fetch (`--user`): `config.yml` is readable only by that user, and
   MOTIS writes `import/` into the data directory.
@@ -82,4 +82,4 @@ docker run -d --user "$(id -u):$(id -g)" -p 8080:8080 -v /srv/motis:/data -w /da
   running server polls every 60 seconds. It needs no fetch or import.
 
 Sizes, the data sources and their licences are in
-[motis/README.md](https://github.com/velis74/hopwatch/blob/main/motis/README.md).
+[motis/README.md](https://github.com/velis74/hop/blob/main/motis/README.md).

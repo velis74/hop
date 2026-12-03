@@ -16,7 +16,7 @@ coverage.json
 .venv/
 
 /var/
-/hopwatch/env.py
+/hop/env.py
 /motis/data/
 /test-results/
 /playwright-report/
