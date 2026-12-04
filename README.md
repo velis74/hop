@@ -59,3 +59,6 @@ same licence, see [CONTRIBUTING.md](https://github.com/velis74/hop/blob/main/CON
 
 The MIT licence does not cover the name "hop!" or the hop! logo; forks must use another name and must not use
 the logo. See [TRADEMARKS.md](https://github.com/velis74/hop/blob/main/TRADEMARKS.md).
+
+Timetable and real-time data are under the licences of their owners, see
+[Data sources, licences and attribution](https://github.com/velis74/hop/blob/main/motis/README.md#data-sources-licences-and-attribution).
