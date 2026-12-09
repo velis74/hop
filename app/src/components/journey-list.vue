@@ -162,7 +162,13 @@ function summaryCell(itinerary: Itinerary): SimpleComponentDef {
         { class: 'journey-card-line journey-summary' },
         el('strong', { class: 'journey-times' }, times),
         ' ',
-        el('span', { class: 'journey-stops' }, t('journey.fromTo', { from: boarding, to: alighting })),
+        el(
+          'span',
+          { class: 'journey-stops' },
+          el('span', { class: 'journey-stop' }, boarding),
+          ' → ',
+          el('span', { class: 'journey-stop' }, alighting),
+        ),
       ),
       ' ',
       el(
@@ -187,7 +193,12 @@ function summaryCell(itinerary: Itinerary): SimpleComponentDef {
         ),
         ' ',
         delay !== null &&
-          el('span', { class: { 'journey-delay': true, 'text-error font-weight-bold': delay > 0 } }, delayText(delay)),
+          el(
+            'span',
+            { class: { 'journey-delay': true, 'text-error font-weight-bold': delay > 0 } },
+            el('span', { class: 'visually-hidden' }, `${t('journey.arrivalDelay')} `),
+            delayText(delay),
+          ),
       ),
     ),
     el('VBtn', {
@@ -250,11 +261,12 @@ function modeTotals(itinerary: Itinerary): [Leg['mode'], number][] {
   return [...totals].map(([mode, minutes]) => [mode, Math.round(minutes)]);
 }
 
-/** Expected minus scheduled arrival in whole minutes; null without an expected arrival. */
+/** Expected minus scheduled arrival in minutes of the clock; null without an expected arrival. */
 function arrivalDelay(itinerary: Itinerary): number | null {
   if (!itinerary.expected_arrival) return null;
-  const difference = new Date(itinerary.expected_arrival).getTime() - new Date(itinerary.scheduled_arrival).getTime();
-  return Math.round(difference / 60_000);
+  // Whole minutes as the times are shown, so the delay matches the expected arrival of the legs' view.
+  const minute = (iso: string) => Math.floor(new Date(iso).getTime() / 60_000);
+  return minute(itinerary.expected_arrival) - minute(itinerary.scheduled_arrival);
 }
 
 function modeName(mode: Leg['mode']): string {
@@ -426,13 +438,27 @@ defineExpose({ focusFirst });
   font-size: 1rem;
 }
 
-/* Long stop names are cut on narrow screens: times and duration stay on the first line. */
+/*
+ * The stops move to a line of their own when less than 8em is left beside the times (large text on a narrow screen);
+ * the two stop names share the space equally, a shorter one leaving the rest to the other, each cut on its own.
+ */
+.journey-grid :deep(.journey-summary) {
+  flex-wrap: wrap;
+}
+
 .journey-grid :deep(.journey-stops) {
-  flex: 1 1 auto;
+  flex: 1 1 8em;
+  display: flex;
   min-width: 0;
+  white-space: pre;
+}
+
+.journey-grid :deep(.journey-stop) {
+  flex: 1 1 0;
+  max-width: max-content;
+  min-width: 2.5em;
   overflow: hidden;
   text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 .journey-grid :deep(.journey-times),

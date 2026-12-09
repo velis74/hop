@@ -250,7 +250,7 @@
     "earlier": "Prej",
     "later": "Pozneje",
     "times": "{departure} – {arrival}",
-    "fromTo": "{from} → {to}",
+    "arrivalDelay": "Prihod",
     "minutes": "{minutes} min",
     "hours": "{hours} h",
     "hoursMinutes": "{hours} h {minutes} min",

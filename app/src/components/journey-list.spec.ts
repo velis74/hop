@@ -99,11 +99,15 @@ describe('JourneyList', () => {
     ['2026-11-27T10:39:00Z', '+4 min', true],
     ['2026-11-27T10:35:00Z', 'On time', false],
     ['2026-11-27T10:33:00Z', '2 min early', false],
+    // In minutes of the clock, as the expected arrival is shown: 10:37:30 is 10:37.
+    ['2026-11-27T10:37:30Z', '+2 min', true],
+    ['2026-11-27T10:34:40Z', '1 min early', false],
   ])('shows the delay of the arrival %s', async (expected, text, late) => {
     const wrapper = await render({ journeys: journeysPage([itinerary({ expected_arrival: expected })]) });
 
     const delay = wrapper.get('.journey-card-select .journey-delay');
-    expect(delay.text()).toBe(text);
+    expect(delay.text()).toBe(`Arrival ${text}`);
+    expect(delay.get('.visually-hidden').text()).toBe('Arrival');
     expect(delay.classes().includes('text-error')).toBe(late);
   });
 

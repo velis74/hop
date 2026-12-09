@@ -250,7 +250,7 @@
     "earlier": "Раније",
     "later": "Касније",
     "times": "{departure} – {arrival}",
-    "fromTo": "{from} → {to}",
+    "arrivalDelay": "Долазак",
     "minutes": "{minutes} мин",
     "hours": "{hours} ч",
     "hoursMinutes": "{hours} ч {minutes} мин",

@@ -450,6 +450,7 @@ test.describe('finding transport for a section', () => {
     test.skip(journeys.itineraries.length === 0, SKIP);
     const items = itineraryItems(journeysList(page));
     await expect(items.first()).toBeVisible();
+    await selectJourney(items.first());
     await expect(button(items.first(), 'Use for Ljubljana to Kranj')).toBeVisible();
     await expectNoSeriousViolations(page);
 
@@ -470,6 +471,7 @@ test.describe('finding transport for a section', () => {
     await expect(button(details, 'Use for Ljubljana to Kranj')).toBeVisible();
     await page.goBack();
 
+    await selectJourney(items.nth(index));
     await button(items.nth(index), 'Use for Ljubljana to Kranj').click();
     await expect(page).toHaveURL(/\/journeys\/jf$/u);
     await expect(heading(page, 3, 'Ljubljana to Kranj')).toBeFocused();
