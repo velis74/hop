@@ -273,7 +273,7 @@ Requests for permission ask for redistribution through the public API, not only 
   names are kept on the device. The settings list only the favourites, each with a remove button, and add one found
   by words of its name (`/api/v1/operators/lookup`, from two letters). Departures and journey legs of a favourite
   operator carry a "Favourite" tag. MOTIS answers name the operator (`agencyId`) of each trip but
-  have no operator list, so `/api/v1/operators` reads the `agency.txt` of the GTFS feeds MOTIS loads
+  have no operator list, so `/api/v1/operators/lookup` reads the `agency.txt` of the GTFS feeds MOTIS loads
   (`TIMETABLE_FEEDS`, re-read when a file changes) and adds every operator an answer named since the process started.
 - The app learns frequent stop, time and destination combinations on the device and offers them as one-tap
   filters. This data does not leave the device.

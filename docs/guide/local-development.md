@@ -53,7 +53,7 @@ The API is documented at <http://127.0.0.1:8101/api/docs> (Swagger UI) and <http
 | `FRONTEND_URL` | `http://127.0.0.1:5180` | base URL of the app, used in links that allauth generates |
 | `DATABASE_URL` | SQLite in `var/db.sqlite3` | database URL |
 | `MOTIS_URL` | `http://127.0.0.1:8180` | MOTIS API |
-| `TIMETABLE_FEEDS` | `motis/data/gtfs` | comma-separated GTFS feeds that MOTIS loads (zip files or directories of them); `/api/v1/operators` lists the operators of their `agency.txt` and every operator an answer named since the API started |
+| `TIMETABLE_FEEDS` | `motis/data/gtfs` | comma-separated GTFS feeds that MOTIS loads (zip files or directories of them); `/api/v1/operators/lookup` finds the operators of their `agency.txt` and every operator an answer named since the API started |
 | `STATIC_ROOT` | `var/static` | directory that `collectstatic` fills |
 | `EMAIL_BACKEND` | `django.core.mail.backends.console.EmailBackend` (prints emails to the console) | Django email backend; `django_ses.SESBackend` sends through Amazon SES |
 | `DEFAULT_FROM_EMAIL` | `webmaster@localhost` | sender address of account emails (password reset) |

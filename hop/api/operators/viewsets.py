@@ -1,12 +1,9 @@
-"""Transport operators (`/operators`)."""
-
-from typing import Any
+"""Transport operators as choices of a search field (`/operators/lookup`)."""
 
 from fastapi_viewsets.collation import get_collation
 from fastapi_viewsets.context import Context
 from fastapi_viewsets.endpoint_docs import endpoint_docs
-from fastapi_viewsets.list_query import ListQuery
-from fastapi_viewsets.mixins import ListMixin, LookupFilter, LookupMixin
+from fastapi_viewsets.mixins import LookupFilter, LookupMixin
 from pydantic import BaseModel, Field
 
 from hop.api.operators.mapping import known_operators, Operator
@@ -33,41 +30,27 @@ class OperatorLookupFilter(LookupFilter):
 class OperatorChoice(BaseModel):
     """An operator as a choice of a search field."""
 
-    pk: str = Field(description="Operator id, as `id` of `/operators` and of departures and journey legs.")
+    pk: str = Field(description="Operator id, as departures and journey legs name their operator.")
     title: str = Field(description="Name of the operator as the timetable publishes it.")
 
 
 @endpoint_docs(
     {
-        "list_items": {
-            "summary": "Transport operators",
-            "description": (
-                "The operators of the timetable: the companies that run its trips. Departures and journey legs "
-                "name their operator by the same `id`, so a client can mark operators as favourites. Public: no "
-                f"login needed.\n\n{DATA_ATTRIBUTION}"
-            ),
-            "response_description": "The operators, by name.",
-            "parameters": {"sort": "Ordering; by name when omitted."},
-        },
         "lookup": {
             "summary": "Operator choices",
             "description": (
-                "Operators as choices of a search field, by name: `pk` is the operator `id`, `title` its name. Public: "
-                f"no login needed.\n\n{DATA_ATTRIBUTION}"
+                "The operators of the timetable, the companies that run its trips, as choices of a search field, "
+                "by name: `pk` is the id by which departures and journey legs name their operator, `title` its "
+                f"name. Public: no login needed.\n\n{DATA_ATTRIBUTION}"
             ),
             "response_description": "The matching operators, by name.",
         },
     }
 )
-class OperatorsViewSet(ListMixin[Operator], LookupMixin[OperatorLookupFilter, OperatorChoice]):
+class OperatorsViewSet(LookupMixin[OperatorLookupFilter, OperatorChoice]):
     """Transport operators of the timetable."""
 
-    default_sort = "name:asc"
     collation = get_collation()
-
-    async def get_list(self, context: Context, query: ListQuery) -> Any:
-        records = await self.apply_sort(context, query, await known_operators.all())
-        return await self.apply_pagination(context, query, records)
 
     async def perform_lookup(self, _context: Context) -> list[Operator]:
         operators = await known_operators.all()
