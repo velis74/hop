@@ -37,6 +37,8 @@ DEFAULT_REGION = "eu"
 GEOFABRIK = "https://download.geofabrik.de"
 MVO_TOKEN_URL = "https://user.mobilitaetsverbuende.at/auth/realms/dbp-public/protocol/openid-connect/token"  # noqa: S105
 USER_AGENT = "velis-hop"
+# curl exit code when the server does not answer a range request with the range.
+CURL_RANGE_ERROR = 33
 
 Manifest = dict[str, Any]
 Env = Mapping[str, str]
@@ -326,22 +328,52 @@ def download(url: str, target: Path, headers: Mapping[str, str] | None = None, *
     """
     Downloads `url` to `target` with curl, sending If-Modified-Since (the server's time of `target`) when `target`
     exists; headers go through a private file, so credentials do not appear on the command line. With `archive`, a
-    body that is not a zip file raises ValueError and keeps `target`.
+    body that is not a zip file raises ValueError and keeps `target`. Without `archive`, an interrupted download
+    continues from the `.part` file while the server's Last-Modified is the one the part was downloaded with (checked
+    with a HEAD request and with If-Range).
     """
     target.parent.mkdir(parents=True, exist_ok=True)
     part = target.with_name(target.name + ".part")
-    part.unlink(missing_ok=True)
-    command = ["curl", "--fail", "--location", "--silent", "--show-error", "--compressed", "--remote-time"]
+    validator = target.with_name(target.name + ".part.last-modified")
+    resumable = (
+        not archive
+        and part.exists()
+        and validator.exists()
+        and validator.read_text(encoding="utf-8") == remote_last_modified(url)
+    )
+    if not resumable:
+        part.unlink(missing_ok=True)
+        validator.unlink(missing_ok=True)
+    command = ["curl", "--fail", "--location", "--silent", "--show-error", "--remote-time"]
     command += ["--retry", "3", "--retry-all-errors", "--user-agent", USER_AGENT, "--output", str(part)]
+    if archive:
+        command.append("--compressed")
     if target.exists():
         command += ["--time-cond", str(target)]
-    with tempfile.NamedTemporaryFile("w", encoding="utf-8", suffix=".headers") as header_file:
-        if headers:
-            header_file.write("".join(f"{name}: {value}\n" for name, value in headers.items()))
-            header_file.flush()
-            command += ["--header", f"@{header_file.name}"]
+    with tempfile.TemporaryDirectory() as private:
+        header_file = Path(private) / "request.headers"
+        response_file = Path(private) / "response.headers"
+        request_headers = dict(headers or {})
+        if resumable:
+            request_headers["If-Range"] = validator.read_text(encoding="utf-8")
+        if request_headers:
+            header_file.write_text("".join(f"{name}: {value}\n" for name, value in request_headers.items()))
+            command += ["--header", f"@{header_file}"]
+        if not archive:
+            command += ["--continue-at", "-", "--dump-header", str(response_file)]
         print(f"Downloading {url}")
-        subprocess.run([*command, url], check=True)  # noqa: S603 (fixed command)
+        result = subprocess.run([*command, url], check=False)  # noqa: S603 (fixed command)
+        if not archive and (last_modified := response_header(response_file, "last-modified")):
+            validator.write_text(last_modified, encoding="utf-8")
+    if result.returncode == CURL_RANGE_ERROR and resumable:
+        print(f"  {target.name} changed on the server, downloading it again")
+        part.unlink(missing_ok=True)
+        validator.unlink(missing_ok=True)
+        download(url, target, headers, archive=archive)
+        return
+    if result.returncode:
+        raise subprocess.CalledProcessError(result.returncode, command[0])
+    validator.unlink(missing_ok=True)
     if part.exists() and part.stat().st_size > 0:
         if archive and not zipfile.is_zipfile(part):
             part.unlink()
@@ -350,6 +382,29 @@ def download(url: str, target: Path, headers: Mapping[str, str] | None = None, *
     else:
         part.unlink(missing_ok=True)
         print(f"  unchanged: {target.name}")
+
+
+def remote_last_modified(url: str) -> str | None:
+    """The Last-Modified of `url` from a HEAD request, or None."""
+    with tempfile.TemporaryDirectory() as private:
+        response_file = Path(private) / "response.headers"
+        command = ["curl", "--fail", "--location", "--silent", "--head", "--user-agent", USER_AGENT]
+        command += ["--dump-header", str(response_file), "--output", os.devnull, url]
+        subprocess.run(command, check=False)  # noqa: S603 (fixed command)
+        return response_header(response_file, "last-modified")
+
+
+def response_header(path: Path, name: str) -> str | None:
+    """The value of header `name` in the last response of a curl `--dump-header` file, or None."""
+    if not path.exists():
+        return None
+    responses = path.read_text(encoding="latin-1").replace("\r", "").split("\n\n")
+    last = [response for response in responses if response.strip()][-1:] or [""]
+    for line in last[0].splitlines()[1:]:
+        key, _, value = line.partition(":")
+        if key.strip().lower() == name:
+            return value.strip()
+    return None
 
 
 def fetch_osm(extracts: list[str], data_dir: Path) -> None:

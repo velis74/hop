@@ -51,10 +51,10 @@ the real-time API keys and is readable only by its owner. Datasets that need cre
 
 The containers run as UID/GID 1000; set `MOTIS_UID` / `MOTIS_GID` when `motis/data/` belongs to another user.
 
-The static feeds are snapshots: the timetable only covers the service days the downloaded feed contains. Refresh
-by running the fetch script and the import again, then restart the server
-(`docker compose -f motis/docker-compose.yml restart motis`). A file the server reports as not modified is not
-downloaded again. Real-time feeds are polled every 60 seconds.
+The static feeds are snapshots: the timetable only covers the service days the downloaded feed contains. Refresh by
+running the fetch script and the import again, then restart the server (`docker compose -f motis/docker-compose.yml
+restart motis`). A file the server reports as not modified is not downloaded again; an interrupted OSM download
+continues from where it stopped, unless the file changed on the server. Real-time feeds are polled every 60 seconds.
 
 The configuration merges the same trip found in several datasets (`merge_dupes_intra_src`, `merge_dupes_inter_src`)
 and links stops of different datasets within 100 m, so that a through train published by several datasets (such as

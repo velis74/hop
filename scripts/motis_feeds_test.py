@@ -1,5 +1,7 @@
 import copy
+import http.server
 import json
+import threading
 
 import motis_feeds
 import pytest
@@ -257,3 +259,85 @@ def test_generated_files_are_up_to_date():
 
 def test_the_derived_data_source_lists_match_the_manifest():
     assert motis_feeds.docs(motis_feeds.load_manifest(), check=True) == 0
+
+
+OSM_BODY = bytes(range(256)) * 400
+OSM_MODIFIED = "Tue, 08 Dec 2026 23:32:29 GMT"
+
+
+class RangeHandler(http.server.BaseHTTPRequestHandler):
+    """Serves `OSM_BODY` with Last-Modified, honouring Range only while If-Range matches it; records GET headers."""
+
+    requests: list[dict[str, str]] = []
+
+    def do_HEAD(self):
+        self.send_response(200)
+        self.send_header("Content-Length", str(len(OSM_BODY)))
+        self.send_header("Last-Modified", OSM_MODIFIED)
+        self.end_headers()
+
+    def do_GET(self):
+        RangeHandler.requests.append(dict(self.headers))
+        start = 0
+        if_range = self.headers.get("If-Range")
+        if self.headers.get("Range") and (if_range is None or if_range == OSM_MODIFIED):
+            start = int(self.headers["Range"].removeprefix("bytes=").split("-")[0])
+        body = OSM_BODY[start:]
+        self.send_response(206 if start else 200)
+        if start:
+            self.send_header("Content-Range", f"bytes {start}-{len(OSM_BODY) - 1}/{len(OSM_BODY)}")
+        self.send_header("Content-Length", str(len(body)))
+        self.send_header("Last-Modified", OSM_MODIFIED)
+        self.end_headers()
+        self.wfile.write(body)
+
+    def log_message(self, *_args):
+        pass
+
+
+@pytest.fixture
+def osm_server():
+    RangeHandler.requests = []
+    server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), RangeHandler)
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    yield f"http://127.0.0.1:{server.server_port}/europe-latest.osm.pbf"
+    server.shutdown()
+    server.server_close()
+
+
+def interrupted_download(tmp_path, last_modified):
+    target = tmp_path / "europe-latest.osm.pbf"
+    (tmp_path / "europe-latest.osm.pbf.part").write_bytes(OSM_BODY[:1000])
+    (tmp_path / "europe-latest.osm.pbf.part.last-modified").write_text(last_modified, encoding="utf-8")
+    return target
+
+
+def test_interrupted_osm_download_continues_from_the_part(tmp_path, osm_server):
+    target = interrupted_download(tmp_path, OSM_MODIFIED)
+
+    motis_feeds.download(osm_server, target, archive=False)
+
+    assert target.read_bytes() == OSM_BODY
+    assert [request.get("Range") for request in RangeHandler.requests] == ["bytes=1000-"]
+    assert sorted(path.name for path in tmp_path.iterdir()) == ["europe-latest.osm.pbf"]
+
+
+def test_interrupted_osm_download_of_a_changed_file_starts_again(tmp_path, osm_server):
+    target = interrupted_download(tmp_path, "Mon, 07 Dec 2026 23:30:00 GMT")
+
+    motis_feeds.download(osm_server, target, archive=False)
+
+    assert target.read_bytes() == OSM_BODY
+    assert [request.get("Range") for request in RangeHandler.requests] == [None]
+    assert sorted(path.name for path in tmp_path.iterdir()) == ["europe-latest.osm.pbf"]
+
+
+def test_osm_part_without_its_last_modified_is_downloaded_again(tmp_path, osm_server):
+    target = tmp_path / "europe-latest.osm.pbf"
+    (tmp_path / "europe-latest.osm.pbf.part").write_bytes(b"stale")
+
+    motis_feeds.download(osm_server, target, archive=False)
+
+    assert target.read_bytes() == OSM_BODY
+    assert [request.get("Range") for request in RangeHandler.requests] == [None]
