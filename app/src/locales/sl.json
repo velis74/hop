@@ -229,8 +229,7 @@
   },
   "journey": {
     "columns": {
-      "journey": "Povezava",
-      "actions": "Dejanja"
+      "journey": "Povezava"
     },
     "formLabel": "Pot",
     "from": "Od",
@@ -250,8 +249,8 @@
     "unavailable": "Povezave trenutno niso na voljo. Poskusite znova pozneje.",
     "earlier": "Prej",
     "later": "Pozneje",
-    "showOnMap": "Pokaži na zemljevidu",
     "times": "{departure} – {arrival}",
+    "arrivalDelay": "Prihod",
     "minutes": "{minutes} min",
     "hours": "{hours} h",
     "hoursMinutes": "{hours} h {minutes} min",

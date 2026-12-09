@@ -310,6 +310,18 @@ export function itineraryItems(list: Locator): Locator {
   return list.locator('[role="row"].df-anchored');
 }
 
+/** The card of a journey row: the button that selects the journey for the map. */
+export function journeyCard(item: Locator): Locator {
+  return item.locator('.journey-card-select');
+}
+
+/** Selects the journey of a row; a selected journey shows its legs and its save buttons. */
+export async function selectJourney(item: Locator): Promise<void> {
+  const card = journeyCard(item);
+  if ((await card.getAttribute('aria-pressed')) !== 'true') await card.click();
+  await expect(card).toHaveAttribute('aria-pressed', 'true');
+}
+
 export function isApiRequest(url: string, pathname: string): boolean {
   return new URL(url).pathname === pathname;
 }

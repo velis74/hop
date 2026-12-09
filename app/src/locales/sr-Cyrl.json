@@ -229,8 +229,7 @@
   },
   "journey": {
     "columns": {
-      "journey": "Веза",
-      "actions": "Радње"
+      "journey": "Веза"
     },
     "formLabel": "Путовање",
     "from": "Од",
@@ -250,8 +249,8 @@
     "unavailable": "Везе тренутно нису доступне. Покушајте поново касније.",
     "earlier": "Раније",
     "later": "Касније",
-    "showOnMap": "Прикажи на мапи",
     "times": "{departure} – {arrival}",
+    "arrivalDelay": "Долазак",
     "minutes": "{minutes} мин",
     "hours": "{hours} ч",
     "hoursMinutes": "{hours} ч {minutes} мин",

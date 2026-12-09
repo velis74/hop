@@ -229,8 +229,7 @@
   },
   "journey": {
     "columns": {
-      "journey": "Journey",
-      "actions": "Actions"
+      "journey": "Journey"
     },
     "formLabel": "Journey",
     "from": "From",
@@ -250,8 +249,8 @@
     "unavailable": "Journeys are not available right now. Please try again later.",
     "earlier": "Earlier",
     "later": "Later",
-    "showOnMap": "Show on map",
     "times": "{departure} – {arrival}",
+    "arrivalDelay": "Arrival",
     "minutes": "{minutes} min",
     "hours": "{hours} h",
     "hoursMinutes": "{hours} h {minutes} min",

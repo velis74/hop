@@ -34,6 +34,7 @@ import {
   chooseExperience,
   chooseOption,
   chooseStop,
+  DESTINATION,
   detailsControl,
   escapeRegExp,
   expectNoSeriousViolations,
@@ -42,9 +43,9 @@ import {
   itineraryItems,
   journeysList,
   ljubljanaParts,
-  DESTINATION,
   NEAR_LJUBLJANA,
   NEAREST_STOP,
+  selectJourney,
   STOP_IDS,
   test,
 } from './support';
@@ -96,6 +97,7 @@ async function planToKranj(page: Page): Promise<{ journeys: Journeys; index: num
   });
   if (index < 0) return null;
   await expect(itineraryItems(journeysList(page)).nth(index)).toBeVisible();
+  await selectJourney(itineraryItems(journeysList(page)).nth(index));
   return { journeys, index, itinerary: journeys.itineraries[index] };
 }
 
@@ -448,6 +450,7 @@ test.describe('finding transport for a section', () => {
     test.skip(journeys.itineraries.length === 0, SKIP);
     const items = itineraryItems(journeysList(page));
     await expect(items.first()).toBeVisible();
+    await selectJourney(items.first());
     await expect(button(items.first(), 'Use for Ljubljana to Kranj')).toBeVisible();
     await expectNoSeriousViolations(page);
 
@@ -468,6 +471,7 @@ test.describe('finding transport for a section', () => {
     await expect(button(details, 'Use for Ljubljana to Kranj')).toBeVisible();
     await page.goBack();
 
+    await selectJourney(items.nth(index));
     await button(items.nth(index), 'Use for Ljubljana to Kranj').click();
     await expect(page).toHaveURL(/\/journeys\/jf$/u);
     await expect(heading(page, 3, 'Ljubljana to Kranj')).toBeFocused();

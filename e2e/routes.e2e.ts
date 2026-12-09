@@ -60,11 +60,12 @@ import {
   hhmm,
   itineraryItems,
   journeysList,
-  NEAR_LJUBLJANA,
-  navigateTo,
-  openNavigation,
-  stopField,
   ljubljanaParts,
+  navigateTo,
+  NEAR_LJUBLJANA,
+  openNavigation,
+  selectJourney,
+  stopField,
   tabTo,
   test,
 } from './support';
@@ -580,6 +581,7 @@ test.describe('with location', () => {
       // The journey list.
       await page.goBack();
       await expect(items.first()).toBeVisible();
+      await selectJourney(items.first());
       await items.first().getByRole('button', { name: 'Save route', exact: true }).click();
       await expect(statusMessage(page, DUPLICATE)).toBeVisible();
       const other = journeys.itineraries.findIndex((itinerary) => {
@@ -589,6 +591,7 @@ test.describe('with location', () => {
       });
       if (other >= 0) {
         const pair = ends(journeys.itineraries[other]);
+        await selectJourney(items.nth(other));
         await items.nth(other).getByRole('button', { name: 'Save route', exact: true }).click();
         await expect(statusMessage(page, `Route saved: ${pair.first.name}${DASH}${pair.last.name}.`)).toBeVisible();
         expect((await storedRoutes(page))[0].from.id).toBe(pair.first.id);
@@ -1064,6 +1067,7 @@ test.describe('with location', () => {
         .then(() => true)
         .catch(() => false);
       test.skip(!hasJourneys, 'no journey from Ljubljana to Kranj found');
+      await selectJourney(items.first());
       const rowSave = items.first().getByRole('button', { name: 'Save route', exact: true });
       await tabTo(page, rowSave);
       await page.keyboard.press('Enter');

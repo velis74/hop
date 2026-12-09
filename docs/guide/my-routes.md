@@ -7,8 +7,8 @@ screen.
 ## Saving a route
 
 - In the journey form, choose **From** and **To** (two different stops) and press **Save route**.
-- In the journey results, every journey has **Save route**; so do the journey details. It saves the journey's first
-  and last stop.
+- In the journey results, a selected journey has **Save route**; so do the journey details. It saves the journey's
+  first and last stop.
 
 The message under the button tells you the result:
 

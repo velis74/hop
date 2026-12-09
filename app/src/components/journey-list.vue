@@ -19,7 +19,7 @@
         selection-mode="non-select"
         :recently-added="recentlyAdded"
         :row-class="rowClass"
-        :estimated-row-height="200"
+        :estimated-row-height="96"
         :aria-labelledby="headingId"
         class="journey-grid"
       />
@@ -47,7 +47,8 @@ import type { Itinerary, Journeys, Leg } from '../api/hop-api';
 import { arrivalZone, departureZone, useTimeFormat } from '../composables/use-time-format';
 
 const props = defineProps<{ journeys: Journeys | null; error?: boolean; selectedId: string | null }>();
-const emit = defineEmits<{ select: [id: string]; details: [id: string]; earlier: []; later: [] }>();
+/** `select` carries the id of the journey to show on the map, null to show none. */
+const emit = defineEmits<{ select: [id: string | null]; details: [id: string]; earlier: []; later: [] }>();
 
 const LEG_ICONS: Record<Leg['mode'], string> = {
   rail: 'mdi-train',
@@ -85,22 +86,18 @@ function cell(content: (itinerary: Itinerary) => SimpleComponentDef): CellRender
   return (_value, row) => new RenderableValue(content(row as Itinerary), 'journey-cell');
 }
 
-/** One record per itinerary; the cells stack in three grid rows (see the styles). */
+/** One record per itinerary: the card, and below it the legs of the selected journey (see the styles). */
 const columns: ResponsiveColumnDefinitions = [
   {
     name: 'stacked',
     cssClass: 'journey-grid-stacked',
-    rows: 3,
+    rows: 2,
     columns: [
       createColumn('journey', () => t('journey.columns.journey'), cell(summaryCell), {
         sortable: false,
         rendererOptions: {},
       }),
       createColumn('route', () => t('journey.legsLabel'), cell(routeCell), { sortable: false, rendererOptions: {} }),
-      createColumn('actions', () => t('journey.columns.actions'), cell(actionsCell), {
-        sortable: false,
-        rendererOptions: {},
-      }),
     ],
   },
 ];
@@ -135,36 +132,145 @@ function summaryId(itinerary: Itinerary): string {
   return `${headingId}-${itinerary.id}`;
 }
 
+/**
+ * The card: a button that selects the journey, in two lines (times, boarding and alighting stop; the time per mode,
+ * the transfers and the arrival delay), and the button to the details.
+ */
 function summaryCell(itinerary: Itinerary): SimpleComponentDef {
+  const selected = itinerary.id === props.selectedId;
   const times = t('journey.times', {
     departure: formatTime(itinerary.scheduled_departure, departureZone(itinerary)),
     arrival: formatTime(itinerary.scheduled_arrival, arrivalZone(itinerary)),
   });
-  const expected = expectedText(itinerary);
+  const [boarding, alighting] = endStops(itinerary);
+  const delay = arrivalDelay(itinerary);
+  const transfersText = t('journey.transfers', { count: itinerary.transfers }, itinerary.transfers);
   return el(
     'div',
-    { tabindex: -1 },
+    { class: 'journey-card-content' },
     el(
-      'p',
-      { id: summaryId(itinerary), class: 'journey-summary' },
-      el('strong', { class: 'journey-times' }, times),
-      el('span', {}, duration(itinerary.duration_minutes)),
-      el('span', {}, t('journey.transfers', { count: itinerary.transfers }, itinerary.transfers)),
+      'button',
+      {
+        type: 'button',
+        id: summaryId(itinerary),
+        class: 'journey-card-select',
+        'aria-pressed': selected ? 'true' : 'false',
+        onClick: () => emit('select', selected ? null : itinerary.id),
+      },
+      el(
+        'span',
+        { class: 'journey-card-line journey-summary' },
+        el('strong', { class: 'journey-times' }, times),
+        ' ',
+        el(
+          'span',
+          { class: 'journey-stops' },
+          el('span', { class: 'journey-stop' }, boarding),
+          ' → ',
+          el('span', { class: 'journey-stop' }, alighting),
+        ),
+      ),
+      ' ',
+      el(
+        'span',
+        { class: 'journey-card-line journey-facts text-body-medium' },
+        ...modeTotals(itinerary).flatMap(([mode, minutes]) => [
+          el(
+            'span',
+            { class: 'journey-mode-total' },
+            el('VIcon', { icon: LEG_ICONS[mode], size: 'small', 'aria-hidden': 'true' }),
+            el('span', { class: 'visually-hidden' }, modeName(mode)),
+            ` ${duration(minutes)}`,
+          ),
+          ' ',
+        ]),
+        el(
+          'span',
+          { class: 'journey-transfers', title: transfersText },
+          el('VIcon', { icon: 'mdi-swap-horizontal', size: 'small', 'aria-hidden': 'true' }),
+          el('span', { class: 'visually-hidden' }, transfersText),
+          el('span', { 'aria-hidden': 'true' }, ` ${itinerary.transfers}`),
+        ),
+        ' ',
+        delay !== null &&
+          el(
+            'span',
+            { class: { 'journey-delay': true, 'text-error font-weight-bold': delay > 0 } },
+            el('span', { class: 'visually-hidden' }, `${t('journey.arrivalDelay')} `),
+            delayText(delay),
+          ),
+      ),
     ),
-    expected && el('p', { class: 'journey-expected text-body-medium' }, expected),
+    el('VBtn', {
+      icon: 'mdi-chevron-right',
+      size: 'x-small',
+      variant: 'text',
+      'aria-label': t('journey.details'),
+      'aria-describedby': summaryId(itinerary),
+      class: 'journey-details-button',
+      onClick: () => emit('details', itinerary.id),
+    }),
   );
 }
 
+/** The legs of the selected journey with the expected times and the save buttons; nothing for another journey. */
 function routeCell(itinerary: Itinerary): SimpleComponentDef {
+  if (itinerary.id !== props.selectedId) return el('div', { class: 'journey-route-closed' });
+  const expected = expectedText(itinerary);
+  const describedBy = summaryId(itinerary);
   return el(
     'div',
     {},
+    expected && el('p', { class: 'journey-expected text-body-medium' }, expected),
     el(
       'ul',
       { class: 'journey-legs', role: 'list', 'aria-label': t('journey.legsLabel') },
       ...itinerary.legs.map(legItem),
     ),
+    el(
+      'div',
+      { class: 'journey-actions' },
+      el('SaveRouteButton', {
+        from: itinerary.legs[0]?.from ?? null,
+        to: itinerary.legs.at(-1)?.to ?? null,
+        size: 'small',
+        describedBy,
+        class: 'journey-save-route',
+      }),
+      // Journeys (E item 59, D item 46).
+      el('SaveJourneyButtons', { itinerary, size: 'small', describedBy, class: 'journey-save-journey' }),
+    ),
   );
+}
+
+/** The boarding stop of the first ride and the alighting stop of the last; start and end of a walk-only journey. */
+function endStops(itinerary: Itinerary): [string, string] {
+  const rides = itinerary.legs.filter((leg) => leg.mode !== 'walk');
+  const first = rides[0] ?? itinerary.legs[0];
+  const last = rides.at(-1) ?? itinerary.legs.at(-1);
+  return [first?.from.name ?? '', last?.to.name ?? ''];
+}
+
+/** Minutes per mode, in the order of the modes' first legs. */
+function modeTotals(itinerary: Itinerary): [Leg['mode'], number][] {
+  const totals = new Map<Leg['mode'], number>();
+  for (const leg of itinerary.legs) {
+    const minutes = (new Date(leg.to.scheduled).getTime() - new Date(leg.from.scheduled).getTime()) / 60_000;
+    totals.set(leg.mode, (totals.get(leg.mode) ?? 0) + minutes);
+  }
+  return [...totals].map(([mode, minutes]) => [mode, Math.round(minutes)]);
+}
+
+/** Expected minus scheduled arrival in minutes of the clock; null without an expected arrival. */
+function arrivalDelay(itinerary: Itinerary): number | null {
+  if (!itinerary.expected_arrival) return null;
+  // Whole minutes as the times are shown, so the delay matches the expected arrival of the legs' view.
+  const minute = (iso: string) => Math.floor(new Date(iso).getTime() / 60_000);
+  return minute(itinerary.expected_arrival) - minute(itinerary.scheduled_arrival);
+}
+
+function modeName(mode: Leg['mode']): string {
+  return mode === 'walk' ? t('journey.walk') : t(`departures.modes.${mode}`);
 }
 
 function legItem(leg: Leg): SimpleComponentDef {
@@ -193,55 +299,6 @@ function legItem(leg: Leg): SimpleComponentDef {
     leg.from.platform && el('span', {}, t('departures.platform', { platform: leg.from.platform })),
     delay !== null && el('span', { class: { 'text-error font-weight-bold': (leg.delay_minutes ?? 0) > 0 } }, delay),
     leg.ticket_url && el('a', { href: leg.ticket_url, target: '_blank', rel: 'noopener' }, t('journey.tickets')),
-  );
-}
-
-function actionsCell(itinerary: Itinerary): SimpleComponentDef {
-  const selected = itinerary.id === props.selectedId;
-  const describedBy = summaryId(itinerary);
-  return el(
-    'div',
-    {},
-    el(
-      'VBtn',
-      {
-        size: 'small',
-        variant: selected ? 'flat' : 'outlined',
-        prependIcon: selected ? 'mdi-map-check' : 'mdi-map-outline',
-        'aria-pressed': selected ? 'true' : 'false',
-        'aria-describedby': describedBy,
-        onClick: (event: MouseEvent) => {
-          event.stopPropagation();
-          emit('select', itinerary.id);
-        },
-      },
-      t('journey.showOnMap'),
-    ),
-    el(
-      'VBtn',
-      {
-        size: 'small',
-        variant: 'tonal',
-        color: 'primary',
-        appendIcon: 'mdi-chevron-right',
-        'aria-describedby': describedBy,
-        class: 'ml-2 journey-details-button',
-        onClick: (event: MouseEvent) => {
-          event.stopPropagation();
-          emit('details', itinerary.id);
-        },
-      },
-      t('journey.details'),
-    ),
-    el('SaveRouteButton', {
-      from: itinerary.legs[0]?.from ?? null,
-      to: itinerary.legs.at(-1)?.to ?? null,
-      size: 'small',
-      describedBy,
-      class: 'ml-2 journey-save-route',
-    }),
-    // Journeys (E item 59, D item 46).
-    el('SaveJourneyButtons', { itinerary, size: 'small', describedBy, class: 'ml-2 journey-save-journey' }),
   );
 }
 
@@ -280,10 +337,10 @@ function expectedText(itinerary: Itinerary): string {
   return parts.join('. ');
 }
 
-/** Moves the focus to the first journey's summary cell, e.g. after a new page has loaded. */
+/** Moves the focus to the first journey's card, e.g. after a new page has loaded. */
 async function focusFirst(): Promise<void> {
   await nextTick();
-  root.value?.querySelector<HTMLElement>('.journey-cell.journey')?.focus();
+  root.value?.querySelector<HTMLElement>('.journey-card-select')?.focus();
 }
 
 defineExpose({ focusFirst });
@@ -326,21 +383,8 @@ defineExpose({ focusFirst });
   grid-row: calc(var(--row-base) + 2);
 }
 
-.journey-grid :deep(.df-grid.cell.actions) {
-  grid-row: calc(var(--row-base) + 3);
-}
-
 .journey-grid :deep(.journey-cell) {
   padding: 0 4px;
-}
-
-.journey-grid :deep(.journey-cell.journey) {
-  padding-top: 12px;
-}
-
-.journey-grid :deep(.journey-cell.actions) {
-  padding-top: 4px;
-  padding-bottom: 12px;
 }
 
 .journey-grid :deep(.journey-card) {
@@ -351,8 +395,101 @@ defineExpose({ focusFirst });
   border-left: 4px solid rgb(var(--v-theme-primary));
 }
 
-.journey-grid :deep(.journey-card--selected ~ .journey-cell) {
-  padding-left: 12px;
+.journey-grid :deep(.journey-card-content) {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* The whole card selects the journey; its two lines are the button's text. */
+.journey-grid :deep(.journey-card-select) {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 4px;
+  border-radius: 4px;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.journey-grid :deep(.journey-card-select:hover) {
+  background-color: rgba(var(--v-theme-on-surface), var(--v-hover-opacity));
+}
+
+.journey-grid :deep(.journey-card-select:focus-visible) {
+  outline: 2px solid rgb(var(--v-theme-primary));
+  outline-offset: -2px;
+}
+
+.journey-grid :deep(.journey-card-line) {
+  display: flex;
+  align-items: center;
+  gap: 2px 10px;
+  min-width: 0;
+}
+
+.journey-grid :deep(.journey-summary) {
+  font-size: 1rem;
+}
+
+/*
+ * The stops move to a line of their own when less than 8em is left beside the times (large text on a narrow screen);
+ * the two stop names share the space equally, a shorter one leaving the rest to the other, each cut on its own.
+ */
+.journey-grid :deep(.journey-summary) {
+  flex-wrap: wrap;
+}
+
+.journey-grid :deep(.journey-stops) {
+  flex: 1 1 8em;
+  display: flex;
+  min-width: 0;
+  white-space: pre;
+}
+
+.journey-grid :deep(.journey-stop) {
+  flex: 1 1 0;
+  max-width: max-content;
+  min-width: 2.5em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.journey-grid :deep(.journey-times),
+.journey-grid :deep(.journey-delay),
+.journey-grid :deep(.journey-transfers),
+.journey-grid :deep(.journey-mode-total) {
+  flex: none;
+  white-space: nowrap;
+}
+
+.journey-grid :deep(.journey-facts) {
+  flex-wrap: wrap;
+  column-gap: 8px;
+}
+
+.journey-grid :deep(.journey-card-content) .v-icon {
+  margin-inline-end: 1px;
+}
+
+.journey-grid :deep(.journey-cell.route:has(> .journey-route-closed)) {
+  display: none;
+}
+
+.journey-grid :deep(.journey-cell.route) {
+  padding: 0 8px 12px;
+}
+
+.journey-grid :deep(.journey-actions) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
 }
 
 @keyframes journey-card-flash {
@@ -377,13 +514,6 @@ defineExpose({ focusFirst });
     animation: none;
     background-color: color-mix(in srgb, rgb(var(--v-theme-primary)) 8%, transparent);
   }
-}
-
-.journey-grid :deep(.journey-summary) {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 16px;
-  font-size: 1.125rem;
 }
 
 .journey-grid :deep(.journey-legs) {

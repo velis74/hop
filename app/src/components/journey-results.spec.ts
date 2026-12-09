@@ -49,19 +49,23 @@ function button(wrapper: Awaited<ReturnType<typeof render>>, text: string) {
     .filter((candidate) => candidate.text() === text && !candidate.element.closest('.df-grid-shadow-clip'));
 }
 
+function cards(wrapper: Awaited<ReturnType<typeof render>>) {
+  return wrapper.findAll('[role="row"].df-anchored').map((row) => row.get('.journey-card-select'));
+}
+
 describe('JourneyResults', () => {
   beforeEach(() => {
     vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval', 'Date'] });
   });
   afterEach(() => vi.useRealTimers());
 
-  it('plans journeys leaving now and shows the first on the map', async () => {
+  it('plans journeys leaving now and shows none on the map until one is selected', async () => {
     const requests = mockApi('get', '/journeys', journeysPage([itinerary(), itinerary({ id: 'it-2' })]));
     const wrapper = await render();
 
     expect(requests.map(params)).toEqual([{ from_stop_id: 'si:1', to_stop_id: 'si:2' }]);
     expect(wrapper.findAll('[role="row"].df-anchored')).toHaveLength(2);
-    expect((wrapper.props('itinerary') as { id: string }).id).toBe('it-1');
+    expect(wrapper.props('itinerary')).toBeNull();
     expect(wrapper.text()).toMatch(/Updated at \d\d:\d\d\. Refreshes every 30 seconds\./u);
   });
 
@@ -88,7 +92,7 @@ describe('JourneyResults', () => {
     const requests = mockApi('get', '/journeys', journeysPage([itinerary(), itinerary({ id: 'it-2' })]));
     const wrapper = await render();
 
-    await button(wrapper, 'Show on map')[1].trigger('click');
+    await cards(wrapper)[1].trigger('click');
     expect((wrapper.props('itinerary') as { id: string }).id).toBe('it-2');
 
     await vi.advanceTimersByTimeAsync(REFRESH_MS);
@@ -96,7 +100,28 @@ describe('JourneyResults', () => {
 
     expect(requests).toHaveLength(2);
     expect((wrapper.props('itinerary') as { id: string }).id).toBe('it-2');
-    expect(button(wrapper, 'Show on map').map((entry) => entry.attributes('aria-pressed'))).toEqual(['false', 'true']);
+    expect(cards(wrapper).map((entry) => entry.attributes('aria-pressed'))).toEqual(['false', 'true']);
+
+    await cards(wrapper)[1].trigger('click');
+    expect(wrapper.props('itinerary')).toBeNull();
+  });
+
+  it('shows none on the map once the selected itinerary has left the list', async () => {
+    let page = journeysPage([itinerary(), itinerary({ id: 'it-2' })]);
+    mockApi('get', '/journeys', () => HttpResponse.json(page));
+    const wrapper = await render();
+    await cards(wrapper)[1].trigger('click');
+
+    page = journeysPage([itinerary(), itinerary({ id: 'it-3' })]);
+    await vi.advanceTimersByTimeAsync(REFRESH_MS);
+    await settle();
+    expect(wrapper.props('itinerary')).toBeNull();
+
+    // The same journey coming back later is not selected again.
+    page = journeysPage([itinerary(), itinerary({ id: 'it-2' })]);
+    await vi.advanceTimersByTimeAsync(REFRESH_MS);
+    await settle();
+    expect(wrapper.props('itinerary')).toBeNull();
   });
 
   it('turns pages by cursor, refreshes the page shown and moves the focus to its first journey', async () => {
@@ -116,8 +141,8 @@ describe('JourneyResults', () => {
     expect(requests.map((request) => request.url.searchParams.get('page_cursor'))).toEqual([null, 'later-1']);
     const items = wrapper.findAll('[role="row"].df-anchored');
     expect(items).toHaveLength(1);
-    expect(document.activeElement).toBe(items[0].get('.journey-cell.journey').element);
-    expect((wrapper.props('itinerary') as { id: string }).id).toBe('later');
+    expect(document.activeElement).toBe(items[0].get('.journey-card-select').element);
+    expect(wrapper.props('itinerary')).toBeNull();
 
     await vi.advanceTimersByTimeAsync(REFRESH_MS);
     await settle();
@@ -171,6 +196,7 @@ describe('JourneyResults', () => {
     answerFirst();
     await settle();
 
+    await cards(wrapper)[0].trigger('click');
     expect((wrapper.props('itinerary') as { id: string }).id).toBe('new');
   });
 
@@ -202,7 +228,7 @@ describe('JourneyResults', () => {
     await settle();
     const details = useTripDetailsStore();
 
-    await button(wrapper, 'Details')[0].trigger('click');
+    await wrapper.get('[role="row"].df-anchored button[aria-label="Details"]').trigger('click');
     await settle();
 
     expect(router.currentRoute.value.fullPath).toBe('/journey?id=it-1');

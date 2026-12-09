@@ -296,6 +296,18 @@ Requests for permission ask for redistribution through the public API, not only 
   cancelled ride, or a ride that no longer calls at the stop). The departures list of the start screen leaves them
   out; only "Did I miss it?" asks for them.
 
+### Journey results
+
+- Each journey of `GET /api/v1/journeys` is a card of two lines: departure – arrival and the boarding stop of the
+  first ride → the alighting stop of the last ride (the start and the end of a journey on foot); then the time per
+  mode in the order of first use (from the scheduled times of the legs), the transfers and the arrival delay (expected
+  minus scheduled arrival, none without real-time data). Long stop names are cut on narrow screens; the button's
+  accessible name holds them whole.
+- The card is a toggle button (`aria-pressed`): pressing it selects the journey, which the map draws and whose card
+  shows its legs, expected times, "Save route" and the journey save buttons; a second press removes the selection. No
+  journey is selected before the user selects one, and a selected journey that a refresh no longer lists is
+  unselected. The chevron beside the card opens the journey details.
+
 ### Trip status
 
 - `GET /api/v1/trips/{trip_id}/status` answers the state of one ride between two stops without the path: query
@@ -623,11 +635,11 @@ Requests for permission ask for redistribution through the public API, not only 
   at <lat>, <lon>") and "Add as stay", "Add as alternative" and "Cancel". A legend names every line and marker style;
   lines differ by dash pattern as well as colour and have a casing in the colour of the tiles (white on light, black on
   dark tiles).
-- Journey results and journey details have "Save as my journey" (a new journey with the two stops as stays and the
-  connection as the section between them) and "Add to existing journey". A connection whose first boarding stop and
-  last exit stop are the places of two consecutive stays fills that section; otherwise a dialog asks how to classify
-  it: fills a section (chosen from the list), alternative, new stays, or unclassified (kept in the journey's list
-  "Unclassified connections").
+- A selected journey of the results and the journey details have "Save as my journey" (a new journey with the two
+  stops as stays and the connection as the section between them) and "Add to existing journey". A connection whose
+  first boarding stop and last exit stop are the places of two consecutive stays fills that section; otherwise a
+  dialog asks how to classify it: fills a section (chosen from the list), alternative, new stays, or unclassified
+  (kept in the journey's list "Unclassified connections").
 - The app checks that the journey lines up: a gap (a section's transport ends elsewhere than the next stay), an
   overlap of two sections' times, or an arrival after the next stay's departure. Each is a warning on the journey and
   on the section; while one stands, the active journey gives no delay advice.

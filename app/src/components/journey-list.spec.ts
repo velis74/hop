@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 
 import type { Journeys } from '../api/hop-api';
-import { itinerary, journeysPage, leg } from '../test-journeys';
+import { itinerary, journeysPage, leg, legStop } from '../test-journeys';
 import { mountApp } from '../test-utils';
 
 import JourneyList from './journey-list.vue';
@@ -35,7 +35,7 @@ describe('JourneyList', () => {
     const table = wrapper.get('[role="table"]');
     expect(table.attributes('aria-labelledby')).toBe(heading.attributes('id'));
     expect(rows(wrapper)).toHaveLength(2);
-    expect(rows(wrapper)[0].findAll('[role="cell"]')).toHaveLength(3);
+    expect(rows(wrapper)[0].findAll('[role="cell"]')).toHaveLength(2);
   });
 
   it('names the columns of the table', async () => {
@@ -43,27 +43,47 @@ describe('JourneyList', () => {
 
     const headerRowId = wrapper.get('[role="table"]').attributes('aria-owns')!.split(' ')[0];
     const headers = wrapper.get(`[id="${headerRowId}"]`).findAll('[role="columnheader"]');
-    expect(headers.map((header) => header.text())).toEqual(['Journey', 'Legs', 'Actions']);
+    expect(headers.map((header) => header.text())).toEqual(['Journey', 'Legs']);
   });
 
-  it('shows the times, duration, transfers and legs of an itinerary', async () => {
+  it('shows a card of two lines: times and the boarding and alighting stop; time per mode and transfers', async () => {
     const wrapper = await render({ journeys: journeysPage([itinerary()]) });
 
-    const item = rows(wrapper)[0];
-    expect(item.get('.journey-summary').text()).toContain(
-      `${time('2026-11-27T09:05:00Z')} – ${time('2026-11-27T10:35:00Z')}`,
-    );
-    expect(item.get('.journey-summary').text()).toContain('1 h 30 min');
-    expect(item.get('.journey-summary').text()).toContain('1 transfer');
-    const legs = item.get('ul');
-    expect(legs.attributes('aria-label')).toBe('Legs');
-    const texts = legs.findAll('li').map((entry) => entry.text());
-    expect(texts[0]).toContain('Train IC 502 to Koper');
-    expect(texts[0]).toContain(`${time('2026-11-27T09:05:00Z')} Ljubljana – ${time('2026-11-27T10:20:00Z')} Divača`);
-    expect(texts[0]).toContain('Platform 3');
-    expect(texts[1]).toContain('Walk 240 m');
-    expect(texts[2]).toContain('Bus 1 to Koper');
-    expect(item.find('.journey-expected').exists()).toBe(false);
+    const card = rows(wrapper)[0].get('.journey-card-select');
+    const [first, second] = card.findAll('.journey-card-line');
+    expect(first.text()).toBe(`${time('2026-11-27T09:05:00Z')} – ${time('2026-11-27T10:35:00Z')} Ljubljana → Koper`);
+    expect(second.findAll('.journey-mode-total').map((total) => total.text())).toEqual([
+      'Train 1 h 15 min',
+      'Walk 5 min',
+      'Bus 10 min',
+    ]);
+    expect(second.get('.journey-transfers').text()).toBe('1 transfer 1');
+    expect(second.get('.journey-transfers').attributes('title')).toBe('1 transfer');
+    // Without real-time data there is no delay; the legs are shown only for the selected journey.
+    expect(card.find('.journey-delay').exists()).toBe(false);
+    expect(rows(wrapper)[0].find('.journey-legs').exists()).toBe(false);
+  });
+
+  it('names the stops of the first and the last ride, and the ends of a journey on foot', async () => {
+    const walkLeg = (from: string, to: string) =>
+      leg({
+        mode: 'walk',
+        line: null,
+        headsign: null,
+        operator: null,
+        trip_id: null,
+        from: legStop(from, '2026-11-27T09:00:00Z'),
+        to: legStop(to, '2026-11-27T09:05:00Z'),
+      });
+    const wrapper = await render({
+      journeys: journeysPage([
+        itinerary({ legs: [walkLeg('Home', 'Ljubljana'), leg(), walkLeg('Divača', 'Work')] }),
+        itinerary({ id: 'it-2', transfers: 0, legs: [walkLeg('Home', 'Work')] }),
+      ]),
+    });
+
+    const stops = rows(wrapper).map((row) => row.get('.journey-stops').text());
+    expect(stops).toEqual(['Ljubljana → Divača', 'Home → Work']);
   });
 
   it.each([
@@ -72,18 +92,56 @@ describe('JourneyList', () => {
   ])('counts %i transfers', async (transfers, text) => {
     const wrapper = await render({ journeys: journeysPage([itinerary({ transfers })]) });
 
-    expect(wrapper.get('.journey-summary').text()).toContain(text);
+    expect(wrapper.get('.journey-transfers').text()).toBe(`${text} ${transfers}`);
   });
 
-  it('gives a short duration in minutes', async () => {
-    const wrapper = await render({ journeys: journeysPage([itinerary({ duration_minutes: 42 })]) });
+  it.each([
+    ['2026-11-27T10:39:00Z', '+4 min', true],
+    ['2026-11-27T10:35:00Z', 'On time', false],
+    ['2026-11-27T10:33:00Z', '2 min early', false],
+    // In minutes of the clock, as the expected arrival is shown: 10:37:30 is 10:37.
+    ['2026-11-27T10:37:30Z', '+2 min', true],
+    ['2026-11-27T10:34:40Z', '1 min early', false],
+  ])('shows the delay of the arrival %s', async (expected, text, late) => {
+    const wrapper = await render({ journeys: journeysPage([itinerary({ expected_arrival: expected })]) });
 
-    expect(wrapper.get('.journey-summary').text()).toContain('42 min');
-    expect(wrapper.get('.journey-summary').text()).not.toContain('h');
+    const delay = wrapper.get('.journey-card-select .journey-delay');
+    expect(delay.text()).toBe(`Arrival ${text}`);
+    expect(delay.get('.visually-hidden').text()).toBe('Arrival');
+    expect(delay.classes().includes('text-error')).toBe(late);
+  });
+
+  it('gives a long time per mode in hours and minutes', async () => {
+    const wrapper = await render({
+      journeys: journeysPage([
+        itinerary({ legs: [leg({ to: legStop('Divača', '2026-11-27T10:45:00Z') })], transfers: 0 }),
+      ]),
+    });
+
+    expect(wrapper.get('.journey-mode-total').text()).toBe('Train 1 h 40 min');
+  });
+
+  it('shows the legs of the selected journey', async () => {
+    const wrapper = await render({
+      journeys: journeysPage([itinerary(), itinerary({ id: 'it-2' })]),
+      selectedId: 'it-1',
+    });
+
+    expect(rows(wrapper)[1].find('.journey-legs').exists()).toBe(false);
+    const legs = rows(wrapper)[0].get('ul');
+    expect(legs.attributes('aria-label')).toBe('Legs');
+    const texts = legs.findAll('li').map((entry) => entry.text());
+    expect(texts[0]).toContain('Train IC 502 to Koper');
+    expect(texts[0]).toContain(`${time('2026-11-27T09:05:00Z')} Ljubljana – ${time('2026-11-27T10:20:00Z')} Divača`);
+    expect(texts[0]).toContain('Platform 3');
+    expect(texts[1]).toContain('Walk 240 m');
+    expect(texts[2]).toContain('Bus 1 to Koper');
+    expect(rows(wrapper)[0].find('.journey-expected').exists()).toBe(false);
   });
 
   it('shows expected times, delays with their source and ticket links where known', async () => {
     const wrapper = await render({
+      selectedId: 'it-1',
       journeys: journeysPage([
         itinerary({
           expected_departure: '2026-11-27T09:07:00Z',
@@ -119,25 +177,27 @@ describe('JourneyList', () => {
       journeys: journeysPage([
         itinerary({ expected_departure: '2026-11-27T09:05:00Z', expected_arrival: '2026-11-27T10:35:00Z' }),
       ]),
+      selectedId: 'it-1',
     });
 
+    expect(wrapper.find('.journey-legs').exists()).toBe(true);
     expect(wrapper.find('.journey-expected').exists()).toBe(false);
   });
 
-  it('offers each itinerary on the map, marking the selected one as pressed', async () => {
+  it('selects a journey for the map with its card, marked as pressed, and unselects it on a second press', async () => {
     const wrapper = await render({
       journeys: journeysPage([itinerary(), itinerary({ id: 'it-2' })]),
       selectedId: 'it-2',
     });
 
-    const buttons = rows(wrapper).map((row) => row.findAll('button').find((entry) => entry.text() === 'Show on map')!);
-    expect(buttons.map((entry) => entry.attributes('aria-pressed'))).toEqual(['false', 'true']);
-    const summary = wrapper.findAll('.journey-summary')[0];
-    expect(buttons[0].attributes('aria-describedby')).toBe(summary.attributes('id'));
+    const cards = rows(wrapper).map((row) => row.get('.journey-card-select'));
+    expect(cards.map((entry) => entry.element.tagName)).toEqual(['BUTTON', 'BUTTON']);
+    expect(cards.map((entry) => entry.attributes('aria-pressed'))).toEqual(['false', 'true']);
 
-    await buttons[0].trigger('click');
+    await cards[0].trigger('click');
+    await cards[1].trigger('click');
 
-    expect(wrapper.emitted('select')).toEqual([['it-1']]);
+    expect(wrapper.emitted('select')).toEqual([['it-1'], [null]]);
   });
 
   it('asks for the earlier and the later page', async () => {
@@ -164,7 +224,7 @@ describe('JourneyList', () => {
 
     await (wrapper.vm as unknown as { focusFirst: () => Promise<void> }).focusFirst();
 
-    expect(document.activeElement).toBe(rows(wrapper)[0].get('.journey-cell.journey').element);
+    expect(document.activeElement).toBe(rows(wrapper)[0].get('.journey-card-select').element);
   });
 
   it('says so when no journey is found', async () => {
@@ -190,7 +250,7 @@ describe('JourneyList', () => {
 
   it('names the operator of each ride and tags a favourite one', async () => {
     window.localStorage.setItem('hop.favouriteOperators', '["1123"]');
-    const wrapper = await render({ journeys: journeysPage([itinerary()]) });
+    const wrapper = await render({ journeys: journeysPage([itinerary()]), selectedId: 'it-1' });
 
     const [train, walk, bus] = wrapper.findAll('.journey-leg');
     expect(train.get('.journey-leg-operator').text()).toBe('SŽ - Potniški promet, d.o.o.');
@@ -202,8 +262,10 @@ describe('JourneyList', () => {
   it('opens the details of each itinerary', async () => {
     const wrapper = await render({ journeys: journeysPage([itinerary(), itinerary({ id: 'it-2' })]) });
 
-    const buttons = button(wrapper, 'Details');
-    expect(buttons[1].attributes('aria-describedby')).toBe(wrapper.findAll('.journey-summary')[1].attributes('id'));
+    const buttons = rows(wrapper).map((row) => row.get('button[aria-label="Details"]'));
+    expect(buttons[1].attributes('aria-describedby')).toBe(
+      rows(wrapper)[1].get('.journey-card-select').attributes('id'),
+    );
 
     await buttons[1].trigger('click');
 
@@ -240,13 +302,21 @@ describe('JourneyList', () => {
     expect(wrapper.get('.journey-card[data-pk="it-2"]').classes()).toContain('journey-card--selected');
   });
 
-  it('saves the first and the last stop of a journey as a route', async () => {
-    const wrapper = await render({ journeys: journeysPage([itinerary()]) });
+  it('saves the first and the last stop of the selected journey as a route', async () => {
+    const wrapper = await render({
+      journeys: journeysPage([itinerary(), itinerary({ id: 'it-2' })]),
+      selectedId: 'it-1',
+    });
 
+    expect(
+      rows(wrapper)[1]
+        .findAll('button')
+        .some((entry) => entry.text() === 'Save route'),
+    ).toBe(false);
     const save = rows(wrapper)[0]
       .findAll('button')
       .find((entry) => entry.text() === 'Save route')!;
-    expect(save.attributes('aria-describedby')).toBe(rows(wrapper)[0].get('.journey-summary').attributes('id'));
+    expect(save.attributes('aria-describedby')).toBe(rows(wrapper)[0].get('.journey-card-select').attributes('id'));
     await save.trigger('click');
     await new Promise((resolve) => setTimeout(resolve, 0));
     const stored = JSON.parse(window.localStorage.getItem('hop.routes')!);
