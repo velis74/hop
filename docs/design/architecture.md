@@ -110,7 +110,8 @@ Requests for permission ask for redistribution through the public API, not only 
     and the user's data (routes, journeys, settings) lasts for the page load (`app/src/device-storage.ts`).
   - Without login, with device storage: every function works, and the user's data is kept on this device. The
     native apps always have device storage.
-  - Logged in: the user's data is available on every device where the user is logged in with the same account.
+  - Logged in (planned): the user's data is available on every device where the user is logged in with the same
+    account. The account keeps no user data yet.
 - Every operation the apps call is a fastapi-viewsets action under `/api/v1` and is documented in the OpenAPI
   schema. Sign-up, login, logout, social login and the session state are actions of `/api/v1/account`; no other
   URL is called by the apps.
