@@ -48,6 +48,7 @@ the real-time API keys and is readable only by its owner. Datasets that need cre
 | Region | Download | Disk after import | Import time | Server memory |
 | --- | --- | --- | --- | --- |
 | `si` | about 370 MB | under 1.3 GB in total | minutes | about 350 MB |
+| `eu` | about 40 GB (OSM of Europe 36 GB) | about 100 GB (`data` 37 GB, `import` 62 GB); a refresh keeps the previous import too | about 25 minutes (after a 20-minute download) | about 19 GB |
 
 The containers run as UID/GID 1000; set `MOTIS_UID` / `MOTIS_GID` when `motis/data/` belongs to another user.
 
