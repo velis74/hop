@@ -20,14 +20,7 @@
     "eu": {
       "description": "Every dataset in the manifest (24 countries and Europe-wide operators)",
       "countries": "all",
-      "osm": [
-        "europe/slovenia",
-        "europe/croatia",
-        "europe/austria",
-        "europe/germany/bayern",
-        "europe/switzerland",
-        "europe/italy/nord-est"
-      ]
+      "osm": ["europe"]
     }
   },
   "licences": {

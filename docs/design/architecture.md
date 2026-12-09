@@ -40,9 +40,10 @@ its licence or terms allow reuse without an individual agreement; credentials of
 keys come from environment variables.
 
 - Regions: `si` (Slovenia), `alps` (Slovenia and its neighbours with Germany, Switzerland and Europe-wide operators)
-  and `eu` (every dataset). Timetables cover the whole region; the OSM extract (streets, addresses, map tiles,
-  walking routes) covers Slovenia, Croatia, Austria, Bavaria, Switzerland and north-eastern Italy. Stops outside the
-  OSM area are routed by stop with straight-line footpaths.
+  and `eu` (every dataset). Timetables cover the whole region. The OSM extract (streets, addresses, walking routes)
+  of `eu` covers Europe; the one of `alps` covers Slovenia, Croatia, Austria, Bavaria, Switzerland and north-eastern
+  Italy. Stops outside the OSM area are routed by stop with straight-line footpaths.
+- MOTIS imports no map tiles: the app's map uses OpenFreeMap tiles.
 - One trip published by several datasets (a through train in the IJPP, Austrian and German feeds) is merged into
   one trip, and stops of different datasets within 100 m are linked. Agencies that another configured dataset also
   publishes are left out of a dataset (`drop_agencies`, applied by a generated MOTIS import script).
