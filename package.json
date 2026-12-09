@@ -17,6 +17,9 @@
   "workspaces": [
     "docs"
   ],
+  "engines": {
+    "node": ">=22.22.2"
+  },
   "scripts": {
     "dev": "vite --config app/vite.config.ts",
     "build": "vite build --config app/vite.config.ts",
