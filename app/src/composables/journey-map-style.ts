@@ -49,7 +49,7 @@ export const MAP_PALETTES: Record<'light' | 'dark', MapPalette> = {
     stay: '#90caf9',
     stayText: '#0d1b2a',
     casing: '#000000',
-    tile: '#0c0c0c',
+    tile: '#1f1b17',
   },
 };
 

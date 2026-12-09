@@ -77,6 +77,27 @@ async function openExample(page: Page): Promise<void> {
   await openJourney(page, example(), 'j1', 'Ljubljana – Bled');
 }
 
+/** The mean relative lightness (0–1) of the map picture, from a screenshot of its canvas. */
+async function mapLuminance(page: Page): Promise<number> {
+  const png = (await page.locator('.journey-map-canvas canvas').screenshot()).toString('base64');
+  return page.evaluate(async (data) => {
+    const image = new Image();
+    image.src = `data:image/png;base64,${data}`;
+    await image.decode();
+    const canvas = document.createElement('canvas');
+    canvas.width = image.width;
+    canvas.height = image.height;
+    const context = canvas.getContext('2d')!;
+    context.drawImage(image, 0, 0);
+    const pixels = context.getImageData(0, 0, image.width, image.height).data;
+    let sum = 0;
+    for (let index = 0; index < pixels.length; index += 4) {
+      sum += 0.2126 * pixels[index] + 0.7152 * pixels[index + 1] + 0.0722 * pixels[index + 2];
+    }
+    return sum / (pixels.length / 4) / 255;
+  }, png);
+}
+
 function journeyMap(page: Page): Locator {
   return region(page, 'Journey map');
 }
@@ -181,20 +202,22 @@ test.describe('layout', () => {
   });
 
   test('the map and its legend follow the theme, also while the page is open', async ({ page }) => {
-    const styleRequest = (name: string) =>
-      page.waitForRequest((request) => request.url() === `https://tiles.openfreemap.org/styles/${name}`);
+    const styleRequest = () =>
+      page.waitForRequest((request) => request.url() === 'https://tiles.openfreemap.org/styles/liberty');
     const casing = page.locator('.journey-map-legend-line line').first();
     await page.emulateMedia({ colorScheme: 'light' });
-    const lightTiles = styleRequest('liberty');
+    const lightTiles = styleRequest();
     await openExample(page);
     await lightTiles;
     await expect(casing).toHaveAttribute('stroke', '#ffffff');
+    await expect.poll(() => mapLuminance(page), { timeout: 15_000 }).toBeGreaterThan(0.6);
 
-    const darkTiles = styleRequest('dark');
+    // The dark theme loads the same style again and turns its colours dark.
+    const darkTiles = styleRequest();
     await page.emulateMedia({ colorScheme: 'dark' });
     await darkTiles;
     await expect(casing).toHaveAttribute('stroke', '#000000');
-    await expect(journeyMap(page)).toBeVisible();
+    await expect.poll(() => mapLuminance(page), { timeout: 15_000 }).toBeLessThan(0.25);
     await expectNoSeriousViolations(page);
   });
 

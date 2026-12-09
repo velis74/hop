@@ -302,7 +302,7 @@ describe('StopMap', () => {
     await flushPromises();
     map.loadNewStyle();
 
-    expect(map.styles.map((entry) => entry.style)).toEqual(['https://tiles.openfreemap.org/styles/dark']);
+    expect(map.styles.map((entry) => entry.style)).toEqual(['https://tiles.openfreemap.org/styles/liberty']);
     expect(paint('journey-ride')['line-color']).toContain(MAP_PALETTES.dark.rail);
     expect(paint('journey-walk')['line-color']).toBe(MAP_PALETTES.dark.walk);
     expect(paint('route-stops')['circle-color']).toBe(MAP_PALETTES.dark.casing);

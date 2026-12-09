@@ -110,7 +110,7 @@ All notable changes to this project are documented in this file. The format is b
   `DEFAULT_FROM_EMAIL`, `STATIC_ROOT` and an optional `hop/env.py` that sets environment variables before the
   settings read them; a `locale/` directory for Django translations; the deployment guide.
 - Web app: light and dark theme, "As system" by default, chosen in the settings and kept on the device; the map
-  follows the theme with dark tiles and line colours for them.
+  follows the theme: in the dark theme the same map with its colours turned dark, and line colours for it.
 
 ### Changed
 
