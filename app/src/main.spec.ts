@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { flushPromises, mockAnonymousSession, mockApi } from './test-utils';
+import { flushPromises, mockAnonymousSession } from './test-utils';
 
 vi.mock('maplibre-gl', async () => (await import('./test-utils')).maplibreFake.module);
 
@@ -33,7 +33,6 @@ describe('main', () => {
     window.localStorage.setItem('hop.experience', 'lively');
     window.localStorage.setItem('hop.locale', 'sl');
     mockAnonymousSession();
-    mockApi('get', '/operators', []);
 
     await openApp('/settings');
 

@@ -16,7 +16,7 @@ WCAG 2.2 A/AA violations).
 | `journeys.e2e.ts` | "From"/"To" form, journey list, "Earlier"/"Later", "Depart at"/"Arrive by" in the stop's time zone with the time hint (browser in other zones), swap, map, clearing "To" with its clear button, chosen stop as the field's description |
 | `nearby-stops.e2e.ts` | "Nearby stops" chips, merged departures, "Add a stop", "Include nearby stops by default" setting |
 | `refresh.e2e.ts` | refresh every 30 s, on visibility and after a frozen page; "Not updated since" (fake clock) |
-| `favourites.e2e.ts` | marking an operator as favourite from a departure, "Favourite" tag, "Favourite operators" setting |
+| `favourites.e2e.ts` | marking an operator as favourite from a departure, "Favourite" tag, "Favourite operators" setting (list of favourites, adding one found by name, removing) |
 | `accounts.e2e.ts` | sign-up, log-out, failed and keyboard log-in, social login buttons |
 | `details.e2e.ts` | ride details (stop timeline, entry and exit, travel time, amenities, ticket), journey details (rides, transfers with waiting time, walks, totals), unknown ride |
 | `about.e2e.ts` | link from the results to the About page, every data source, map and app licence link |

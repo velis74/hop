@@ -92,6 +92,28 @@ def test_an_operator_in_a_feed_and_an_answer_is_listed_once(api, motis, settings
     assert sorted(ids) == ["1119", "1123", "1161", "INTL-POSTBUS"]
 
 
+def test_lookup_finds_operators_by_the_start_of_words_of_the_name(api, settings, tmp_path):
+    settings.TIMETABLE_FEEDS = [str(feed(tmp_path / "ijpp.zip"))]
+
+    response = api.get(f"{URL}/lookup", params={"q": "zel"})
+    assert response.status_code == 200
+    assert response.json() == []
+
+    found = api.get(f"{URL}/lookup", params={"q": "potni sz"}).json()
+    assert [(item["pk"], item["title"]) for item in found] == [("1161", "SŽ - Potniški promet, d.o.o.")]
+    # Case and accents do not matter; every word of the query must match.
+    assert [item["pk"] for item in api.get(f"{URL}/lookup", params={"q": "OSTERR post"}).json()] == ["INTL-POSTBUS"]
+    assert api.get(f"{URL}/lookup", params={"q": "arriva nomago"}).json() == []
+
+
+def test_lookup_returns_operators_by_id_and_all_by_name_without_a_filter(api, settings, tmp_path):
+    settings.TIMETABLE_FEEDS = [str(feed(tmp_path / "ijpp.zip"))]
+
+    by_id = api.get(f"{URL}/lookup", params=[("ids", "1119"), ("ids", "1123")]).json()
+    assert [item["title"] for item in by_id] == ["Arriva d.o.o.", "Nomago d.o.o."]
+    assert [item["pk"] for item in api.get(f"{URL}/lookup").json()] == ["1123", "1119", "1161", "INTL-POSTBUS"]
+
+
 def test_openapi_documents_the_endpoint(api):
     schema = api.get("/api/openapi.json").json()
     operation = schema["paths"][URL]["get"]
@@ -102,6 +124,25 @@ def test_openapi_documents_the_endpoint(api):
     assert operator["description"]
     assert set(operator["properties"]) == {"id", "name", "url"}
     assert all(field.get("description") for field in operator["properties"].values())
+
+
+def test_openapi_documents_the_lookup(api):
+    schema = api.get("/api/openapi.json").json()
+    operation = schema["paths"][f"{URL}/lookup"]["get"]
+    assert operation["summary"] == "Operator choices"
+    assert "nap.si" in operation["description"]
+    assert operation["responses"]["200"]["description"] == "The matching operators, by name."
+    parameters = {parameter["name"]: parameter for parameter in operation["parameters"]}
+    assert {"q", "ids"} <= set(parameters)
+    assert all(parameter.get("description") for parameter in parameters.values())
+    assert parameters["ids"]["schema"]["anyOf"][0] == {"type": "array", "items": {"type": "string"}}
+    choice = schema["components"]["schemas"]["OperatorChoice"]
+    assert choice["description"]
+    assert choice["properties"] == {
+        "pk": {"type": "string", "title": "Pk", "description": choice["properties"]["pk"]["description"]},
+        "title": {"type": "string", "title": "Title", "description": choice["properties"]["title"]["description"]},
+    }
+    assert all(field["description"] for field in choice["properties"].values())
 
 
 def test_openapi_descriptions_of_operators_name_no_infrastructure(api):
