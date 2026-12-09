@@ -48,6 +48,14 @@ function buttons(text: string): HTMLButtonElement[] {
   );
 }
 
+/** Selects the first journey of the results, which shows its legs and save buttons. */
+async function selectFirstResult(): Promise<void> {
+  [...document.body.querySelectorAll<HTMLButtonElement>('.journey-card-select')]
+    .find((candidate) => !candidate.closest('.df-grid-shadow-clip'))!
+    .click();
+  await settle();
+}
+
 function bannerText(): string | null {
   return document.querySelector('section[aria-label="Finding transport"]')?.textContent ?? null;
 }
@@ -81,11 +89,14 @@ describe('HomePage finding transport for a journey section', () => {
       to_stop_id: 'id:Koper',
       time: '2026-11-27T10:00:00+01:00',
     });
+    expect(buttons('Use for Ljubljana to Koper')).toHaveLength(0);
+    await selectFirstResult();
     expect(buttons('Use for Ljubljana to Koper')).toHaveLength(1);
-    expect(buttons('Save as my journey')).toHaveLength(1);
     expect(buttons('Add to existing journey')).toHaveLength(1);
     expect(window.localStorage.getItem('hop.lastFrom')).toBeNull();
     expect(router.currentRoute.value.fullPath).toBe('/?journey=j1&section=x1');
+    // The save buttons of a result are shown with its legs once it is selected.
+    expect(buttons('Save as my journey')).toHaveLength(1);
   });
 
   it('plans from the coordinates of a from stay without a stop, shown by its name', async () => {
@@ -102,6 +113,7 @@ describe('HomePage finding transport for a journey section', () => {
     const params = Object.fromEntries(journeyRequests.at(-1)!.url.searchParams);
     expect(params).toMatchObject({ from_lat: '46.36917', from_lon: '14.11361', to_stop_id: 'id:Ljubljana' });
     expect(params.from_stop_id).toBeUndefined();
+    await selectFirstResult();
     expect(buttons('Save route')).toHaveLength(1);
     expect(buttons('Save route')[0].closest('.journey-form')).toBeNull();
   });
@@ -110,7 +122,7 @@ describe('HomePage finding transport for a journey section', () => {
     seedJourneys([plannerJourney()]);
     const { router } = await renderApp('/?journey=j1&section=x1');
 
-    buttons('Details')[0].click();
+    document.querySelector<HTMLButtonElement>('.journey-card-content button[aria-label="Details"]')!.click();
     await arrive(router, '/journey?journey=j1&section=x1&id=it-1');
 
     expect(router.currentRoute.value.fullPath).toBe('/journey?journey=j1&section=x1&id=it-1');

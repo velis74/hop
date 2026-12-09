@@ -34,6 +34,7 @@ import {
   chooseExperience,
   chooseOption,
   chooseStop,
+  DESTINATION,
   detailsControl,
   escapeRegExp,
   expectNoSeriousViolations,
@@ -42,9 +43,9 @@ import {
   itineraryItems,
   journeysList,
   ljubljanaParts,
-  DESTINATION,
   NEAR_LJUBLJANA,
   NEAREST_STOP,
+  selectJourney,
   STOP_IDS,
   test,
 } from './support';
@@ -96,6 +97,7 @@ async function planToKranj(page: Page): Promise<{ journeys: Journeys; index: num
   });
   if (index < 0) return null;
   await expect(itineraryItems(journeysList(page)).nth(index)).toBeVisible();
+  await selectJourney(itineraryItems(journeysList(page)).nth(index));
   return { journeys, index, itinerary: journeys.itineraries[index] };
 }
 

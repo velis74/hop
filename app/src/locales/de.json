@@ -229,8 +229,7 @@
   },
   "journey": {
     "columns": {
-      "journey": "Verbindung",
-      "actions": "Aktionen"
+      "journey": "Verbindung"
     },
     "formLabel": "Reise",
     "from": "Von",
@@ -250,8 +249,8 @@
     "unavailable": "Verbindungen sind gerade nicht verfügbar. Bitte versuchen Sie es später erneut.",
     "earlier": "Früher",
     "later": "Später",
-    "showOnMap": "Auf der Karte zeigen",
     "times": "{departure} – {arrival}",
+    "fromTo": "{from} → {to}",
     "minutes": "{minutes} min",
     "hours": "{hours} h",
     "hoursMinutes": "{hours} h {minutes} min",

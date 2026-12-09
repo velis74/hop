@@ -229,8 +229,7 @@
   },
   "journey": {
     "columns": {
-      "journey": "Veza",
-      "actions": "Radnje"
+      "journey": "Veza"
     },
     "formLabel": "Putovanje",
     "from": "Od",
@@ -250,8 +249,8 @@
     "unavailable": "Veze trenutačno nisu dostupne. Pokušajte ponovno kasnije.",
     "earlier": "Ranije",
     "later": "Kasnije",
-    "showOnMap": "Prikaži na karti",
     "times": "{departure} – {arrival}",
+    "fromTo": "{from} → {to}",
     "minutes": "{minutes} min",
     "hours": "{hours} h",
     "hoursMinutes": "{hours} h {minutes} min",

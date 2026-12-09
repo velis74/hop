@@ -34,7 +34,7 @@ import JourneyList from './journey-list.vue';
 import StaleNotice from './stale-notice.vue';
 
 const props = defineProps<{ from: Stop; to: Stop; timeMode: TimeMode; time: string }>();
-/** The itinerary shown on the map: the one the user selected, else the first. */
+/** The itinerary shown on the map: the one the user selected, null until one is selected or once it is gone. */
 const itinerary = defineModel<Itinerary | null>('itinerary', { required: true });
 
 const { t } = useI18n();
@@ -64,8 +64,9 @@ const pageCursor = computed(() => (page.value?.query === queryKey.value ? page.v
 const requestKey = computed(() => `${queryKey.value}|${pageCursor.value ?? ''}`);
 
 function pick(journeys: Journeys | null): Itinerary | null {
-  const itineraries = journeys?.itineraries ?? [];
-  return itineraries.find((candidate) => candidate.id === selectedId.value) ?? itineraries[0] ?? null;
+  const chosen = journeys?.itineraries.find((candidate) => candidate.id === selectedId.value) ?? null;
+  if (!chosen) selectedId.value = null;
+  return chosen;
 }
 
 let focusAfterLoad = false;
@@ -90,7 +91,7 @@ async function load(): Promise<void> {
 
 const scheduler = useRefreshScheduler(load);
 
-function select(id: string): void {
+function select(id: string | null): void {
   selectedId.value = id;
   itinerary.value = pick(result.value);
 }

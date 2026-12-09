@@ -6,12 +6,14 @@ import {
   clearStop,
   departuresBoard,
   DESTINATION,
+  detailsControl,
   escapeRegExp,
   expectNoSeriousViolations,
   expectStopShown,
   inServiceHours,
   isApiRequest,
   itineraryItems,
+  journeyCard,
   journeysList,
   ljubljanaParts,
   NEAR_LJUBLJANA,
@@ -111,7 +113,7 @@ test('"From" is the nearest stop and "To" is empty, with "Leave now" chosen', as
   await expectNoSeriousViolations(page);
 });
 
-test('choosing "To" lists journeys, each with times, duration, legs and "Show on map"', async ({ page }) => {
+test('choosing "To" lists journeys, each a card with times, stops, time per mode and transfers', async ({ page }) => {
   await expectStopShown(page, 'From', NEAREST_STOP);
   const journeys = await planToDestination(page);
   expect(journeys.itineraries.length).toBeGreaterThan(0);
@@ -125,9 +127,12 @@ test('choosing "To" lists journeys, each with times, duration, legs and "Show on
     expect(text.match(/\b\d{1,2}:\d{2}\b/g)?.length ?? 0, `departure and arrival in "${text}"`).toBeGreaterThanOrEqual(
       2,
     );
-    expect(text, 'duration').toMatch(/\d+\s*(min|h)/);
+    expect(text, 'time per mode').toMatch(/\d+\s*(min|h)/);
+    expect(text, 'boarding and alighting stop').toContain('→');
   }
-  await expect(items.first().getByRole('button', { name: 'Show on map', exact: true })).toBeVisible();
+  await expect(journeyCard(items.first())).toHaveAttribute('aria-pressed', 'false');
+  await expect(detailsControl(items.first())).toBeVisible();
+  await expect(items.first().getByRole('list', { name: 'Legs', exact: true })).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Earlier', exact: true })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Later', exact: true })).toBeVisible();
   await expectNoSeriousViolations(page);
@@ -246,7 +251,7 @@ test('"Swap from and to" swaps the stops and plans the way back', async ({ page 
   await expect(itineraryItems(journeysList(page)).first()).toBeVisible();
 });
 
-test('"Show on map" draws the chosen journey on the map', async ({ page }) => {
+test('selecting a journey draws it on the map and shows its legs, a second press removes it', async ({ page }) => {
   await planToDestination(page);
   const items = itineraryItems(journeysList(page));
   await expect(items.first()).toBeVisible();
@@ -255,19 +260,22 @@ test('"Show on map" draws the chosen journey on the map', async ({ page }) => {
   // The map draws on a WebGL canvas; its text equivalent and the marker at the journey's end are in the DOM.
   const journeyShown = map.getByText('Map of the selected journey.', { exact: false });
   const endMarker = map.locator('.stop-map-marker--end');
-  const showOnMap = (item: typeof items) => item.getByRole('button', { name: 'Show on map', exact: true });
-  // The first journey is drawn without a choice.
-  await expect(journeyShown).toBeAttached();
-  await expect(endMarker).toBeVisible();
-  await expect(showOnMap(items.first())).toHaveAttribute('aria-pressed', 'true');
+  // No journey is drawn until one is selected.
+  await expect(journeyShown).toHaveCount(0);
+  await expect(journeyCard(items).and(page.locator('[aria-pressed="true"]'))).toHaveCount(0);
 
   const chosen = (await items.count()) > 1 ? items.nth(1) : items.first();
-  await showOnMap(chosen).click();
-  await expect(showOnMap(chosen)).toHaveAttribute('aria-pressed', 'true');
-  await expect(showOnMap(items).and(page.locator('[aria-pressed="true"]'))).toHaveCount(1);
+  await journeyCard(chosen).click();
+  await expect(journeyCard(chosen)).toHaveAttribute('aria-pressed', 'true');
+  await expect(journeyCard(items).and(page.locator('[aria-pressed="true"]'))).toHaveCount(1);
+  await expect(chosen.getByRole('list', { name: 'Legs', exact: true })).toBeVisible();
   await expect(journeyShown).toBeAttached();
   await expect(endMarker).toBeVisible();
   await expectNoSeriousViolations(page);
+
+  await journeyCard(chosen).click();
+  await expect(journeyCard(chosen)).toHaveAttribute('aria-pressed', 'false');
+  await expect(journeyShown).toHaveCount(0);
 });
 
 test('clearing "To" returns to the departures board', async ({ page }) => {

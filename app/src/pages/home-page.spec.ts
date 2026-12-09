@@ -332,7 +332,7 @@ describe('HomePage', () => {
     expect(departures.at(-1)?.url.searchParams.getAll('stop_id')).toEqual(['si:1', 'si:3']);
   });
 
-  it('plans journeys when To is set, draws the first on the map and shows departures again without To', async () => {
+  it('plans journeys when To is set, draws the selected one on the map and shows departures again without To', async () => {
     mockGeolocation(HERE);
     mockNearby();
     mockApi('get', '/departures', [departure()]);
@@ -349,6 +349,10 @@ describe('HomePage', () => {
     expect(wrapper.find('[role="table"][aria-label^="Departures"]').exists()).toBe(false);
     expect(wrapper.get('h2').text()).toBe('Journeys');
     expect(wrapper.findAll('[role="row"].df-anchored')).toHaveLength(2);
+    // The map stays on the stop until a journey is selected.
+    expect(wrapper.get('section[aria-label="Map"]').text()).not.toContain('Map of the selected journey.');
+    await wrapper.findAll('[role="row"].df-anchored')[0].get('.journey-card-select').trigger('click');
+    await settle();
     const [map] = maplibreFake.maps;
     expect(map.getSource('journey')).toBeTruthy();
     expect(maplibreFake.markers).toHaveLength(2);
@@ -528,7 +532,7 @@ describe('HomePage views', () => {
     const { router } = await renderApp();
     await pickStop('To', 'Koper');
 
-    button('Details').click();
+    document.querySelector<HTMLButtonElement>('.journey-card-content button[aria-label="Details"]')!.click();
     await arrive(router, '/journey?id=it-1');
 
     expect(router.currentRoute.value.fullPath).toBe('/journey?id=it-1');
