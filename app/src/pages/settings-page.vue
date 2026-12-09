@@ -79,7 +79,7 @@
       <p v-if="!favouriteOperators.length" class="text-body-medium">
         {{ t('settings.favouritesNone') }}
       </p>
-      <ul v-else class="favourite-operators" :aria-label="t('settings.favouritesLegend')">
+      <ul v-else ref="favouriteList" class="favourite-operators">
         <li v-for="operator in favouriteOperators" :key="operator.id" class="favourite-operators__item">
           <span class="text-body-large">{{ operator.name }}</span>
           <v-btn
@@ -87,6 +87,7 @@
             size="small"
             variant="text"
             :aria-label="t('settings.favouriteRemove', { name: operator.name })"
+            data-favourite-remove
             @click="removeFavourite(operator.id, operator.name)"
           />
         </li>
@@ -96,12 +97,11 @@
         :model-value="null"
         class="mt-3"
         :label="t('settings.favouriteAdd')"
-        :hint="t('settings.favouriteAddHint')"
         :fetch-choices="fetchOperatorChoices"
         :fetch-debounce="SEARCH_DEBOUNCE_MS"
         :min-query-length="MIN_QUERY_LENGTH"
         :min-query-text="t('settings.favouriteAddHint')"
-        :no-data-text="t('settings.favouriteNoMatch')"
+        :no-data-text="noOperatorText"
         :passthrough-attrs="{ 'no-filter': true, 'prepend-inner-icon': 'mdi-plus' }"
         @update:model-value="addFavourite"
       />
@@ -114,7 +114,7 @@
 <script setup lang="ts">
 import { lookupChoices, type LookupChoicesParams } from '@dynamicforms/fastapi-viewsets';
 import { DfCheckbox, DfSelect, type SelectChoice } from '@dynamicforms/vuetify-inputs';
-import { computed, ref, watch } from 'vue';
+import { computed, nextTick, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 
 import { type OperatorChoice, operatorChoices, TRANSPORT_MODES, type TransportMode } from '../api/hop-api';
@@ -170,16 +170,36 @@ const favouriteOperators = computed(() => {
 
 const favouritesAnnouncement = ref('');
 
-/** Operators named like `q` that are not favourites yet; a failed search finds none. */
-async function findOperators({ q, ids }: LookupChoicesParams): Promise<OperatorChoice[]> {
-  if (ids) return [];
+/** Why the last search offers no operator: the text is too short, nothing matches, all matches are favourites. */
+const emptySearch = ref<'short' | 'none' | 'favourites' | 'failed'>('none');
+
+const noOperatorText = computed(
+  () =>
+    ({
+      short: t('settings.favouriteAddHint'),
+      none: t('settings.favouriteNoMatch'),
+      favourites: t('settings.favouriteAllChosen'),
+      failed: t('settings.favouriteSearchFailed'),
+    })[emptySearch.value],
+);
+
+/** Operators named like `q` that are not favourites yet. The select's value is always null: `ids` asks for none. */
+async function findOperators({ q }: LookupChoicesParams): Promise<OperatorChoice[]> {
   const text = (q ?? '').trim();
-  if (text.length < MIN_QUERY_LENGTH) return [];
-  try {
-    return (await operatorChoices({ q: text })).filter((choice) => !preferences.isFavouriteOperator(choice.pk));
-  } catch {
+  if (text.length < MIN_QUERY_LENGTH) {
+    emptySearch.value = 'short';
     return [];
   }
+  let found: OperatorChoice[];
+  try {
+    found = await operatorChoices({ q: text });
+  } catch {
+    emptySearch.value = 'failed';
+    return [];
+  }
+  const offered = found.filter((choice) => !preferences.isFavouriteOperator(choice.pk));
+  emptySearch.value = found.length ? 'favourites' : 'none';
+  return offered;
 }
 
 /** The names of the operators offered so far, by id: the select's value is the id. */
@@ -198,12 +218,21 @@ function addFavourite(id: string | null): void {
 }
 
 const addOperator = ref<{ $el: HTMLElement } | null>(null);
+const favouriteList = ref<HTMLElement | null>(null);
 
-/** Removes the favourite and moves focus to the search field, as the removed item's button leaves the page. */
-function removeFavourite(id: string, name: string): void {
+/**
+ * Removes the favourite. Focus moves to the remove button of the next favourite (the previous one for the last), or to
+ * the search field when no favourite is left, as the removed item's button leaves the page.
+ */
+async function removeFavourite(id: string, name: string): Promise<void> {
+  const index = favouriteOperators.value.findIndex((operator) => operator.id === id);
   preferences.setFavouriteOperator(id, false);
   favouritesAnnouncement.value = t('settings.favouriteRemoved', { name });
-  addOperator.value?.$el.querySelector<HTMLInputElement>('input')?.focus();
+  await nextTick();
+  const buttons = favouriteList.value?.querySelectorAll<HTMLElement>('[data-favourite-remove]') ?? [];
+  const next = buttons[Math.min(index, buttons.length - 1)];
+  if (next) next.focus();
+  else addOperator.value?.$el.querySelector<HTMLInputElement>('input')?.focus();
 }
 
 /* ---- Defaults of "Get moving" reminders: a valid change is stored at once ---- */

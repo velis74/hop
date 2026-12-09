@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import i18n from '../i18n';
 import { usePreferencesStore } from '../stores/preferences';
@@ -82,8 +82,6 @@ function labelOf(box: HTMLInputElement): string | undefined {
 }
 
 describe('settings-page', () => {
-  beforeEach(() => {});
-
   it('shows the experience in effect, the language and that choices stay on the device', async () => {
     const { wrapper } = await mountApp(SettingsPage, { route: '/settings' });
 
@@ -220,6 +218,13 @@ describe('settings-page', () => {
     expect(favourites.querySelector('[role="status"]')!.textContent).toBe(
       'Avtobusni prevozi Čuk odstranjen iz priljubljenih.',
     );
+    // Focus moves to the next favourite's remove button, and to the search field when none is left.
+    expect(document.activeElement?.getAttribute('aria-label')).toBe(
+      'Odstrani SŽ - Potniški promet, d.o.o. iz priljubljenih',
+    );
+
+    (document.activeElement as HTMLButtonElement).click();
+    await flushPromises();
     expect(document.activeElement).toBe(addField());
   });
 
@@ -257,13 +262,26 @@ describe('settings-page', () => {
     );
   });
 
-  it('offers no operator when the search fails', async () => {
-    mockApi('get', '/operators/lookup', { detail: 'unavailable' }, { status: 502 });
+  it('says why no operator is offered: no match, all favourites, short text, failed search', async () => {
+    window.localStorage.setItem('hop.favouriteOperators', '["1123"]');
+    mockApi('get', '/operators/lookup', [{ pk: '1123', title: 'Arriva d.o.o.' }]);
     const { wrapper } = await mountApp(SettingsPage, { route: '/settings' });
+    await typeOperator(wrapper, 'arri');
+    expect(optionNames()).toEqual(['Every operator with this name is already a favourite.']);
+    await typeOperator(wrapper, ' p ');
+    expect(optionNames()).toEqual(["Type at least two letters of the operator's name."]);
+    wrapper.unmount();
 
-    await typeOperator(wrapper, 'arriva');
-
+    mockApi('get', '/operators/lookup', []);
+    const none = await mountApp(SettingsPage, { route: '/settings' });
+    await typeOperator(none.wrapper, 'xyz');
     expect(optionNames()).toEqual(['No operator with this name.']);
+    none.wrapper.unmount();
+
+    mockApi('get', '/operators/lookup', { detail: 'unavailable' }, { status: 502 });
+    const failing = await mountApp(SettingsPage, { route: '/settings' });
+    await typeOperator(failing.wrapper, 'arriva');
+    expect(optionNames()).toEqual(['Operators cannot be searched right now. Please try again later.']);
   });
 
   it('chooses which routes get a card on the start screen', async () => {

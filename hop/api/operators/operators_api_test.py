@@ -126,6 +126,25 @@ def test_openapi_documents_the_endpoint(api):
     assert all(field.get("description") for field in operator["properties"].values())
 
 
+def test_openapi_documents_the_lookup(api):
+    schema = api.get("/api/openapi.json").json()
+    operation = schema["paths"][f"{URL}/lookup"]["get"]
+    assert operation["summary"] == "Operator choices"
+    assert "nap.si" in operation["description"]
+    assert operation["responses"]["200"]["description"] == "The matching operators, by name."
+    parameters = {parameter["name"]: parameter for parameter in operation["parameters"]}
+    assert {"q", "ids"} <= set(parameters)
+    assert all(parameter.get("description") for parameter in parameters.values())
+    assert parameters["ids"]["schema"]["anyOf"][0] == {"type": "array", "items": {"type": "string"}}
+    choice = schema["components"]["schemas"]["OperatorChoice"]
+    assert choice["description"]
+    assert choice["properties"] == {
+        "pk": {"type": "string", "title": "Pk", "description": choice["properties"]["pk"]["description"]},
+        "title": {"type": "string", "title": "Title", "description": choice["properties"]["title"]["description"]},
+    }
+    assert all(field["description"] for field in choice["properties"].values())
+
+
 def test_openapi_descriptions_of_operators_name_no_infrastructure(api):
     schema = api.get("/api/openapi.json").json()
     texts = [schema["paths"][URL]["get"]["description"]]

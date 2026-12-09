@@ -71,6 +71,8 @@
     "favouriteAdd": "Додај превозника",
     "favouriteAddHint": "Унесите бар два слова назива превозника.",
     "favouriteNoMatch": "Нема превозника са тим називом.",
+    "favouriteAllChosen": "Сви превозници са тим називом су већ међу омиљенима.",
+    "favouriteSearchFailed": "Претрага превозника тренутно није могућа. Покушајте поново касније.",
     "favouriteAdded": "{name} додат међу омиљене.",
     "favouriteRemoved": "{name} уклоњен из омиљених.",
     "routeRadiusLegend": "Картице рута на почетном екрану",

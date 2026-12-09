@@ -71,6 +71,8 @@
     "favouriteAdd": "Add an operator",
     "favouriteAddHint": "Type at least two letters of the operator's name.",
     "favouriteNoMatch": "No operator with this name.",
+    "favouriteAllChosen": "Every operator with this name is already a favourite.",
+    "favouriteSearchFailed": "Operators cannot be searched right now. Please try again later.",
     "favouriteAdded": "{name} added to favourites.",
     "favouriteRemoved": "{name} removed from favourites.",
     "routeRadiusLegend": "Route cards on the start screen",

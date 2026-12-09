@@ -17,7 +17,7 @@ const TOGGLE = /^Favourite operator: (.+)$/u;
 const NONE = 'No favourite operators yet. Add one below or with the star of a departure.';
 
 function favouriteList(page: Page) {
-  return page.getByRole('list', { name: 'Favourite operators', exact: true });
+  return page.getByRole('group', { name: 'Favourite operators', exact: true }).getByRole('list');
 }
 
 test('an operator marked as favourite from a departure is tagged, listed in the settings and unmarked there', async ({
