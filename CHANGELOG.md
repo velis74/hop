@@ -4,7 +4,7 @@ All notable changes to this project are documented in this file. The format is b
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [0.0.1] - 2026-12-03
+## [0.0.1] - 2026-12-09
 
 ### Added
 
@@ -43,7 +43,8 @@ All notable changes to this project are documented in this file. The format is b
   real-time feeds. Not yet included: Italian national rail (only Trenord), Belgium, Portugal, Greece, Cyprus, Malta
   and the Hungarian railways. A trip published by several datasets is merged into one trip. The feed list with
   licences and attribution is one manifest (`motis/feeds.json`), from which the MOTIS configuration of a region
-  (`si`, `alps`, `eu`) is generated.
+  (`si`, `alps`, `eu`) is generated. Region `eu` has addresses and street routing across Europe; MOTIS imports no
+  map tiles.
 - Web app: the About page lists the timetable sources by country with their attribution and licence.
 - API: departures from a chosen `start` (also in the past), of one `line` or train, and with cancelled departures
   on request (`include_cancelled`); every departure says whether it is `cancelled`.

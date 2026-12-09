@@ -51,10 +51,22 @@ def test_alps_region_has_the_rail_feeds_of_a_trip_from_slovenia_to_munich():
 
 
 def test_regions_with_the_same_extracts_share_the_merged_osm_file():
-    alps = motis_config(MANIFEST, "alps", ALL_FILES, NO_ENV)
-    eu = motis_config(MANIFEST, "eu", ALL_FILES, NO_ENV)
+    manifest = copy.deepcopy(MANIFEST)
+    manifest["regions"]["eu"]["osm"] = list(reversed(manifest["regions"]["alps"]["osm"]))
+    alps = motis_config(manifest, "alps", ALL_FILES, NO_ENV)
+    eu = motis_config(manifest, "eu", ALL_FILES, NO_ENV)
 
     assert alps["osm"] == eu["osm"]
+
+
+def test_eu_region_reads_the_osm_extract_of_europe():
+    config = motis_config(MANIFEST, "eu", ALL_FILES, NO_ENV)
+
+    assert config["osm"] == "osm/europe-latest.osm.pbf"
+
+
+def test_no_region_imports_map_tiles():
+    assert not any("tiles" in motis_config(MANIFEST, region, ALL_FILES, NO_ENV) for region in MANIFEST["regions"])
 
 
 def test_eu_region_has_every_dataset():

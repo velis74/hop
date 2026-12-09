@@ -68,8 +68,8 @@ docker run -d --user "$(id -u):$(id -g)" -p 8080:8080 -v /srv/motis:/data -w /da
   /motis server -d /data/import
 ```
 
-- Regions are `si`, `alps` and `eu`; `alps` and `eu` merge several OSM extracts with `osmium` (package
-  `osmium-tool`). The fetch needs Python 3 and `curl`.
+- Regions are `si`, `alps` and `eu`. `eu` reads the OSM extract of the whole of Europe (about 36 GB download);
+  `alps` merges several OSM extracts with `osmium` (package `osmium-tool`). The fetch needs Python 3 and `curl`.
 - Datasets that need credentials (`HOP_MVO_USERNAME`, `HOP_MVO_PASSWORD`, `HOP_NAP_ES_API_KEY`,
   `HOP_OTD_CH_API_KEY`) are left out when their variables are not set during the fetch. `config.yml` holds the
   real-time API keys.

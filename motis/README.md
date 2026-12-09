@@ -39,16 +39,15 @@ extracts. Several extracts are merged with `osmium merge` (package `osmium-tool`
 `data/osm/merged-<hash>.osm.pbf`, named after the extract set, so regions with the same extracts share it; the merge
 runs only when an extract is newer than the merged file.
 Timetables outside the OSM area are routed by stop: footpaths between stops are straight lines, stop search works,
-but there is no address search, street routing from a coordinate or map tile there.
+but there is no address search or street routing from a coordinate there. The `eu` region reads the extract of the
+whole of Europe. MOTIS imports no map tiles (the app's map uses OpenFreeMap tiles).
 
 Credentials are read from environment variables (table below) and are never committed; `data/config.yml` contains
 the real-time API keys and is readable only by its owner. Datasets that need credentials which are not set are skipped.
 
 | Region | Download | Disk after import | Import time | Server memory |
 | --- | --- | --- | --- | --- |
-| `si` | about 370 MB | about 1.3 GB in total | minutes | about 350 MB |
-
-Tiles take most of the import time.
+| `si` | about 370 MB | under 1.3 GB in total | minutes | about 350 MB |
 
 The containers run as UID/GID 1000; set `MOTIS_UID` / `MOTIS_GID` when `motis/data/` belongs to another user.
 
@@ -118,7 +117,7 @@ uv run python scripts/motis_feeds.py docs --check   # exit code 1 when a generat
 | --- | --- | --- |
 | `si` | Slovenia: the IJPP national timetable and Kranjska Gora local buses | `europe/slovenia` |
 | `alps` | Slovenia, Austria, Germany, Switzerland, Croatia, northern Italy and Europe-wide operators | `europe/slovenia`, `europe/croatia`, `europe/austria`, `europe/germany/bayern`, `europe/switzerland`, `europe/italy/nord-est` |
-| `eu` | Every dataset in the manifest (24 countries and Europe-wide operators) | `europe/slovenia`, `europe/croatia`, `europe/austria`, `europe/germany/bayern`, `europe/switzerland`, `europe/italy/nord-est` |
+| `eu` | Every dataset in the manifest (24 countries and Europe-wide operators) | `europe` |
 
 | Dataset tag | Country | Content | URL | Real time | Licence | Attribution | Regions |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -213,7 +212,7 @@ Not configured:
 <!-- feeds:end -->
 
 A real-time feed without its own licence entry is published for the dataset and used under the dataset's licence.
-OSM data (streets, addresses, map tiles) is © OpenStreetMap contributors under
+OSM data (streets, addresses) is © OpenStreetMap contributors under
 [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/).
 
 A real-time feed derived by a third party from the operator's data is configured only when its publisher states

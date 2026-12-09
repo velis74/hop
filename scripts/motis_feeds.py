@@ -36,7 +36,6 @@ BACKEND_SOURCES = ROOT / "hop" / "data_sources.json"
 DEFAULT_REGION = "eu"
 GEOFABRIK = "https://download.geofabrik.de"
 MVO_TOKEN_URL = "https://user.mobilitaetsverbuende.at/auth/realms/dbp-public/protocol/openid-connect/token"  # noqa: S105
-TILES_DB_SIZE = 68719476736
 USER_AGENT = "velis-hop"
 
 Manifest = dict[str, Any]
@@ -191,7 +190,6 @@ def motis_config(manifest: Manifest, region: str, available: Callable[[str], boo
         "server": {"host": "0.0.0.0", "port": 8080, "web_folder": "/ui"},  # noqa: S104 (inside the container)
         "user_agent": USER_AGENT,
         "osm": osm_path(osm_extracts(manifest, region, env)),
-        "tiles": {"profile": "/tiles-profiles/full.lua", "db_size": TILES_DB_SIZE},
         "timetable": {
             "first_day": "TODAY",
             "num_days": 365,
