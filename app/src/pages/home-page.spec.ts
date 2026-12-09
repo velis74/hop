@@ -332,7 +332,7 @@ describe('HomePage', () => {
     expect(departures.at(-1)?.url.searchParams.getAll('stop_id')).toEqual(['si:1', 'si:3']);
   });
 
-  it('plans journeys when To is set, draws the selected one on the map and shows departures again without To', async () => {
+  it('plans journeys for To, draws the selected one on the map and shows departures again without To', async () => {
     mockGeolocation(HERE);
     mockNearby();
     mockApi('get', '/departures', [departure()]);
