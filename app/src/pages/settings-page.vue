@@ -76,33 +76,48 @@
       <p id="favourite-operators-hint" class="text-body-medium text-medium-emphasis">
         {{ t('settings.favouritesHint') }}
       </p>
-      <p v-if="operatorsState === 'loading'" class="text-body-medium">
-        {{ t('settings.operatorsLoading') }}
+      <p v-if="!favouriteOperators.length" class="text-body-medium">
+        {{ t('settings.favouritesNone') }}
       </p>
-      <v-alert v-else-if="operatorsState === 'failed'" type="warning" variant="tonal" density="compact">
-        {{ t('settings.operatorsUnavailable') }}
-      </v-alert>
-      <p v-else-if="!listedOperators.length" class="text-body-medium">
-        {{ t('settings.operatorsEmpty') }}
-      </p>
-      <df-checkbox
-        v-for="operator in listedOperators"
-        :key="operator.id"
-        :model-value="preferences.isFavouriteOperator(operator.id)"
-        :label="operator.name"
-        @update:model-value="preferences.setFavouriteOperator(operator.id, $event, operator.name)"
+      <ul v-else class="favourite-operators" :aria-label="t('settings.favouritesLegend')">
+        <li v-for="operator in favouriteOperators" :key="operator.id" class="favourite-operators__item">
+          <span class="text-body-large">{{ operator.name }}</span>
+          <v-btn
+            icon="mdi-close"
+            size="small"
+            variant="text"
+            :aria-label="t('settings.favouriteRemove', { name: operator.name })"
+            @click="removeFavourite(operator.id, operator.name)"
+          />
+        </li>
+      </ul>
+      <df-select
+        ref="addOperator"
+        :model-value="null"
+        class="mt-3"
+        :label="t('settings.favouriteAdd')"
+        :hint="t('settings.favouriteAddHint')"
+        :fetch-choices="fetchOperatorChoices"
+        :fetch-debounce="SEARCH_DEBOUNCE_MS"
+        :min-query-length="MIN_QUERY_LENGTH"
+        :min-query-text="t('settings.favouriteAddHint')"
+        :no-data-text="t('settings.favouriteNoMatch')"
+        :passthrough-attrs="{ 'no-filter': true, 'prepend-inner-icon': 'mdi-plus' }"
+        @update:model-value="addFavourite"
       />
+      <p class="d-sr-only" role="status">{{ favouritesAnnouncement }}</p>
     </fieldset>
     <p class="text-body-medium text-medium-emphasis">{{ t('settings.saved') }}</p>
   </v-container>
 </template>
 
 <script setup lang="ts">
+import { lookupChoices, type LookupChoicesParams } from '@dynamicforms/fastapi-viewsets';
 import { DfCheckbox, DfSelect, type SelectChoice } from '@dynamicforms/vuetify-inputs';
-import { computed, onMounted, ref, watch } from 'vue';
+import { computed, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 
-import { type Operator, operators, TRANSPORT_MODES, type TransportMode } from '../api/hop-api';
+import { type OperatorChoice, operatorChoices, TRANSPORT_MODES, type TransportMode } from '../api/hop-api';
 import ExperienceChoice from '../components/experience-choice.vue';
 import ReminderLocationNotice from '../components/reminder-location-notice.vue';
 import ReminderSettingsFields, {
@@ -142,34 +157,54 @@ function toggleNearbyMode(mode: TransportMode, included: boolean): void {
   preferences.setNearbyModes(included ? [...others, mode] : others);
 }
 
-const operatorList = ref<Operator[]>([]);
-const operatorsState = ref<'loading' | 'loaded' | 'failed'>('loading');
+const SEARCH_DEBOUNCE_MS = 250;
+const MIN_QUERY_LENGTH = 2;
 
-// Favourites stored when the page opens; an entry stays listed after it is unchecked.
-const storedFavourites = preferences.favouriteOperators.map((id) => ({
-  id,
-  name: preferences.favouriteOperatorNames[id] ?? id,
-}));
-
-/** The operators of the API and the stored favourites it does not list, by name in the interface language. */
-const listedOperators = computed(() => {
-  const known = new Set(operatorList.value.map((operator) => operator.id));
-  const collator = new Intl.Collator(LOCALE_TAGS[locale.value], {
-    numeric: true,
-  });
-  return [...operatorList.value, ...storedFavourites.filter((operator) => !known.has(operator.id))].sort(
-    (first, second) => collator.compare(first.name, second.name),
-  );
+/** The favourite operators, by name in the interface language. */
+const favouriteOperators = computed(() => {
+  const collator = new Intl.Collator(LOCALE_TAGS[locale.value], { numeric: true });
+  return preferences.favouriteOperators
+    .map((id) => ({ id, name: preferences.favouriteOperatorNames[id] ?? id }))
+    .sort((first, second) => collator.compare(first.name, second.name));
 });
 
-onMounted(async () => {
+const favouritesAnnouncement = ref('');
+
+/** Operators named like `q` that are not favourites yet; a failed search finds none. */
+async function findOperators({ q, ids }: LookupChoicesParams): Promise<OperatorChoice[]> {
+  if (ids) return [];
+  const text = (q ?? '').trim();
+  if (text.length < MIN_QUERY_LENGTH) return [];
   try {
-    operatorList.value = await operators();
-    operatorsState.value = 'loaded';
+    return (await operatorChoices({ q: text })).filter((choice) => !preferences.isFavouriteOperator(choice.pk));
   } catch {
-    operatorsState.value = 'failed';
+    return [];
   }
+}
+
+/** The names of the operators offered so far, by id: the select's value is the id. */
+const offeredNames = new Map<string, string>();
+
+const fetchOperatorChoices = lookupChoices(findOperators, (choice: OperatorChoice) => {
+  offeredNames.set(choice.pk, choice.title);
+  return { id: choice.pk, text: choice.title };
 });
+
+function addFavourite(id: string | null): void {
+  const name = id ? offeredNames.get(id) : undefined;
+  if (!id || !name) return;
+  preferences.setFavouriteOperator(id, true, name);
+  favouritesAnnouncement.value = t('settings.favouriteAdded', { name });
+}
+
+const addOperator = ref<{ $el: HTMLElement } | null>(null);
+
+/** Removes the favourite and moves focus to the search field, as the removed item's button leaves the page. */
+function removeFavourite(id: string, name: string): void {
+  preferences.setFavouriteOperator(id, false);
+  favouritesAnnouncement.value = t('settings.favouriteRemoved', { name });
+  addOperator.value?.$el.querySelector<HTMLInputElement>('input')?.focus();
+}
 
 /* ---- Defaults of "Get moving" reminders: a valid change is stored at once ---- */
 const reminders = useRemindersStore();
@@ -229,5 +264,20 @@ const languageChoices: SelectChoice[] = SUPPORTED_LOCALES.map((value) => ({
 .settings-fieldset {
   border: none;
   padding: 0;
+}
+
+.favourite-operators {
+  list-style: none;
+  padding: 0;
+  margin: 8px 0 0;
+}
+
+.favourite-operators__item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 44px;
+  border-bottom: 1px solid rgb(var(--v-theme-line));
 }
 </style>

@@ -254,9 +254,19 @@ export async function tripStatus(tripId: string, query: RideStatusQuery): Promis
   return response.data;
 }
 
-/** The operators of the timetable, by name. */
-export async function operators(): Promise<Operator[]> {
-  const response = await api.get<Operator[]>('/operators');
+/** An operator as a choice of a search field: `pk` is its id, `title` its name. */
+export interface OperatorChoice {
+  pk: string;
+  title: string;
+}
+
+/** Operators whose name has a word starting with every word of `q`, or the operators `ids`, by name. */
+export async function operatorChoices(params: { q?: string; ids?: string[] }): Promise<OperatorChoice[]> {
+  const response = await api.get<OperatorChoice[]>('/operators/lookup', {
+    params,
+    // A repeated key: `ids=a&ids=b`.
+    paramsSerializer: { indexes: null },
+  });
   return response.data;
 }
 

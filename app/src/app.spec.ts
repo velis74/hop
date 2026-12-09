@@ -100,7 +100,6 @@ describe('app', () => {
   it('gives the simple experience larger controls and switches the layout when the choice changes', async () => {
     window.localStorage.setItem('hop.experience', 'simple');
     mockAnonymousSession();
-    mockApi('get', '/operators', []);
     const { wrapper } = await mountApp(App, { routes: APP_ROUTES, route: '/settings' });
 
     expect(document.getElementById('experience-dialog-title')).toBeNull();
@@ -120,7 +119,6 @@ describe('app', () => {
   it('switches the theme when the choice changes', async () => {
     window.localStorage.setItem('hop.experience', 'lively');
     mockAnonymousSession();
-    mockApi('get', '/operators', []);
     const { wrapper } = await mountApp(App, { routes: APP_ROUTES, route: '/settings' });
     const app = () => wrapper.get('.v-application').classes();
     expect(app()).toContain('v-theme--light');
