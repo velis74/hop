@@ -6,6 +6,7 @@ export default [
     ignores: [
       '.venv/*',
       'dist/*',
+      'app/dist/*',
       'coverage/*',
       'node_modules/*',
       'docs/.vitepress/cache/*',
