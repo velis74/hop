@@ -185,3 +185,31 @@ test.describe('with a Slovenian browser', () => {
     await expect(page.getByRole('dialog', { name: 'Choose your experience' })).toHaveCount(0);
   });
 });
+
+test('settings choose the theme, "As system" follows the device', async ({ page }) => {
+  const application = page.locator('.v-application');
+  await page.emulateMedia({ colorScheme: 'light' });
+  await page.goto('/');
+  await chooseExperience(page, 'Lively');
+  await expect(application).toHaveClass(/\bv-theme--light\b/u);
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await expect(application).toHaveClass(/\bv-theme--dark\b/u);
+  await expectNoSeriousViolations(page);
+
+  await openSettings(page);
+  await expect(page.getByRole('radio', { name: 'As system', exact: true })).toBeChecked();
+  await expectNoSeriousViolations(page);
+  await page.getByRole('radio', { name: 'Light', exact: true }).check();
+  await expect(application).toHaveClass(/\bv-theme--light\b/u);
+  await page.reload();
+  await expect(page.getByRole('radio', { name: 'Light', exact: true })).toBeChecked();
+  await expect(application).toHaveClass(/\bv-theme--light\b/u);
+  await expectNoSeriousViolations(page);
+
+  await page.getByRole('radio', { name: 'Dark', exact: true }).check();
+  await page.emulateMedia({ colorScheme: 'light' });
+  await expect(application).toHaveClass(/\bv-theme--dark\b/u);
+  await goHome(page);
+  await expect(application).toHaveClass(/\bv-theme--dark\b/u);
+  await expectNoSeriousViolations(page);
+});

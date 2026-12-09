@@ -687,6 +687,11 @@ Accessibility is a primary feature:
 - On the first start the app asks for an experience: "Simple and large" or "Lively". The choice is stored on
   the device and changes presentation only (density, font scale, animation, contrast). Both meet WCAG 2.2 AA.
   The user guide describes the differences.
+- Settings offer a theme: "As system" (the default; follows the device's colour scheme), "Light" or "Dark",
+  stored on the device and independent of the experience. The map uses the OpenFreeMap style `liberty` in the
+  light theme and `dark` in the dark theme, with line and marker colours of the theme's tiles; a theme change
+  replaces the map style in place and keeps the view and the drawn routes. Every text and line colour of both
+  themes meets WCAG 2.2 AA contrast.
 - Automated accessibility checks run in the end-to-end tests.
 
 ## Languages

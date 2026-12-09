@@ -90,6 +90,19 @@ describe('settings-page', () => {
     expect(radio('simple').checked).toBe(true);
   });
 
+  it('offers the system, light and dark theme, as system by default, and applies and keeps the choice', async () => {
+    await mountApp(SettingsPage, { route: '/settings' });
+    expect(['system', 'light', 'dark'].map((value) => labelOf(radio(value)))).toEqual(['As system', 'Light', 'Dark']);
+    expect(radio('system').checked).toBe(true);
+
+    radio('dark').click();
+    await flushPromises();
+
+    expect(usePreferencesStore().theme).toBe('dark');
+    expect(window.localStorage.getItem('hop.theme')).toBe('dark');
+    expect(radio('dark').checked).toBe(true);
+  });
+
   it('lists each language in its own name and language, and switches the interface to the chosen one', async () => {
     const { wrapper } = await mountApp(SettingsPage, { route: '/settings' });
 

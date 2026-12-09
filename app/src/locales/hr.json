@@ -21,6 +21,12 @@
     "livelyDescription": "Zbijen prikaz s nenametljivim animacijama.",
     "continue": "Nastavi"
   },
+  "theme": {
+    "label": "Tema",
+    "system": "Kao sustav",
+    "light": "Svijetla",
+    "dark": "Tamna"
+  },
   "pages": {
     "home": {
       "title": "Polasci"

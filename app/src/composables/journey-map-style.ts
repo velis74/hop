@@ -5,24 +5,53 @@ import type { ConnectionLeg, Journey, Section, Stay } from '../journeys/types';
 
 import type { LonLat } from './use-map-base';
 
-/** Colours of the journey map's lines and markers (D item 29). */
-export const JOURNEY_MAP_COLOURS = {
-  rail: '#1565c0',
-  bus: '#2e7d32',
-  tram: '#c62828',
-  other: '#6a1b9a',
+/** Colours of the map's lines and markers (D item 29), the casing under every line and the tiles' background. */
+export interface MapPalette {
+  rail: string;
+  bus: string;
+  tram: string;
+  other: string;
   /** Walk legs, walk and hike sections, other-transport sections. */
-  walk: '#424242',
-  missing: '#b71c1c',
-  alternative: '#e65100',
+  walk: string;
+  missing: string;
+  alternative: string;
   /** Main stay markers. */
-  stay: '#0d47a1',
-} as const;
+  stay: string;
+  /** The numbers on main stay markers. */
+  stayText: string;
+  casing: string;
+  tile: string;
+}
 
-/** The white casing under every line. */
-export const CASING_COLOUR = '#ffffff';
-/** The background of the map's tiles; the tiles are the same in the light and the dark theme. */
-export const TILE_BACKGROUND = '#f8f4f0';
+/** The palette on the light tiles (`light`) and on the dark tiles (`dark`). */
+export const MAP_PALETTES: Record<'light' | 'dark', MapPalette> = {
+  light: {
+    rail: '#1565c0',
+    bus: '#2e7d32',
+    tram: '#c62828',
+    other: '#6a1b9a',
+    walk: '#424242',
+    missing: '#b71c1c',
+    alternative: '#e65100',
+    stay: '#0d47a1',
+    stayText: '#ffffff',
+    casing: '#ffffff',
+    tile: '#f8f4f0',
+  },
+  dark: {
+    rail: '#64b5f6',
+    bus: '#81c784',
+    tram: '#ef9a9a',
+    other: '#ce93d8',
+    walk: '#bdbdbd',
+    missing: '#ff8a80',
+    alternative: '#ffb74d',
+    stay: '#90caf9',
+    stayText: '#0d1b2a',
+    casing: '#000000',
+    tile: '#0c0c0c',
+  },
+};
 
 /** How a line is drawn: its legend item. */
 export type JourneyLineStyle = 'ride' | 'walk' | 'otherTransport' | 'missing' | 'alternative';
@@ -73,39 +102,47 @@ function line(points: LonLat[], properties: JourneyLineProperties): Feature<Line
   return { type: 'Feature', properties, geometry: { type: 'LineString', coordinates: points } };
 }
 
-function mainSectionLines(section: Section, from: Stay, to: Stay): Feature<LineString, JourneyLineProperties>[] {
+function mainSectionLines(
+  section: Section,
+  from: Stay,
+  to: Stay,
+  colours: MapPalette,
+): Feature<LineString, JourneyLineProperties>[] {
   const transport = section.transport;
   const straight = [point(from), point(to)];
   const base = { alternativeId: null };
-  if (!transport) return [line(straight, { ...base, style: 'missing', colour: JOURNEY_MAP_COLOURS.missing })];
+  if (!transport) return [line(straight, { ...base, style: 'missing', colour: colours.missing })];
   if (transport.kind === 'other') {
-    return [line(straight, { ...base, style: 'otherTransport', colour: JOURNEY_MAP_COLOURS.walk })];
+    return [line(straight, { ...base, style: 'otherTransport', colour: colours.walk })];
   }
   if (transport.kind !== 'connection') {
-    return [line(straight, { ...base, style: 'walk', colour: JOURNEY_MAP_COLOURS.walk })];
+    return [line(straight, { ...base, style: 'walk', colour: colours.walk })];
   }
   return transport.legs.map((leg) =>
     leg.kind === 'walk'
-      ? line(legPoints(leg), { ...base, style: 'walk', colour: JOURNEY_MAP_COLOURS.walk })
-      : line(legPoints(leg), { ...base, style: 'ride', colour: JOURNEY_MAP_COLOURS[leg.mode] }),
+      ? line(legPoints(leg), { ...base, style: 'walk', colour: colours.walk })
+      : line(legPoints(leg), { ...base, style: 'ride', colour: colours[leg.mode] }),
   );
 }
 
 /** The lines of the journey map: every main section by its transport, every alternative's sections in orange. */
-export function journeyMapLines(journey: Journey): FeatureCollection<LineString, JourneyLineProperties> {
+export function journeyMapLines(
+  journey: Journey,
+  colours: MapPalette = MAP_PALETTES.light,
+): FeatureCollection<LineString, JourneyLineProperties> {
   const features: Feature<LineString, JourneyLineProperties>[] = [];
   const stays = new Map(journey.stays.map((stay) => [stay.id, stay]));
   for (const section of journey.sections) {
     const from = stays.get(section.fromStayId);
     const to = stays.get(section.toStayId);
-    if (from && to) features.push(...mainSectionLines(section, from, to));
+    if (from && to) features.push(...mainSectionLines(section, from, to, colours));
   }
   for (const alternative of journey.alternatives) {
     const route = routeStays(journey, { kind: 'alternative', alternativeId: alternative.id });
     const byId = new Map(route.map((stay) => [stay.id, stay]));
     const properties: JourneyLineProperties = {
       style: 'alternative',
-      colour: JOURNEY_MAP_COLOURS.alternative,
+      colour: colours.alternative,
       alternativeId: alternative.id,
     };
     for (const section of alternative.sections) {

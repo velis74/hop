@@ -141,7 +141,7 @@
           aria-hidden="true"
         />
         <svg v-else width="36" height="10" viewBox="0 0 36 10" aria-hidden="true" class="journey-map-legend-line">
-          <line x1="2" y1="5" x2="34" y2="5" stroke="#ffffff" stroke-width="8" stroke-linecap="round" />
+          <line x1="2" y1="5" x2="34" y2="5" :stroke="palette.casing" stroke-width="8" stroke-linecap="round" />
           <line
             x1="2"
             y1="5"
@@ -165,8 +165,6 @@ import { computed, nextTick, onMounted, ref, useId, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 
 import {
-  CASING_COLOUR,
-  JOURNEY_MAP_COLOURS,
   journeyMapLines,
   journeyMapPoints,
   type JourneyLineStyle,
@@ -198,7 +196,7 @@ const container = ref<HTMLElement | null>(null);
 const popupElement = ref<HTMLElement | null>(null);
 const descriptionId = `${useId()}-map-description`;
 const popupTitleId = `${useId()}-map-popup`;
-const { createMap, fitPoints } = useMapBase(container);
+const { createMap, fitPoints, palette, onStyleChange } = useMapBase(container);
 
 let maplibre: MapLibrary | null = null;
 let map: MapLibreMap | null = null;
@@ -262,25 +260,27 @@ const popupStyle = computed(() => {
 });
 
 /** Legend items in the order of D item 30. */
-const legend: {
-  key: string;
-  marker?: 'stay' | 'alternative';
-  style?: JourneyLineStyle;
-  colour?: string;
-  dash?: string | null;
-}[] = [
+const legend = computed<
+  {
+    key: string;
+    marker?: 'stay' | 'alternative';
+    style?: JourneyLineStyle;
+    colour?: string;
+    dash?: string | null;
+  }[]
+>(() => [
   { key: 'stay', marker: 'stay' },
   { key: 'alternativeStay', marker: 'alternative' },
   ...(
     [
-      ['rail', 'ride', JOURNEY_MAP_COLOURS.rail],
-      ['bus', 'ride', JOURNEY_MAP_COLOURS.bus],
-      ['tram', 'ride', JOURNEY_MAP_COLOURS.tram],
-      ['otherRide', 'ride', JOURNEY_MAP_COLOURS.other],
-      ['walk', 'walk', JOURNEY_MAP_COLOURS.walk],
-      ['otherTransport', 'otherTransport', JOURNEY_MAP_COLOURS.walk],
-      ['missing', 'missing', JOURNEY_MAP_COLOURS.missing],
-      ['alternativeRoute', 'alternative', JOURNEY_MAP_COLOURS.alternative],
+      ['rail', 'ride', palette.value.rail],
+      ['bus', 'ride', palette.value.bus],
+      ['tram', 'ride', palette.value.tram],
+      ['otherRide', 'ride', palette.value.other],
+      ['walk', 'walk', palette.value.walk],
+      ['otherTransport', 'otherTransport', palette.value.walk],
+      ['missing', 'missing', palette.value.missing],
+      ['alternativeRoute', 'alternative', palette.value.alternative],
     ] as const
   ).map(([key, style, colour]) => ({
     key,
@@ -288,7 +288,7 @@ const legend: {
     colour,
     dash: LINE_DASHES[style]?.map((part) => part * 4).join(' ') ?? null,
   })),
-];
+]);
 
 function markerButton(label: string, text: string, alternative: boolean): HTMLButtonElement {
   const button = document.createElement('button');
@@ -368,14 +368,14 @@ function renderMarkers(): void {
 }
 
 function addLayers(target: MapLibreMap): void {
-  target.addSource(LINES_SOURCE, { type: 'geojson', data: journeyMapLines(editor.journey.value) });
+  target.addSource(LINES_SOURCE, { type: 'geojson', data: journeyMapLines(editor.journey.value, palette.value) });
   const layout = { 'line-join': 'round' } as const;
   target.addLayer({
     id: 'journey-casing',
     type: 'line',
     source: LINES_SOURCE,
     layout: { ...layout, 'line-cap': 'round' },
-    paint: { 'line-color': CASING_COLOUR, 'line-width': 8 },
+    paint: { 'line-color': palette.value.casing, 'line-width': 8 },
   });
   for (const style of ['ride', 'otherTransport', 'walk', 'missing', 'alternative'] as const) {
     const dash = LINE_DASHES[style];
@@ -398,7 +398,7 @@ function addLayers(target: MapLibreMap): void {
     type: 'line',
     source: LINES_SOURCE,
     filter: ['==', ['get', 'style'], 'alternative'],
-    paint: { 'line-color': CASING_COLOUR, 'line-width': 16, 'line-opacity': 0 },
+    paint: { 'line-color': palette.value.casing, 'line-width': 16, 'line-opacity': 0 },
   });
 }
 
@@ -412,7 +412,9 @@ function fit(): void {
 function refresh(): void {
   if (!map) return;
   if (layersAdded)
-    (map.getSource(LINES_SOURCE) as GeoJSONSource | undefined)?.setData(journeyMapLines(editor.journey.value));
+    (map.getSource(LINES_SOURCE) as GeoJSONSource | undefined)?.setData(
+      journeyMapLines(editor.journey.value, palette.value),
+    );
   renderMarkers();
   const journey = editor.journey.value;
   const ids = [...journey.stays, ...journey.alternatives.flatMap((entry) => entry.stays)].map((stay) => stay.id);
@@ -463,6 +465,15 @@ onMounted(async () => {
   };
   if (target.isStyleLoaded()) ready();
   else target.once('load', ready);
+  onStyleChange((changed) => {
+    if (!layersAdded) return;
+    (changed.getSource(LINES_SOURCE) as GeoJSONSource | undefined)?.setData(
+      journeyMapLines(editor.journey.value, palette.value),
+    );
+    for (const layer of ['journey-casing', ALTERNATIVE_HIT_LAYER]) {
+      changed.setPaintProperty(layer, 'line-color', palette.value.casing);
+    }
+  });
   target.on('click', (event: MapMouseEvent) => void onMapClick(event));
   const follow = () => {
     if (popup.value) viewTick.value += 1;
@@ -541,9 +552,9 @@ defineExpose({ focusMarker });
   height: 28px;
   padding: 0 4px;
   border-radius: 14px;
-  border: 2px solid #ffffff;
-  background: v-bind('JOURNEY_MAP_COLOURS.stay');
-  color: #ffffff;
+  border: 2px solid v-bind('palette.casing');
+  background: v-bind('palette.stay');
+  color: v-bind('palette.stayText');
   font-weight: 700;
   font-size: 14px;
   cursor: pointer;
@@ -554,9 +565,9 @@ defineExpose({ focusMarker });
   width: 24px;
   min-width: 24px;
   height: 24px;
-  border: 4px solid v-bind('JOURNEY_MAP_COLOURS.alternative');
-  background: #ffffff;
-  box-shadow: 0 0 0 2px #ffffff;
+  border: 4px solid v-bind('palette.alternative');
+  background: v-bind('palette.casing');
+  box-shadow: 0 0 0 2px v-bind('palette.casing');
 }
 
 :deep(.journey-map-marker:focus-visible) {
@@ -587,13 +598,13 @@ defineExpose({ focusMarker });
 }
 
 .journey-map-legend-marker--stay {
-  background: v-bind('JOURNEY_MAP_COLOURS.stay');
-  border: 2px solid #ffffff;
+  background: v-bind('palette.stay');
+  border: 2px solid v-bind('palette.casing');
   box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.4);
 }
 
 .journey-map-legend-marker--alternative {
-  background: #ffffff;
-  border: 3px solid v-bind('JOURNEY_MAP_COLOURS.alternative');
+  background: v-bind('palette.casing');
+  border: 3px solid v-bind('palette.alternative');
 }
 </style>

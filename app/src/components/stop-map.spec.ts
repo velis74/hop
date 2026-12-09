@@ -2,8 +2,10 @@ import type { TransformStyleFunction } from 'maplibre-gl';
 import { createPinia, setActivePinia } from 'pinia';
 import { describe, expect, it, vi } from 'vitest';
 import { defineComponent, h, onMounted, ref } from 'vue';
+import { useTheme } from 'vuetify';
 
 import type { Itinerary, Leg } from '../api/hop-api';
+import { MAP_PALETTES } from '../composables/journey-map-style';
 import { itineraryRoute, rideRoute } from '../composables/map-route';
 import { usePreferencesStore } from '../stores/preferences';
 import { trip } from '../test-journeys';
@@ -274,6 +276,30 @@ describe('StopMap', () => {
       options: { padding: 40, animate: true },
     });
     expect(wrapper.text()).toBe('Map of the selected journey. The list of journeys is the text version of this map.');
+  });
+
+  it('colours the lines for the dark tiles once the dark theme has changed the map style', async () => {
+    const theme: { value?: ReturnType<typeof useTheme> } = {};
+    const Host = defineComponent({
+      setup() {
+        theme.value = useTheme();
+      },
+      render: () => h(StopMap, { stop: LJUBLJANA, itinerary: ITINERARY }),
+    });
+    await mountApp(Host);
+    await flushPromises();
+    const [map] = maplibreFake.maps;
+    const paint = (id: string) => map.layers.find((layer) => layer.id === id)!.paint;
+    expect(paint('journey-ride')['line-color']).toContain(MAP_PALETTES.light.rail);
+
+    theme.value!.change('dark');
+    await flushPromises();
+    map.loadNewStyle();
+
+    expect(map.styles.map((entry) => entry.style)).toEqual(['https://tiles.openfreemap.org/styles/dark']);
+    expect(paint('journey-ride')['line-color']).toContain(MAP_PALETTES.dark.rail);
+    expect(paint('journey-walk')['line-color']).toBe(MAP_PALETTES.dark.walk);
+    expect(paint('route-stops')['circle-color']).toBe(MAP_PALETTES.dark.casing);
   });
 
   it('fits the itinerary without animation with reduced motion', async () => {

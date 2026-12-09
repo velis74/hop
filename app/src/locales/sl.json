@@ -21,6 +21,12 @@
     "livelyDescription": "Strnjen prikaz z diskretnimi animacijami.",
     "continue": "Nadaljuj"
   },
+  "theme": {
+    "label": "Tema",
+    "system": "Kot sistem",
+    "light": "Svetla",
+    "dark": "Temna"
+  },
   "pages": {
     "home": {
       "title": "Odhodi"

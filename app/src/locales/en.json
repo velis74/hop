@@ -21,6 +21,12 @@
     "livelyDescription": "Compact layout with subtle animation.",
     "continue": "Continue"
   },
+  "theme": {
+    "label": "Theme",
+    "system": "As system",
+    "light": "Light",
+    "dark": "Dark"
+  },
   "pages": {
     "home": {
       "title": "Departures"

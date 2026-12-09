@@ -2,6 +2,7 @@
   <v-container class="settings-page">
     <h1 class="text-headline-large mb-6">{{ t('pages.settings.title') }}</h1>
     <experience-choice v-model="experience" />
+    <theme-choice v-model="theme" class="mt-6" />
     <df-select
       v-model="locale"
       class="mt-6"
@@ -109,10 +110,12 @@ import ReminderSettingsFields, {
   reminderSettingsOf,
   setReminderSettingsFields,
 } from '../components/reminder-settings-fields.vue';
+import ThemeChoice from '../components/theme-choice.vue';
 import { LANGUAGE_NAMES, LOCALE_TAGS, setLocale, SUPPORTED_LOCALES, type SupportedLocale } from '../i18n';
 import type { ReminderSettings } from '../reminders/types';
 import { type Experience, ROUTE_RADII, type RouteRadius, usePreferencesStore } from '../stores/preferences';
 import { useRemindersStore } from '../stores/reminders';
+import type { ThemeChoice as Theme } from '../theme';
 
 const { t, locale: currentLocale } = useI18n();
 const preferences = usePreferencesStore();
@@ -122,6 +125,11 @@ const experience = computed<Experience | null>({
   set: (value) => {
     if (value) preferences.setExperience(value);
   },
+});
+
+const theme = computed<Theme>({
+  get: () => preferences.theme,
+  set: (value) => preferences.setTheme(value),
 });
 
 const locale = computed<SupportedLocale>({

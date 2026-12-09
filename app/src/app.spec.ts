@@ -117,6 +117,23 @@ describe('app', () => {
     expect(navigation().style.width).toBe('56px');
   });
 
+  it('switches the theme when the choice changes', async () => {
+    window.localStorage.setItem('hop.experience', 'lively');
+    mockAnonymousSession();
+    mockApi('get', '/operators', []);
+    const { wrapper } = await mountApp(App, { routes: APP_ROUTES, route: '/settings' });
+    const app = () => wrapper.get('.v-application').classes();
+    expect(app()).toContain('v-theme--light');
+
+    await wrapper.find('input[type="radio"][value="dark"]').setValue(true);
+    await flushPromises();
+    expect(app()).toContain('v-theme--dark');
+
+    await wrapper.find('input[type="radio"][value="light"]').setValue(true);
+    await flushPromises();
+    expect(app()).toContain('v-theme--light');
+  });
+
   it('shows who is logged in and logs out to the home page', async () => {
     window.localStorage.setItem('hop.experience', 'lively');
     document.cookie = 'csrftoken=x; path=/';
