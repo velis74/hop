@@ -35,7 +35,7 @@ def test_operators_of_the_timetable_feeds_by_name(api, settings, tmp_path):
     assert response.json()[0] == {"pk": "1123", "title": "Arriva d.o.o."}
 
 
-def test_a_directory_lists_the_operators_of_every_feed_in_it(api, settings, tmp_path):
+def test_a_directory_offers_the_operators_of_every_feed_in_it(api, settings, tmp_path):
     feed(tmp_path / "ijpp.zip")
     feed(tmp_path / "kranjska-gora.zip", "agency_id,agency_name,agency_url\n0,TURIZEM KRANJSKA GORA,\n")
     (tmp_path / "notes.txt").write_text("not a feed")
@@ -57,7 +57,7 @@ def test_a_changed_feed_is_read_again(api, settings, tmp_path):
     assert [operator["title"] for operator in api.get(URL).json()] == ["Only one"]
 
 
-def test_missing_and_broken_feeds_list_no_operators(api, settings, tmp_path):
+def test_missing_and_broken_feeds_offer_no_operators(api, settings, tmp_path):
     (tmp_path / "broken.zip").write_text("not a zip")
     settings.TIMETABLE_FEEDS = [str(tmp_path / "missing.zip"), str(tmp_path / "broken.zip")]
 
@@ -67,7 +67,7 @@ def test_missing_and_broken_feeds_list_no_operators(api, settings, tmp_path):
     assert response.json() == []
 
 
-def test_operators_named_by_departures_and_journeys_are_listed(api, motis):
+def test_operators_named_by_departures_and_journeys_are_offered(api, motis):
     motis.answer("/api/v6/stoptimes", stop_times_from_now())
     motis.answer("/api/v5/plan", sample("plan.json"))
 
@@ -81,7 +81,7 @@ def test_operators_named_by_departures_and_journeys_are_listed(api, motis):
     ]
 
 
-def test_an_operator_in_a_feed_and_an_answer_is_listed_once(api, motis, settings, tmp_path):
+def test_an_operator_in_a_feed_and_an_answer_is_offered_once(api, motis, settings, tmp_path):
     settings.TIMETABLE_FEEDS = [str(feed(tmp_path / "ijpp.zip"))]
     motis.answer("/api/v6/stoptimes", stop_times_from_now())
     api.get("/api/v1/departures", params={"stop_id": "ijpp_1122804"})
@@ -137,10 +137,18 @@ def test_openapi_documents_the_lookup(api):
     assert all(field["description"] for field in choice["properties"].values())
 
 
+def test_openapi_describes_the_operator_of_departures_and_legs(api):
+    operator = api.get("/api/openapi.json").json()["components"]["schemas"]["Operator"]
+    assert operator["description"]
+    assert set(operator["properties"]) == {"id", "name", "url"}
+    assert all(field.get("description") for field in operator["properties"].values())
+
+
 def test_openapi_descriptions_of_operators_name_no_infrastructure(api):
     schema = api.get("/api/openapi.json").json()
     texts = [schema["paths"][URL]["get"]["description"]]
-    for name in ("OperatorChoice", "Departure", "Leg"):
-        model = schema["components"]["schemas"][name]
-        texts.append(model["properties"]["operator" if name != "OperatorChoice" else "pk"]["description"])
+    schemas = schema["components"]["schemas"]
+    texts += [schemas["OperatorChoice"]["properties"]["pk"]["description"]]
+    texts += [schemas["Operator"]["properties"]["id"]["description"]]
+    texts += [schemas[name]["properties"]["operator"]["description"] for name in ("Departure", "Leg")]
     assert not [text for text in texts if any(word in text for word in ("MOTIS", "GTFS", "agency"))]

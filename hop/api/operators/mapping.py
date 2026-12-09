@@ -1,6 +1,6 @@
 """
 Operators of the timetable. The timetable answers name the operator of each trip but list no operators, so the
-list is read from the `agency.txt` of the timetable feeds (`settings.TIMETABLE_FEEDS`) and completed with every
+operators are read from the `agency.txt` of the timetable feeds (`settings.TIMETABLE_FEEDS`) and completed with every
 operator an answer named since the process started.
 """
 
@@ -38,7 +38,9 @@ def operator_from(record: JsonObject) -> Operator | None:
 
 
 def feed_operators(path: Path) -> list[Operator]:
-    """Operators in the `agency.txt` of the GTFS feed at `path`; [] for a missing or unreadable feed."""
+    """
+    Operators (id and name) in the `agency.txt` of the GTFS feed at `path`; [] for a missing or unreadable feed.
+    """
     try:
         with zipfile.ZipFile(path) as feed, feed.open("agency.txt") as agency:
             rows = list(csv.DictReader(io.TextIOWrapper(agency, encoding="utf-8-sig")))
@@ -48,7 +50,7 @@ def feed_operators(path: Path) -> list[Operator]:
         Operator(
             id=row["agency_id"].strip(),
             name=(row.get("agency_name") or "").strip() or row["agency_id"].strip(),
-            url=(row.get("agency_url") or "").strip() or None,
+            url=None,
         )
         for row in rows
         if (row.get("agency_id") or "").strip()
