@@ -1,7 +1,7 @@
 import type { TransformStyleFunction } from 'maplibre-gl';
 import { createPinia, setActivePinia } from 'pinia';
 import { describe, expect, it, vi } from 'vitest';
-import { defineComponent, h, onMounted, ref } from 'vue';
+import { defineComponent, h, onMounted, type Ref, ref } from 'vue';
 import { useTheme } from 'vuetify';
 
 import type { Itinerary, Leg } from '../api/hop-api';
@@ -93,6 +93,20 @@ async function render(stop = LJUBLJANA) {
   const mounted = await mountApp(StopMap, { props: { stop } });
   await flushPromises();
   return mounted;
+}
+
+/** The map of `itinerary` at Ljubljana; returns the app's theme. */
+async function renderThemed(itinerary: Ref<Itinerary>) {
+  const theme: { value?: ReturnType<typeof useTheme> } = {};
+  const Host = defineComponent({
+    setup() {
+      theme.value = useTheme();
+    },
+    render: () => h(StopMap, { stop: LJUBLJANA, itinerary: itinerary.value }),
+  });
+  await mountApp(Host);
+  await flushPromises();
+  return theme.value!;
 }
 
 describe('StopMap', () => {
@@ -279,20 +293,12 @@ describe('StopMap', () => {
   });
 
   it('colours the lines for the dark tiles once the dark theme has changed the map style', async () => {
-    const theme: { value?: ReturnType<typeof useTheme> } = {};
-    const Host = defineComponent({
-      setup() {
-        theme.value = useTheme();
-      },
-      render: () => h(StopMap, { stop: LJUBLJANA, itinerary: ITINERARY }),
-    });
-    await mountApp(Host);
-    await flushPromises();
+    const theme = await renderThemed(ref(ITINERARY));
     const [map] = maplibreFake.maps;
     const paint = (id: string) => map.layers.find((layer) => layer.id === id)!.paint;
     expect(paint('journey-ride')['line-color']).toContain(MAP_PALETTES.light.rail);
 
-    theme.value!.change('dark');
+    theme.change('dark');
     await flushPromises();
     map.loadNewStyle();
 
@@ -300,6 +306,20 @@ describe('StopMap', () => {
     expect(paint('journey-ride')['line-color']).toContain(MAP_PALETTES.dark.rail);
     expect(paint('journey-walk')['line-color']).toBe(MAP_PALETTES.dark.walk);
     expect(paint('route-stops')['circle-color']).toBe(MAP_PALETTES.dark.casing);
+  });
+
+  it('draws the route chosen while the dark style was loading once it has loaded', async () => {
+    const itinerary = ref<Itinerary>(ITINERARY);
+    const theme = await renderThemed(itinerary);
+    const [map] = maplibreFake.maps;
+
+    theme.change('dark');
+    await flushPromises();
+    itinerary.value = { ...ITINERARY, id: 'i2', legs: [ITINERARY.legs[1]] };
+    await flushPromises();
+    map.loadNewStyle();
+
+    expect(journeyFeatures().map((feature) => feature.properties.mode)).toEqual(['walk']);
   });
 
   it('fits the itinerary without animation with reduced motion', async () => {

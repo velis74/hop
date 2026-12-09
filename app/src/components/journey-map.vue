@@ -429,6 +429,8 @@ function refresh(): void {
 async function onMapClick(event: MapMouseEvent): Promise<void> {
   const target = event.originalEvent?.target as Element | null | undefined;
   if (target?.closest?.('.journey-map-marker, .journey-map-popup')) return;
+  // While a new style loads it has no line layers: a click could not tell an alternative's line from the map.
+  if (layersAdded && map?.getLayer && !map.getLayer(ALTERNATIVE_HIT_LAYER)) return;
   const lngLat: LonLat = [event.lngLat.lng, event.lngLat.lat];
   const hit =
     layersAdded && map && typeof map.queryRenderedFeatures === 'function'

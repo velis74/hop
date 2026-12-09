@@ -620,7 +620,8 @@ Requests for permission ask for redistribution through the public API, not only 
   with the actions of the list entry and "Show in the list". A click on the map opens the popup "Add a stay here" with
   the place the reverse search finds (a stop within 50 m, else a point named by the place's area or name, else "Place
   at <lat>, <lon>") and "Add as stay", "Add as alternative" and "Cancel". A legend names every line and marker style;
-  lines differ by dash pattern as well as colour and have a white casing.
+  lines differ by dash pattern as well as colour and have a casing in the colour of the tiles (white on light, black on
+  dark tiles).
 - Journey results and journey details have "Save as my journey" (a new journey with the two stops as stays and the
   connection as the section between them) and "Add to existing journey". A connection whose first boarding stop and
   last exit stop are the places of two consecutive stays fills that section; otherwise a dialog asks how to classify
@@ -690,8 +691,8 @@ Accessibility is a primary feature:
 - Settings offer a theme: "As system" (the default; follows the device's colour scheme), "Light" or "Dark",
   stored on the device and independent of the experience. The map uses the OpenFreeMap style `liberty` in the
   light theme and `dark` in the dark theme, with line and marker colours of the theme's tiles; a theme change
-  replaces the map style in place and keeps the view and the drawn routes. Every text and line colour of both
-  themes meets WCAG 2.2 AA contrast.
+  replaces the map style in place and keeps the view and the drawn routes. Every text colour of both themes
+  reaches 4.5:1 on the theme's backgrounds and surfaces; every map line reaches 3:1 against its casing and the tiles.
 - Automated accessibility checks run in the end-to-end tests.
 
 ## Languages

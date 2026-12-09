@@ -301,6 +301,22 @@ describe('JourneyMap', () => {
     expect(document.activeElement).toBe(wrapper.get('section').element);
   });
 
+  it('ignores a map click while the style of another theme loads', async () => {
+    const { wrapper, theme } = await render();
+    const [map] = maplibreFake.maps;
+    theme.change('dark');
+    await flushPromises();
+
+    map.fire('click', {
+      lngLat: { lng: 14.07, lat: 46.38 },
+      point: { x: 10, y: 10 },
+      originalEvent: { target: wrapper.get('.journey-map-canvas').element },
+    });
+    await settle();
+
+    expect(popup()).toBeNull();
+  });
+
   it('offers only Cancel on a map click when the journey holds 30 stays', async () => {
     const { wrapper } = await render(sample(), { staysFull: true });
 

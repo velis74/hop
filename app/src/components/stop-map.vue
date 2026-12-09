@@ -176,7 +176,11 @@ onMounted(async () => {
   if (target.isStyleLoaded()) addLayers();
   else target.once('load', addLayers);
   onStyleChange((changed) => {
-    if (layersAdded) colourLayers(changed);
+    if (!layersAdded) return;
+    // `setData` while the new style loads has no source to reach.
+    (changed.getSource(JOURNEY_SOURCE) as GeoJSONSource | undefined)?.setData(journeyFeatures(shown.value));
+    (changed.getSource(STOPS_SOURCE) as GeoJSONSource | undefined)?.setData(stopFeatures(shown.value));
+    colourLayers(changed);
   });
   if (shown.value) show();
 });

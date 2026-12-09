@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { contrastRatio } from './composables/journey-map-style';
 import { DARK_THEME, LIGHT_THEME } from './theme';
 
-const BACKGROUNDS = ['background', 'surface', 'raise', 'select'];
+const BACKGROUNDS = ['background', 'surface', 'surface-bright', 'surface-light', 'raise', 'select'];
 const TEXT = [
   'on-surface',
   'primary',
