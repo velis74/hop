@@ -1,6 +1,8 @@
 import { describe, expect, it, vi } from 'vitest';
 import { computed, defineComponent, h, ref } from 'vue';
+import { useTheme } from 'vuetify';
 
+import { MAP_PALETTES } from '../composables/journey-map-style';
 import { alternative, journey, stay } from '../journeys/test-data';
 import type { Journey } from '../journeys/types';
 import { flushPromises, maplibreFake, mockApi, mountApp } from '../test-utils';
@@ -45,13 +47,17 @@ function sample(): Journey {
 
 async function render(value: Journey = sample(), options: { staysFull?: boolean } = {}) {
   const { editor, shown } = editorFor(value, options);
+  const theme: { value?: ReturnType<typeof useTheme> } = {};
   const Host = defineComponent({
     provide: { [JOURNEY_EDITOR as symbol]: editor },
+    setup() {
+      theme.value = useTheme();
+    },
     render: () => h(JourneyMap),
   });
   const mounted = await mountApp(Host);
   await flushPromises();
-  return { ...mounted, editor, shown };
+  return { ...mounted, editor, shown, theme: theme.value! };
 }
 
 function markers(): HTMLButtonElement[] {
@@ -295,6 +301,22 @@ describe('JourneyMap', () => {
     expect(document.activeElement).toBe(wrapper.get('section').element);
   });
 
+  it('ignores a map click while the style of another theme loads', async () => {
+    const { wrapper, theme } = await render();
+    const [map] = maplibreFake.maps;
+    theme.change('dark');
+    await flushPromises();
+
+    map.fire('click', {
+      lngLat: { lng: 14.07, lat: 46.38 },
+      point: { x: 10, y: 10 },
+      originalEvent: { target: wrapper.get('.journey-map-canvas').element },
+    });
+    await settle();
+
+    expect(popup()).toBeNull();
+  });
+
   it('offers only Cancel on a map click when the journey holds 30 stays', async () => {
     const { wrapper } = await render(sample(), { staysFull: true });
 
@@ -307,6 +329,33 @@ describe('JourneyMap', () => {
 
     expect(popup()?.textContent).toContain('A journey holds at most 30 stays.');
     expect([...popup()!.querySelectorAll('button')].map((button) => button.textContent?.trim())).toEqual(['Cancel']);
+  });
+
+  it('draws on the dark tiles in the dark theme, with a black casing, and colours the legend alike', async () => {
+    const { wrapper, theme } = await render(
+      journey([stay('ljubljana'), stay('kranj')], [null], {
+        alternatives: [alternative('a1', 'ljubljana', 'kranj', [stay('radovljica')])],
+      }),
+    );
+    const [map] = maplibreFake.maps;
+    const colours = () =>
+      (map.getSource('journey-lines')!.data as { features: { properties: { colour: string } }[] }).features.map(
+        (feature) => feature.properties.colour,
+      );
+    const casing = () => map.layers.find((layer) => layer.id === 'journey-casing')!.paint['line-color'];
+    const legendStrokes = () =>
+      wrapper.findAll('.journey-map-legend-line line').map((line) => line.attributes('stroke'));
+    expect(new Set(colours())).toEqual(new Set([MAP_PALETTES.light.missing, MAP_PALETTES.light.alternative]));
+
+    theme.change('dark');
+    await flushPromises();
+    expect(map.styles.map((entry) => entry.style)).toEqual(['https://tiles.openfreemap.org/styles/dark']);
+    map.loadNewStyle();
+    await flushPromises();
+
+    expect(new Set(colours())).toEqual(new Set([MAP_PALETTES.dark.missing, MAP_PALETTES.dark.alternative]));
+    expect(casing()).toBe(MAP_PALETTES.dark.casing);
+    expect(legendStrokes().slice(0, 2)).toEqual([MAP_PALETTES.dark.casing, MAP_PALETTES.dark.rail]);
   });
 
   it('lists every line and marker style in the legend', async () => {

@@ -2,6 +2,7 @@ import { defineStore } from 'pinia';
 
 import { type Stop, TRANSPORT_MODES, type TransportMode } from '../api/hop-api';
 import { readDeviceValue, writeDeviceValue } from '../device-storage';
+import { THEME_CHOICES, type ThemeChoice } from '../theme';
 
 export const EXPERIENCES = ['simple', 'lively'] as const;
 export type Experience = (typeof EXPERIENCES)[number];
@@ -12,6 +13,7 @@ const ADDED_STOPS_KEY = 'hop.addedStops';
 const FAVOURITE_OPERATORS_KEY = 'hop.favouriteOperators';
 const FAVOURITE_OPERATOR_NAMES_KEY = 'hop.favouriteOperatorNames';
 const ROUTE_RADIUS_KEY = 'hop.routeRadius';
+const THEME_KEY = 'hop.theme';
 
 /** Which saved routes get a card on the start screen: a stop within 10, 30 or 100 km, or the nearest route only. */
 export const ROUTE_RADII = ['10', '30', '100', 'nearest'] as const;
@@ -21,6 +23,12 @@ export const DEFAULT_ROUTE_RADIUS: RouteRadius = '30';
 function storedExperience(): Experience | null {
   const value = readDeviceValue(EXPERIENCE_KEY);
   return (EXPERIENCES as readonly string[]).includes(value ?? '') ? (value as Experience) : null;
+}
+
+/** The stored theme choice; a missing or unknown value reads as `system`. */
+export function storedTheme(): ThemeChoice {
+  const value = readDeviceValue(THEME_KEY);
+  return (THEME_CHOICES as readonly string[]).includes(value ?? '') ? (value as ThemeChoice) : 'system';
 }
 
 /** The stored route card radius; an unknown value reads as the default. */
@@ -115,6 +123,8 @@ export const usePreferencesStore = defineStore('preferences', {
     favouriteOperatorNames: storedFavouriteOperatorNames(),
     /** Which saved routes get a card on the start screen. */
     routeRadius: storedRouteRadius(),
+    /** The theme: the system's colour scheme, light or dark. */
+    theme: storedTheme(),
   }),
   getters: {
     /** The experience in effect; "lively" until the user chooses. */
@@ -129,6 +139,10 @@ export const usePreferencesStore = defineStore('preferences', {
     setExperience(experience: Experience): void {
       this.experience = experience;
       writeDeviceValue(EXPERIENCE_KEY, experience);
+    },
+    setTheme(theme: ThemeChoice): void {
+      this.theme = theme;
+      writeDeviceValue(THEME_KEY, theme);
     },
     setRouteRadius(radius: RouteRadius): void {
       this.routeRadius = radius;

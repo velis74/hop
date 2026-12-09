@@ -180,6 +180,24 @@ test.describe('layout', () => {
     await expectNoSeriousViolations(page);
   });
 
+  test('the map and its legend follow the theme, also while the page is open', async ({ page }) => {
+    const styleRequest = (name: string) =>
+      page.waitForRequest((request) => request.url() === `https://tiles.openfreemap.org/styles/${name}`);
+    const casing = page.locator('.journey-map-legend-line line').first();
+    await page.emulateMedia({ colorScheme: 'light' });
+    const lightTiles = styleRequest('liberty');
+    await openExample(page);
+    await lightTiles;
+    await expect(casing).toHaveAttribute('stroke', '#ffffff');
+
+    const darkTiles = styleRequest('dark');
+    await page.emulateMedia({ colorScheme: 'dark' });
+    await darkTiles;
+    await expect(casing).toHaveAttribute('stroke', '#000000');
+    await expect(journeyMap(page)).toBeVisible();
+    await expectNoSeriousViolations(page);
+  });
+
   test('wide screens put the list left of a sticky map; narrow screens the map above the list', async ({
     page,
     isMobile,

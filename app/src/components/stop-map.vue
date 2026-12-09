@@ -7,11 +7,12 @@
 
 <script setup lang="ts">
 import type { FeatureCollection } from 'geojson';
-import type { GeoJSONSource, Map as MapLibreMap, Marker } from 'maplibre-gl';
+import type { ExpressionSpecification, GeoJSONSource, Map as MapLibreMap, Marker } from 'maplibre-gl';
 import { computed, onMounted, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 
 import type { Itinerary, Stop } from '../api/hop-api';
+import type { MapPalette } from '../composables/journey-map-style';
 import { itineraryRoute, type MapRoute } from '../composables/map-route';
 import { DEFAULT_MAP_CENTER, type LonLat, type MapLibrary, useMapBase } from '../composables/use-map-base';
 
@@ -22,13 +23,10 @@ const props = defineProps<{ stop: Stop | null; itinerary?: Itinerary | null; rou
 
 const JOURNEY_SOURCE = 'journey';
 const STOPS_SOURCE = 'route-stops';
-/** Line colours by mode; the list of journeys names every mode, so colour is not the only carrier. */
-const MODE_COLOURS = ['match', ['get', 'mode'], 'rail', '#1565c0', 'bus', '#2e7d32', 'tram', '#c62828', '#6a1b9a'];
-const WALK_COLOUR = '#424242';
 
 const { t } = useI18n();
 const container = ref<HTMLElement | null>(null);
-const { createMap, fitPoints, moveTo } = useMapBase(container);
+const { createMap, fitPoints, moveTo, palette, onStyleChange } = useMapBase(container);
 let maplibre: MapLibrary | null = null;
 let map: MapLibreMap | null = null;
 let startMarker: Marker | null = null;
@@ -80,7 +78,22 @@ function stopFeatures(route: MapRoute | null): FeatureCollection {
   };
 }
 
+/** Line colours by mode; the list of journeys names every mode, so colour is not the only carrier. */
+function modeColours(colours: MapPalette): ExpressionSpecification {
+  return ['match', ['get', 'mode'], 'rail', colours.rail, 'bus', colours.bus, 'tram', colours.tram, colours.other];
+}
+
+/** Colours the journey layers with the palette of the current tiles. */
+function colourLayers(target: MapLibreMap): void {
+  const colours = palette.value;
+  target.setPaintProperty('journey-ride', 'line-color', modeColours(colours));
+  target.setPaintProperty('journey-walk', 'line-color', colours.walk);
+  target.setPaintProperty('route-stops', 'circle-color', colours.casing);
+  target.setPaintProperty('route-stops', 'circle-stroke-color', colours.walk);
+}
+
 function addJourneyLayers(target: MapLibreMap): void {
+  const colours = palette.value;
   target.addSource(JOURNEY_SOURCE, { type: 'geojson', data: journeyFeatures(shown.value) });
   target.addSource(STOPS_SOURCE, { type: 'geojson', data: stopFeatures(shown.value) });
   const layout = { 'line-cap': 'round', 'line-join': 'round' } as const;
@@ -90,7 +103,7 @@ function addJourneyLayers(target: MapLibreMap): void {
     source: JOURNEY_SOURCE,
     filter: ['!', ['get', 'walk']],
     layout,
-    paint: { 'line-color': MODE_COLOURS as never, 'line-width': 5 },
+    paint: { 'line-color': modeColours(colours), 'line-width': 5 },
   });
   target.addLayer({
     id: 'journey-walk',
@@ -98,7 +111,7 @@ function addJourneyLayers(target: MapLibreMap): void {
     source: JOURNEY_SOURCE,
     filter: ['get', 'walk'],
     layout: { 'line-join': 'round' },
-    paint: { 'line-color': WALK_COLOUR, 'line-width': 4, 'line-dasharray': [1, 1.5] },
+    paint: { 'line-color': colours.walk, 'line-width': 4, 'line-dasharray': [1, 1.5] },
   });
   target.addLayer({
     id: 'route-stops',
@@ -106,8 +119,8 @@ function addJourneyLayers(target: MapLibreMap): void {
     source: STOPS_SOURCE,
     paint: {
       'circle-radius': 4,
-      'circle-color': '#ffffff',
-      'circle-stroke-color': '#424242',
+      'circle-color': colours.casing,
+      'circle-stroke-color': colours.walk,
       'circle-stroke-width': 2,
     },
   });
@@ -162,6 +175,13 @@ onMounted(async () => {
   };
   if (target.isStyleLoaded()) addLayers();
   else target.once('load', addLayers);
+  onStyleChange((changed) => {
+    if (!layersAdded) return;
+    // `setData` while the new style loads has no source to reach.
+    (changed.getSource(JOURNEY_SOURCE) as GeoJSONSource | undefined)?.setData(journeyFeatures(shown.value));
+    (changed.getSource(STOPS_SOURCE) as GeoJSONSource | undefined)?.setData(stopFeatures(shown.value));
+    colourLayers(changed);
+  });
   if (shown.value) show();
 });
 
@@ -186,7 +206,7 @@ watch(() => [props.stop, shown.value], show);
   height: 22px;
   border-radius: 50%;
   background: rgb(var(--v-theme-primary));
-  border: 3px solid #ffffff;
+  border: 3px solid v-bind('palette.casing');
   box-shadow: 0 0 0 2px rgb(var(--v-theme-primary));
 }
 
@@ -197,7 +217,7 @@ watch(() => [props.stop, shown.value], show);
   width: 28px;
   height: 28px;
   border-radius: 6px;
-  color: #ffffff;
+  color: rgb(var(--v-theme-on-primary));
   font-size: 16px;
 }
 </style>

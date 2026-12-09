@@ -21,6 +21,12 @@
     "livelyDescription": "Kompakte Darstellung mit dezenter Animation.",
     "continue": "Weiter"
   },
+  "theme": {
+    "label": "Design",
+    "system": "Wie System",
+    "light": "Hell",
+    "dark": "Dunkel"
+  },
   "pages": {
     "home": {
       "title": "Abfahrten"

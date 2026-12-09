@@ -2,24 +2,36 @@ import { describe, expect, it } from 'vitest';
 
 import { alternative, connection, journey, ride, stay, walk } from '../journeys/test-data';
 
-import {
-  CASING_COLOUR,
-  contrastRatio,
-  JOURNEY_MAP_COLOURS,
-  journeyMapLines,
-  journeyMapPoints,
-  LINE_DASHES,
-  TILE_BACKGROUND,
-} from './journey-map-style';
+import { contrastRatio, journeyMapLines, journeyMapPoints, LINE_DASHES, MAP_PALETTES } from './journey-map-style';
+
+const JOURNEY_MAP_COLOURS = MAP_PALETTES.light;
+const LINE_COLOURS = (['light', 'dark'] as const).flatMap((tiles) =>
+  (['rail', 'bus', 'tram', 'other', 'walk', 'missing', 'alternative', 'stay'] as const).map(
+    (name) => [tiles, name, MAP_PALETTES[tiles][name]] as const,
+  ),
+);
 
 describe('journey map style', () => {
-  it.each(Object.entries(JOURNEY_MAP_COLOURS))(
-    'gives %s a contrast of at least 3:1 against white and the tile background (WCAG 1.4.11)',
-    (_name, colour) => {
-      expect(contrastRatio(colour, CASING_COLOUR)).toBeGreaterThanOrEqual(3);
-      expect(contrastRatio(colour, TILE_BACKGROUND)).toBeGreaterThanOrEqual(3);
+  it.each(LINE_COLOURS)(
+    'on the %s tiles gives %s a contrast of at least 3:1 against the casing and the tile background (WCAG 1.4.11)',
+    (tiles, _name, colour) => {
+      expect(contrastRatio(colour, MAP_PALETTES[tiles].casing)).toBeGreaterThanOrEqual(3);
+      expect(contrastRatio(colour, MAP_PALETTES[tiles].tile)).toBeGreaterThanOrEqual(3);
     },
   );
+
+  it.each(['light', 'dark'] as const)(
+    'gives the stay numbers on the %s tiles a contrast of at least 4.5:1',
+    (tiles) => {
+      expect(contrastRatio(MAP_PALETTES[tiles].stayText, MAP_PALETTES[tiles].stay)).toBeGreaterThanOrEqual(4.5);
+    },
+  );
+
+  it('colours the lines with the palette it is given', () => {
+    const value = journey([stay('ljubljana'), stay('kranj')], [null]);
+
+    expect(journeyMapLines(value, MAP_PALETTES.dark).features[0].properties.colour).toBe(MAP_PALETTES.dark.missing);
+  });
 
   it('computes the WCAG contrast ratio', () => {
     expect(contrastRatio('#000000', '#ffffff')).toBeCloseTo(21, 5);

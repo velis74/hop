@@ -33,11 +33,6 @@ html.experience-simple .v-btn {
   min-height: 48px;
 }
 
-/* Labels and secondary text reach 4.5:1 contrast on the light theme's filled fields. */
-html .v-theme--light {
-  --v-medium-emphasis-opacity: 0.7;
-}
-
 /* Hidden on screen, read by screen readers. */
 .visually-hidden {
   position: absolute !important;

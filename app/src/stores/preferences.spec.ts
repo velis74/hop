@@ -50,6 +50,16 @@ describe('preferences', () => {
     expect(preferences.effectiveExperience).toBe('lively');
   });
 
+  it('follows the system theme until a theme is chosen, keeps the choice and ignores an unknown value', () => {
+    expect(freshStore().theme).toBe('system');
+
+    freshStore().setTheme('dark');
+    expect(freshStore().theme).toBe('dark');
+
+    window.localStorage.setItem('hop.theme', 'sepia');
+    expect(freshStore().theme).toBe('system');
+  });
+
   it('includes no nearby stops by default', () => {
     expect(freshStore().nearbyModes).toEqual([]);
   });

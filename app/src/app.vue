@@ -165,7 +165,7 @@
 import { computed, nextTick, onMounted, ref, useId, watch, watchEffect } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRoute, useRouter } from 'vue-router';
-import { useDisplay, useLocale } from 'vuetify';
+import { useDisplay, useLocale, useTheme } from 'vuetify';
 
 import logo from './assets/logo.svg';
 import ExperienceDialog from './components/experience-dialog.vue';
@@ -184,6 +184,7 @@ const router = useRouter();
 const route = useRoute();
 const session = useSessionStore();
 const preferences = usePreferencesStore();
+const theme = useTheme();
 /** The native app has no account menu: login there needs the app client flow. */
 const native = isNative();
 
@@ -241,6 +242,11 @@ watch(
   () => {
     menuOpen.value = false;
   },
+);
+
+watch(
+  () => preferences.theme,
+  (choice) => theme.change(choice),
 );
 
 watch(narrow, () => {

@@ -17,6 +17,8 @@ import SaveJourneyButtons from './components/save-journey-buttons.vue';
 import SaveRouteButton from './components/save-route-button.vue';
 import i18n, { VUETIFY_MESSAGES } from './i18n';
 import router from './router';
+import { storedTheme } from './stores/preferences';
+import { DARK_THEME, LIGHT_THEME } from './theme';
 
 import '@mdi/font/css/materialdesignicons.css';
 import '@dynamicforms/vuetify-inputs/styles.css';
@@ -28,7 +30,8 @@ translateModalStrings(i18n.global.t, 'modal');
 translateGridStrings(i18n.global.t, 'grid');
 
 const vuetify = createVuetify({
-  theme: { defaultTheme: 'system' },
+  // The stored choice applies before the first render; app.vue follows later changes.
+  theme: { defaultTheme: storedTheme(), themes: { light: LIGHT_THEME, dark: DARK_THEME } },
   // Vuetify's own strings; app.vue keeps the locale in step with vue-i18n.
   locale: { locale: i18n.global.locale.value, fallback: 'en', messages: VUETIFY_MESSAGES },
 });

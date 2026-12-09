@@ -11,7 +11,7 @@ WCAG 2.2 A/AA violations).
 
 | File | Covers |
 | --- | --- |
-| `experience.e2e.ts` | experience dialog, its persistence, settings (experience, language), reduced motion |
+| `experience.e2e.ts` | experience dialog, its persistence, settings (experience, theme, language), reduced motion |
 | `departures.e2e.ts` | departures from the nearest stop, "From" stop search, map and its attribution, live region, refresh |
 | `journeys.e2e.ts` | "From"/"To" form, journey list, "Earlier"/"Later", "Depart at"/"Arrive by" in the stop's time zone with the time hint (browser in other zones), swap, map, clearing "To" with its clear button, chosen stop as the field's description |
 | `nearby-stops.e2e.ts` | "Nearby stops" chips, merged departures, "Add a stop", "Include nearby stops by default" setting |
@@ -24,7 +24,7 @@ WCAG 2.2 A/AA violations).
 | `routes.e2e.ts` | "My routes" page (list, rename, remove, focus), "Save route" from the form, the journey list and the journey details, duplicates, the cap of 50 routes, stored value (malformed entries, newer version), two tabs, route cards (radius, nearest route, "Show all my routes", connections, dates after midnight, "Swap direction", refresh and "Not updated since", states, favourites, announced delays, viewport), without location, radius setting, Slovenian |
 | `missed.e2e.ts` | "Did I miss it?" dialog, line and time searches, no match, the answer panel (countdown, live region, refresh, "Details", "Close"), focus and keyboard, in route cards (one panel at a time) |
 | `my-journeys-list.e2e.ts` | "My journeys" page (navigation, empty text, "New journey", list items with dates, stays and state, rename, delete, focus, the cap of 20), stored value (malformed entries, newer version, two tabs, no room on the device), unknown journey, Slovenian |
-| `my-journeys-editor.e2e.ts` | journey page (layout, map region, legend, markers and popups, adding a stay by name, coordinates or map click, best fit, alternatives, the cap of 30 stays), stays and sections (edit, move, remove, focus), section transport (connection, walk / hike / other transport, plan and realisation), alternatives (names, skip, apply, remove, the cap of 10), unclassified connections, stored value rules, line-up check, keyboard-only editing |
+| `my-journeys-editor.e2e.ts` | journey page (layout, map region, legend, map style by theme, markers and popups, adding a stay by name, coordinates or map click, best fit, alternatives, the cap of 30 stays), stays and sections (edit, move, remove, focus), section transport (connection, walk / hike / other transport, plan and realisation), alternatives (names, skip, apply, remove, the cap of 10), unclassified connections, stored value rules, line-up check, keyboard-only editing |
 | `my-journeys-save.e2e.ts` | "Save as my journey" and "Add to existing journey" in the planner, filling a section, "Where does this connection go?", "Classify", "Find a connection" for a section ("Finding transport", "Use for", "Depart at", a stay without a stop) |
 | `my-journeys-active.e2e.ts` | "Start journey", auto start and auto end, "End journey", journey mode ("All stops", current ride, coming up, alternatives ahead, "Switch", delay announcements), realisation from the trip status, delay impact and paid rides (recorded fixtures), "Did I miss it?" in journey mode |
 | `my-journeys-report.e2e.ts` | report page, "Plan and realisation" and "Rides" tables, "Export CSV" (file name rules, byte-exact file) |

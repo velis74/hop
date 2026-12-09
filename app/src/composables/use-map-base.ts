@@ -1,10 +1,17 @@
-import type { LngLatBoundsLike, Map as MapLibreMap, TransformStyleFunction } from 'maplibre-gl';
+import type { LngLatBoundsLike, Map as MapLibreMap, StyleSpecification, TransformStyleFunction } from 'maplibre-gl';
 import maplibreWorkerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url';
-import { onBeforeUnmount, type Ref } from 'vue';
+import { computed, onBeforeUnmount, type Ref, watch } from 'vue';
+import { useTheme } from 'vuetify';
 
 import { usePreferencesStore } from '../stores/preferences';
 
-export const MAP_STYLE_URL = 'https://tiles.openfreemap.org/styles/liberty';
+import { MAP_PALETTES, type MapPalette } from './journey-map-style';
+
+/** The map style of the light and of the dark theme. */
+export const MAP_STYLE_URLS = {
+  light: 'https://tiles.openfreemap.org/styles/liberty',
+  dark: 'https://tiles.openfreemap.org/styles/dark',
+} as const;
 /** The map's attribution, in place of the sources' own. */
 export const MAP_ATTRIBUTION =
   '<a href="https://www.openmaptiles.org/" target="_blank" rel="noopener">© OpenMapTiles</a> · ' +
@@ -17,6 +24,27 @@ export const withoutSourceAttributions: TransformStyleFunction = (_previous, nex
   ...next,
   sources: Object.fromEntries(Object.entries(next.sources).map(([id, source]) => [id, { ...source, attribution: '' }])),
 });
+
+/**
+ * `next` without source attributions, with the sources of `previous` that are not in `baseSources` (the app's own)
+ * and the layers that draw them, above the layers of `next`.
+ */
+export function withAppLayers(
+  previous: StyleSpecification | undefined,
+  next: StyleSpecification,
+  baseSources: ReadonlySet<string>,
+): StyleSpecification {
+  const style = withoutSourceAttributions(previous, next);
+  if (!previous) return style;
+  const appSources = Object.entries(previous.sources).filter(([id]) => !baseSources.has(id));
+  const appIds = new Set(appSources.map(([id]) => id));
+  const appLayers = previous.layers.filter((layer) => 'source' in layer && appIds.has(layer.source));
+  return {
+    ...style,
+    sources: { ...style.sources, ...Object.fromEntries(appSources) },
+    layers: [...style.layers, ...appLayers],
+  };
+}
 
 export type MapLibrary = typeof import('maplibre-gl');
 
@@ -35,13 +63,28 @@ export function boundsOf(points: readonly LonLat[]): LngLatBoundsLike | null {
 }
 
 /**
- * A MapLibre map in `container` as the app's maps share it: the app's style and attribution, no keyboard handling (the
+ * A MapLibre map in `container` as the app's maps share it: the style of the theme (changed with it, the app's layers
+ * kept), the app's attribution, no keyboard handling (the
  * page's lists are the keyboard path), the canvas hidden from assistive technology, motion only in the lively
  * experience without reduced motion. The map is removed when the component unmounts.
  */
 export function useMapBase(container: Ref<HTMLElement | null>) {
   const preferences = usePreferencesStore();
+  const theme = useTheme();
+  const dark = computed(() => theme.current.value.dark);
+  /** The colours of the map's lines and markers on the current tiles. */
+  const palette = computed<MapPalette>(() => MAP_PALETTES[dark.value ? 'dark' : 'light']);
   let map: MapLibreMap | null = null;
+  /** The sources of the current base style; every other source is the app's. */
+  let baseSources = new Set<string>();
+  const styleChangeHandlers: ((target: MapLibreMap) => void)[] = [];
+
+  /** The base style with the app's sources and layers kept from the style it replaces. */
+  const transformStyle: TransformStyleFunction = (previous, next) => {
+    const style = withAppLayers(previous, next, baseSources);
+    baseSources = new Set(Object.keys(next.sources));
+    return style;
+  };
 
   /** Whether the map moves with animation. */
   function animate(): boolean {
@@ -63,8 +106,8 @@ export function useMapBase(container: Ref<HTMLElement | null>) {
       library.setWorkerUrl(maplibreWorkerUrl);
       const created = new library.Map({
         container: container.value,
-        style: MAP_STYLE_URL,
-        transformStyle: withoutSourceAttributions,
+        style: MAP_STYLE_URLS[dark.value ? 'dark' : 'light'],
+        transformStyle,
         center,
         zoom,
         keyboard: false,
@@ -101,10 +144,22 @@ export function useMapBase(container: Ref<HTMLElement | null>) {
     else target.jumpTo(options);
   }
 
+  /** Runs `handler` after the map changed its style with the theme, to colour the app's layers anew. */
+  function onStyleChange(handler: (target: MapLibreMap) => void): void {
+    styleChangeHandlers.push(handler);
+  }
+
+  watch(dark, (isDark) => {
+    const target = map;
+    if (!target) return;
+    target.once('style.load', () => styleChangeHandlers.forEach((handler) => handler(target)));
+    target.setStyle(MAP_STYLE_URLS[isDark ? 'dark' : 'light'], { diff: false, transformStyle });
+  });
+
   onBeforeUnmount(() => {
     map?.remove();
     map = null;
   });
 
-  return { animate, createMap, fitPoints, moveTo };
+  return { animate, createMap, fitPoints, moveTo, palette, onStyleChange };
 }

@@ -17,6 +17,7 @@ import OperatorName from './components/operator-name.vue';
 import SaveJourneyButtons from './components/save-journey-buttons.vue';
 import SaveRouteButton from './components/save-route-button.vue';
 import i18n, { type SupportedLocale, VUETIFY_MESSAGES } from './i18n';
+import { DARK_THEME, LIGHT_THEME } from './theme';
 
 export { flushPromises, http, HttpResponse };
 
@@ -200,6 +201,9 @@ class FakeMap {
   /** Whether the style has loaded; while false, `once('load')` callbacks wait for {@link FakeMap.loadStyle}. */
   styleLoaded = true;
   private readonly loadCallbacks: (() => void)[] = [];
+  private readonly styleLoadCallbacks: (() => void)[] = [];
+  /** The styles set with `setStyle`, in order. */
+  readonly styles: { style: unknown; options: Record<string, unknown> }[] = [];
   removed = false;
 
   constructor(readonly options: { container: HTMLElement; center: LngLat; zoom: number; [key: string]: unknown }) {
@@ -252,7 +256,11 @@ class FakeMap {
   }
 
   getSource(id: string): FakeSource | undefined {
-    return this.sources.get(id);
+    return this.restyling ? undefined : this.sources.get(id);
+  }
+
+  getLayer(id: string): { id: string } | undefined {
+    return this.restyling ? undefined : this.layers.find((layer) => layer.id === id);
   }
 
   addLayer(layer: { id: string; source: string; filter: unknown; paint: Record<string, unknown> }): this {
@@ -260,8 +268,32 @@ class FakeMap {
     return this;
   }
 
+  setPaintProperty(id: string, property: string, value: unknown): this {
+    if (this.restyling) throw new Error(`no layer ${id} while the style loads`);
+    const layer = this.layers.find((entry) => entry.id === id);
+    if (layer) layer.paint = { ...layer.paint, [property]: value };
+    return this;
+  }
+
+  /** A new style is loading: sources and layers are out of reach until {@link FakeMap.loadNewStyle}. */
+  restyling = false;
+
+  /** Records the style; the app's sources and layers come back with it, as `transformStyle` keeps them. */
+  setStyle(style: unknown, options: Record<string, unknown> = {}): this {
+    this.styles.push({ style, options });
+    this.restyling = true;
+    return this;
+  }
+
+  /** Finishes a style change: runs the waiting `style.load` callbacks. */
+  loadNewStyle(): void {
+    this.restyling = false;
+    this.styleLoadCallbacks.splice(0).forEach((callback) => callback());
+  }
+
   once(event: string, callback: () => void): this {
     if (event === 'load') this.loadCallbacks.push(callback);
+    if (event === 'style.load') this.styleLoadCallbacks.push(callback);
     return this;
   }
 
@@ -488,7 +520,7 @@ export async function mountApp<C extends Component>(component: C, options: Mount
     installedTranslations = true;
   }
   const vuetify = createVuetify({
-    theme: { defaultTheme: 'light' },
+    theme: { defaultTheme: 'light', themes: { light: LIGHT_THEME, dark: DARK_THEME } },
     locale: { locale: i18n.global.locale.value, fallback: 'en', messages: VUETIFY_MESSAGES },
   });
   const pinia = createPinia();
