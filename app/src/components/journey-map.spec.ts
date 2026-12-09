@@ -349,7 +349,7 @@ describe('JourneyMap', () => {
 
     theme.change('dark');
     await flushPromises();
-    expect(map.styles.map((entry) => entry.style)).toEqual(['https://tiles.openfreemap.org/styles/dark']);
+    expect(map.styles.map((entry) => entry.style)).toEqual(['https://tiles.openfreemap.org/styles/liberty']);
     map.loadNewStyle();
     await flushPromises();
 

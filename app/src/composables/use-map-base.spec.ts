@@ -1,3 +1,4 @@
+import type { TransformStyleFunction } from 'maplibre-gl';
 import { createPinia, setActivePinia } from 'pinia';
 import { describe, expect, it, vi } from 'vitest';
 import { defineComponent, h, onMounted, ref } from 'vue';
@@ -7,7 +8,7 @@ import { usePreferencesStore } from '../stores/preferences';
 import { flushPromises, maplibreFake, mountApp } from '../test-utils';
 
 import { MAP_PALETTES } from './journey-map-style';
-import { boundsOf, type LonLat, MAP_ATTRIBUTION, MAP_STYLE_URLS, useMapBase, withAppLayers } from './use-map-base';
+import { boundsOf, type LonLat, MAP_ATTRIBUTION, MAP_STYLE_URL, useMapBase, withAppLayers } from './use-map-base';
 
 vi.mock('maplibre-gl', async () => (await import('../test-utils')).maplibreFake.module);
 
@@ -47,7 +48,7 @@ describe('useMapBase', () => {
     const [map] = maplibreFake.maps;
     expect(exposed.created?.map).toBe(map);
     expect(map.options).toMatchObject({
-      style: MAP_STYLE_URLS.light,
+      style: MAP_STYLE_URL,
       center: [14.11, 46.37],
       zoom: 12,
       keyboard: false,
@@ -129,8 +130,18 @@ describe('useMapBase', () => {
     exposed.theme!.change('dark');
     await flushPromises();
 
-    expect(map.styles.map((entry) => entry.style)).toEqual([MAP_STYLE_URLS.dark]);
+    expect(map.styles.map((entry) => entry.style)).toEqual([MAP_STYLE_URL]);
     expect(map.styles[0].options.transformStyle).toBe(map.options.transformStyle);
+    // The dark theme shows the same style turned dark.
+    const transform = map.options.transformStyle as TransformStyleFunction;
+    const light = {
+      version: 8 as const,
+      sources: {},
+      layers: [{ id: 'land', type: 'background' as const, paint: { 'background-color': '#f8f4f0' } }],
+    };
+    expect(transform(undefined, light).layers[0]).toMatchObject({
+      paint: { 'background-color': 'rgba(31, 27, 23, 1)' },
+    });
     expect(recoloured).toEqual([]);
     map.loadNewStyle();
     expect(recoloured).toEqual([MAP_PALETTES.dark.rail]);

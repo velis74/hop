@@ -5,13 +5,11 @@ import { useTheme } from 'vuetify';
 
 import { usePreferencesStore } from '../stores/preferences';
 
+import { darkMapStyle } from './dark-map-style';
 import { MAP_PALETTES, type MapPalette } from './journey-map-style';
 
-/** The map style of the light and of the dark theme. */
-export const MAP_STYLE_URLS = {
-  light: 'https://tiles.openfreemap.org/styles/liberty',
-  dark: 'https://tiles.openfreemap.org/styles/dark',
-} as const;
+/** The map style; the dark theme shows it turned dark by `darkMapStyle`. */
+export const MAP_STYLE_URL = 'https://tiles.openfreemap.org/styles/liberty';
 /** The map's attribution, in place of the sources' own. */
 export const MAP_ATTRIBUTION =
   '<a href="https://www.openmaptiles.org/" target="_blank" rel="noopener">© OpenMapTiles</a> · ' +
@@ -81,7 +79,7 @@ export function useMapBase(container: Ref<HTMLElement | null>) {
 
   /** The base style with the app's sources and layers kept from the style it replaces. */
   const transformStyle: TransformStyleFunction = (previous, next) => {
-    const style = withAppLayers(previous, next, baseSources);
+    const style = withAppLayers(previous, dark.value ? darkMapStyle(next) : next, baseSources);
     baseSources = new Set(Object.keys(next.sources));
     return style;
   };
@@ -106,7 +104,7 @@ export function useMapBase(container: Ref<HTMLElement | null>) {
       library.setWorkerUrl(maplibreWorkerUrl);
       const created = new library.Map({
         container: container.value,
-        style: MAP_STYLE_URLS[dark.value ? 'dark' : 'light'],
+        style: MAP_STYLE_URL,
         transformStyle,
         center,
         zoom,
@@ -149,11 +147,11 @@ export function useMapBase(container: Ref<HTMLElement | null>) {
     styleChangeHandlers.push(handler);
   }
 
-  watch(dark, (isDark) => {
+  watch(dark, () => {
     const target = map;
     if (!target) return;
     target.once('style.load', () => styleChangeHandlers.forEach((handler) => handler(target)));
-    target.setStyle(MAP_STYLE_URLS[isDark ? 'dark' : 'light'], { diff: false, transformStyle });
+    target.setStyle(MAP_STYLE_URL, { diff: false, transformStyle });
   });
 
   onBeforeUnmount(() => {
