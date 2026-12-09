@@ -41,7 +41,21 @@ const STYLE: StyleSpecification = {
       source: 'openmaptiles',
       'source-layer': 'place',
       layout: { 'text-field': '{name}' },
-      paint: { 'text-color': '#333', 'text-halo-color': 'white' },
+      paint: { 'text-color': '#999', 'text-halo-color': 'white' },
+    },
+    {
+      id: 'wetland',
+      type: 'fill',
+      source: 'openmaptiles',
+      'source-layer': 'landcover',
+      paint: { 'fill-pattern': 'wetland_bg_11', 'fill-opacity': 0.8 },
+    },
+    {
+      id: 'by-class',
+      type: 'line',
+      source: 'openmaptiles',
+      'source-layer': 'transportation',
+      paint: { 'line-color': ['match', ['get', 'white'], 'white', '#ffffff', 'black', '#000000', 'transparent'] },
     },
   ],
 };
@@ -55,6 +69,8 @@ describe('darkMapStyle', () => {
     expect(parseColour('hsla(0,0%,50%,0.5)')).toMatchObject({ a: 0.5 });
     expect(parseColour('hsl(0,0%,100%)')).toEqual({ r: 255, g: 255, b: 255, a: 1 });
     expect(parseColour('white')).toEqual({ r: 255, g: 255, b: 255, a: 1 });
+    expect(parseColour('transparent')).toEqual({ r: 0, g: 0, b: 0, a: 0 });
+    expect(parseColour('red')).toBeNull();
     expect(parseColour('linear')).toBeNull();
     expect(parseColour('{name}')).toBeNull();
   });
@@ -84,11 +100,24 @@ describe('darkMapStyle', () => {
     expect(stops[0][0]).toBe(5);
     expect(stops[0][1]).not.toBe('#a0c8f0');
     expect(layer('water').paint['fill-opacity']).toBe(0.9);
-    // Labels: dark text turns light, the white halo dark.
+    // Labels: grey text turns light, the white halo dark, close to the land; the text keeps 4.5:1 against both.
     const label = layer('label').paint;
-    expect(contrastRatio(hex(label['text-color'] as string), hex(label['text-halo-color'] as string))).toBeGreaterThan(
-      4.5,
-    );
+    const text = hex(label['text-color'] as string);
+    const halo = hex(label['text-halo-color'] as string);
+    expect(contrastRatio(text, halo)).toBeGreaterThanOrEqual(4.5);
+    expect(contrastRatio(text, MAP_PALETTES.dark.tile)).toBeGreaterThanOrEqual(4.5);
+    expect(contrastRatio(halo, MAP_PALETTES.dark.tile)).toBeLessThan(1.2);
+    // A light sprite pattern gives way to its colour turned dark.
+    const wetland = layer('wetland').paint;
+    expect(wetland['fill-pattern']).toBeUndefined();
+    expect(wetland['fill-opacity']).toBe(0.8);
+    expect(contrastRatio(hex(wetland['fill-color'] as string), MAP_PALETTES.dark.tile)).toBeLessThan(1.5);
+    // Property names and match labels are data: only the outputs and the fallback turn dark.
+    const byClass = layer('by-class').paint['line-color'] as string[];
+    expect(byClass.slice(0, 3)).toEqual(['match', ['get', 'white'], 'white']);
+    expect(byClass[4]).toBe('black');
+    expect(byClass[3]).not.toBe('#ffffff');
+    expect(byClass[6]).toMatch(/, 0\)$/u);
     // The relief raster is inverted and dimmed.
     expect(layer('relief').paint).toMatchObject({ 'raster-opacity': 0.5, 'raster-brightness-max': 0 });
     expect(darkMapStyle(STYLE).layers).toHaveLength(STYLE.layers.length);

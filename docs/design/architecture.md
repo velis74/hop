@@ -691,8 +691,9 @@ Accessibility is a primary feature:
   The user guide describes the differences.
 - Settings offer a theme: "As system" (the default; follows the device's colour scheme), "Light" or "Dark",
   stored on the device and independent of the experience. The map uses the OpenFreeMap style `liberty`; in the dark
-  theme the app turns its colours dark when the style loads (lightness inverted, hue kept: areas in a narrow,
-  desaturated dark range, lines and labels in a wide one), so both themes show the same data. Line and marker colours
+  theme the app turns its colours dark when the style loads (lightness inverted, hue kept: areas and label halos in a
+  narrow, desaturated dark range, lines in a wide one, label text in a light one; pattern fills become plain fills),
+  so both themes show the same data. Line and marker colours
   follow the theme's tiles; a theme change replaces the map style in place and keeps the view and the drawn routes.
   Every text colour of both themes reaches 4.5:1 on the theme's backgrounds and surfaces; every map line reaches 3:1
   against its casing and the tiles.

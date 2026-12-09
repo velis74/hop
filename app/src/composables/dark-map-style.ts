@@ -8,15 +8,18 @@ interface Rgba {
   a: number;
 }
 
+/** The named colours the map styles use; other names are not read as colours and stay as they are. */
 const NAMED: Record<string, Rgba> = {
   white: { r: 255, g: 255, b: 255, a: 1 },
   black: { r: 0, g: 0, b: 0, a: 1 },
+  transparent: { r: 0, g: 0, b: 0, a: 0 },
 };
 
 /**
  * How colours turn dark: lightness inverted into `[darkest, lightest]` (the lightest colour of the light map becomes
- * `darkest`), saturation multiplied by `saturation`. Areas get a narrow, desaturated range, so land use stays calm;
- * lines and labels a wide one, so roads, borders and text stand out.
+ * `darkest`), saturation multiplied by `saturation`. Areas and label halos get a narrow, desaturated range, so land use
+ * stays calm and halos sit close to the land; lines a wide one, so roads and borders stand out; label text a light
+ * one, so it reaches the contrast it has on the light map.
  */
 export interface DarkRange {
   darkest: number;
@@ -26,6 +29,13 @@ export interface DarkRange {
 
 export const AREA_RANGE: DarkRange = { darkest: 0.09, lightest: 0.45, saturation: 0.45 };
 export const LINE_RANGE: DarkRange = { darkest: 0.26, lightest: 0.85, saturation: 0.7 };
+export const TEXT_RANGE: DarkRange = { darkest: 0.5, lightest: 0.92, saturation: 0.7 };
+
+/**
+ * The main colour of the sprite patterns of `liberty`: a dark map fills a pattern's area with this colour turned dark,
+ * as the light pattern images cannot be darkened. An unknown pattern counts as white and fills like the land.
+ */
+const PATTERN_COLOURS: Record<string, string> = { wetland_bg_11: '#d3d7af', pedestrian_polygon: '#e2e5f0' };
 
 function hslToRgb(h: number, s: number, l: number): [number, number, number] {
   const k = (n: number) => (n + h / 30) % 12;
@@ -81,27 +91,47 @@ export function darkColour(colour: Rgba, range: DarkRange): string {
   return `rgba(${Math.round(r)}, ${Math.round(g)}, ${Math.round(b)}, ${colour.a})`;
 }
 
-/** `value` with every colour string in it, also inside expressions and zoom stops, turned dark. */
+/**
+ * `value` with every colour string in it, also inside expressions and zoom stops, turned dark. Property names of
+ * `get`/`has` and the labels of `match` are data, not colours, and stay as they are.
+ */
 function darkValue(value: unknown, range: DarkRange): unknown {
   if (typeof value === 'string') {
     const colour = parseColour(value);
     return colour ? darkColour(colour, range) : value;
   }
-  if (Array.isArray(value)) return value.map((entry) => darkValue(entry, range));
+  if (Array.isArray(value)) {
+    const [operator] = value;
+    if (operator === 'get' || operator === 'has') return value;
+    if (operator === 'match') {
+      // ['match', input, label, output, label, output, …, fallback]: outputs at even positions and the fallback.
+      return value.map((entry, index) =>
+        index === 1 || (index % 2 === 0 && index !== value.length - 1) ? entry : darkValue(entry, range),
+      );
+    }
+    return value.map((entry) => darkValue(entry, range));
+  }
   if (value && typeof value === 'object') {
     return Object.fromEntries(Object.entries(value).map(([key, entry]) => [key, darkValue(entry, range)]));
   }
   return value;
 }
 
-/** Areas (`background-color`, `fill-…`) take {@link AREA_RANGE}, lines and labels {@link LINE_RANGE}. */
+/**
+ * Areas (`background-color`, `fill-…`) and halos take {@link AREA_RANGE}, label text {@link TEXT_RANGE}, lines and
+ * the rest {@link LINE_RANGE}.
+ */
 function rangeOf(property: string): DarkRange {
-  return property.startsWith('background') || property.startsWith('fill') ? AREA_RANGE : LINE_RANGE;
+  if (property.startsWith('background') || property.startsWith('fill') || property.endsWith('halo-color')) {
+    return AREA_RANGE;
+  }
+  return property === 'text-color' ? TEXT_RANGE : LINE_RANGE;
 }
 
 /**
- * The dark version of a light map style: every colour of the paint properties turned dark by {@link darkColour}, the
- * shaded relief raster inverted and dimmed. The data, layers and labels stay those of the light style.
+ * The dark version of a light map style: every colour of the paint properties turned dark by {@link darkColour}, a
+ * pattern fill replaced by its colour turned dark, the shaded relief raster inverted and dimmed. The data, layers and
+ * labels stay those of the light style; icons stay as the sprite draws them.
  */
 export function darkMapStyle(style: StyleSpecification): StyleSpecification {
   return {
@@ -119,8 +149,13 @@ export function darkMapStyle(style: StyleSpecification): StyleSpecification {
         };
       }
       if (!('paint' in layer) || !layer.paint) return layer;
+      let light: Record<string, unknown> = layer.paint;
+      if (layer.type === 'fill' && typeof layer.paint['fill-pattern'] === 'string') {
+        const { 'fill-pattern': pattern, ...rest } = layer.paint;
+        light = { ...rest, 'fill-color': PATTERN_COLOURS[pattern as string] ?? '#ffffff' };
+      }
       const paint = Object.fromEntries(
-        Object.entries(layer.paint).map(([key, value]) => [
+        Object.entries(light).map(([key, value]) => [
           key,
           key.endsWith('color') ? darkValue(value, rangeOf(key)) : value,
         ]),
