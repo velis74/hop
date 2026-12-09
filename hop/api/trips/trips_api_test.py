@@ -78,12 +78,12 @@ def test_ride_asks_for_the_path(api, motis):
     assert "detailedLegs" not in request.url.params
 
 
-def test_ride_operator_is_listed(api, motis):
+def test_ride_operator_is_offered(api, motis):
     motis.answer_by_param(TRIP_PATH, "tripId", {TRIP_ID: trip_with_ljubljana_in(10)})
 
     api.get(URL)
 
-    assert "1161" in [operator["id"] for operator in api.get("/api/v1/operators").json()]
+    assert "1161" in [operator["pk"] for operator in api.get("/api/v1/operators/lookup").json()]
 
 
 def test_unknown_trip(api, motis):

@@ -44,7 +44,7 @@ them; it is not in git and may set them, for example `os.environ["DEBUG"] = "fal
 | `DATABASE_URL` | `postgres://user:password@host:5432/hop` (PostgreSQL through psycopg) |
 | `STATIC_ROOT` | the directory `collectstatic` fills and the reverse proxy serves (default `var/static`) |
 | `MOTIS_URL` | the MOTIS server, for example `http://motis:8080` |
-| `TIMETABLE_FEEDS` | the GTFS zip files MOTIS imported (comma-separated files or directories); FastAPI reads their `agency.txt` for `/api/v1/operators`, so they must be readable by it |
+| `TIMETABLE_FEEDS` | the GTFS zip files MOTIS imported (comma-separated files or directories); FastAPI reads their `agency.txt` for `/api/v1/operators/lookup`, so they must be readable by it |
 | `EMAIL_BACKEND` | `django_ses.SESBackend` for Amazon SES (default: the console backend) |
 | `DEFAULT_FROM_EMAIL` | sender address of account emails (password reset); default `webmaster@localhost` |
 | `AWS_SES_ACCESS_KEY_ID`, `AWS_SES_SECRET_ACCESS_KEY` | SES credentials; unset, boto3 looks them up itself |
