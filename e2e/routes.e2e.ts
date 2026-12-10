@@ -58,6 +58,7 @@ import {
   expectStopShown,
   focusedHeading,
   hhmm,
+  itineraryItem,
   itineraryItems,
   journeysList,
   ljubljanaParts,
@@ -560,7 +561,9 @@ test.describe('with location', () => {
       await expect(items).toHaveCount(journeys.itineraries.length);
 
       // Journey details.
-      await detailsControl(items.first()).first().click();
+      await detailsControl(itineraryItem(journeysList(page), journeys.itineraries[0].id))
+        .first()
+        .click();
       await expect(page).toHaveURL(/\/journey\b/u);
       await focusedHeading(page);
       await detailsSaveRoute(page).click();
@@ -580,9 +583,10 @@ test.describe('with location', () => {
 
       // The journey list.
       await page.goBack();
-      await expect(items.first()).toBeVisible();
-      await selectJourney(items.first());
-      await items.first().getByRole('button', { name: 'Save route', exact: true }).click();
+      const firstRow = itineraryItem(journeysList(page), journeys.itineraries[0].id);
+      await expect(firstRow).toBeVisible();
+      await selectJourney(firstRow);
+      await firstRow.getByRole('button', { name: 'Save route', exact: true }).click();
       await expect(statusMessage(page, DUPLICATE)).toBeVisible();
       const other = journeys.itineraries.findIndex((itinerary) => {
         const pair = ends(itinerary);
@@ -591,8 +595,9 @@ test.describe('with location', () => {
       });
       if (other >= 0) {
         const pair = ends(journeys.itineraries[other]);
-        await selectJourney(items.nth(other));
-        await items.nth(other).getByRole('button', { name: 'Save route', exact: true }).click();
+        const otherRow = itineraryItem(journeysList(page), journeys.itineraries[other].id);
+        await selectJourney(otherRow);
+        await otherRow.getByRole('button', { name: 'Save route', exact: true }).click();
         await expect(statusMessage(page, `Route saved: ${pair.first.name}${DASH}${pair.last.name}.`)).toBeVisible();
         expect((await storedRoutes(page))[0].from.id).toBe(pair.first.id);
       }
