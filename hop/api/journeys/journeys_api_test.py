@@ -125,6 +125,16 @@ def test_max_transfers_limits_the_planned_itineraries(api, motis):
     assert request.url.params["maxTransfers"] == "1"
 
 
+def test_max_transfers_accepts_the_planner_limit(api, motis):
+    motis.answer(PLAN, sample("plan.json"))
+
+    response = api.get(URL, params={"from_stop_id": LJUBLJANA, "to_stop_id": LESCE_BLED, "max_transfers": 14})
+
+    assert response.status_code == 200
+    (request,) = motis.requests_to(PLAN)
+    assert request.url.params["maxTransfers"] == "14"
+
+
 def test_without_max_transfers_any_number_is_planned(api, motis):
     motis.answer(PLAN, sample("plan.json"))
 
@@ -184,7 +194,7 @@ def test_unknown_stop_without_a_name_in_the_answer_is_the_destination(api, motis
         {"from_stop_id": LJUBLJANA, "to_stop_id": LESCE_BLED, "time": "2026-11-27T18:00:00"},
         {"from_stop_id": "", "to_stop_id": LESCE_BLED},
         {"from_stop_id": LJUBLJANA, "to_stop_id": LESCE_BLED, "max_transfers": -1},
-        {"from_stop_id": LJUBLJANA, "to_stop_id": LESCE_BLED, "max_transfers": 8},
+        {"from_stop_id": LJUBLJANA, "to_stop_id": LESCE_BLED, "max_transfers": 15},
     ],
 )
 def test_incomplete_query_is_a_422(api, motis, params):
@@ -235,7 +245,7 @@ def test_openapi_documents_the_endpoint(api):
     )
     max_transfers = parameters["max_transfers"]
     assert "`0` lists only direct connections" in max_transfers["description"]
-    assert (max_transfers["schema"]["anyOf"][0]["minimum"], max_transfers["schema"]["anyOf"][0]["maximum"]) == (0, 7)
+    assert (max_transfers["schema"]["anyOf"][0]["minimum"], max_transfers["schema"]["anyOf"][0]["maximum"]) == (0, 14)
     leg_stop = schema["components"]["schemas"]["LegStop"]["properties"]
     assert "IANA time zone" in leg_stop["time_zone"]["description"]
 

@@ -320,9 +320,9 @@ Requests for permission ask for redistribution through the public API, not only 
 - The filter applies to the loaded page in memory (`@dynamicforms/filtering/memory`). Relative times
   (`arrival:<+30min`) count from the moment the filter was applied, which Enter renews also for an unchanged text;
   refreshes of the page keep it. The filter text is not stored.
-- A transfer limit of the filter goes to the API as `max_transfers` (0 to 7): the upper bound of the `transfers`
+- A transfer limit of the filter goes to the API as `max_transfers` (0 to 14): the upper bound of the `transfers`
   conditions that every journey the record selects must meet (`<=`, `<`, `=`, a range's end; across `all` the
-  smallest, across `any` the largest, none under `not` or with another field in an `any`). A limit above 7 is not
+  smallest, across `any` the largest, none under `not` or with another field in an `any`). A limit above 14 is not
   sent. A new limit starts at the first page.
 - When the filter hides every journey of the page, the list says so; Earlier and Later stay. While a filter is
   applied, a polite live region below the list holds "<shown> of <total> journeys shown".

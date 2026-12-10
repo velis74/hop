@@ -129,7 +129,7 @@ export interface JourneyQuery {
 }
 
 /** The highest `maxTransfers` the API accepts. */
-export const MAX_TRANSFERS_LIMIT = 7;
+export const MAX_TRANSFERS_LIMIT = 14;
 
 export interface TripStop {
   id: string;

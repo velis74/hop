@@ -23,7 +23,7 @@ from hop.motis import (
 )
 
 # The highest `max_transfers` the API accepts: the most transfers the planner searches.
-MAX_TRANSFERS_LIMIT = 7
+MAX_TRANSFERS_LIMIT = 14
 
 # MOTIS's 404 body names the place it does not know: {"error": "Could not find timetable location \"ijpp_0\""}.
 _UNKNOWN_LOCATION = re.compile(r'location \\?"([^"\\]+)\\?"')
@@ -56,7 +56,7 @@ class JourneysQuery(BaseModel):
         le=MAX_TRANSFERS_LIMIT,
         description=(
             "The most transfers an itinerary may have; `0` lists only direct connections. Without it, itineraries "
-            "with up to 7 transfers are listed. A page cursor belongs to the query it was given for, "
+            "with up to 14 transfers are listed. A page cursor belongs to the query it was given for, "
             "`max_transfers` included."
         ),
     )
