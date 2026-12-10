@@ -201,11 +201,13 @@ class MotisClient:
         at: datetime | None = None,
         arrive_by: bool = False,
         page_cursor: str | None = None,
+        max_transfers: int | None = None,
     ) -> JsonObject:
         """
         Itineraries from `from_place` to `to_place` (a stop id or `lat,lon`). `at` is the departure, or the latest
         arrival when `arrive_by`; MOTIS takes the current time when it is None. `page_cursor` is a
-        `previousPageCursor` or `nextPageCursor` of an earlier answer. The walking-only connection up to
+        `previousPageCursor` or `nextPageCursor` of an earlier answer. `max_transfers` limits the transfers of every
+        itinerary; MOTIS's own limit applies when it is None. The walking-only connection up to
         `MAX_DIRECT_WALK_SECONDS` is answered in `direct`. Raises `MotisNotFoundError` for an unknown stop.
         """
         params: dict[str, Any] = {
@@ -219,6 +221,8 @@ class MotisClient:
             params["time"] = motis_time(at)
         if page_cursor:
             params["pageCursor"] = page_cursor
+        if max_transfers is not None:
+            params["maxTransfers"] = max_transfers
         return await self._get("/api/v5/plan", params, not_found=(404,))
 
 

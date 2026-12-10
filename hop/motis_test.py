@@ -81,6 +81,7 @@ def test_plan_asks_for_the_places_time_and_page():
             at=datetime(2026, 11, 27, 17, 30, 15, 500, tzinfo=timezone(timedelta(hours=1))),
             arrive_by=True,
             page_cursor="LATER|1795797720",
+            max_transfers=2,
         )
     )
 
@@ -93,6 +94,7 @@ def test_plan_asks_for_the_places_time_and_page():
         "arriveBy": "true",
         "time": "2026-11-27T16:30:15Z",
         "pageCursor": "LATER|1795797720",
+        "maxTransfers": "2",
         "directModes": "WALK",
         "maxDirectTime": "3600",
     }

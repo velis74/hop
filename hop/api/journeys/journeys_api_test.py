@@ -115,6 +115,25 @@ def test_later_page_by_cursor(api, motis):
     assert request.url.params["pageCursor"] == "LATER|1795797720"
 
 
+def test_max_transfers_limits_the_planned_itineraries(api, motis):
+    motis.answer(PLAN, sample("plan.json"))
+
+    response = api.get(URL, params={"from_stop_id": LJUBLJANA, "to_stop_id": LESCE_BLED, "max_transfers": 1})
+
+    assert response.status_code == 200
+    (request,) = motis.requests_to(PLAN)
+    assert request.url.params["maxTransfers"] == "1"
+
+
+def test_without_max_transfers_any_number_is_planned(api, motis):
+    motis.answer(PLAN, sample("plan.json"))
+
+    api.get(URL, params={"from_stop_id": LJUBLJANA, "to_stop_id": LESCE_BLED})
+
+    (request,) = motis.requests_to(PLAN)
+    assert "maxTransfers" not in request.url.params
+
+
 def test_real_time_delays(api, motis):
     plan = sample("plan.json")
     leg = plan["itineraries"][0]["legs"][0]
@@ -164,6 +183,8 @@ def test_unknown_stop_without_a_name_in_the_answer_is_the_destination(api, motis
         {"from_lat": 91, "from_lon": 14.5127, "to_stop_id": LESCE_BLED},
         {"from_stop_id": LJUBLJANA, "to_stop_id": LESCE_BLED, "time": "2026-11-27T18:00:00"},
         {"from_stop_id": "", "to_stop_id": LESCE_BLED},
+        {"from_stop_id": LJUBLJANA, "to_stop_id": LESCE_BLED, "max_transfers": -1},
+        {"from_stop_id": LJUBLJANA, "to_stop_id": LESCE_BLED, "max_transfers": 8},
     ],
 )
 def test_incomplete_query_is_a_422(api, motis, params):
@@ -190,7 +211,16 @@ def test_openapi_documents_the_endpoint(api):
     assert operation["summary"] == "Journeys between two places"
     assert "nap.si" in operation["description"]
     parameters = {parameter["name"]: parameter for parameter in operation["parameters"]}
-    assert set(parameters) >= {"from_stop_id", "from_lat", "from_lon", "to_stop_id", "time", "arrive_by", "page_cursor"}
+    assert set(parameters) >= {
+        "from_stop_id",
+        "from_lat",
+        "from_lon",
+        "to_stop_id",
+        "time",
+        "arrive_by",
+        "page_cursor",
+        "max_transfers",
+    }
     assert all(parameter.get("description") for parameter in parameters.values())
     assert parameters["to_stop_id"]["required"] is True
     assert {"200", "404", "422", "502"} <= set(operation["responses"])
@@ -203,6 +233,9 @@ def test_openapi_documents_the_endpoint(api):
     assert walk["description"] == (
         "The walking-only connection between the places, up to 60 minutes; null when there is none (too far to walk)."
     )
+    max_transfers = parameters["max_transfers"]
+    assert "`0` lists only direct connections" in max_transfers["description"]
+    assert (max_transfers["schema"]["anyOf"][0]["minimum"], max_transfers["schema"]["anyOf"][0]["maximum"]) == (0, 7)
     leg_stop = schema["components"]["schemas"]["LegStop"]["properties"]
     assert "IANA time zone" in leg_stop["time_zone"]["description"]
 
