@@ -1,3 +1,4 @@
+import { translateStrings as translateFilteringStrings } from '@dynamicforms/filtering/translatable';
 import { DynamicFormsVueGrid, translateStrings as translateGridStrings } from '@dynamicforms/vue-grid';
 import { DynamicFormsInputs, translateStrings as translateInputsStrings } from '@dynamicforms/vuetify-inputs';
 import {
@@ -28,8 +29,13 @@ export const TEXT_INPUT = 'input:not([type="hidden"])';
 /* HTTP                                                                                                          */
 /* ------------------------------------------------------------------------------------------------------------ */
 
-/** The network of every test; its handlers reset after each test. */
-export const server = setupServer();
+/** Material Design icons that vue-cached-icon loads by name (`mdi-magnify`), answered with an empty SVG. */
+const MDI_ICONS = 'https://cdn.jsdelivr.net/npm/@mdi/svg@latest/svg/:icon';
+
+/** The network of every test; the icons are always answered, other handlers reset after each test. */
+export const server = setupServer(
+  http.get(MDI_ICONS, () => HttpResponse.text('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"/>')),
+);
 
 /** Requests that matched no handler; a test that made one fails after it. */
 export const unhandledRequests: string[] = [];
@@ -517,6 +523,7 @@ export async function mountApp<C extends Component>(component: C, options: Mount
     translateInputsStrings(i18n.global.t, 'inputs');
     translateModalStrings(i18n.global.t, 'modal');
     translateGridStrings(i18n.global.t, 'grid');
+    translateFilteringStrings(i18n.global.t, 'filtering');
     installedTranslations = true;
   }
   const vuetify = createVuetify({

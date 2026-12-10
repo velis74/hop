@@ -2,6 +2,7 @@ import { defineStore } from 'pinia';
 
 import { type Stop, TRANSPORT_MODES, type TransportMode } from '../api/hop-api';
 import { readDeviceValue, writeDeviceValue } from '../device-storage';
+import { DEFAULT_JOURNEY_SORT, JOURNEY_SORTS, type JourneySort } from '../journeys/journey-filter';
 import { THEME_CHOICES, type ThemeChoice } from '../theme';
 
 export const EXPERIENCES = ['simple', 'lively'] as const;
@@ -14,6 +15,7 @@ const FAVOURITE_OPERATORS_KEY = 'hop.favouriteOperators';
 const FAVOURITE_OPERATOR_NAMES_KEY = 'hop.favouriteOperatorNames';
 const ROUTE_RADIUS_KEY = 'hop.routeRadius';
 const THEME_KEY = 'hop.theme';
+const JOURNEY_SORT_KEY = 'hop.journeySort';
 
 /** Which saved routes get a card on the start screen: a stop within 10, 30 or 100 km, or the nearest route only. */
 export const ROUTE_RADII = ['10', '30', '100', 'nearest'] as const;
@@ -35,6 +37,12 @@ export function storedTheme(): ThemeChoice {
 function storedRouteRadius(): RouteRadius {
   const value = readDeviceValue(ROUTE_RADIUS_KEY);
   return (ROUTE_RADII as readonly string[]).includes(value ?? '') ? (value as RouteRadius) : DEFAULT_ROUTE_RADIUS;
+}
+
+/** The stored order of the journey list; an unknown value reads as the default. */
+function storedJourneySort(): JourneySort {
+  const value = readDeviceValue(JOURNEY_SORT_KEY);
+  return (JOURNEY_SORTS as readonly string[]).includes(value ?? '') ? (value as JourneySort) : DEFAULT_JOURNEY_SORT;
 }
 
 /** The stored modes in the order of {@link TRANSPORT_MODES}; unknown values are dropped. */
@@ -125,6 +133,8 @@ export const usePreferencesStore = defineStore('preferences', {
     routeRadius: storedRouteRadius(),
     /** The theme: the system's colour scheme, light or dark. */
     theme: storedTheme(),
+    /** The order of the journey list. */
+    journeySort: storedJourneySort(),
   }),
   getters: {
     /** The experience in effect; "lively" until the user chooses. */
@@ -143,6 +153,10 @@ export const usePreferencesStore = defineStore('preferences', {
     setTheme(theme: ThemeChoice): void {
       this.theme = theme;
       writeDeviceValue(THEME_KEY, theme);
+    },
+    setJourneySort(sort: JourneySort): void {
+      this.journeySort = sort;
+      writeDeviceValue(JOURNEY_SORT_KEY, sort);
     },
     setRouteRadius(radius: RouteRadius): void {
       this.routeRadius = radius;

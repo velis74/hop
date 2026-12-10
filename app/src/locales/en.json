@@ -266,6 +266,33 @@
     "tickets": "Tickets",
     "details": "Details"
   },
+  "journeyFilter": {
+    "label": "Filter journeys",
+    "hint": "Type a stop, line or operator, or a condition such as walk:<30min transfers:<=1 arrival:<+1h. The help button lists every rule.",
+    "noneMatch": "No journey on this page matches the filter. Earlier and Later load other journeys.",
+    "shown": "{shown} of {total} journeys shown",
+    "sort": {
+      "label": "Order",
+      "recommended": "Recommended",
+      "departure": "Departure",
+      "arrival": "Arrival",
+      "transfers": "Transfers"
+    },
+    "fields": {
+      "walk": "Walk",
+      "rail": "Train",
+      "bus": "Bus",
+      "tram": "Tram",
+      "other": "Other",
+      "transfers": "Transfers",
+      "departure": "Departure",
+      "arrival": "Arrival",
+      "delay": "Delay",
+      "stops": "Stops",
+      "lines": "Line",
+      "operators": "Operator"
+    }
+  },
   "nearby": {
     "legend": "Nearby stops",
     "option": "{name}, {modes}, {distance} m",
@@ -430,6 +457,151 @@
     "RecordCount": "{count} records",
     "RecordCountOfTotal": "{count} of {total} records",
     "NullValue": "null"
+  },
+  "filtering": {
+    "errors": {
+      "unterminated_quote": "The quote at character {column} is not closed.",
+      "invalid_regex": "The regular expression is not valid or uses a feature that is not supported.",
+      "missing_operand": "The comparison at character {column} has no value.",
+      "empty_range": "The range at character {column} has neither a start nor an end.",
+      "empty_value": "The colon at character {column} is not followed by a value.",
+      "empty_negation": "The exclamation mark at character {column} is not followed by a search term.",
+      "unsupported_operator": "{field} cannot be searched with the operator {operator}.",
+      "invalid_value": "“{value}” is not a valid value for {field}.",
+      "invalid_record": "The filter is not valid.",
+      "unsupported_version": "Filter format version {version} is not supported.",
+      "unknown_field": "The filter refers to the unknown field “{field}”.",
+      "unsupported_kind": "{field} cannot hold values of type {kind}.",
+      "zone_required": "A time zone is required to search by date and time.",
+      "unknown_zone": "The time zone “{zone}” is not known.",
+      "too_long": "The search text is longer than {limit} characters.",
+      "too_complex": "The search is too complex; the limit is {limit}.",
+      "collation_unavailable": "The collation “{collation}” is not available."
+    },
+    "describe": {
+      "and": " and ",
+      "or": " or ",
+      "anyField": "any field",
+      "term": "{field} {condition}",
+      "notTerm": "not ({field} {condition})",
+      "condition": "{field} {condition}",
+      "group": "({content})",
+      "not": "not {content}",
+      "noMatch": "“{text}” matches nothing",
+      "everyRow": "every row",
+      "noRow": "no row",
+      "op": {
+        "contains": "contains “{value}”",
+        "eq": "is {value}",
+        "gt": "> {value}",
+        "gte": "≥ {value}",
+        "lt": "< {value}",
+        "lte": "≤ {value}",
+        "regex": "matches /{value}/",
+        "in": "is {value}",
+        "empty": "is empty",
+        "between": "is between {from} and {to}"
+      },
+      "relative": {
+        "future": "{offset} from now",
+        "past": "{offset} ago",
+        "now": "now"
+      }
+    },
+    "input": {
+      "label": "Search",
+      "hint": "Type words to search every column. Start a word with a column name and a colon to search only that column: name:novak. The help button lists every rule.",
+      "pressEnter": "Press Enter to search: {description}",
+      "help": "Search help",
+      "helpTitle": "Searching",
+      "fields": {
+        "heading": "Columns",
+        "item": "{field}: {kinds}",
+        "aliases": "{field} (also {aliases})",
+        "prefixOnly": "{item}, only with the column name"
+      }
+    },
+    "help": {
+      "syntax": {
+        "heading": "How to search",
+        "items": {
+          "words": "Words separated by spaces must all be found in a row, each in any column. Upper and lower case letters are the same.",
+          "phrase": "Put text that contains spaces in double quotes: \"Lakeside Drive\".",
+          "field": "Start a word with a column name and a colon to search only that column: name:novak. The column name applies only to the word it starts, up to the next space; to search one column for several words, repeat it: name:ana name:mary. Part of the column name is enough, and every column whose name contains it is searched, so name: also searches a column called Surname. A column name in double quotes must match the whole name and may contain spaces: \"Name\":novak, \"Date created\":2026.",
+          "alternatives": "Separate alternatives with a semicolon; a row matches when any of them is found: name:novak;kovač.",
+          "comparison": "age:>=18 finds ages of 18 or more. Put >, >=, < or <= before a value to compare numbers, dates, times, durations or text in alphabetical order.",
+          "equality": "Put = before a value to find only that exact value instead of text that contains it: name:=Ana.",
+          "range": "Two dots give a range that includes both ends: 10..20, ..20 (up to 20) or 10.. (from 10).",
+          "negation": "Put ! before a word to find rows that do not match it: !name:novak.",
+          "empty": "=\"\" finds rows where a column has no value: phone:=\"\". With ! it finds rows that have one: !phone:=\"\".",
+          "regex": "For advanced searches, put a regular expression between slashes: /^nov/ finds text that starts with “nov”. A semicolon inside a regular expression also separates alternatives unless it is in double quotes: /\"a;b\"/."
+        }
+      },
+      "kinds": {
+        "text": {
+          "heading": "Text",
+          "items": {
+            "contains": "Text is found anywhere inside the column's text. Letters with and without diacritics are the same letter: kovac finds Kovač, and kovač finds Kovac.",
+            "order": "Comparisons and ranges on text follow alphabetical order: name:a..m."
+          },
+          "fieldDiacritics": "{field}: letters with diacritics are different letters: kovac does not find Kovač."
+        },
+        "number": {
+          "heading": "Numbers",
+          "items": {
+            "format": "Write numbers with digits, an optional minus sign and the decimal separator of your language, without thousands separators: 12, -3, 12.5.",
+            "compare": "A number finds the same number: 12 also finds 12.0. Compare with >, >=, <, <= or a range: 10..20."
+          }
+        },
+        "date": {
+          "heading": "Dates",
+          "items": {
+            "year": "2026: the whole year. Years are always written with four digits.",
+            "month": "8/2026: August 2026, in the date order of your region.",
+            "day": "21/10/2026: 21 October 2026, in the date order of your region (day, month, year or month, day, year). The separator may be a slash, a dot or a hyphen.",
+            "iso": "2026-08 and 2026-10-21: a month and a day in ISO format.",
+            "quarter": "Q1.2026 to Q4.2026: a quarter of the year.",
+            "week": "W32.2026: ISO week 32, Monday to Sunday.",
+            "period": "A date stands for its whole period: <2026 finds dates before 2026, <=2026 dates up to the end of 2026, and Q1.2026..Q2.2026 the first half of 2026.",
+            "relative": "+30min, -7d, -1h30min: counted from now, when the filter runs: >-7d finds the last 7 days, -10min..+1h the last 10 minutes and the next hour. For a date, -7d stands for the whole day 7 days ago."
+          }
+        },
+        "time": {
+          "heading": "Times of day",
+          "items": {
+            "clock": "9:00, 14:30 or 14:30:15: a time of day on the 24-hour clock.",
+            "ampm": "9am, 2:30pm: a time of day on the 12-hour clock; 12am is midnight and 12pm noon.",
+            "period": "A time stands for its whole minute, or second when it has seconds: <=9:00 also finds 9:00:59."
+          },
+          "fieldRelative": {
+            "timeOfDay": "{field}: +30min, -1h: the time of day counted from now, when the filter runs: <+30min finds times before the time 30 minutes from now. A range of times does not cross midnight.",
+            "moment": "{field}: +30min, -1h: a moment counted from now, not a time of day: -10min..+1h finds the last 10 minutes and the next hour.",
+            "day": "{field}: +30min, -7d: the whole day of the moment counted from now, not a time of day: -7d finds the day 7 days ago."
+          }
+        },
+        "duration": {
+          "heading": "Durations",
+          "items": {
+            "units": "Write a duration with the units d (days), h (hours), min (minutes) and s (seconds): 90min, 1h30min, 2d, 1h30min15s.",
+            "short": "1h30 is 1 hour 30 minutes; 1.5h is the same duration with a decimal fraction.",
+            "clock": "1:30 and 0:45:30: hours, minutes and seconds as on a clock.",
+            "negative": "A negative value is earlier or less: delay:<-2min finds arrivals more than 2 minutes early."
+          },
+          "fieldUnit": {
+            "d": "{field}: a number without a unit is days.",
+            "h": "{field}: a number without a unit is hours.",
+            "min": "{field}: a number without a unit is minutes.",
+            "s": "{field}: a number without a unit is seconds."
+          }
+        },
+        "choice": {
+          "heading": "Choices",
+          "items": {
+            "labels": "Columns with a fixed set of values are searched by the names you see: status:open finds every row whose status name contains “open”, status:=Open only the status named Open."
+          }
+        }
+      }
+    }
   },
   "about": {
     "summary": "hop! shows the next departures of buses and trains at the stops near you, the stops of each ride and connections between two places, with real-time delays where the operators publish them.",

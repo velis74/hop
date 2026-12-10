@@ -307,6 +307,27 @@ Requests for permission ask for redistribution through the public API, not only 
   shows its legs, expected times, "Save route" and the journey save buttons; a second press removes the selection. No
   journey is selected before the user selects one, and a selected journey that a refresh no longer lists is
   unselected. The chevron beside the card opens the journey details.
+- Above the list are the filter field (`DfFilterInput` of `@dynamicforms/filtering/vuetify`) and **Order**. The
+  filter's fields (`app/src/journeys/journey-filter.ts`) are the minutes per mode (`walk`, `rail`, `bus`, `tram`,
+  `other`; 0 for a mode the journey does not use), `transfers`, `departure` and `arrival` (date-times and times of
+  day: the expected time, else the scheduled one), `delay` (the arrival delay in minutes, missing without real-time
+  data), and the texts `stops` (boarding, intermediate and alighting stops of every leg), `lines` and `operators`.
+  Words without a field name search only the three texts. Labels are the interface language's
+  (`journeyFilter.fields`); the English names are aliases in every language. No label or alias of a field is
+  contained in another field's, because a partial field name searches every field whose name contains it.
+- The record zone is the departure zone of the page's first journey: times of day of an arrival in another zone are
+  compared in that zone, not in the zone the card shows them in.
+- The filter applies to the loaded page in memory (`@dynamicforms/filtering/memory`). Relative times
+  (`arrival:<+30min`) count from the moment the filter was applied, which Enter renews also for an unchanged text;
+  refreshes of the page keep it. The filter text is not stored.
+- A transfer limit of the filter goes to the API as `max_transfers` (0 to 7): the upper bound of the `transfers`
+  conditions that every journey the record selects must meet (`<=`, `<`, `=`, a range's end; across `all` the
+  smallest, across `any` the largest, none under `not` or with another field in an `any`). A limit above 7 is not
+  sent. A new limit starts at the first page.
+- When the filter hides every journey of the page, the list says so; Earlier and Later stay. While a filter is
+  applied, a polite live region below the list holds "<shown> of <total> journeys shown".
+- Order: recommended (duration plus 10 minutes per transfer, ties by earlier departure; the default), departure,
+  arrival, transfers (ties by earlier departure). The choice is kept on the device (`hop.journeySort`).
 
 ### Trip status
 
@@ -722,6 +743,8 @@ same message files.
   messages stay as written.
 - The app starts in the language chosen on the device, otherwise in the first browser language it offers, otherwise
   in English. A Serbian browser language starts in Cyrillic unless it names Latin script (`sr-Latn`).
-- The strings of the DynamicForms libraries are under `inputs` and `modal` in every message file; Vuetify's own
-  strings come from Vuetify's locales. Times and lists are formatted with `Intl` for the locale's language tag.
+- The strings of the DynamicForms libraries are under `inputs`, `modal`, `grid` and `filtering` in every message
+  file; `@dynamicforms/filtering` ships only English and Slovenian, the other languages of `filtering` are the app's.
+  Vuetify's own strings come from Vuetify's locales. Times and lists are formatted with `Intl` for the locale's
+  language tag.
 - CI checks the message files and the keys the app asks for with `python -m vue_i18n.check`.

@@ -266,6 +266,33 @@
     "tickets": "Karte",
     "details": "Pojedinosti"
   },
+  "journeyFilter": {
+    "label": "Filtriraj veze",
+    "hint": "Upišite stanicu, liniju ili prijevoznika ili uvjet kao što je pješačenje:<30min presjedanja:<=1 dolazak:<+1h. Gumb za pomoć navodi sva pravila.",
+    "noneMatch": "Nijedna veza na ovoj stranici ne odgovara filtru. Ranije i Kasnije učitavaju druge veze.",
+    "shown": "Prikazano veza: {shown} od {total}",
+    "sort": {
+      "label": "Redoslijed",
+      "recommended": "Preporučeno",
+      "departure": "Polazak",
+      "arrival": "Dolazak",
+      "transfers": "Presjedanja"
+    },
+    "fields": {
+      "walk": "Pješačenje",
+      "rail": "Vlak",
+      "bus": "Autobus",
+      "tram": "Tramvaj",
+      "other": "Ostalo",
+      "transfers": "Presjedanja",
+      "departure": "Polazak",
+      "arrival": "Dolazak",
+      "delay": "Kašnjenje",
+      "stops": "Stanice",
+      "lines": "Linija",
+      "operators": "Prijevoznik"
+    }
+  },
   "nearby": {
     "legend": "Obližnje stanice",
     "option": "{name}, {modes}, {distance} m",
@@ -430,6 +457,151 @@
     "RecordCount": "Zapisa: {count}",
     "RecordCountOfTotal": "{count} od {total} zapisa",
     "NullValue": "prazno"
+  },
+  "filtering": {
+    "errors": {
+      "unterminated_quote": "Navodnik na mjestu {column} nije zatvoren.",
+      "invalid_regex": "Regularni izraz nije valjan ili koristi mogućnost koja nije podržana.",
+      "missing_operand": "Usporedba na mjestu {column} nema vrijednost.",
+      "empty_range": "Raspon na mjestu {column} nema ni početak ni kraj.",
+      "empty_value": "Nakon dvotočke na mjestu {column} nema vrijednosti.",
+      "empty_negation": "Nakon uskličnika na mjestu {column} nema pojma za pretraživanje.",
+      "unsupported_operator": "Polje {field} ne može se pretraživati operatorom {operator}.",
+      "invalid_value": "„{value}” nije valjana vrijednost za polje {field}.",
+      "invalid_record": "Filtar nije valjan.",
+      "unsupported_version": "Inačica zapisa filtra {version} nije podržana.",
+      "unknown_field": "Filtar navodi nepoznato polje „{field}”.",
+      "unsupported_kind": "Polje {field} ne može sadržavati vrijednosti vrste {kind}.",
+      "zone_required": "Za pretraživanje po datumu i vremenu potrebna je vremenska zona.",
+      "unknown_zone": "Vremenska zona „{zone}” nije poznata.",
+      "too_long": "Tekst pretraživanja dulji je od {limit} znakova.",
+      "too_complex": "Pretraživanje je presloženo; ograničenje je {limit}.",
+      "collation_unavailable": "Razvrstavanje „{collation}” nije dostupno."
+    },
+    "describe": {
+      "and": " i ",
+      "or": " ili ",
+      "anyField": "bilo koje polje",
+      "term": "{field} {condition}",
+      "notTerm": "ne ({field} {condition})",
+      "condition": "{field} {condition}",
+      "group": "({content})",
+      "not": "ne {content}",
+      "noMatch": "„{text}” ne odgovara ničemu",
+      "everyRow": "svaki redak",
+      "noRow": "nijedan redak",
+      "op": {
+        "contains": "sadrži „{value}”",
+        "eq": "je {value}",
+        "gt": "> {value}",
+        "gte": "≥ {value}",
+        "lt": "< {value}",
+        "lte": "≤ {value}",
+        "regex": "odgovara /{value}/",
+        "in": "je {value}",
+        "empty": "nema vrijednost",
+        "between": "je između {from} i {to}"
+      },
+      "relative": {
+        "future": "za {offset}",
+        "past": "prije {offset}",
+        "now": "sada"
+      }
+    },
+    "input": {
+      "label": "Pretraživanje",
+      "hint": "Upišite riječi za pretraživanje svih stupaca. Započnite riječ imenom stupca i dvotočkom da biste pretraživali samo taj stupac: ime:novak. Gumb za pomoć navodi sva pravila.",
+      "pressEnter": "Za pretraživanje pritisnite Enter: {description}",
+      "help": "Pomoć pri pretraživanju",
+      "helpTitle": "Pretraživanje",
+      "fields": {
+        "heading": "Stupci",
+        "item": "{field}: {kinds}",
+        "aliases": "{field} (i {aliases})",
+        "prefixOnly": "{item}, samo s imenom stupca"
+      }
+    },
+    "help": {
+      "syntax": {
+        "heading": "Kako pretraživati",
+        "items": {
+          "words": "Sve riječi odvojene razmacima moraju se naći u retku, svaka u bilo kojem stupcu. Velika i mala slova su ista.",
+          "phrase": "Tekst s razmacima napišite u dvostrukim navodnicima: \"Obala jezera\".",
+          "field": "Započnite riječ imenom stupca i dvotočkom da biste pretraživali samo taj stupac: ime:novak. Ime stupca vrijedi samo za riječ koju započinje, do sljedećeg razmaka; za više riječi u istom stupcu ponovite ga: ime:ana ime:marija. Dovoljan je dio imena stupca, a pretražuju se svi stupci čije ga ime sadrži, pa ime: pretražuje i stupac Prezime. Ime stupca u dvostrukim navodnicima mora odgovarati cijelom imenu i smije sadržavati razmake: \"Ime\":novak, \"Datum rođenja\":2000.",
+          "alternatives": "Mogućnosti odvojite točkom sa zarezom; redak odgovara ako se nađe bilo koja od njih: ime:novak;kovač.",
+          "comparison": "dob:>=18 nalazi dob od 18 ili više. Pomoću >, >=, < ili <= ispred vrijednosti uspoređujete brojeve, datume, vremena, trajanja ili tekst abecednim redom.",
+          "equality": "Pomoću = ispred vrijednosti nalazite samo točno tu vrijednost umjesto teksta koji je sadrži: ime:=Ana.",
+          "range": "Dvije točke označavaju raspon koji uključuje oba kraja: 10..20, ..20 (do 20) ili 10.. (od 10).",
+          "negation": "Pomoću ! ispred riječi nalazite retke koji joj ne odgovaraju: !ime:novak.",
+          "empty": "=\"\" nalazi retke u kojima stupac nema vrijednost: telefon:=\"\". S ! nalazi retke koji je imaju: !telefon:=\"\".",
+          "regex": "Za napredno pretraživanje napišite regularni izraz između kosih crta: /^nov/ nalazi tekst koji počinje s „nov”. I točka sa zarezom u regularnom izrazu odvaja mogućnosti, osim ako je u dvostrukim navodnicima: /\"a;b\"/."
+        }
+      },
+      "kinds": {
+        "text": {
+          "heading": "Tekst",
+          "items": {
+            "contains": "Tekst se nalazi bilo gdje u tekstu stupca. Slovo s dijakritičkim znakom i bez njega isto je slovo: kovac nalazi Kovač, a kovač nalazi Kovac.",
+            "order": "Usporedbe i rasponi teksta slijede abecedni red: ime:a..m."
+          },
+          "fieldDiacritics": "{field}: slova s dijakritičkim znakovima su druga slova: kovac ne nalazi Kovač."
+        },
+        "number": {
+          "heading": "Brojevi",
+          "items": {
+            "format": "Brojeve pišite znamenkama, po potrebi s minusom i decimalnim zarezom, bez razdjelnika tisućica: 12, -3, 12,5.",
+            "compare": "Broj nalazi isti broj: 12 nalazi i 12,0. Uspoređujete s >, >=, <, <= ili rasponom: 10..20."
+          }
+        },
+        "date": {
+          "heading": "Datumi",
+          "items": {
+            "year": "2026: cijela godina. Godina se uvijek piše s četiri znamenke.",
+            "month": "8.2026: kolovoz 2026.",
+            "day": "21.10.2026: 21. listopada 2026. Umjesto točaka smiju biti kose crte ili crtice.",
+            "iso": "2026-08 i 2026-10-21: mjesec i dan u zapisu ISO.",
+            "quarter": "Q1.2026 do Q4.2026: tromjesečje.",
+            "week": "W32.2026: 32. tjedan po ISO-u, od ponedjeljka do nedjelje.",
+            "period": "Datum označava cijelo razdoblje: <2026 nalazi datume prije 2026., <=2026 datume do kraja 2026., a Q1.2026..Q2.2026 prvo polugodište 2026.",
+            "relative": "+30min, -7d, -1h30min: računa se od sada, kad se filtar izvrši: >-7d nalazi zadnjih 7 dana, -10min..+1h zadnjih 10 minuta i sljedeći sat. Kod datuma -7d označava cijeli dan prije 7 dana."
+          }
+        },
+        "time": {
+          "heading": "Vremena",
+          "items": {
+            "clock": "9:00, 14:30 ili 14:30:15: vrijeme u 24-satnom zapisu.",
+            "ampm": "9am, 2:30pm: vrijeme u 12-satnom zapisu; 12am je ponoć, a 12pm podne.",
+            "period": "Vrijeme označava cijelu minutu, a sa sekundama cijelu sekundu: <=9:00 nalazi i 9:00:59."
+          },
+          "fieldRelative": {
+            "timeOfDay": "{field}: +30min, -1h: vrijeme dana računato od sada, kad se filtar izvrši: <+30min nalazi vremena prije vremena za 30 minuta. Raspon vremena ne prelazi ponoć.",
+            "moment": "{field}: +30min, -1h: trenutak računat od sada, a ne vrijeme dana: -10min..+1h nalazi zadnjih 10 minuta i sljedeći sat.",
+            "day": "{field}: +30min, -7d: cijeli dan trenutka računatog od sada, a ne vrijeme dana: -7d nalazi dan prije 7 dana."
+          }
+        },
+        "duration": {
+          "heading": "Trajanja",
+          "items": {
+            "units": "Trajanje pišite jedinicama d (dani), h (sati), min (minute) i s (sekunde): 90min, 1h30min, 2d, 1h30min15s.",
+            "short": "1h30 je 1 sat i 30 minuta; 1,5h je isto trajanje s decimalnim dijelom.",
+            "clock": "1:30 i 0:45:30: sati, minute i sekunde kao na satu.",
+            "negative": "Negativna vrijednost znači ranije ili manje: kašnjenje:<-2min nalazi dolaske više od 2 minute ranije."
+          },
+          "fieldUnit": {
+            "d": "{field}: broj bez jedinice znači dane.",
+            "h": "{field}: broj bez jedinice znači sate.",
+            "min": "{field}: broj bez jedinice znači minute.",
+            "s": "{field}: broj bez jedinice znači sekunde."
+          }
+        },
+        "choice": {
+          "heading": "Izbori",
+          "items": {
+            "labels": "Stupce s unaprijed određenim vrijednostima pretražujete po imenima koja vidite: stanje:otvoren nalazi sve retke čije ime stanja sadrži „otvoren”, a stanje:=Otvoreno samo stanje imena Otvoreno."
+          }
+        }
+      }
+    }
   },
   "about": {
     "summary": "hop! prikazuje sljedeće polaske autobusa i vlakova sa stajališta u vašoj blizini, stajališta pojedine vožnje i veze između dvaju mjesta, s kašnjenjima u stvarnom vremenu gdje ih prijevoznici objavljuju.",

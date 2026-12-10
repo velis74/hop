@@ -1,5 +1,6 @@
 // Vuetify's styles come first: they declare the order of its cascade layers before any component's styles load.
 import 'vuetify/styles';
+import { translateStrings as translateFilteringStrings } from '@dynamicforms/filtering/translatable';
 import { DynamicFormsVueGrid, translateStrings as translateGridStrings } from '@dynamicforms/vue-grid';
 import { DynamicFormsInputs, translateStrings as translateInputsStrings } from '@dynamicforms/vuetify-inputs';
 import {
@@ -28,6 +29,7 @@ import './styles/app.css';
 translateInputsStrings(i18n.global.t, 'inputs');
 translateModalStrings(i18n.global.t, 'modal');
 translateGridStrings(i18n.global.t, 'grid');
+translateFilteringStrings(i18n.global.t, 'filtering');
 
 const vuetify = createVuetify({
   // The stored choice applies before the first render; app.vue follows later changes.

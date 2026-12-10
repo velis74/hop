@@ -3,6 +3,7 @@
     <stale-notice :updated-at="updatedAt" :now="scheduler.now.value" />
     <journey-list
       ref="list"
+      v-model:max-transfers="maxTransfers"
       :journeys="result"
       :error="loadError"
       :selected-id="itinerary?.id ?? null"
@@ -47,6 +48,8 @@ const result = ref<Journeys | null>(null);
 const loadError = ref(false);
 const updatedAt = ref<number | null>(null);
 const selectedId = ref<string | null>(null);
+/** The transfer limit of the applied journey filter; a page then holds only journeys within it. */
+const maxTransfers = ref<number | undefined>(undefined);
 /** The page cursor, valid only for the query it was given for. */
 const page = ref<{ query: string; cursor: string } | null>(null);
 let sequence = 0;
@@ -57,7 +60,13 @@ const query = computed(() => {
   const start = isPositionStop(props.from)
     ? { fromLat: props.from.lat, fromLon: props.from.lon }
     : { fromStopId: props.from.id };
-  return { ...start, toStopId: props.to.id, time, arriveBy: props.timeMode === 'arrive' };
+  return {
+    ...start,
+    toStopId: props.to.id,
+    time,
+    arriveBy: props.timeMode === 'arrive',
+    maxTransfers: maxTransfers.value,
+  };
 });
 const queryKey = computed(() => JSON.stringify(query.value));
 const pageCursor = computed(() => (page.value?.query === queryKey.value ? page.value.cursor : undefined));
@@ -108,6 +117,11 @@ function turnPage(cursor: string | null | undefined): void {
   focusAfterLoad = true;
   page.value = { query: queryKey.value, cursor };
 }
+
+// A new transfer limit starts from the first page; clearing it again does not return to a page turned before.
+watch(maxTransfers, () => {
+  page.value = null;
+});
 
 watch(queryKey, () => {
   result.value = null;
