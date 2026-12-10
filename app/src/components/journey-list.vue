@@ -147,6 +147,13 @@ const visible = computed(() => {
   );
 });
 
+// A selected journey that the filter hides is unselected, so that the map does not show it.
+watch([visible, () => props.selectedId], ([itineraries, selectedId]) => {
+  if (props.journeys && selectedId !== null && !itineraries.some((itinerary) => itinerary.id === selectedId)) {
+    emit('select', null);
+  }
+});
+
 /** "3 of 6" while a filter is applied to a loaded page; empty otherwise. */
 const shownText = computed(() =>
   filter.value && props.journeys

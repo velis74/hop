@@ -126,6 +126,28 @@ describe('JourneyResults', () => {
     expect(wrapper.props('itinerary')).toBeNull();
   });
 
+  it('shows none on the map once the filter hides the selected itinerary', async () => {
+    const requests = mockApi('get', '/journeys', journeysPage([itinerary(), itinerary({ id: 'it-2' })]));
+    const wrapper = await render();
+    await cards(wrapper)[0].trigger('click');
+    expect((wrapper.props('itinerary') as { id: string }).id).toBe('it-1');
+
+    const input = wrapper.get('.df-filter-input input');
+    await input.setValue('line:zzz');
+    await input.trigger('keydown', { key: 'Enter' });
+    await settle();
+
+    expect(requests).toHaveLength(1);
+    expect(cards(wrapper)).toHaveLength(0);
+    expect(wrapper.props('itinerary')).toBeNull();
+
+    await input.setValue('');
+    await input.trigger('keydown', { key: 'Enter' });
+    await settle();
+    expect(cards(wrapper).map((entry) => entry.attributes('aria-pressed'))).toEqual(['false', 'false']);
+    expect(wrapper.props('itinerary')).toBeNull();
+  });
+
   it('shows none on the map once the selected itinerary has left the list', async () => {
     let page = journeysPage([itinerary(), itinerary({ id: 'it-2' })]);
     mockApi('get', '/journeys', () => HttpResponse.json(page));

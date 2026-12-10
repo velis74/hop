@@ -305,8 +305,8 @@ Requests for permission ask for redistribution through the public API, not only 
   accessible name holds them whole.
 - The card is a toggle button (`aria-pressed`): pressing it selects the journey, which the map draws and whose card
   shows its legs, expected times, "Save route" and the journey save buttons; a second press removes the selection. No
-  journey is selected before the user selects one, and a selected journey that a refresh no longer lists is
-  unselected. The chevron beside the card opens the journey details.
+  journey is selected before the user selects one, and a selected journey that a refresh no longer lists or the
+  filter hides is unselected. The chevron beside the card opens the journey details.
 - Above the list are the filter field (`DfFilterInput` of `@dynamicforms/filtering/vuetify`) and **Order**. The
   filter's fields (`app/src/journeys/journey-filter.ts`) are the minutes per mode (`walk`, `rail`, `bus`, `tram`,
   `other`; 0 for a mode the journey does not use), `transfers`, `departure` and `arrival` (date-times and times of

@@ -6,6 +6,8 @@ import {
   chooseOption,
   chooseStop,
   expectStopShown,
+  itineraryItem,
+  journeyCard,
   NEAR_LJUBLJANA,
   stopFieldText,
   stopNamePattern,
@@ -373,6 +375,26 @@ test.describe('the journey filter', () => {
 
     await applyFilter(page, '');
     await expectShown(page, RECOMMENDED);
+  });
+
+  test('a selected journey that the filter hides is no longer selected nor drawn on the map', async ({ page }) => {
+    await planJourneys(page);
+    const map = page.getByRole('region', { name: 'Map', exact: true });
+    const journeyShown = map.getByText('Map of the selected journey.', { exact: false });
+    const cardA = journeyCard(itineraryItem(journeysTable(page), ITINERARIES.A.id));
+    await cardA.click();
+    await expect(cardA).toHaveAttribute('aria-pressed', 'true');
+    await expect(journeyShown).toBeAttached();
+
+    await applyFilter(page, 'arriva');
+    await expectShown(page, ['B']);
+    await expect(journeyShown).toHaveCount(0);
+    await expect(journeysTable(page).locator('[aria-pressed="true"]')).toHaveCount(0);
+
+    await applyFilter(page, '');
+    await expectShown(page, RECOMMENDED);
+    await expect(cardA).toHaveAttribute('aria-pressed', 'false');
+    await expect(journeyShown).toHaveCount(0);
   });
 
   test('transfers:<=1 asks the API for at most one transfer, an empty filter no longer does', async ({ page }) => {
