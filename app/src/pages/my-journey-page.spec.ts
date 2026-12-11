@@ -77,6 +77,19 @@ function status(): string {
   return document.querySelector('.my-journey-status')?.textContent?.trim() ?? '';
 }
 
+/** The element focused when the status next shows a text. */
+function focusAtNextStatus(): () => Element | null {
+  const element = document.querySelector('.my-journey-status')!;
+  let focused: Element | null = null;
+  const observer = new MutationObserver(() => {
+    if (!element.textContent?.trim()) return;
+    focused = document.activeElement;
+    observer.disconnect();
+  });
+  observer.observe(element, { childList: true, characterData: true, subtree: true });
+  return () => focused;
+}
+
 describe('MyJourneyPage', () => {
   it('says when the journey is not on this device', async () => {
     seed(exampleValue());
@@ -185,6 +198,7 @@ describe('MyJourneyPage', () => {
     seed(exampleValue());
     await render();
 
+    const focusAtStatus = focusAtNextStatus();
     buttonNamed('Move down Lesce-Bled')!.click();
     await settle();
 
@@ -192,6 +206,8 @@ describe('MyJourneyPage', () => {
     expect(status()).toContain('Lesce-Bled is now stay 4.');
     // The stay is now last, so "Move down" is disabled and focus goes to "Move up".
     expect(document.activeElement).toBe(buttonNamed('Move up Lesce-Bled'));
+    // The status shows once focus has moved.
+    expect(focusAtStatus()).toBe(buttonNamed('Move up Lesce-Bled'));
   });
 
   it('edits a stay in "Edit stay" and says it was saved', async () => {
@@ -208,12 +224,14 @@ describe('MyJourneyPage', () => {
     name.value = 'Kranj centre';
     name.dispatchEvent(new Event('input'));
     await settle();
+    const focusAtStatus = focusAtNextStatus();
     dialogButton('Save')!.click();
     await settle();
 
     expect(stored().journeys[0].stays[1].name).toBe('Kranj centre');
     expect(status()).toBe('Kranj centre saved.');
     expect(document.activeElement).toBe(buttonNamed('Edit Kranj centre'));
+    expect(focusAtStatus()).toBe(buttonNamed('Edit Kranj centre'));
   });
 
   it('leaves "Arrival" out of the first stay\'s dialog', async () => {

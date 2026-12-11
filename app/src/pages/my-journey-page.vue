@@ -327,6 +327,13 @@ function report(result: JourneyChangeResult): void {
   status.show(messagesText(result.messages));
 }
 
+/** Moves focus once the change has rendered, then shows its status: the status follows the finished action. */
+async function reportAfterFocus(result: JourneyChangeResult, moveFocus: () => void): Promise<void> {
+  await afterRender();
+  moveFocus();
+  report(result);
+}
+
 async function addStay(draft: StayDraft, target: AddStayTarget, position: StayPosition): Promise<void> {
   if (!journey.value) return;
   report(await store.addStay(journey.value.id, draft, target, position));
@@ -450,24 +457,22 @@ async function editStay(stayId: string): Promise<void> {
     origin.element,
   );
   if (!input) return;
-  report(await store.updateStay(journey.value.id, stayId, input));
-  await afterRender();
-  restoreOrigin(origin);
+  await reportAfterFocus(await store.updateStay(journey.value.id, stayId, input), () => restoreOrigin(origin));
 }
 
 async function moveStay(stayId: string, direction: 'up' | 'down'): Promise<void> {
   if (!journey.value) return;
   const origin = focusOrigin(byData(direction === 'up' ? 'data-stay-up' : 'data-stay-down', stayId));
-  report(await store.moveStay(journey.value.id, stayId, direction));
-  await afterRender();
-  if (origin.markerStayId) {
-    restoreOrigin(origin);
-    return;
-  }
-  const same = byData(direction === 'up' ? 'data-stay-up' : 'data-stay-down', stayId);
-  const other = byData(direction === 'up' ? 'data-stay-down' : 'data-stay-up', stayId);
-  const usable = (button: HTMLElement | null) => (button && !button.hasAttribute('disabled') ? button : null);
-  if (!focusIfPresent(usable(same) ?? usable(other))) restoreOrigin(origin);
+  await reportAfterFocus(await store.moveStay(journey.value.id, stayId, direction), () => {
+    if (origin.markerStayId) {
+      restoreOrigin(origin);
+      return;
+    }
+    const same = byData(direction === 'up' ? 'data-stay-up' : 'data-stay-down', stayId);
+    const other = byData(direction === 'up' ? 'data-stay-down' : 'data-stay-up', stayId);
+    const usable = (button: HTMLElement | null) => (button && !button.hasAttribute('disabled') ? button : null);
+    if (!focusIfPresent(usable(same) ?? usable(other))) restoreOrigin(origin);
+  });
 }
 
 async function removeStay(stayId: string): Promise<void> {
@@ -482,19 +487,17 @@ async function removeStay(stayId: string): Promise<void> {
   const index = found.siblings.indexOf(found.stay);
   const next = found.siblings[index + 1] ?? found.siblings[index - 1] ?? null;
   const result = await store.removeStay(journey.value.id, stayId);
-  report(result);
-  await afterRender();
-  if (result.ok && next && focusIfPresent(byData('data-stay-edit', next.id))) return;
-  if (!result.ok && focusIfPresent(byData('data-stay-remove', stayId))) return;
-  focusAddField();
+  await reportAfterFocus(result, () => {
+    if (result.ok && next && focusIfPresent(byData('data-stay-edit', next.id))) return;
+    if (!result.ok && focusIfPresent(byData('data-stay-remove', stayId))) return;
+    focusAddField();
+  });
 }
 
 async function skipStay(stayId: string): Promise<void> {
   if (!journey.value) return;
   const origin = focusOrigin(byData('data-stay-skip', stayId));
-  report(await store.skipStay(journey.value.id, stayId));
-  await afterRender();
-  restoreOrigin(origin);
+  await reportAfterFocus(await store.skipStay(journey.value.id, stayId), () => restoreOrigin(origin));
 }
 
 function findConnection(sectionId: string): void {
@@ -513,11 +516,11 @@ async function markTransport(sectionId: string): Promise<void> {
     opener(byData('data-section-mark', sectionId) ?? byData('data-section-change', sectionId)),
   );
   if (!input) return;
-  report(await store.setTransport(journey.value.id, sectionId, input));
-  await afterRender();
-  if (!document.activeElement || document.activeElement === document.body) {
-    focusIfPresent(byData('data-section-change', sectionId));
-  }
+  await reportAfterFocus(await store.setTransport(journey.value.id, sectionId, input), () => {
+    if (!document.activeElement || document.activeElement === document.body) {
+      focusIfPresent(byData('data-section-change', sectionId));
+    }
+  });
 }
 
 async function removeTransport(sectionId: string): Promise<void> {
@@ -529,12 +532,12 @@ async function removeTransport(sectionId: string): Promise<void> {
     opener(byData('data-section-remove', sectionId)),
   );
   if (!confirmed) return;
-  report(await store.setTransport(journey.value.id, sectionId, null));
-  await afterRender();
-  const find = byData('data-section-find', sectionId);
-  if (!focusIfPresent(find && !find.hasAttribute('disabled') ? find : byData('data-section-mark', sectionId))) {
-    focusById(editorIds.sectionHeading(sectionId));
-  }
+  await reportAfterFocus(await store.setTransport(journey.value.id, sectionId, null), () => {
+    const find = byData('data-section-find', sectionId);
+    if (!focusIfPresent(find && !find.hasAttribute('disabled') ? find : byData('data-section-mark', sectionId))) {
+      focusById(editorIds.sectionHeading(sectionId));
+    }
+  });
 }
 
 async function editRidePlan(rideId: string): Promise<void> {
@@ -563,12 +566,12 @@ async function applyAlternative(alternativeId: string): Promise<void> {
   if (!value || !alternative) return;
   const fromStayId = alternative.fromStayId;
   const result = await store.applyAlternative(value.id, alternativeId);
-  report(result);
-  await afterRender();
-  const stays = journey.value?.stays ?? [];
-  const after = stays[stays.findIndex((stay) => stay.id === fromStayId) + 1];
-  if (result.ok && after && focusById(editorIds.stayHeading(after.id))) return;
-  if (!focusIfPresent(byData('data-alternative-apply', alternativeId))) heading.value?.focus();
+  await reportAfterFocus(result, () => {
+    const stays = journey.value?.stays ?? [];
+    const after = stays[stays.findIndex((stay) => stay.id === fromStayId) + 1];
+    if (result.ok && after && focusById(editorIds.stayHeading(after.id))) return;
+    if (!focusIfPresent(byData('data-alternative-apply', alternativeId))) heading.value?.focus();
+  });
 }
 
 async function removeAlternative(alternativeId: string): Promise<void> {
@@ -583,12 +586,12 @@ async function removeAlternative(alternativeId: string): Promise<void> {
   if (!confirmed) return;
   const index = value.alternatives.findIndex((entry) => entry.id === alternativeId);
   const result = await store.removeAlternative(value.id, alternativeId);
-  report(result);
-  await afterRender();
-  const remaining = journey.value?.alternatives ?? [];
-  const next = remaining[index] ?? remaining[index - 1];
-  if (next && focusIfPresent(byData('data-alternative-apply', next.id))) return;
-  if (!focusIfPresent(document.querySelector<HTMLElement>('[data-alternatives-heading]'))) heading.value?.focus();
+  await reportAfterFocus(result, () => {
+    const remaining = journey.value?.alternatives ?? [];
+    const next = remaining[index] ?? remaining[index - 1];
+    if (next && focusIfPresent(byData('data-alternative-apply', next.id))) return;
+    if (!focusIfPresent(document.querySelector<HTMLElement>('[data-alternatives-heading]'))) heading.value?.focus();
+  });
 }
 
 /** The connection being classified and the button focus returns to. */
@@ -602,10 +605,10 @@ async function classifyConnection(connectionId: string): Promise<void> {
 
 async function onClassified(result: JourneyChangeResult): Promise<void> {
   const id = classifying.value?.id;
-  report(result);
-  await afterRender();
-  if (id && focusIfPresent(byData('data-unclassified-classify', id))) return;
-  if (!focusIfPresent(document.querySelector<HTMLElement>('[data-unclassified-heading]'))) heading.value?.focus();
+  await reportAfterFocus(result, () => {
+    if (id && focusIfPresent(byData('data-unclassified-classify', id))) return;
+    if (!focusIfPresent(document.querySelector<HTMLElement>('[data-unclassified-heading]'))) heading.value?.focus();
+  });
 }
 
 watch(classifyOpen, (open) => {
@@ -622,12 +625,12 @@ async function removeConnection(connectionId: string): Promise<void> {
   );
   if (!confirmed) return;
   const index = value.unclassified.findIndex((entry) => entry.id === connectionId);
-  report(await store.removeUnclassified(value.id, connectionId));
-  await afterRender();
-  const remaining = journey.value?.unclassified ?? [];
-  const next = remaining[index] ?? remaining[index - 1];
-  if (next && focusIfPresent(byData('data-unclassified-classify', next.id))) return;
-  if (!focusIfPresent(document.querySelector<HTMLElement>('[data-alternatives-heading]'))) heading.value?.focus();
+  await reportAfterFocus(await store.removeUnclassified(value.id, connectionId), () => {
+    const remaining = journey.value?.unclassified ?? [];
+    const next = remaining[index] ?? remaining[index - 1];
+    if (next && focusIfPresent(byData('data-unclassified-classify', next.id))) return;
+    if (!focusIfPresent(document.querySelector<HTMLElement>('[data-alternatives-heading]'))) heading.value?.focus();
+  });
 }
 
 function showStay(stayId: string): void {
@@ -742,10 +745,9 @@ async function endJourney(): Promise<void> {
 onMounted(async () => {
   const handoff = takeJourneyPageHandoff(journeyId.value);
   if (!handoff) return;
-  if (handoff.status) status.show(handoff.status);
   await afterRender();
-  if (handoff.focusSectionId && focusById(editorIds.sectionHeading(handoff.focusSectionId))) return;
-  heading.value?.focus();
+  if (!handoff.focusSectionId || !focusById(editorIds.sectionHeading(handoff.focusSectionId))) heading.value?.focus();
+  if (handoff.status) status.show(handoff.status);
 });
 </script>
 
