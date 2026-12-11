@@ -53,14 +53,21 @@ CI runs the tests on every pull request and every push to `main` (job `e2e` of `
 per project (`chromium`, `firefox`, `mobile`), each with its own MOTIS and development servers:
 
 - Job `motis` fetches region `si` and imports it, once a day (UTC): the downloaded feeds, the OSM extract and the
-  import are kept in the Actions cache under a key of the feed manifest, the fetch script and the date. The first run
-  of a day starts from the previous cache, downloads only the files that changed on the servers and imports again;
-  later runs of the day restore the cache only. A cache saved by a pull request is visible to that pull request
-  only, and one saved on `main` to every pull request.
+  import are kept in the Actions cache under a key of the feed manifest, the fetch script, the MOTIS version and the
+  date. The first run of a day starts from the previous cache, downloads only the files that changed on the servers
+  and imports again; later runs of the day restore the cache only. A cache saved by a pull request is visible to that
+  pull request only, and one saved on `main` to every pull request.
+- When the fetch fails, the tests run on the previous cache of the same manifest, fetch script and MOTIS version, and
+  the job log and summary of `motis` say so. Job `motis` fails only when there is no such cache.
+- The MOTIS configurations (`motis/data/config.yml`, `motis/data/import/config.yml`) stay out of the cache, because a
+  feed's credentials go into them; each e2e job writes them from the manifest before it starts MOTIS.
 - The development servers run as `scripts/dev.sh` starts them, with the SQLite database in `var/` and no social
   login providers.
 - A test runs once, without retries, locally and in CI. The Playwright report, with the trace of every failed test,
-  is uploaded only when a job fails, and kept for one day.
+  is uploaded only when a job fails or is cancelled, and kept for one day; the job log then ends with the last lines
+  of the development servers' and MOTIS's logs.
+- A new push to a pull request cancels the checks still running for it; runs on `main` are not cancelled. Job
+  `motis` stops after 30 minutes and every e2e job after 60.
 
 The timetable is live in CI too. A run between 21:00 and 05:30 Ljubljana time (20:00 to 04:30 UTC in winter, 19:00 to
 03:30 UTC in summer) skips the assertions on the contents of the departure list, and scenarios that need a departure
