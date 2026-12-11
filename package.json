@@ -67,7 +67,6 @@
     "@dynamicforms/vue-grid": "^0.10.3",
     "@dynamicforms/vuetify-inputs": "^0.17.4",
     "@dynamicforms/vuetify-modal-form-kit": "^0.12.5",
-    "@mdi/font": "^7.4.47",
     "axios": "^1.21.1",
     "date-fns": "^4.4.0",
     "isomorphic-dompurify": "^2.36.0",

@@ -6,6 +6,18 @@ import vue from '@vitejs/plugin-vue';
 import { defineConfig } from 'vite';
 import vuetify from 'vite-plugin-vuetify';
 import { cachedIcons } from 'vue-cached-icon/vite';
+import { aliases } from 'vuetify/iconsets/mdi';
+
+// The version of the Material Design icons the app bundles.
+const MDI_VERSION = '7.4.47';
+
+// Icons the scan of the sources does not find: the targets of Vuetify's aliases (`$close`, `$expand` …) and the names
+// built at run time (`mdi-${provider}` of the social login buttons).
+const unscannedIcons = [
+  ...Object.values(aliases).filter((icon): icon is string => typeof icon === 'string'),
+  'mdi-google',
+  'mdi-apple',
+];
 
 const djangoTarget = process.env.HOP_DJANGO_URL ?? 'http://127.0.0.1:8100';
 const fastApiTarget = process.env.HOP_API_URL ?? 'http://127.0.0.1:8101';
@@ -23,12 +35,9 @@ export default defineConfig({
   plugins: [
     vue(),
     vuetify({ autoImport: true }),
-    // The SVGs of the icons that vue-cached-icon shows by name, bundled so that they show without the network; the
-    // version of the Material Design icons is that of the icon font.
-    cachedIcons({
-      packages: ['@dynamicforms/*'],
-      versions: { mdi: (require('@mdi/font/package.json') as { version: string }).version },
-    }),
+    // The SVGs of the icons that vue-cached-icon shows by name, Vuetify's icons included, bundled so that they show
+    // without the network.
+    cachedIcons({ icons: unscannedIcons, packages: ['@dynamicforms/*'], versions: { mdi: MDI_VERSION } }),
   ],
   // The API base of the native app (`app/src/native/platform.ts`); the web build uses the relative `/api/v1`.
   define: { __HOP_API_URL__: JSON.stringify(fastApiTarget) },

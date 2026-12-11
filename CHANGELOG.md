@@ -121,6 +121,8 @@ All notable changes to this project are documented in this file. The format is b
   of the filter.
 - Web app: the icons of the search field and the other DynamicForms components are part of the app and show without
   the network.
+- Web app: every icon, Vuetify's own included, is an SVG bundled with the app; the Material Design icon font is no
+  longer loaded (about 440 KiB less to download on the first visit).
 
 ### Changed
 
