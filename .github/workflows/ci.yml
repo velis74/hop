@@ -148,6 +148,9 @@ jobs:
           key: vue-cached-icon-${{ hashFiles('package-lock.json', 'app/src/**', 'app/vite.config.ts') }}
           restore-keys: vue-cached-icon-
       - run: npx playwright install --with-deps ${{ matrix.browser }}
+      # Mesa's EGL and software renderer: headless Firefox draws the maps with them (e2e/playwright.config.ts).
+      - if: matrix.browser == 'firefox'
+        run: sudo apt-get install -y --no-install-recommends libegl1 libegl-mesa0 libgl1-mesa-dri
       - name: Start the development servers
         run: nohup scripts/dev.sh > dev-servers.log 2>&1 &
       - name: Wait for MOTIS and the development servers
