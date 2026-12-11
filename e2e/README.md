@@ -44,12 +44,8 @@ npm run test:e2e                                         # all projects: desktop
 npm run test:e2e -- --project=chromium departures        # one project, one file
 ```
 
-The map scenarios need WebGL. Headless Firefox has none on a Linux machine without a GPU; there it runs headed in a
-virtual display, where Mesa renders WebGL in software:
-
-```bash
-xvfb-run -a npm run test:e2e -- --project=firefox --headed
-```
+The map scenarios need WebGL. The Firefox project gets it through EGL (`MOZ_WEBGL_FORCE_EGL`, `webgl.force-enabled`
+in `playwright.config.ts`), so headless Firefox renders the maps also without a GPU, with Mesa's software renderer.
 
 `HOP_BASE_URL` points the tests at another address than `http://127.0.0.1:5180`.
 
@@ -61,10 +57,10 @@ per project (`chromium`, `firefox`, `mobile`), each with its own MOTIS and devel
   of a day starts from the previous cache, downloads only the files that changed on the servers and imports again;
   later runs of the day restore the cache only. A cache saved by a pull request is visible to that pull request
   only, and one saved on `main` to every pull request.
-- Firefox runs headed under Xvfb, as above.
 - The development servers run as `scripts/dev.sh` starts them, with the SQLite database in `var/` and no social
   login providers.
-- The Playwright report is uploaded only when a job fails, and kept for one day.
+- A test runs once, without retries, locally and in CI. The Playwright report, with the trace of every failed test,
+  is uploaded only when a job fails, and kept for one day.
 
 The timetable is live in CI too. A run between 21:00 and 05:30 Ljubljana time (20:00 to 04:30 UTC in winter, 19:00 to
 03:30 UTC in summer) skips the assertions on the contents of the departure list, and scenarios that need a departure
