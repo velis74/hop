@@ -94,8 +94,9 @@ Journey scenarios seed `localStorage['hop.journeys']` the same way and set the b
 clock: journeys of 1 and 2 December 2026 seen from 29 November 2026, so nothing is polled or started. Scenarios of the
 active journey, delays, cancellations, the paid-ride search and "Did I miss it?" use synthetic trip ids, and every
 trip status, journeys and departures request they make is answered from `fixtures/my-journeys-*.json` or a status
-built from the stored ride, whatever the real time. Saving a real connection and planning a section use live answers
-and are skipped with "no suitable connection found" when none fits.
+built from the stored ride, whatever the real time. Saving a real connection and planning a section use live answers:
+the connection departs at least 3 minutes later, so no ride departs during the scenario, and the scenario is skipped
+with "no suitable connection found" when none fits.
 
 The fixture needs the Slovenian datasets, which every MOTIS region includes (`si`, `alps`, `eu`; motis/README.md).
 Departures come from the imported timetable for the current time:

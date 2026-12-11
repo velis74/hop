@@ -463,7 +463,12 @@ test.describe('finding transport for a section', () => {
     await expect(region(page, 'Finding transport')).toContainText('Finding transport for Commute: Ljubljana to Kranj');
     const again = (await (await reloaded).json()) as Journeys;
     test.skip(again.itineraries.length === 0, SKIP);
-    const index = again.itineraries.findIndex((itinerary) => apiRides(itinerary).length > 0);
+    // A ride that departs during the scenario gets its actual departure from the trip status.
+    const now = Date.now();
+    const index = again.itineraries.findIndex(
+      (itinerary) =>
+        apiRides(itinerary).length > 0 && Date.parse(itinerary.scheduled_departure) - now >= DEPARTURE_MARGIN_MS,
+    );
     test.skip(index < 0, SKIP);
     const againRow = row(page, again.itineraries[index].id);
     await expect(againRow).toBeVisible();
