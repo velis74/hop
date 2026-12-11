@@ -9,6 +9,8 @@ All notable changes to this project are documented in this file. The format is b
 ### Added
 
 - Project scaffolding: Python package, linting, CI and documentation site.
+- CI runs the end-to-end tests in Chromium, Firefox and the Pixel 7 profile against MOTIS with the Slovenian
+  timetable, imported once a day.
 - Local MOTIS instance with the open IJPP timetable and real-time feeds for Slovenia (`motis/`).
 - API: nearby stops, stop search, departures with real-time delay and a destination filter over later stops, and
   the current account.

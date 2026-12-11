@@ -46,6 +46,25 @@ npm run test:e2e -- --project=chromium departures        # one project, one file
 
 `HOP_BASE_URL` points the tests at another address than `http://127.0.0.1:5180`.
 
+CI runs the tests on every pull request and every push to `main` (job `e2e` of `.github/workflows/ci.yml`), one job
+per project (`chromium`, `firefox`, `mobile`), each with its own MOTIS and development servers:
+
+- Job `motis` fetches region `si` and imports it, once a day (UTC): the downloaded feeds, the OSM extract and the
+  import are kept in the Actions cache under a key of the feed manifest, the fetch script and the date. The first run
+  of a day starts from the previous cache, downloads only the files that changed on the servers and imports again;
+  later runs of the day restore the cache only. A cache saved by a pull request is visible to that pull request
+  only, and one saved on `main` to every pull request.
+- The development servers run as `scripts/dev.sh` starts them, with the SQLite database in `var/` and no social
+  login providers.
+- The Playwright report is uploaded only when a job fails, and kept for one day.
+
+The timetable is live in CI too. A run between 21:00 and 05:30 Ljubljana time (20:00 to 04:30 UTC in winter, 19:00 to
+03:30 UTC in summer) skips the assertions on the contents of the departure list, and scenarios that need a departure
+or connection the timetable does not have at that time skip with the reason, such as "no suitable departure found";
+such a run passes with more skipped tests than one in the day. Scenarios about times later in the day skip in the last
+hours before midnight ("three hours from now is tomorrow in Ljubljana", "it is later than 23:45 today"). The job's log
+lists every skipped test.
+
 ## Fixture
 
 The browser is placed at 46.0584, 14.5127, about 20 m from Ljubljana railway station (MOTIS stop
