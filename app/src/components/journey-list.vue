@@ -2,6 +2,28 @@
   <section ref="root" :aria-labelledby="headingId" class="journey-list">
     <h2 :id="headingId" tabindex="-1" class="text-headline-small mb-2">{{ t('journey.title') }}</h2>
 
+    <div class="journey-list-controls">
+      <df-filter-input
+        v-model:text="filterText"
+        :model-value="filter"
+        :fields="filterFields"
+        :locale="localeTag"
+        :zone="filterZone"
+        :label="t('journeyFilter.label')"
+        :hint="t('journeyFilter.hint')"
+        class="journey-filter"
+        @update:model-value="applyFilter"
+      />
+      <df-select
+        :model-value="preferences.journeySort"
+        :choices="sortChoices"
+        :label="t('journeyFilter.sort.label')"
+        :allow-null="false"
+        class="journey-sort"
+        @update:model-value="sortChanged"
+      />
+    </div>
+
     <v-alert v-if="error && !journeys" type="warning" variant="tonal" class="mb-4">
       {{ t('journey.unavailable') }}
     </v-alert>
@@ -23,15 +45,19 @@
         :aria-labelledby="headingId"
         class="journey-grid"
       />
+      <p v-else-if="journeys.itineraries.length" class="my-2 journey-none-match">{{ t('journeyFilter.noneMatch') }}</p>
       <p v-else class="my-2">{{ t('journey.empty') }}</p>
       <v-btn variant="text" prepend-icon="mdi-chevron-down" :disabled="!journeys.later_cursor" @click="emit('later')">
         {{ t('journey.later') }}
       </v-btn>
     </template>
+    <p role="status" aria-live="polite" class="journey-shown text-body-medium text-medium-emphasis">{{ shownText }}</p>
   </section>
 </template>
 
 <script setup lang="ts">
+import type { FilterRecord } from '@dynamicforms/filtering';
+import { DfFilterInput } from '@dynamicforms/filtering/vuetify';
 import {
   type CellRendererTransformer,
   createColumn,
@@ -39,16 +65,35 @@ import {
   type RowValue,
   useRecentlyAdded,
 } from '@dynamicforms/vue-grid';
-import { RenderableValue, type RenderContentNonCallable, type SimpleComponentDef } from '@dynamicforms/vuetify-inputs';
-import { nextTick, ref, useId, watch } from 'vue';
+import {
+  RenderableValue,
+  type RenderContentNonCallable,
+  type SelectChoice,
+  type SimpleComponentDef,
+} from '@dynamicforms/vuetify-inputs';
+import { computed, nextTick, ref, useId, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 
 import type { Itinerary, Journeys, Leg } from '../api/hop-api';
 import { arrivalZone, departureZone, useTimeFormat } from '../composables/use-time-format';
+import { LOCALE_TAGS, type SupportedLocale } from '../i18n';
+import {
+  arrivalDelay,
+  filterJourneys,
+  JOURNEY_SORTS,
+  journeyFilterFields,
+  type JourneySort,
+  maxTransfersOf,
+  modeMinutes,
+  sortJourneys,
+} from '../journeys/journey-filter';
+import { usePreferencesStore } from '../stores/preferences';
 
 const props = defineProps<{ journeys: Journeys | null; error?: boolean; selectedId: string | null }>();
 /** `select` carries the id of the journey to show on the map, null to show none. */
 const emit = defineEmits<{ select: [id: string | null]; details: [id: string]; earlier: []; later: [] }>();
+/** The most transfers the applied filter lets through, for the journeys query; undefined for no limit. */
+const maxTransfers = defineModel<number | undefined>('maxTransfers');
 
 const LEG_ICONS: Record<Leg['mode'], string> = {
   rail: 'mdi-train',
@@ -61,10 +106,60 @@ const LEG_ICONS: Record<Leg['mode'], string> = {
 /** How long a new or changed journey keeps its highlight, in ms. */
 const HIGHLIGHT_MS = 1500;
 
-const { t } = useI18n();
+const { t, locale } = useI18n();
 const formatTime = useTimeFormat();
+const preferences = usePreferencesStore();
 const headingId = `${useId()}-heading`;
 const root = ref<HTMLElement | null>(null);
+
+const localeTag = computed(() => LOCALE_TAGS[locale.value as SupportedLocale]);
+const filterFields = computed(() => journeyFilterFields((name) => t(`journeyFilter.fields.${name}`)));
+/** Times of day are read in the zone of the journeys' start, in which the list shows the departures. */
+const filterZone = computed(() => {
+  const first = props.journeys?.itineraries[0];
+  return first ? departureZone(first) : undefined;
+});
+const filterText = ref('');
+const filter = ref<FilterRecord | null>(null);
+/** The moment the filter was last applied; relative times (`arrival:<+30min`) count from it. */
+const appliedAt = ref(Date.now());
+
+function applyFilter(record: FilterRecord | null): void {
+  filter.value = record;
+  appliedAt.value = Date.now();
+  maxTransfers.value = maxTransfersOf(record);
+}
+
+const sortChoices = computed<SelectChoice[]>(() =>
+  JOURNEY_SORTS.map((sort) => ({ id: sort, text: t(`journeyFilter.sort.${sort}`) })),
+);
+
+function sortChanged(sort: JourneySort | null): void {
+  if (sort) preferences.setJourneySort(sort);
+}
+
+/** The journeys of the page that the filter selects, in the chosen order. */
+const visible = computed(() => {
+  const itineraries = props.journeys?.itineraries ?? [];
+  return sortJourneys(
+    filterJourneys(filter.value, filterFields.value, itineraries, appliedAt.value),
+    preferences.journeySort,
+  );
+});
+
+// A selected journey that the filter hides is unselected, so that the map does not show it.
+watch([visible, () => props.selectedId], ([itineraries, selectedId]) => {
+  if (props.journeys && selectedId !== null && !itineraries.some((itinerary) => itinerary.id === selectedId)) {
+    emit('select', null);
+  }
+});
+
+/** "3 of 6" while a filter is applied to a loaded page; empty otherwise. */
+const shownText = computed(() =>
+  filter.value && props.journeys
+    ? t('journeyFilter.shown', { shown: visible.value.length, total: props.journeys.itineraries.length })
+    : '',
+);
 
 type Child = RenderContentNonCallable | null | false | undefined;
 
@@ -105,12 +200,19 @@ const columns: ResponsiveColumnDefinitions = [
 const records = ref<RowValue[]>([]);
 const recentlyAdded = useRecentlyAdded(records, 'id');
 
+watch(
+  visible,
+  (itineraries) => {
+    records.value = itineraries;
+  },
+  { immediate: true },
+);
+
 /** Highlights the journeys a refresh of the same page added or changed; a new page or query highlights nothing. */
 watch(
   () => props.journeys,
   (current, previous) => {
     const itineraries = current?.itineraries ?? [];
-    records.value = itineraries;
     if (!previous) return;
     const before = new Map(previous.itineraries.map((entry) => [entry.id, JSON.stringify(entry)]));
     if (!itineraries.some((entry) => before.has(entry.id))) return;
@@ -174,7 +276,7 @@ function summaryCell(itinerary: Itinerary): SimpleComponentDef {
       el(
         'span',
         { class: 'journey-card-line journey-facts text-body-medium' },
-        ...modeTotals(itinerary).flatMap(([mode, minutes]) => [
+        ...modeMinutes(itinerary).flatMap(([mode, minutes]) => [
           el(
             'span',
             { class: 'journey-mode-total' },
@@ -249,24 +351,6 @@ function endStops(itinerary: Itinerary): [string, string] {
   const first = rides[0] ?? itinerary.legs[0];
   const last = rides.at(-1) ?? itinerary.legs.at(-1);
   return [first?.from.name ?? '', last?.to.name ?? ''];
-}
-
-/** Minutes per mode, in the order of the modes' first legs. */
-function modeTotals(itinerary: Itinerary): [Leg['mode'], number][] {
-  const totals = new Map<Leg['mode'], number>();
-  for (const leg of itinerary.legs) {
-    const minutes = (new Date(leg.to.scheduled).getTime() - new Date(leg.from.scheduled).getTime()) / 60_000;
-    totals.set(leg.mode, (totals.get(leg.mode) ?? 0) + minutes);
-  }
-  return [...totals].map(([mode, minutes]) => [mode, Math.round(minutes)]);
-}
-
-/** Expected minus scheduled arrival in minutes of the clock; null without an expected arrival. */
-function arrivalDelay(itinerary: Itinerary): number | null {
-  if (!itinerary.expected_arrival) return null;
-  // Whole minutes as the times are shown, so the delay matches the expected arrival of the legs' view.
-  const minute = (iso: string) => Math.floor(new Date(iso).getTime() / 60_000);
-  return minute(itinerary.expected_arrival) - minute(itinerary.scheduled_arrival);
 }
 
 function modeName(mode: Leg['mode']): string {
@@ -355,6 +439,21 @@ defineExpose({ focusFirst });
 
 .journey-list > * {
   flex: none;
+}
+
+.journey-list-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 0 12px;
+}
+
+.journey-list-controls > .journey-filter {
+  flex: 3 1 16em;
+}
+
+.journey-list-controls > .journey-sort {
+  flex: 1 1 10em;
 }
 
 .journey-list > .journey-grid {

@@ -22,6 +22,9 @@ from hop.motis import (
     MotisNotFoundError,
 )
 
+# The highest `max_transfers` the API accepts: the most transfers the planner searches.
+MAX_TRANSFERS_LIMIT = 14
+
 # MOTIS's 404 body names the place it does not know: {"error": "Could not find timetable location \"ijpp_0\""}.
 _UNKNOWN_LOCATION = re.compile(r'location \\?"([^"\\]+)\\?"')
 
@@ -45,6 +48,16 @@ class JourneysQuery(BaseModel):
         None,
         description=(
             "`earlier_cursor` or `later_cursor` of an earlier answer to the same query: the page before or after it."
+        ),
+    )
+    max_transfers: int | None = Field(
+        None,
+        ge=0,
+        le=MAX_TRANSFERS_LIMIT,
+        description=(
+            "The most transfers an itinerary may have; `0` lists only direct connections. Without it, itineraries "
+            "with up to 14 transfers are listed. A page cursor belongs to the query it was given for, "
+            "`max_transfers` included."
         ),
     )
 
@@ -107,6 +120,7 @@ class JourneysViewSet:
                 at=query.time or datetime.now(UTC),
                 arrive_by=query.arrive_by,
                 page_cursor=query.page_cursor,
+                max_transfers=query.max_transfers,
             )
         except MotisNotFoundError as error:
             raise StopNotFoundError(unknown_stop(query, str(error))) from None

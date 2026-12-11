@@ -124,7 +124,12 @@ export interface JourneyQuery {
   /** `time` is the latest arrival instead of the departure. */
   arriveBy?: boolean;
   pageCursor?: string;
+  /** The most transfers a journey may have, 0 to {@link MAX_TRANSFERS_LIMIT}; any number when omitted. */
+  maxTransfers?: number;
 }
+
+/** The highest `maxTransfers` the API accepts. */
+export const MAX_TRANSFERS_LIMIT = 14;
 
 export interface TripStop {
   id: string;
@@ -236,6 +241,7 @@ export async function journeys(query: JourneyQuery): Promise<Journeys> {
   if (query.time) params.time = query.time;
   if (query.arriveBy) params.arrive_by = true;
   if (query.pageCursor) params.page_cursor = query.pageCursor;
+  if (query.maxTransfers !== undefined) params.max_transfers = query.maxTransfers;
   const response = await api.get<Journeys>('/journeys', { params });
   return response.data;
 }

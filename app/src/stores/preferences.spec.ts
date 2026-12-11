@@ -186,4 +186,13 @@ describe('preferences', () => {
     expect(window.localStorage.getItem('hop.routeRadius')).toBe('nearest');
     expect(freshStore().routeRadius).toBe('nearest');
   });
+
+  it('keeps the order of the journey list, recommended by default and for an unknown value', () => {
+    expect(freshStore().journeySort).toBe('recommended');
+    window.localStorage.setItem('hop.journeySort', 'price');
+    expect(freshStore().journeySort).toBe('recommended');
+    freshStore().setJourneySort('arrival');
+    expect(window.localStorage.getItem('hop.journeySort')).toBe('arrival');
+    expect(freshStore().journeySort).toBe('arrival');
+  });
 });

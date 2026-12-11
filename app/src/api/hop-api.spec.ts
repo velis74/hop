@@ -57,8 +57,10 @@ describe('hop! API client', () => {
       time: '2026-11-27T10:00:00+01:00',
       arriveBy: true,
       pageCursor: 'abc',
+      maxTransfers: 1,
     });
     await journeys({ fromStopId: 'si:1', toStopId: 'si:2', arriveBy: false });
+    await journeys({ fromStopId: 'si:1', toStopId: 'si:2', maxTransfers: 0 });
 
     expect(requests.map((request) => Object.fromEntries(request.url.searchParams))).toEqual([
       { from_stop_id: 'si:1', to_stop_id: 'si:2' },
@@ -68,8 +70,10 @@ describe('hop! API client', () => {
         time: '2026-11-27T10:00:00+01:00',
         arrive_by: 'true',
         page_cursor: 'abc',
+        max_transfers: '1',
       },
       { from_stop_id: 'si:1', to_stop_id: 'si:2' },
+      { from_stop_id: 'si:1', to_stop_id: 'si:2', max_transfers: '0' },
     ]);
   });
 

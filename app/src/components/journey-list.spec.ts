@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import type { Journeys } from '../api/hop-api';
 import { itinerary, journeysPage, leg, legStop } from '../test-journeys';
-import { mountApp } from '../test-utils';
+import { flushPromises, mountApp } from '../test-utils';
 
 import JourneyList from './journey-list.vue';
 
@@ -78,12 +78,13 @@ describe('JourneyList', () => {
     const wrapper = await render({
       journeys: journeysPage([
         itinerary({ legs: [walkLeg('Home', 'Ljubljana'), leg(), walkLeg('Divača', 'Work')] }),
-        itinerary({ id: 'it-2', transfers: 0, legs: [walkLeg('Home', 'Work')] }),
+        itinerary({ id: 'it-2', transfers: 0, duration_minutes: 5, legs: [walkLeg('Home', 'Work')] }),
       ]),
     });
 
+    // The recommended order puts the 5-minute walk first.
     const stops = rows(wrapper).map((row) => row.get('.journey-stops').text());
-    expect(stops).toEqual(['Ljubljana → Divača', 'Home → Work']);
+    expect(stops).toEqual(['Home → Work', 'Ljubljana → Divača']);
   });
 
   it.each([
@@ -243,7 +244,7 @@ describe('JourneyList', () => {
   it('warns when journeys are not available', async () => {
     const wrapper = await render({ journeys: null, error: true });
 
-    expect(wrapper.get('[role="alert"]').text()).toContain(
+    expect(wrapper.get('.v-alert[role="alert"]').text()).toContain(
       'Journeys are not available right now. Please try again later.',
     );
   });
@@ -281,7 +282,7 @@ describe('JourneyList', () => {
 
     const card = (id: string) => wrapper.get(`.journey-card[data-pk="${id}"]`).classes();
     // The grid renders an added record once its windowing throttle (100 ms) has passed.
-    await vi.waitFor(() => card('it-3'));
+    await vi.waitFor(() => ['it-1', 'it-2', 'it-3'].forEach(card));
     expect(card('it-1')).not.toContain('state-updated');
     expect(card('it-1')).not.toContain('state-adding');
     expect(card('it-2')).toContain('state-updated');
@@ -327,5 +328,124 @@ describe('JourneyList', () => {
       to: { id: 'id:Koper', modes: [] },
     });
     expect(rows(wrapper)[0].get('[role="status"]').text()).toBe('Route saved: Ljubljana – Koper.');
+  });
+});
+
+describe('JourneyList filter and order', () => {
+  /** it-1: train, walk and bus, one transfer, 90 min; it-2: a direct train, 70 min, leaving later. */
+  const page = () =>
+    journeysPage([
+      itinerary(),
+      itinerary({
+        id: 'it-2',
+        scheduled_departure: '2026-11-27T09:30:00Z',
+        scheduled_arrival: '2026-11-27T10:40:00Z',
+        duration_minutes: 70,
+        transfers: 0,
+        legs: [
+          leg({ from: legStop('Ljubljana', '2026-11-27T09:30:00Z'), to: legStop('Koper', '2026-11-27T10:40:00Z') }),
+        ],
+      }),
+    ]);
+
+  async function renderFiltered(journeys: Journeys = page()) {
+    const mounted = await mountApp(JourneyList, {
+      props: { selectedId: null, journeys },
+      models: { maxTransfers: undefined },
+    });
+    return mounted.wrapper;
+  }
+
+  type Wrapper = Awaited<ReturnType<typeof renderFiltered>>;
+
+  const shownIds = (wrapper: Wrapper) => wrapper.findAll('.journey-card').map((card) => card.attributes('data-pk'));
+
+  async function applyFilter(wrapper: Wrapper, text: string) {
+    const input = wrapper.get('.df-filter-input input');
+    await input.setValue(text);
+    await input.trigger('keydown', { key: 'Enter' });
+    await flushPromises();
+  }
+
+  it('has a filter field and an order above the list, recommended first', async () => {
+    const wrapper = await renderFiltered();
+
+    const controls = wrapper.get('.journey-list-controls');
+    expect(controls.get('.df-filter-input label').text()).toBe('Filter journeys');
+    expect(controls.get('.journey-sort').text()).toContain('Recommended');
+    // 70 minutes without transfers before 90 minutes and a transfer (100).
+    expect(shownIds(wrapper)).toEqual(['it-2', 'it-1']);
+    expect(wrapper.get('.journey-shown').text()).toBe('');
+  });
+
+  it('shows the journeys of the page the applied filter selects and announces how many', async () => {
+    const wrapper = await renderFiltered();
+
+    await applyFilter(wrapper, 'bus:>0');
+
+    await vi.waitFor(() => expect(shownIds(wrapper)).toEqual(['it-1']));
+    const status = wrapper.get('.journey-shown');
+    expect(status.attributes('role')).toBe('status');
+    expect(status.attributes('aria-live')).toBe('polite');
+    expect(status.text()).toBe('1 of 2 journeys shown');
+    const input = wrapper.get('.df-filter-input input');
+    const description = document.getElementById(input.attributes('aria-describedby')!.split(' ')[0]);
+    expect(description?.textContent).toBe('Bus > 0 min');
+  });
+
+  it('says so when the filter hides every journey, and keeps Earlier and Later', async () => {
+    const wrapper = await renderFiltered();
+
+    await applyFilter(wrapper, 'operator:nomago');
+
+    await vi.waitFor(() => expect(wrapper.find('.journey-none-match').exists()).toBe(true));
+    expect(wrapper.get('.journey-none-match').text()).toBe(
+      'No journey on this page matches the filter. Earlier and Later load other journeys.',
+    );
+    expect(button(wrapper, 'Earlier')).toHaveLength(1);
+    expect(button(wrapper, 'Later')).toHaveLength(1);
+    expect(wrapper.get('.journey-shown').text()).toBe('0 of 2 journeys shown');
+  });
+
+  it('gives the transfer limit of the filter for the journeys query', async () => {
+    const wrapper = await renderFiltered();
+
+    await applyFilter(wrapper, 'transfers:<=1 walk:<30min');
+    await vi.waitFor(() => expect(wrapper.props('maxTransfers' as never)).toBe(1));
+
+    await applyFilter(wrapper, 'walk:<30min');
+    await vi.waitFor(() => expect(wrapper.props('maxTransfers' as never)).toBeUndefined());
+  });
+
+  it('counts a relative time from the moment the filter is applied, also when Enter applies it again', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    try {
+      vi.setSystemTime(new Date('2026-11-27T09:00:00Z'));
+      const wrapper = await renderFiltered();
+
+      // Arrivals 10:35 and 10:40 UTC; before 10:38 only it-1, before 10:43 both.
+      vi.setSystemTime(new Date('2026-11-27T09:00:00Z'));
+      await applyFilter(wrapper, 'arrival:<+98min');
+      await vi.waitFor(() => expect(shownIds(wrapper)).toEqual(['it-1']));
+
+      vi.setSystemTime(new Date('2026-11-27T09:05:00Z'));
+      await wrapper.setProps({ journeys: page() });
+      expect(shownIds(wrapper)).toEqual(['it-1']);
+
+      await applyFilter(wrapper, 'arrival:<+98min');
+      await vi.waitFor(() => expect(shownIds(wrapper)).toEqual(['it-2', 'it-1']));
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('orders by the choice kept on the device', async () => {
+    window.localStorage.setItem('hop.journeySort', 'departure');
+    const wrapper = await renderFiltered();
+    expect(shownIds(wrapper)).toEqual(['it-1', 'it-2']);
+
+    wrapper.findComponent({ name: 'DfSelect' }).vm.$emit('update:modelValue', 'transfers');
+    await vi.waitFor(() => expect(shownIds(wrapper)).toEqual(['it-2', 'it-1']));
+    expect(window.localStorage.getItem('hop.journeySort')).toBe('transfers');
   });
 });

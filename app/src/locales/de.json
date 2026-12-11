@@ -266,6 +266,33 @@
     "tickets": "Fahrkarten",
     "details": "Details"
   },
+  "journeyFilter": {
+    "label": "Verbindungen filtern",
+    "hint": "Geben Sie eine Haltestelle, eine Linie, ein Verkehrsunternehmen oder eine Bedingung wie fußweg:<30min umstiege:<=1 ankunft:<+1h ein. Die Hilfe-Schaltfläche listet alle Regeln auf.",
+    "noneMatch": "Keine Verbindung auf dieser Seite entspricht dem Filter. Früher und Später laden weitere Verbindungen.",
+    "shown": "{shown} von {total} Verbindungen angezeigt",
+    "sort": {
+      "label": "Reihenfolge",
+      "recommended": "Empfohlen",
+      "departure": "Abfahrt",
+      "arrival": "Ankunft",
+      "transfers": "Umstiege"
+    },
+    "fields": {
+      "walk": "Fußweg",
+      "rail": "Zug",
+      "bus": "Bus",
+      "tram": "Straßenbahn",
+      "other": "Sonstige",
+      "transfers": "Umstiege",
+      "departure": "Abfahrt",
+      "arrival": "Ankunft",
+      "delay": "Verspätung",
+      "stops": "Haltestellen",
+      "lines": "Linie",
+      "operators": "Betreiber"
+    }
+  },
   "nearby": {
     "legend": "Haltestellen in der Nähe",
     "option": "{name}, {modes}, {distance} m",
@@ -430,6 +457,152 @@
     "RecordCount": "{count} Einträge",
     "RecordCountOfTotal": "{count} von {total} Einträgen",
     "NullValue": "leer"
+  },
+  "filtering": {
+    "errors": {
+      "unterminated_quote": "Das Anführungszeichen an Stelle {column} ist nicht geschlossen.",
+      "invalid_regex": "Der reguläre Ausdruck ist ungültig oder verwendet eine nicht unterstützte Funktion.",
+      "missing_operand": "Der Vergleich an Stelle {column} hat keinen Wert.",
+      "empty_range": "Der Bereich an Stelle {column} hat weder Anfang noch Ende.",
+      "empty_value": "Auf den Doppelpunkt an Stelle {column} folgt kein Wert.",
+      "empty_negation": "Auf das Ausrufezeichen an Stelle {column} folgt kein Suchbegriff.",
+      "unsupported_operator": "{field} kann nicht mit dem Operator {operator} durchsucht werden.",
+      "invalid_value": "„{value}“ ist kein gültiger Wert für {field}.",
+      "invalid_record": "Der Filter ist ungültig.",
+      "unsupported_version": "Die Filterformatversion {version} wird nicht unterstützt.",
+      "unknown_field": "Der Filter verweist auf das unbekannte Feld „{field}“.",
+      "unsupported_kind": "{field} kann keine Werte vom Typ {kind} enthalten.",
+      "zone_required": "Für die Suche nach Datum und Uhrzeit ist eine Zeitzone erforderlich.",
+      "unknown_zone": "Die Zeitzone „{zone}“ ist nicht bekannt.",
+      "too_long": "Der Suchtext ist länger als {limit} Zeichen.",
+      "too_complex": "Die Suche ist zu komplex; die Grenze ist {limit}.",
+      "collation_unavailable": "Die Sortierung „{collation}“ ist nicht verfügbar."
+    },
+    "describe": {
+      "and": " und ",
+      "or": " oder ",
+      "anyField": "ein beliebiges Feld",
+      "term": "{field} {condition}",
+      "notTerm": "nicht ({field} {condition})",
+      "condition": "{field} {condition}",
+      "group": "({content})",
+      "not": "nicht {content}",
+      "noMatch": "„{text}“ passt zu nichts",
+      "everyRow": "jede Zeile",
+      "noRow": "keine Zeile",
+      "op": {
+        "contains": "enthält „{value}“",
+        "eq": "ist {value}",
+        "gt": "> {value}",
+        "gte": "≥ {value}",
+        "lt": "< {value}",
+        "lte": "≤ {value}",
+        "regex": "passt zu /{value}/",
+        "in": "ist {value}",
+        "empty": "ist leer",
+        "between": "liegt zwischen {from} und {to}"
+      },
+      "relative": {
+        "future": "in {offset}",
+        "past": "vor {offset}",
+        "now": "jetzt"
+      }
+    },
+    "input": {
+      "label": "Suche",
+      "hint": "Geben Sie Wörter ein, um alle Spalten zu durchsuchen. Beginnen Sie ein Wort mit einem Spaltennamen und einem Doppelpunkt, um nur diese Spalte zu durchsuchen: name:novak. Die Hilfe-Schaltfläche listet alle Regeln auf.",
+      "pressEnter": "Drücken Sie die Eingabetaste, um zu suchen: {description}",
+      "search": "Suchen",
+      "help": "Hilfe zur Suche",
+      "helpTitle": "Suchen",
+      "fields": {
+        "heading": "Spalten",
+        "item": "{field}: {kinds}",
+        "aliases": "{field} (auch {aliases})",
+        "prefixOnly": "{item}, nur mit dem Spaltennamen"
+      }
+    },
+    "help": {
+      "syntax": {
+        "heading": "So suchen Sie",
+        "items": {
+          "words": "Durch Leerzeichen getrennte Wörter müssen alle in einer Zeile vorkommen, jedes in einer beliebigen Spalte. Groß- und Kleinbuchstaben sind gleich.",
+          "phrase": "Setzen Sie Text mit Leerzeichen in doppelte Anführungszeichen: \"Am Seeufer\".",
+          "field": "Beginnen Sie ein Wort mit einem Spaltennamen und einem Doppelpunkt, um nur diese Spalte zu durchsuchen: name:novak. Der Spaltenname gilt nur für das Wort, das er beginnt, bis zum nächsten Leerzeichen; um eine Spalte nach mehreren Wörtern zu durchsuchen, wiederholen Sie ihn: name:ana name:maria. Ein Teil des Spaltennamens genügt, und jede Spalte, deren Name ihn enthält, wird durchsucht, sodass name: auch eine Spalte Nachname durchsucht. Ein Spaltenname in doppelten Anführungszeichen muss dem ganzen Namen entsprechen und darf Leerzeichen enthalten: \"Name\":novak, \"Erstellt am\":2026.",
+          "alternatives": "Trennen Sie Alternativen mit einem Semikolon; eine Zeile passt, wenn eine von ihnen gefunden wird: name:novak;kovač.",
+          "comparison": "alter:>=18 findet ein Alter von 18 oder mehr. Setzen Sie >, >=, < oder <= vor einen Wert, um Zahlen, Daten, Uhrzeiten, Dauern oder Text in alphabetischer Reihenfolge zu vergleichen.",
+          "equality": "Setzen Sie = vor einen Wert, um nur genau diesen Wert zu finden statt Text, der ihn enthält: name:=Ana.",
+          "range": "Zwei Punkte ergeben einen Bereich, der beide Enden einschließt: 10..20, ..20 (bis 20) oder 10.. (ab 10).",
+          "negation": "Setzen Sie ! vor ein Wort, um Zeilen zu finden, die nicht dazu passen: !name:novak.",
+          "empty": "=\"\" findet Zeilen, in denen eine Spalte keinen Wert hat: telefon:=\"\". Mit ! findet es Zeilen, die einen haben: !telefon:=\"\".",
+          "regex": "Für erweiterte Suchen setzen Sie einen regulären Ausdruck zwischen Schrägstriche: /^nov/ findet Text, der mit „nov“ beginnt. Ein Semikolon in einem regulären Ausdruck trennt ebenfalls Alternativen, außer es steht in doppelten Anführungszeichen: /\"a;b\"/."
+        }
+      },
+      "kinds": {
+        "text": {
+          "heading": "Text",
+          "items": {
+            "contains": "Text wird irgendwo im Text der Spalte gefunden. Buchstaben mit und ohne diakritische Zeichen sind derselbe Buchstabe: kovac findet Kovač, und kovač findet Kovac.",
+            "order": "Vergleiche und Bereiche bei Text folgen der alphabetischen Reihenfolge: name:a..m."
+          },
+          "fieldDiacritics": "{field}: Buchstaben mit diakritischen Zeichen sind andere Buchstaben: kovac findet Kovač nicht."
+        },
+        "number": {
+          "heading": "Zahlen",
+          "items": {
+            "format": "Schreiben Sie Zahlen mit Ziffern, einem optionalen Minuszeichen und dem Dezimaltrennzeichen Ihrer Sprache, ohne Tausendertrennzeichen: 12, -3, 12,5.",
+            "compare": "Eine Zahl findet dieselbe Zahl: 12 findet auch 12,0. Vergleichen Sie mit >, >=, <, <= oder einem Bereich: 10..20."
+          }
+        },
+        "date": {
+          "heading": "Daten",
+          "items": {
+            "year": "2026: das ganze Jahr. Jahre werden immer mit vier Ziffern geschrieben.",
+            "month": "8.2026: August 2026.",
+            "day": "21.10.2026: 21. Oktober 2026. Statt Punkten sind auch Schrägstriche oder Bindestriche möglich.",
+            "iso": "2026-08 und 2026-10-21: ein Monat und ein Tag im ISO-Format.",
+            "quarter": "Q1.2026 bis Q4.2026: ein Quartal.",
+            "week": "W32.2026: ISO-Woche 32, Montag bis Sonntag.",
+            "period": "Ein Datum steht für seinen ganzen Zeitraum: <2026 findet Daten vor 2026, <=2026 Daten bis Ende 2026 und Q1.2026..Q2.2026 das erste Halbjahr 2026.",
+            "relative": "+30min, -7d, -1h30min: ab jetzt gezählt, wenn der Filter ausgeführt wird: >-7d findet die letzten 7 Tage, -10min..+1h die letzten 10 Minuten und die nächste Stunde. Bei einem Datum steht -7d für den ganzen Tag vor 7 Tagen. Nach einem Spaltennamen dürfen Leerzeichen die Zahlen und Einheiten trennen: datum:>-1 h 30 min."
+          }
+        },
+        "time": {
+          "heading": "Uhrzeiten",
+          "items": {
+            "clock": "9:00, 14:30 oder 14:30:15: eine Uhrzeit im 24-Stunden-Format.",
+            "ampm": "9am, 2:30pm: eine Uhrzeit im 12-Stunden-Format; 12am ist Mitternacht und 12pm Mittag.",
+            "period": "Eine Uhrzeit steht für ihre ganze Minute, oder Sekunde, wenn sie Sekunden hat: <=9:00 findet auch 9:00:59."
+          },
+          "fieldRelative": {
+            "timeOfDay": "{field}: +30min, -1h: die Uhrzeit ab jetzt gezählt, wenn der Filter ausgeführt wird: <+30min findet Uhrzeiten vor der Uhrzeit in 30 Minuten. Ein Bereich von Uhrzeiten geht nicht über Mitternacht. Nach dem Spaltennamen dürfen Leerzeichen die Zahlen und Einheiten trennen: <+1 h 30 min.",
+            "moment": "{field}: +30min, -1h: ein Zeitpunkt ab jetzt gezählt, keine Uhrzeit: -10min..+1h findet die letzten 10 Minuten und die nächste Stunde. Nach dem Spaltennamen dürfen Leerzeichen die Zahlen und Einheiten trennen: >-1 h 30 min.",
+            "day": "{field}: +30min, -7d: der ganze Tag des ab jetzt gezählten Zeitpunkts, keine Uhrzeit: -7d findet den Tag vor 7 Tagen. Nach dem Spaltennamen dürfen Leerzeichen die Zahlen und Einheiten trennen: -7 d."
+          }
+        },
+        "duration": {
+          "heading": "Dauern",
+          "items": {
+            "units": "Schreiben Sie eine Dauer mit den Einheiten d (Tage), h (Stunden), min (Minuten) und s (Sekunden): 90min, 1h30min, 2d, 1h30min15s. Nach einem Spaltennamen dürfen Leerzeichen die Zahlen und Einheiten trennen: verspätung:>1 h 30 min.",
+            "short": "1h30 ist 1 Stunde 30 Minuten; 1,5h ist dieselbe Dauer mit Dezimalbruch.",
+            "clock": "1:30 und 0:45:30: Stunden, Minuten und Sekunden wie auf einer Uhr.",
+            "negative": "Ein negativer Wert ist früher oder weniger: verspätung:<-2min findet Ankünfte mehr als 2 Minuten zu früh."
+          },
+          "fieldUnit": {
+            "d": "{field}: eine Zahl ohne Einheit sind Tage.",
+            "h": "{field}: eine Zahl ohne Einheit sind Stunden.",
+            "min": "{field}: eine Zahl ohne Einheit sind Minuten.",
+            "s": "{field}: eine Zahl ohne Einheit sind Sekunden."
+          }
+        },
+        "choice": {
+          "heading": "Auswahlen",
+          "items": {
+            "labels": "Spalten mit festen Werten werden nach den angezeigten Namen durchsucht: status:offen findet jede Zeile, deren Statusname „offen“ enthält, status:=Offen nur den Status namens Offen."
+          }
+        }
+      }
+    }
   },
   "about": {
     "summary": "hop! zeigt die nächsten Abfahrten von Bussen und Zügen an den Haltestellen in Ihrer Nähe, die Halte jeder Fahrt und Verbindungen zwischen zwei Orten, mit Echtzeit-Verspätungen, wo die Verkehrsunternehmen sie veröffentlichen.",

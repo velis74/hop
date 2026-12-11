@@ -15,6 +15,7 @@ import {
   hhmm,
   inServiceHours,
   isApiRequest,
+  itineraryItem,
   itineraryItems,
   journeysList,
   mapRegion,
@@ -295,7 +296,9 @@ test('journey details show each ride, the transfers with their waiting time, wal
 
   const items = itineraryItems(journeysList(page));
   await expect(items).toHaveCount(journeys.itineraries.length);
-  await detailsControl(items.nth(index)).first().click();
+  await detailsControl(itineraryItem(journeysList(page), itinerary.id))
+    .first()
+    .click();
   await expect(page).toHaveURL(/\/journey\b/u);
   const heading = await focusedHeading(page);
   await expectViewAnnounced(page, heading);

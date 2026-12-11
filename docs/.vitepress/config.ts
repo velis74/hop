@@ -25,6 +25,7 @@ export default defineConfig({
     logo: '/hop-icon.svg',
     nav: [
       { text: 'Home', link: '/' },
+      { text: 'Journeys', link: '/guide/journeys' },
       { text: 'My routes', link: '/guide/my-routes' },
       { text: 'Get moving reminders', link: '/guide/get-moving' },
       { text: 'Android and iOS app', link: '/guide/android-ios-app' },

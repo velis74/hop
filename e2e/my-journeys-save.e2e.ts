@@ -40,6 +40,7 @@ import {
   expectNoSeriousViolations,
   expectStopShown,
   focusedHeading,
+  itineraryItem,
   itineraryItems,
   journeysList,
   ljubljanaParts,
@@ -70,9 +71,9 @@ async function ordinaryStartPage(page: Page): Promise<void> {
 
 /**
  * Opens the start page at the real time, plans from the nearest stop (Ljubljana) to Kranj and returns the answer
- * and the first connection with a ride that departs a few minutes from now or later (its index in the table).
+ * and the first connection with a ride that departs a few minutes from now or later, selected in the table.
  */
-async function planToKranj(page: Page): Promise<{ journeys: Journeys; index: number; itinerary: Itinerary } | null> {
+async function planToKranj(page: Page): Promise<{ journeys: Journeys; itinerary: Itinerary } | null> {
   await page.goto('/');
   await chooseExperience(page);
   await ordinaryStartPage(page);
@@ -96,13 +97,15 @@ async function planToKranj(page: Page): Promise<{ journeys: Journeys; index: num
     );
   });
   if (index < 0) return null;
-  await expect(itineraryItems(journeysList(page)).nth(index)).toBeVisible();
-  await selectJourney(itineraryItems(journeysList(page)).nth(index));
-  return { journeys, index, itinerary: journeys.itineraries[index] };
+  const itinerary = journeys.itineraries[index];
+  await expect(row(page, itinerary.id)).toBeVisible();
+  await selectJourney(row(page, itinerary.id));
+  return { journeys, itinerary };
 }
 
-function row(page: Page, index: number): Locator {
-  return itineraryItems(journeysList(page)).nth(index);
+/** The row of the itinerary `id` in the planner's list. */
+function row(page: Page, id: string): Locator {
+  return itineraryItem(journeysList(page), id);
 }
 
 function ends(itinerary: Itinerary): { first: string; last: string } {
@@ -159,7 +162,7 @@ test.describe('saving a connection as a journey', () => {
   }) => {
     const plan = await planToKranj(page);
     test.skip(!plan, SKIP);
-    const first = row(page, plan!.index);
+    const first = row(page, plan!.itinerary.id);
     const save = first.getByRole('button', { name: 'Save as my journey', exact: true });
     await expect(save).toBeVisible();
     expect(await precedes(first.getByRole('button', { name: 'Save route', exact: true }), save)).toBe(true);
@@ -186,10 +189,10 @@ test.describe('saving a connection as a journey', () => {
     await seedJourneys(page, stored([journey('old', 'Older trip', [])]));
     const plan = await planToKranj(page);
     test.skip(!plan, SKIP);
-    const { itinerary, index } = plan!;
+    const { itinerary } = plan!;
     const { first, last } = ends(itinerary);
     const name = `${first} – ${last}`;
-    await row(page, index).getByRole('button', { name: 'Save as my journey', exact: true }).click();
+    await row(page, itinerary.id).getByRole('button', { name: 'Save as my journey', exact: true }).click();
     await expect(status(page, `Journey saved: ${name}.`)).toBeVisible();
     await expect(page.getByRole('link', { name: `Open ${name}`, exact: true })).toBeVisible();
 
@@ -215,7 +218,7 @@ test.describe('saving a connection as a journey', () => {
     expect(await page.evaluate(() => window.localStorage.getItem('hop.routes'))).toBeNull();
 
     // The same connection again is another journey.
-    await row(page, index).getByRole('button', { name: 'Save as my journey', exact: true }).click();
+    await row(page, itinerary.id).getByRole('button', { name: 'Save as my journey', exact: true }).click();
     await expect.poll(async () => (await storedJourneys(page))!.journeys.length).toBe(3);
 
     await page.getByRole('link', { name: `Open ${name}`, exact: true }).click();
@@ -228,7 +231,7 @@ test.describe('saving a connection as a journey', () => {
     const plan = await planToKranj(page);
     test.skip(!plan, SKIP);
     const before = await storedRaw(page);
-    await row(page, plan!.index).getByRole('button', { name: 'Save as my journey', exact: true }).click();
+    await row(page, plan!.itinerary.id).getByRole('button', { name: 'Save as my journey', exact: true }).click();
     await expect(status(page, FULL)).toBeVisible();
     expect(await storedRaw(page)).toBe(before);
   });
@@ -240,10 +243,10 @@ test.describe('saving a connection as a journey', () => {
     const plan = await planToKranj(page);
     test.skip(!plan, SKIP);
     await expect(
-      row(page, plan!.index).getByRole('button', { name: 'Save as my journey', exact: true }),
+      row(page, plan!.itinerary.id).getByRole('button', { name: 'Save as my journey', exact: true }),
     ).toBeDisabled();
     await expect(
-      row(page, plan!.index).getByRole('button', { name: 'Add to existing journey', exact: true }),
+      row(page, plan!.itinerary.id).getByRole('button', { name: 'Add to existing journey', exact: true }),
     ).toBeDisabled();
   });
 });
@@ -268,7 +271,7 @@ test.describe('adding a connection to an existing journey', () => {
     await seedJourneys(page, value);
     const plan = await planToKranj(page);
     test.skip(!plan, SKIP);
-    const opener = row(page, plan!.index).getByRole('button', { name: 'Add to existing journey', exact: true });
+    const opener = row(page, plan!.itinerary.id).getByRole('button', { name: 'Add to existing journey', exact: true });
     await opener.click();
     const form = dialog(page, 'Add to existing journey');
     const choices = form.getByRole('radiogroup', { name: 'Journey', exact: true }).getByRole('radio');
@@ -294,7 +297,7 @@ test.describe('adding a connection to an existing journey', () => {
     await seedJourneys(page, stored([withStays('jl', 'Lakes', ['ljubljana', 'lesce'])]));
     const plan = await planToKranj(page);
     test.skip(!plan, SKIP);
-    const opener = row(page, plan!.index).getByRole('button', { name: 'Add to existing journey', exact: true });
+    const opener = row(page, plan!.itinerary.id).getByRole('button', { name: 'Add to existing journey', exact: true });
     const where = dialog(page, 'Where does this connection go?');
 
     const open = async () => {
@@ -351,7 +354,7 @@ test.describe('adding a connection to an existing journey', () => {
     await seedJourneys(page, stored([withStays('jl', 'Lakes', ['ljubljana', 'lesce'])]));
     const plan = await planToKranj(page);
     test.skip(!plan, SKIP);
-    await row(page, plan!.index).getByRole('button', { name: 'Add to existing journey', exact: true }).click();
+    await row(page, plan!.itinerary.id).getByRole('button', { name: 'Add to existing journey', exact: true }).click();
     await button(dialog(page, 'Add to existing journey'), 'Add').click();
     const where = dialog(page, 'Where does this connection go?');
     await where.getByRole('radio', { name: 'Alternative route', exact: true }).check();
@@ -371,7 +374,7 @@ test.describe('adding a connection to an existing journey', () => {
     await seedJourneys(page, stored([withStays('jd', 'Detour', ['ljubljana', 'lesce', 'kranj'])]));
     const plan = await planToKranj(page);
     test.skip(!plan, SKIP);
-    await row(page, plan!.index).getByRole('button', { name: 'Add to existing journey', exact: true }).click();
+    await row(page, plan!.itinerary.id).getByRole('button', { name: 'Add to existing journey', exact: true }).click();
     await button(dialog(page, 'Add to existing journey'), 'Add').click();
     const where = dialog(page, 'Where does this connection go?');
     const newStays = where.getByRole('radio', { name: 'New stays', exact: true });
@@ -462,17 +465,18 @@ test.describe('finding transport for a section', () => {
     test.skip(again.itineraries.length === 0, SKIP);
     const index = again.itineraries.findIndex((itinerary) => apiRides(itinerary).length > 0);
     test.skip(index < 0, SKIP);
-    await expect(items.nth(index)).toBeVisible();
+    const againRow = row(page, again.itineraries[index].id);
+    await expect(againRow).toBeVisible();
 
     // The planner details offer it too.
-    await detailsControl(items.nth(index)).first().click();
+    await detailsControl(againRow).first().click();
     await expect(page).toHaveURL(/\/journey\b/u);
     const details = page.getByRole('region', { name: /^Journey( from .+)?$/u });
     await expect(button(details, 'Use for Ljubljana to Kranj')).toBeVisible();
     await page.goBack();
 
-    await selectJourney(items.nth(index));
-    await button(items.nth(index), 'Use for Ljubljana to Kranj').click();
+    await selectJourney(againRow);
+    await button(againRow, 'Use for Ljubljana to Kranj').click();
     await expect(page).toHaveURL(/\/journeys\/jf$/u);
     await expect(heading(page, 3, 'Ljubljana to Kranj')).toBeFocused();
     await expect(status(page, 'Transport of Ljubljana to Kranj set.')).toBeVisible();

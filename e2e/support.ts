@@ -310,6 +310,11 @@ export function itineraryItems(list: Locator): Locator {
   return list.locator('[role="row"].df-anchored');
 }
 
+/** The row of the itinerary `id` in the journey table, wherever the list's order puts it. */
+export function itineraryItem(list: Locator, id: string): Locator {
+  return list.locator(`[role="row"].df-anchored[data-pk=${JSON.stringify(id)}]`);
+}
+
 /** The card of a journey row: the button that selects the journey for the map. */
 export function journeyCard(item: Locator): Locator {
   return item.locator('.journey-card-select');
