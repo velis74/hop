@@ -750,8 +750,9 @@ script (`sr-Latn`, derived by transliteration). The app uses vue-i18n; server te
 same message files.
 
 - The message files are `app/src/locales/<locale>.json`, one per locale except `sr-Latn`: its messages are the
-  `sr-Cyrl` messages transliterated when the app starts (`app/src/serbian-latin.ts`). Placeholders and linked
-  messages stay as written.
+  `sr-Cyrl` messages transliterated at build time (`app/src/serbian-latin.ts`, imported as
+  `sr-Cyrl.json?latin` through a plugin in `app/vite.config.ts`), so the browser runs no transliteration. Placeholders
+  and linked messages stay as written.
 - The app starts in the language chosen on the device, otherwise in the first browser language it offers, otherwise
   in English. A Serbian browser language starts in Cyrillic unless it names Latin script (`sr-Latn`).
 - The strings of the DynamicForms libraries are under `inputs`, `modal`, `grid` and `filtering` in every message

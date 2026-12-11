@@ -14,11 +14,11 @@ import en from './locales/en.json';
 import hr from './locales/hr.json';
 import sl from './locales/sl.json';
 import srCyrl from './locales/sr-Cyrl.json';
-import { serbianLatinMessages } from './serbian-latin';
+import srLatn from './locales/sr-Cyrl.json?latin';
 
 /**
  * Interface languages. Each has a message file with the same keys as `en.json`, except `sr-Latn`, whose messages are
- * `sr-Cyrl.json` transliterated to Latin script.
+ * `sr-Cyrl.json` transliterated to Latin script at build time (`serbianLatinMessages`, applied by `vite.config.ts`).
  */
 export const SUPPORTED_LOCALES = ['en', 'sl', 'de', 'hr', 'sr-Cyrl', 'sr-Latn'] as const;
 export type SupportedLocale = (typeof SUPPORTED_LOCALES)[number];
@@ -105,7 +105,7 @@ const i18n = createI18n<[MessageSchema], SupportedLocale, false>({
   legacy: false,
   locale: initialLocale(),
   fallbackLocale: 'en',
-  messages: { en, sl, de, hr, 'sr-Cyrl': srCyrl, 'sr-Latn': serbianLatinMessages(srCyrl) },
+  messages: { en, sl, de, hr, 'sr-Cyrl': srCyrl, 'sr-Latn': srLatn as typeof srCyrl },
   pluralRules: {
     sl: slovenianPlural,
     hr: croatianSerbianPlural,
