@@ -140,6 +140,7 @@ All notable changes to this project are documented in this file. The format is b
 
 ### Fixed
 
+- Web app, light theme: the label of a filled field under the mouse has a contrast of at least 4.5:1.
 - Web app, stop and place search fields: opening the menu after typing lists the matches for the typed text, in the
   order the search returns them. In Firefox, Shift+Tab from a field's clear button back into the field keeps the
   focus, and Tab or Shift+Tab from an open menu moves the focus in one press. Keys pressed while the menu opens act as
