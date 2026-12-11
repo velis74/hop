@@ -157,8 +157,9 @@ Requests for permission ask for redistribution through the public API, not only 
   packages by the `cachedIcons` Vite plugin (`vue-cached-icon/vite`), at the Material Design icons version of
   `@mdi/font`, and provided at start (`provideIcons` in `app/src/main.ts`), so they show without the network. The SVGs
   are downloaded when the build or the dev server starts and kept in `app/node_modules/.cache/vue-cached-icon`, so
-  a later build needs no network; a CI run downloads them once. A name built at run time is not collected and loads
-  from the network.
+  a later build needs no network. CI keeps that directory in the Actions cache and downloads only the icons it lacks; a
+  build that has to download an icon fails while jsDelivr is unreachable. A name built at run time is not collected and
+  loads from the network.
 - CapacitorHttp is enabled: every `fetch` and XHR of the WebView, MapLibre's style, sprite and glyph requests included,
   goes through the native HTTP stack, so native requests need no CORS, and cookies are kept in the native cookie store.
   Android debug builds allow cleartext HTTP only to `127.0.0.1`, `localhost` and `10.0.2.2`, Android release builds

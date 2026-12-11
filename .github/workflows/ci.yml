@@ -30,6 +30,11 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - run: npm ci
+      - uses: actions/cache@v6
+        with:
+          path: app/node_modules/.cache/vue-cached-icon
+          key: vue-cached-icon-${{ hashFiles('package-lock.json', 'app/src/**', 'app/vite.config.ts') }}
+          restore-keys: vue-cached-icon-
       - run: npm run lint
       - run: npm test
       - run: npm run build
