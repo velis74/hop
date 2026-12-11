@@ -1,4 +1,4 @@
-import { expect, type Locator, type Page } from '@playwright/test';
+import { type APIResponse, expect, type Locator, type Page } from '@playwright/test';
 
 import {
   card,
@@ -231,16 +231,34 @@ test.describe('on the start screen', () => {
     );
     test.skip(!departure, 'no suitable departure found');
 
+    const lineSearch = page.waitForResponse(
+      (response) =>
+        isApiRequest(response.url(), DEPARTURES) &&
+        new URL(response.url()).searchParams.get('line') === departure!.line,
+    );
     const status = page.waitForResponse((response) =>
       /^\/api\/v1\/trips\/[^/]+\/status$/u.test(new URL(response.url()).pathname),
     );
     await search(page, missedButton(page), departure!.line);
-    const realTime = ((await (await status).json()) as { real_time: boolean }).real_time;
+    // The answers the app got: the real-time data of a ride can change after the test's own search.
+    const listed = ((await (await lineSearch).json()) as Departure[]).find(
+      (candidate) => candidate.trip_id === departure!.trip_id,
+    )!;
+    const answer = (await (await status).json()) as {
+      real_time: boolean;
+      state: string;
+      boarding: { scheduled_departure: string; expected_departure: string | null };
+    };
+    const realTime = answer.real_time;
+    const departed =
+      answer.state === 'arrived' && !realTime
+        ? departs(listed)
+        : Date.parse(answer.boarding.expected_departure ?? answer.boarding.scheduled_departure);
     const panel = panels(page);
     await expect(panel).toContainText(/Departed \d+ min ago/u);
     const text = await panel.innerText();
     const minutes = Number(/Departed (\d+) min ago/u.exec(text)![1]);
-    const expected = Math.floor((Date.now() - departs(departure!)) / 60_000);
+    const expected = Math.floor((Date.now() - departed) / 60_000);
     expect(Math.abs(minutes - expected), text).toBeLessThanOrEqual(1);
     // The ride's status decides: a running ride has real-time data even when its departure listed none.
     if (realTime) expect(text).not.toContain('according to the timetable');
@@ -391,12 +409,20 @@ test.describe('the answer panel', () => {
     const departure = await uniqueLine(page, STOPS.ljubljana, 5 * 60_000, TWO_HOURS);
     test.skip(!departure, 'no suitable departure found');
 
+    // Every poll gets the first live answer, so the status changes only by `extraDelay`.
     let extraDelay = 0;
+    const answers = new Map<string, { response: APIResponse; body: string }>();
     await page.route(
       (url) => /^\/api\/v1\/trips\/[^/]+\/status$/u.test(url.pathname),
       async (route) => {
-        const response = await route.fetch();
-        const status = (await response.json()) as {
+        let answer = answers.get(route.request().url());
+        if (!answer) {
+          const response = await route.fetch();
+          answer = { response, body: await response.text() };
+          answers.set(route.request().url(), answer);
+        }
+        const { response } = answer;
+        const status = JSON.parse(answer.body) as {
           boarding: {
             delay_minutes: number | null;
             scheduled_departure: string;

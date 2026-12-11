@@ -3,6 +3,7 @@
 Scenario tests of the app in a real browser against the real development servers and MOTIS. Answers are replayed
 from recorded fixtures or rewritten with `page.route` only where a scenario needs a state the live timetable cannot
 give on demand: failures in `refresh.e2e.ts`, delays, platforms and failures in `missed.e2e.ts` and `routes.e2e.ts`,
+the trip status that the live region scenario of `missed.e2e.ts` polls (the first live answer, repeated),
 the trip status, journeys and departures answers of the active journey in `my-journeys-*.e2e.ts`
 (`fixtures/my-journeys-*.json`), and the connections, walking time and trip status answers in `get-moving.e2e.ts`
 (with stubs of `Notification`, `AudioContext` and the position watch).
