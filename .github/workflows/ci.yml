@@ -121,13 +121,17 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
+        # Headless Firefox has no WebGL without a GPU; under Xvfb it renders the maps with Mesa's software GL.
         include:
           - project: chromium
             browser: chromium
+            run: npm run test:e2e -- --project=chromium
           - project: firefox
             browser: firefox
+            run: xvfb-run -a npm run test:e2e -- --project=firefox --headed
           - project: mobile
             browser: chromium
+            run: npm run test:e2e -- --project=mobile
     steps:
       - uses: actions/checkout@v7
       - uses: actions/cache/restore@v6
@@ -157,7 +161,7 @@ jobs:
           wait_for http://127.0.0.1:8101/api/v1/account/session
           wait_for http://127.0.0.1:8100/admin/login/
           wait_for http://127.0.0.1:5180/
-      - run: npm run test:e2e -- --project=${{ matrix.project }}
+      - run: ${{ matrix.run }}
       - if: failure()
         run: |
           tail -n 200 dev-servers.log

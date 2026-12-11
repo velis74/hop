@@ -44,6 +44,13 @@ npm run test:e2e                                         # all projects: desktop
 npm run test:e2e -- --project=chromium departures        # one project, one file
 ```
 
+The map scenarios need WebGL. Headless Firefox has none on a Linux machine without a GPU; there it runs headed in a
+virtual display, where Mesa renders WebGL in software:
+
+```bash
+xvfb-run -a npm run test:e2e -- --project=firefox --headed
+```
+
 `HOP_BASE_URL` points the tests at another address than `http://127.0.0.1:5180`.
 
 CI runs the tests on every pull request and every push to `main` (job `e2e` of `.github/workflows/ci.yml`), one job
@@ -54,6 +61,7 @@ per project (`chromium`, `firefox`, `mobile`), each with its own MOTIS and devel
   of a day starts from the previous cache, downloads only the files that changed on the servers and imports again;
   later runs of the day restore the cache only. A cache saved by a pull request is visible to that pull request
   only, and one saved on `main` to every pull request.
+- Firefox runs headed under Xvfb, as above.
 - The development servers run as `scripts/dev.sh` starts them, with the SQLite database in `var/` and no social
   login providers.
 - The Playwright report is uploaded only when a job fails, and kept for one day.
