@@ -152,6 +152,13 @@ Requests for permission ask for redistribution through the public API, not only 
   `resValue` app name; the `namespace` is fixed); on iOS the bundle id is the `PRODUCT_BUNDLE_IDENTIFIER` build setting.
   `HOP_API_URL` (default `http://127.0.0.1:8101`) is embedded by `vite build` as `__HOP_API_URL__`; the
   native app calls `<HOP_API_URL>/api/v1`, the web app `/api/v1` on its own origin.
+- Icons bundled at build: Vuetify's icons come from the `@mdi/font` icon font; the icons that vue-cached-icon shows by
+  name (in the DynamicForms components and the app's own) are collected from `app/src` and the `@dynamicforms/*`
+  packages by the `cachedIcons` Vite plugin (`vue-cached-icon/vite`), at the Material Design icons version of
+  `@mdi/font`, and provided at start (`provideIcons` in `app/src/main.ts`), so they show without the network. The SVGs
+  are downloaded when the build or the dev server starts and kept in `app/node_modules/.cache/vue-cached-icon`, so
+  a later build needs no network; a CI run downloads them once. A name built at run time is not collected and loads
+  from the network.
 - CapacitorHttp is enabled: every `fetch` and XHR of the WebView, MapLibre's style, sprite and glyph requests included,
   goes through the native HTTP stack, so native requests need no CORS, and cookies are kept in the native cookie store.
   Android debug builds allow cleartext HTTP only to `127.0.0.1`, `localhost` and `10.0.2.2`, Android release builds

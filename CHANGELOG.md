@@ -119,6 +119,8 @@ All notable changes to this project are documented in this file. The format is b
   (recommended, departure, arrival, transfers), recommended by default and kept on the device. The journeys guide.
 - API: `max_transfers` of `/journeys` limits the transfers of every listed journey; the app sends the transfer limit
   of the filter.
+- Web app: the icons of the search field and the other DynamicForms components are part of the app and show without
+  the network.
 
 ### Changed
 

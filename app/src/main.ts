@@ -8,7 +8,9 @@ import {
   translateStrings as translateModalStrings,
 } from '@dynamicforms/vuetify-modal-form-kit';
 import { createPinia } from 'pinia';
+import icons from 'virtual:cached-icons';
 import { createApp } from 'vue';
+import { provideIcons } from 'vue-cached-icon';
 import { createVuetify } from 'vuetify';
 
 import App from './app.vue';
@@ -30,6 +32,7 @@ translateInputsStrings(i18n.global.t, 'inputs');
 translateModalStrings(i18n.global.t, 'modal');
 translateGridStrings(i18n.global.t, 'grid');
 translateFilteringStrings(i18n.global.t, 'filtering');
+provideIcons(icons);
 
 const vuetify = createVuetify({
   // The stored choice applies before the first render; app.vue follows later changes.

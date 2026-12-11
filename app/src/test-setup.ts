@@ -1,5 +1,7 @@
 import { enableAutoUnmount } from '@vue/test-utils';
+import icons from 'virtual:cached-icons';
 import { afterAll, afterEach, beforeAll, beforeEach, vi } from 'vitest';
+import { provideIcons } from 'vue-cached-icon';
 
 import { listen, maplibreFake, removeGeolocation, server, unhandledRequests } from './test-utils';
 
@@ -47,6 +49,9 @@ if (!browser.visualViewport) {
   Object.defineProperty(globalThis, 'visualViewport', { configurable: true, value: viewport });
 }
 window.scrollTo = () => undefined;
+
+// The icons the app bundles; an icon name the build does not bundle requests the network, which fails the test.
+provideIcons(icons);
 
 beforeAll(listen);
 // Node's own `BroadcastChannel` keeps the worker alive; a spec that needs tabs stubs its own channel.
