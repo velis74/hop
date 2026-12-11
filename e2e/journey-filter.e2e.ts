@@ -441,7 +441,7 @@ test.describe('the journey filter', () => {
 
     await applyFilter(page, 'walk:>=5min');
     await expectShown(page, ['D']);
-    await expect(field).toHaveAccessibleDescription(/≥ 5 ?min/u);
+    await expect(field).toHaveAccessibleDescription(/≥ 5 min/u);
     await expect(field).not.toHaveAttribute('aria-invalid', 'true');
 
     await applyFilter(page, 'walk:soon');
@@ -472,6 +472,18 @@ test.describe('the journey filter', () => {
     // 10 minutes later Enter on the unchanged text gives arrivals before about 08:47.
     await filterField(page).press('Enter');
     await expectShown(page, ['A', 'E', 'D', 'C']);
+  });
+
+  test('the search button applies the text as Enter does, and the applied filter is announced', async ({ page }) => {
+    await planJourneys(page);
+    const field = filterField(page);
+    await field.fill('walk:>=5 min');
+    const search = page.getByRole('button', { name: 'Search', exact: true });
+    await expect(search).toBeVisible();
+    await search.click();
+    await expectShown(page, ['D']);
+    await expect(field).toHaveAccessibleDescription(/≥ 5 min/u);
+    await expectAnnounced(page, /≥ 5 min/u);
   });
 
   test('the help button opens the named help dialog', async ({ page }) => {

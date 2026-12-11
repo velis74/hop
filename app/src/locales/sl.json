@@ -512,6 +512,7 @@
       "label": "Iskanje",
       "hint": "Vpišite besede za iskanje po vseh stolpcih. Besedo začnite z imenom stolpca in dvopičjem, da iščete samo po tem stolpcu: ime:novak. Gumb za pomoč našteje vsa pravila.",
       "pressEnter": "Za iskanje pritisnite Enter: {description}",
+      "search": "Išči",
       "help": "Pomoč pri iskanju",
       "helpTitle": "Iskanje",
       "fields": {
@@ -563,7 +564,7 @@
             "quarter": "Q1.2026 do Q4.2026: četrtletje.",
             "week": "W32.2026: 32. teden po ISO, od ponedeljka do nedelje.",
             "period": "Datum pomeni celo obdobje: <2026 najde datume pred letom 2026, <=2026 datume do konca leta 2026, Q1.2026..Q2.2026 pa prvo polletje 2026.",
-            "relative": "+30min, -7d, -1h30min: šteto od zdaj, ko se filter izvede: >-7d najde zadnjih 7 dni, -10min..+1h zadnjih 10 minut in naslednjo uro. Pri datumu -7d pomeni cel dan pred 7 dnevi."
+            "relative": "+30min, -7d, -1h30min: šteto od zdaj, ko se filter izvede: >-7d najde zadnjih 7 dni, -10min..+1h zadnjih 10 minut in naslednjo uro. Pri datumu -7d pomeni cel dan pred 7 dnevi. Za imenom stolpca so med števili in enotami lahko presledki: datum:>-1 h 30 min."
           }
         },
         "time": {
@@ -574,15 +575,15 @@
             "period": "Ura pomeni celo minuto, s sekundami pa celo sekundo: <=9:00 najde tudi 9:00:59."
           },
           "fieldRelative": {
-            "timeOfDay": "{field}: +30min, -1h: ura, šteta od zdaj, ko se filter izvede: <+30min najde ure pred uro čez 30 minut. Razpon ur ne gre čez polnoč.",
-            "moment": "{field}: +30min, -1h: trenutek, štet od zdaj, in ne ura: -10min..+1h najde zadnjih 10 minut in naslednjo uro.",
-            "day": "{field}: +30min, -7d: cel dan trenutka, štetega od zdaj, in ne ura: -7d najde dan pred 7 dnevi."
+            "timeOfDay": "{field}: +30min, -1h: ura, šteta od zdaj, ko se filter izvede: <+30min najde ure pred uro čez 30 minut. Razpon ur ne gre čez polnoč. Za imenom stolpca so med števili in enotami lahko presledki: <+1 h 30 min.",
+            "moment": "{field}: +30min, -1h: trenutek, štet od zdaj, in ne ura: -10min..+1h najde zadnjih 10 minut in naslednjo uro. Za imenom stolpca so med števili in enotami lahko presledki: >-1 h 30 min.",
+            "day": "{field}: +30min, -7d: cel dan trenutka, štetega od zdaj, in ne ura: -7d najde dan pred 7 dnevi. Za imenom stolpca so med števili in enotami lahko presledki: -7 d."
           }
         },
         "duration": {
           "heading": "Trajanja",
           "items": {
-            "units": "Trajanje zapišite z enotami d (dnevi), h (ure), min (minute) in s (sekunde): 90min, 1h30min, 2d, 1h30min15s.",
+            "units": "Trajanje zapišite z enotami d (dnevi), h (ure), min (minute) in s (sekunde): 90min, 1h30min, 2d, 1h30min15s. Za imenom stolpca so med števili in enotami lahko presledki: zamuda:>1 h 30 min.",
             "short": "1h30 je 1 ura in 30 minut; 1,5h je enako trajanje z decimalnim delom.",
             "clock": "1:30 in 0:45:30: ure, minute in sekunde kot na uri.",
             "negative": "Negativna vrednost pomeni prej ali manj: zamuda:<-2min najde prihode več kot 2 minuti pred časom."

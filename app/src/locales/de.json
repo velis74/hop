@@ -512,6 +512,7 @@
       "label": "Suche",
       "hint": "Geben Sie Wörter ein, um alle Spalten zu durchsuchen. Beginnen Sie ein Wort mit einem Spaltennamen und einem Doppelpunkt, um nur diese Spalte zu durchsuchen: name:novak. Die Hilfe-Schaltfläche listet alle Regeln auf.",
       "pressEnter": "Drücken Sie die Eingabetaste, um zu suchen: {description}",
+      "search": "Suchen",
       "help": "Hilfe zur Suche",
       "helpTitle": "Suchen",
       "fields": {
@@ -563,7 +564,7 @@
             "quarter": "Q1.2026 bis Q4.2026: ein Quartal.",
             "week": "W32.2026: ISO-Woche 32, Montag bis Sonntag.",
             "period": "Ein Datum steht für seinen ganzen Zeitraum: <2026 findet Daten vor 2026, <=2026 Daten bis Ende 2026 und Q1.2026..Q2.2026 das erste Halbjahr 2026.",
-            "relative": "+30min, -7d, -1h30min: ab jetzt gezählt, wenn der Filter ausgeführt wird: >-7d findet die letzten 7 Tage, -10min..+1h die letzten 10 Minuten und die nächste Stunde. Bei einem Datum steht -7d für den ganzen Tag vor 7 Tagen."
+            "relative": "+30min, -7d, -1h30min: ab jetzt gezählt, wenn der Filter ausgeführt wird: >-7d findet die letzten 7 Tage, -10min..+1h die letzten 10 Minuten und die nächste Stunde. Bei einem Datum steht -7d für den ganzen Tag vor 7 Tagen. Nach einem Spaltennamen dürfen Leerzeichen die Zahlen und Einheiten trennen: datum:>-1 h 30 min."
           }
         },
         "time": {
@@ -574,15 +575,15 @@
             "period": "Eine Uhrzeit steht für ihre ganze Minute, oder Sekunde, wenn sie Sekunden hat: <=9:00 findet auch 9:00:59."
           },
           "fieldRelative": {
-            "timeOfDay": "{field}: +30min, -1h: die Uhrzeit ab jetzt gezählt, wenn der Filter ausgeführt wird: <+30min findet Uhrzeiten vor der Uhrzeit in 30 Minuten. Ein Bereich von Uhrzeiten geht nicht über Mitternacht.",
-            "moment": "{field}: +30min, -1h: ein Zeitpunkt ab jetzt gezählt, keine Uhrzeit: -10min..+1h findet die letzten 10 Minuten und die nächste Stunde.",
-            "day": "{field}: +30min, -7d: der ganze Tag des ab jetzt gezählten Zeitpunkts, keine Uhrzeit: -7d findet den Tag vor 7 Tagen."
+            "timeOfDay": "{field}: +30min, -1h: die Uhrzeit ab jetzt gezählt, wenn der Filter ausgeführt wird: <+30min findet Uhrzeiten vor der Uhrzeit in 30 Minuten. Ein Bereich von Uhrzeiten geht nicht über Mitternacht. Nach dem Spaltennamen dürfen Leerzeichen die Zahlen und Einheiten trennen: <+1 h 30 min.",
+            "moment": "{field}: +30min, -1h: ein Zeitpunkt ab jetzt gezählt, keine Uhrzeit: -10min..+1h findet die letzten 10 Minuten und die nächste Stunde. Nach dem Spaltennamen dürfen Leerzeichen die Zahlen und Einheiten trennen: >-1 h 30 min.",
+            "day": "{field}: +30min, -7d: der ganze Tag des ab jetzt gezählten Zeitpunkts, keine Uhrzeit: -7d findet den Tag vor 7 Tagen. Nach dem Spaltennamen dürfen Leerzeichen die Zahlen und Einheiten trennen: -7 d."
           }
         },
         "duration": {
           "heading": "Dauern",
           "items": {
-            "units": "Schreiben Sie eine Dauer mit den Einheiten d (Tage), h (Stunden), min (Minuten) und s (Sekunden): 90min, 1h30min, 2d, 1h30min15s.",
+            "units": "Schreiben Sie eine Dauer mit den Einheiten d (Tage), h (Stunden), min (Minuten) und s (Sekunden): 90min, 1h30min, 2d, 1h30min15s. Nach einem Spaltennamen dürfen Leerzeichen die Zahlen und Einheiten trennen: verspätung:>1 h 30 min.",
             "short": "1h30 ist 1 Stunde 30 Minuten; 1,5h ist dieselbe Dauer mit Dezimalbruch.",
             "clock": "1:30 und 0:45:30: Stunden, Minuten und Sekunden wie auf einer Uhr.",
             "negative": "Ein negativer Wert ist früher oder weniger: verspätung:<-2min findet Ankünfte mehr als 2 Minuten zu früh."

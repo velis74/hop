@@ -61,7 +61,7 @@
     "@capacitor/local-notifications": "^8.3.1",
     "@capacitor/share": "^8.0.3",
     "@dynamicforms/fastapi-viewsets": "^0.16.5",
-    "@dynamicforms/filtering": "^0.0.1",
+    "@dynamicforms/filtering": "^0.0.2",
     "@dynamicforms/translatable": "^0.3.0",
     "@dynamicforms/vue-forms": "^3.0.0-alpha.6",
     "@dynamicforms/vue-grid": "^0.10.3",

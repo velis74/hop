@@ -512,6 +512,7 @@
       "label": "Search",
       "hint": "Type words to search every column. Start a word with a column name and a colon to search only that column: name:novak. The help button lists every rule.",
       "pressEnter": "Press Enter to search: {description}",
+      "search": "Search",
       "help": "Search help",
       "helpTitle": "Searching",
       "fields": {
@@ -563,7 +564,7 @@
             "quarter": "Q1.2026 to Q4.2026: a quarter of the year.",
             "week": "W32.2026: ISO week 32, Monday to Sunday.",
             "period": "A date stands for its whole period: <2026 finds dates before 2026, <=2026 dates up to the end of 2026, and Q1.2026..Q2.2026 the first half of 2026.",
-            "relative": "+30min, -7d, -1h30min: counted from now, when the filter runs: >-7d finds the last 7 days, -10min..+1h the last 10 minutes and the next hour. For a date, -7d stands for the whole day 7 days ago."
+            "relative": "+30min, -7d, -1h30min: counted from now, when the filter runs: >-7d finds the last 7 days, -10min..+1h the last 10 minutes and the next hour. For a date, -7d stands for the whole day 7 days ago. After a column name, spaces may separate the numbers and units: date:>-1 h 30 min."
           }
         },
         "time": {
@@ -574,15 +575,15 @@
             "period": "A time stands for its whole minute, or second when it has seconds: <=9:00 also finds 9:00:59."
           },
           "fieldRelative": {
-            "timeOfDay": "{field}: +30min, -1h: the time of day counted from now, when the filter runs: <+30min finds times before the time 30 minutes from now. A range of times does not cross midnight.",
-            "moment": "{field}: +30min, -1h: a moment counted from now, not a time of day: -10min..+1h finds the last 10 minutes and the next hour.",
-            "day": "{field}: +30min, -7d: the whole day of the moment counted from now, not a time of day: -7d finds the day 7 days ago."
+            "timeOfDay": "{field}: +30min, -1h: the time of day counted from now, when the filter runs: <+30min finds times before the time 30 minutes from now. A range of times does not cross midnight. After the column name, spaces may separate the numbers and units: <+1 h 30 min.",
+            "moment": "{field}: +30min, -1h: a moment counted from now, not a time of day: -10min..+1h finds the last 10 minutes and the next hour. After the column name, spaces may separate the numbers and units: >-1 h 30 min.",
+            "day": "{field}: +30min, -7d: the whole day of the moment counted from now, not a time of day: -7d finds the day 7 days ago. After the column name, spaces may separate the numbers and units: -7 d."
           }
         },
         "duration": {
           "heading": "Durations",
           "items": {
-            "units": "Write a duration with the units d (days), h (hours), min (minutes) and s (seconds): 90min, 1h30min, 2d, 1h30min15s.",
+            "units": "Write a duration with the units d (days), h (hours), min (minutes) and s (seconds): 90min, 1h30min, 2d, 1h30min15s. After a column name, spaces may separate the numbers and units: delay:>1 h 30 min.",
             "short": "1h30 is 1 hour 30 minutes; 1.5h is the same duration with a decimal fraction.",
             "clock": "1:30 and 0:45:30: hours, minutes and seconds as on a clock.",
             "negative": "A negative value is earlier or less: delay:<-2min finds arrivals more than 2 minutes early."

@@ -4,7 +4,7 @@ All notable changes to this project are documented in this file. The format is b
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [0.0.1] - 2026-12-10
+## [0.0.1] - 2026-12-11
 
 ### Added
 
@@ -113,9 +113,10 @@ All notable changes to this project are documented in this file. The format is b
 - Web app: light and dark theme, "As system" by default, chosen in the settings and kept on the device; the map
   follows the theme: in the dark theme the same map with its colours turned dark, and line colours for it.
 - Web app: a filter field above the journey list (`walk:<30min transfers:<=1 arrival:<+30min`, words for stops, lines
-  and operators) with field names in the interface language and in English, a description of the filter under the
-  field, and the count of journeys shown for screen readers; the order of the list (recommended, departure, arrival,
-  transfers), recommended by default and kept on the device. The journeys guide.
+  and operators; after a name also with spaces, `walk:<30 min`) with field names in the interface language and in
+  English, a description of the filter under the field, announced to screen readers when the filter is applied with
+  Enter or the search button, and the count of journeys shown for screen readers; the order of the list
+  (recommended, departure, arrival, transfers), recommended by default and kept on the device. The journeys guide.
 - API: `max_transfers` of `/journeys` limits the transfers of every listed journey; the app sends the transfer limit
   of the filter.
 

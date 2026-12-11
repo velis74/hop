@@ -10,8 +10,8 @@ the map and lists its legs; the arrow beside it opens the journey details.
 ## Filtering the journeys
 
 The field **Filter journeys** above the list narrows the journeys of the loaded page. Type the filter and press
-**Enter**; the text under the field says how hop! understood it, or what is wrong with it. The help button beside the
-field lists every rule.
+**Enter** or the search button beside the field; the text under the field says how hop! understood it, or what is
+wrong with it, and screen readers announce it. The help button beside the field lists every rule.
 
 Words without a name search the stops, lines and operators of a journey: `koper arriva` finds journeys through Koper
 with an Arriva ride. A name and a colon search one property of the journey:
@@ -29,7 +29,8 @@ work in every language. Part of a name is enough: `trans:0` is the same as `tran
 
 - `>`, `>=`, `<`, `<=` compare, two dots give a range (`transfers:1..2`), a semicolon separates alternatives
   (`line:IC;EC`) and `!` before a term finds the journeys that do not match it (`!bus:>0`).
-- A duration without a unit is minutes: `walk:<30` is the same as `walk:<30min`.
+- A duration without a unit is minutes: `walk:<30` is the same as `walk:<30min`. After a name, spaces may separate a
+  number from its unit: `walk:<30 min`, `train:>1 h 30 min`.
 - Departure and arrival are the expected times where the operator publishes real-time data, otherwise the timetable
   times. A time of day is read in the time zone of the start of the journeys.
 - A time with `+` or `-` counts from the moment you press Enter: `arrival:<+30min` finds the journeys that arrive

@@ -512,6 +512,7 @@
       "label": "Pretraživanje",
       "hint": "Upišite riječi za pretraživanje svih stupaca. Započnite riječ imenom stupca i dvotočkom da biste pretraživali samo taj stupac: ime:novak. Gumb za pomoć navodi sva pravila.",
       "pressEnter": "Za pretraživanje pritisnite Enter: {description}",
+      "search": "Traži",
       "help": "Pomoć pri pretraživanju",
       "helpTitle": "Pretraživanje",
       "fields": {
@@ -563,7 +564,7 @@
             "quarter": "Q1.2026 do Q4.2026: tromjesečje.",
             "week": "W32.2026: 32. tjedan po ISO-u, od ponedjeljka do nedjelje.",
             "period": "Datum označava cijelo razdoblje: <2026 nalazi datume prije 2026., <=2026 datume do kraja 2026., a Q1.2026..Q2.2026 prvo polugodište 2026.",
-            "relative": "+30min, -7d, -1h30min: računa se od sada, kad se filtar izvrši: >-7d nalazi zadnjih 7 dana, -10min..+1h zadnjih 10 minuta i sljedeći sat. Kod datuma -7d označava cijeli dan prije 7 dana."
+            "relative": "+30min, -7d, -1h30min: računa se od sada, kad se filtar izvrši: >-7d nalazi zadnjih 7 dana, -10min..+1h zadnjih 10 minuta i sljedeći sat. Kod datuma -7d označava cijeli dan prije 7 dana. Nakon imena stupca brojevi i jedinice smiju biti odvojeni razmacima: datum:>-1 h 30 min."
           }
         },
         "time": {
@@ -574,15 +575,15 @@
             "period": "Vrijeme označava cijelu minutu, a sa sekundama cijelu sekundu: <=9:00 nalazi i 9:00:59."
           },
           "fieldRelative": {
-            "timeOfDay": "{field}: +30min, -1h: vrijeme dana računato od sada, kad se filtar izvrši: <+30min nalazi vremena prije vremena za 30 minuta. Raspon vremena ne prelazi ponoć.",
-            "moment": "{field}: +30min, -1h: trenutak računat od sada, a ne vrijeme dana: -10min..+1h nalazi zadnjih 10 minuta i sljedeći sat.",
-            "day": "{field}: +30min, -7d: cijeli dan trenutka računatog od sada, a ne vrijeme dana: -7d nalazi dan prije 7 dana."
+            "timeOfDay": "{field}: +30min, -1h: vrijeme dana računato od sada, kad se filtar izvrši: <+30min nalazi vremena prije vremena za 30 minuta. Raspon vremena ne prelazi ponoć. Nakon imena stupca brojevi i jedinice smiju biti odvojeni razmacima: <+1 h 30 min.",
+            "moment": "{field}: +30min, -1h: trenutak računat od sada, a ne vrijeme dana: -10min..+1h nalazi zadnjih 10 minuta i sljedeći sat. Nakon imena stupca brojevi i jedinice smiju biti odvojeni razmacima: >-1 h 30 min.",
+            "day": "{field}: +30min, -7d: cijeli dan trenutka računatog od sada, a ne vrijeme dana: -7d nalazi dan prije 7 dana. Nakon imena stupca brojevi i jedinice smiju biti odvojeni razmacima: -7 d."
           }
         },
         "duration": {
           "heading": "Trajanja",
           "items": {
-            "units": "Trajanje pišite jedinicama d (dani), h (sati), min (minute) i s (sekunde): 90min, 1h30min, 2d, 1h30min15s.",
+            "units": "Trajanje pišite jedinicama d (dani), h (sati), min (minute) i s (sekunde): 90min, 1h30min, 2d, 1h30min15s. Nakon imena stupca brojevi i jedinice smiju biti odvojeni razmacima: kašnjenje:>1 h 30 min.",
             "short": "1h30 je 1 sat i 30 minuta; 1,5h je isto trajanje s decimalnim dijelom.",
             "clock": "1:30 i 0:45:30: sati, minute i sekunde kao na satu.",
             "negative": "Negativna vrijednost znači ranije ili manje: kašnjenje:<-2min nalazi dolaske više od 2 minute ranije."

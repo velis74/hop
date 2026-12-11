@@ -307,7 +307,8 @@ Requests for permission ask for redistribution through the public API, not only 
   shows its legs, expected times, "Save route" and the journey save buttons; a second press removes the selection. No
   journey is selected before the user selects one, and a selected journey that a refresh no longer lists or the
   filter hides is unselected. The chevron beside the card opens the journey details.
-- Above the list are the filter field (`DfFilterInput` of `@dynamicforms/filtering/vuetify`) and **Order**. The
+- Above the list are the filter field (`DfFilterInput` of `@dynamicforms/filtering/vuetify`: Enter or its search
+  button applies the text, a polite status region announces the applied description or error) and **Order**. The
   filter's fields (`app/src/journeys/journey-filter.ts`) are the minutes per mode (`walk`, `rail`, `bus`, `tram`,
   `other`; 0 for a mode the journey does not use), `transfers`, `departure` and `arrival` (date-times and times of
   day: the expected time, else the scheduled one), `delay` (the arrival delay in minutes, missing without real-time

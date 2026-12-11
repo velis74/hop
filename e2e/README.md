@@ -14,6 +14,7 @@ WCAG 2.2 A/AA violations).
 | `experience.e2e.ts` | experience dialog, its persistence, settings (experience, theme, language), reduced motion |
 | `departures.e2e.ts` | departures from the nearest stop, "From" stop search, map and its attribution, live region, refresh |
 | `journeys.e2e.ts` | "From"/"To" form, journey list, "Earlier"/"Later", "Depart at"/"Arrive by" in the stop's time zone with the time hint (browser in other zones), swap, map, clearing "To" with its clear button, chosen stop as the field's description |
+| `journey-filter.e2e.ts` | filter field above the journey list (time per mode with spaced units, transfers, times, delay, words, relative times, the transfer limit sent to the API, description and errors, "Search" and "Search help" buttons, count of journeys shown), unselecting a hidden journey, "Order" (kept after a reload), English field names in Slovenian |
 | `nearby-stops.e2e.ts` | "Nearby stops" chips, merged departures, "Add a stop", "Include nearby stops by default" setting |
 | `refresh.e2e.ts` | refresh every 30 s, on visibility and after a frozen page; "Not updated since" (fake clock) |
 | `favourites.e2e.ts` | marking an operator as favourite from a departure, "Favourite" tag, "Favourite operators" setting (list of favourites, adding one found by name, removing) |

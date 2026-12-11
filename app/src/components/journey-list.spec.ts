@@ -390,7 +390,7 @@ describe('JourneyList filter and order', () => {
     expect(status.text()).toBe('1 of 2 journeys shown');
     const input = wrapper.get('.df-filter-input input');
     const description = document.getElementById(input.attributes('aria-describedby')!.split(' ')[0]);
-    expect(description?.textContent).toBe('Bus > 0s');
+    expect(description?.textContent).toBe('Bus > 0 min');
   });
 
   it('says so when the filter hides every journey, and keeps Earlier and Later', async () => {
