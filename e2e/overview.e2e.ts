@@ -154,7 +154,7 @@ test.describe('first run with location', () => {
     const start = startHere(page);
     await expect(heading(start, 2, 'Start here')).toBeVisible();
     await expect(start.getByText('Pick a stop and see what leaves.', { exact: true })).toBeVisible();
-    await expect(heading(page, 2, 'Nearby stops')).toBeVisible();
+    await expect(heading(start, 3, 'Nearby stops')).toBeVisible();
     await expect(nearbyStopLink(page, NEAREST_STOP)).toBeVisible();
     await expect(nearbyStopLink(page, NEARBY_STOP)).toBeVisible();
     await expect(nearbyStops(page).getByRole('checkbox')).toHaveCount(0);
