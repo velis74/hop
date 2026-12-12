@@ -118,4 +118,16 @@ test.describe('without location', () => {
     await expect(page.getByRole('heading', { level: 2, name: NEAREST_STOP, exact: true })).toBeVisible();
     if (inServiceHours()) await expect(departureItems(departuresList(page)).first()).toBeVisible();
   });
+
+  test('an unknown stop in the address says that the stop is not known', async ({ page }) => {
+    const answer = page.waitForResponse(
+      (response) => new URL(response.url()).pathname === '/api/v1/stops/no-such-stop',
+    );
+    await page.goto('/departures?stop=no-such-stop');
+    await chooseExperience(page);
+    expect((await answer).status(), 'GET /api/v1/stops/{id} answers 404 for a stop MOTIS does not know').toBe(404);
+    await expect(page.getByText('This stop is not known. Find a stop by name.', { exact: true })).toBeVisible();
+    await expect(page.getByRole('combobox', { name: 'Stop', exact: true })).toBeVisible();
+    await expectNoSeriousViolations(page);
+  });
 });
