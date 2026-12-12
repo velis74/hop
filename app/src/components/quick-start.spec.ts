@@ -133,6 +133,27 @@ describe('QuickStart', () => {
     expect(document.activeElement).toBe(heading);
   });
 
+  it('keeps the stop search and its text when a position arrives while the rider types', async () => {
+    mockApi('get', '/stops', [LJUBLJANA]);
+    mockApi('get', '/stops/nearby', [
+      { id: 'si:3', name: 'Kolodvor', lat: 46.05, lon: 14.51, modes: ['bus'], distance_m: 144 },
+    ]);
+    const { wrapper } = await render({ position: null, located: true, locationFailure: null });
+
+    const input = wrapper.get<HTMLInputElement>(`.quick-start-find ${TEXT_INPUT}`);
+    input.element.focus();
+    await input.setValue('Lju');
+    await wrapper.setProps({ position: POSITION });
+    await flushPromises();
+
+    const kept = wrapper.get<HTMLInputElement>(`.quick-start-find ${TEXT_INPUT}`);
+    expect(kept.element).toBe(input.element);
+    expect(kept.element.value).toBe('Lju');
+    expect(document.activeElement).toBe(input.element);
+    expect(wrapper.get('h3').text()).toBe('Nearby stops');
+    expect(button(wrapper, 'Use my location')).toBeUndefined();
+  });
+
   it('opens the departures of the stop chosen in the search', async () => {
     mockApi('get', '/stops', [LJUBLJANA]);
     const { wrapper, router } = await render({ position: null, located: true, locationFailure: 'denied' });

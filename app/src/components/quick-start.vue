@@ -2,16 +2,28 @@
   <section class="quick-start" :aria-labelledby="headingId">
     <h2 :id="headingId" ref="heading" tabindex="-1" class="text-headline-small mb-2">{{ t('quickStart.heading') }}</h2>
     <p class="text-body-large mb-4">{{ t('quickStart.intro') }}</p>
-    <div v-if="withoutPosition" class="quick-start-find mb-4">
-      <p v-if="locationFailure" class="text-body-medium mb-2">
+    <div v-if="searchShown" class="quick-start-find mb-4">
+      <p v-if="withoutPosition && locationFailure" class="text-body-medium mb-2">
         {{ t(`departures.locationFailure.${locationFailure}`) }}
       </p>
       <stop-search :label="t('quickStart.findStop')" @update:model-value="openStop" />
-      <v-btn v-if="offerLocate" variant="tonal" prepend-icon="mdi-crosshairs-gps" class="mt-2" @click="locate">
+      <v-btn
+        v-if="withoutPosition && offerLocate"
+        variant="tonal"
+        prepend-icon="mdi-crosshairs-gps"
+        class="mt-2"
+        @click="locate"
+      >
         {{ t('quickStart.useLocation') }}
       </v-btn>
     </div>
-    <nearby-stop-links v-else :position="position" :located="located" :heading-level="3" class="mb-4" />
+    <nearby-stop-links
+      v-if="!withoutPosition"
+      :position="position"
+      :located="located"
+      :heading-level="3"
+      class="mb-4"
+    />
     <ul class="quick-start-links">
       <li>
         <router-link :to="{ name: 'plan' }">{{ t('quickStart.plan') }}</router-link>
@@ -24,7 +36,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref, useId } from 'vue';
+import { computed, ref, useId, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRouter } from 'vue-router';
 
@@ -50,6 +62,10 @@ const heading = ref<HTMLElement | null>(null);
 
 /** No position is coming: the location failed or its reading ended without one. */
 const withoutPosition = computed(() => !props.position && (props.located || props.locationFailure !== null));
+
+/** The stop search stays once shown, so a later position does not take it, or its text, from the rider. */
+const searchShown = ref(false);
+watch(withoutPosition, (without) => (searchShown.value ||= without), { immediate: true });
 
 /** Without a failure the request is still open; a device without a fix or an answer in time may give one later. */
 const offerLocate = computed(
