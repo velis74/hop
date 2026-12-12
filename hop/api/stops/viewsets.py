@@ -1,4 +1,4 @@
-"""Stop search (`/stops`) and nearby stops (`/stops/nearby`), read from MOTIS."""
+"""Stop search (`/stops`), one stop (`/stops/{id}`) and nearby stops (`/stops/nearby`), read from MOTIS."""
 
 import asyncio
 import math
@@ -9,10 +9,12 @@ from fastapi_viewsets.context import Context
 from fastapi_viewsets.decorators import ViewSetRouter
 from fastapi_viewsets.endpoint_docs import endpoint_docs
 from fastapi_viewsets.list_query import ListQuery
-from fastapi_viewsets.mixins import ListMixin
+from fastapi_viewsets.mixins import ListMixin, RetrieveMixin
+from fastapi_viewsets.response_classes import error_entry, merge_responses
 from pydantic import BaseModel, Field
 
 from hop.api.departures.mapping import place_modes, stop_zone, TransportMode
+from hop.api.departures.viewsets import StopNotFoundError
 from hop.api.stops.linking import distance_m, LINK_DISTANCE_M, linked_groups, METRES_PER_DEGREE_LAT
 from hop.api.stops.matching import matches_word_prefixes
 from hop.motis import (
@@ -20,6 +22,7 @@ from hop.motis import (
     JsonObject,
     MOTIS_UNAVAILABLE_RESPONSE,
     MotisClient,
+    MotisNotFoundError,
     MotisUnavailableError,
     TtlCache,
 )
@@ -128,6 +131,18 @@ def matching_stops(matches: list[JsonObject], query: str) -> list[Stop]:
     return list(stops.values())[:SEARCH_LIMIT]
 
 
+def place_stop(place: JsonObject) -> Stop:
+    """The stop of a MOTIS `Place`."""
+    return Stop(
+        id=place["stopId"],
+        name=place["name"],
+        lat=place["lat"],
+        lon=place["lon"],
+        modes=place_modes(place.get("modes")),
+        time_zone=stop_zone(place.get("tz")).key,
+    )
+
+
 def station_stop(stop: Stop, places: list[JsonObject]) -> Stop:
     """
     The stop of `stop`'s station among the MOTIS map stops around it (`linked_groups`): the stop of the dataset that
@@ -196,6 +211,24 @@ class NearbyStopsViewSet(ListMixin[NearbyStop, NearbyStopsFilter]):
 
 @endpoint_docs(
     {
+        "retrieve": {
+            "summary": "One stop",
+            "description": (
+                "The stop with the id, as `/stops`, `/stops/nearby`, departures and journey legs name it. `modes` "
+                "lists the kinds of vehicle of its whole station (stops of other timetables within "
+                f"{LINK_DISTANCE_M} m). Public: no login needed."
+            ),
+            "response_description": "The stop.",
+            "parameters": {"pk": "Stop id, prefixed with its dataset (`ijpp_1122804`)."},
+            "responses": merge_responses(
+                error_entry(
+                    404,
+                    "The timetable has no stop with the id (`detail_params.stop_id`): `hop.stop_not_found`.",
+                    StopNotFoundError("ijpp_0"),
+                ),
+                MOTIS_UNAVAILABLE_RESPONSE,
+            ),
+        },
         "list_items": {
             "summary": "Search stops by name",
             "description": (
@@ -205,11 +238,11 @@ class NearbyStopsViewSet(ListMixin[NearbyStop, NearbyStopsFilter]):
             "response_description": "The matching stops, best match first.",
             "parameters": {"sort": "Ordering; best match first when omitted."},
             "responses": MOTIS_UNAVAILABLE_RESPONSE,
-        }
+        },
     }
 )
-class StopsViewSet(ListMixin[Stop, StopSearchFilter]):
-    """Public transport stops: search by name and stops near a position."""
+class StopsViewSet(ListMixin[Stop, StopSearchFilter], RetrieveMixin[str, Stop]):
+    """Public transport stops: search by name, one stop by id and stops near a position."""
 
     __router = ViewSetRouter()
     __router.sub_viewset("nearby", NearbyStopsViewSet)
@@ -221,3 +254,12 @@ class StopsViewSet(ListMixin[Stop, StopSearchFilter]):
         records = await station_stops(motis, matching_stops(matches, fltr.q))
         records = await self.apply_sort(context, query, records)
         return await self.apply_pagination(context, query, records)
+
+    async def perform_retrieve(self, context: Context, pk: str) -> Stop:  # noqa: ARG002 - the mixin's signature
+        motis = get_motis()
+        try:
+            found = place_stop((await motis.stop(pk))["place"])
+        except MotisNotFoundError:
+            raise StopNotFoundError(pk) from None
+        station = await resolve_station_stop(motis, found)
+        return found.model_copy(update={"modes": station.modes})

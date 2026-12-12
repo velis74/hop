@@ -240,3 +240,68 @@ def test_motis_failure_is_a_502(api, motis, answer, reason):
         assert body["detail"] == "The timetable service is unavailable"
         assert body["detail_code"] == "hop.timetable_unavailable"
         assert body["detail_params"] == {"reason": reason}
+
+
+def test_one_stop_by_id(api, motis):
+    motis.answer_by_param("/api/v6/stop", "stopId", {"ijpp_1122804": sample("stop.json")})
+    motis.answer("/api/v6/map/stops", [])
+
+    response = api.get("/api/v1/stops/ijpp_1122804")
+
+    assert response.status_code == 200
+    assert response.json() == {
+        "id": "ijpp_1122804",
+        "name": "Ljubljana",
+        "lat": 46.058508924440005,
+        "lon": 14.512923641400999,
+        "modes": ["rail", "bus"],
+        "time_zone": "Europe/Belgrade",
+    }
+
+
+def test_one_stop_keeps_its_id_and_lists_the_kinds_of_vehicle_of_its_station(api, motis):
+    motis.answer("/api/v6/stop", {"place": DELFI_STATION, "routes": []})
+    motis.answer("/api/v6/map/stops", [DELFI_STATION, IJPP_STATION, IJPP_BUS_STATION])
+
+    stop = api.get("/api/v1/stops/de-delfi_000007900003").json()
+
+    assert (stop["id"], stop["name"], stop["modes"]) == ("de-delfi_000007900003", "Ljubljana Hbf", ["rail", "bus"])
+
+
+def test_one_stop_answers_when_motis_does_not_answer_its_surroundings(api, motis):
+    motis.answer("/api/v6/stop", {"place": IJPP_BUS_STATION, "routes": []})
+    motis.answer("/api/v6/map/stops", httpx.Response(503, text="maintenance"))
+
+    stop = api.get("/api/v1/stops/ijpp_1168813").json()
+
+    assert (stop["id"], stop["modes"]) == ("ijpp_1168813", ["bus"])
+
+
+def test_unknown_stop_is_a_404(api, motis):
+    motis.answer_by_param("/api/v6/stop", "stopId", {})
+
+    response = api.get("/api/v1/stops/ijpp_0")
+
+    assert response.status_code == 404
+    body = response.json()
+    assert body["detail_code"] == "hop.stop_not_found"
+    assert body["detail_params"] == {"stop_id": "ijpp_0"}
+
+
+def test_one_stop_when_motis_fails_is_a_502(api, motis):
+    motis.answer("/api/v6/stop", httpx.Response(503, text="maintenance"))
+
+    response = api.get("/api/v1/stops/ijpp_1122804")
+
+    assert response.status_code == 502
+    assert response.json()["detail_code"] == "hop.timetable_unavailable"
+
+
+def test_one_stop_is_documented(api):
+    operation = api.get("/api/openapi.json").json()["paths"]["/api/v1/stops/{pk}"]["get"]
+
+    assert operation["summary"] == "One stop"
+    assert operation["parameters"][0]["description"].startswith("Stop id")
+    assert "hop.stop_not_found" in operation["responses"]["404"]["description"]
+    assert "hop.timetable_unavailable" in operation["responses"]["502"]["description"]
+    assert operation["responses"]["200"]["content"]["application/json"]["schema"]["$ref"].endswith("/Stop")
