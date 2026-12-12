@@ -29,7 +29,17 @@
   },
   "pages": {
     "home": {
-      "title": "Abfahrten"
+      "title": "Übersicht"
+    },
+    "departures": {
+      "title": "Abfahrten",
+      "stop": "Haltestelle",
+      "unknownStop": "Diese Haltestelle ist nicht bekannt. Suchen Sie eine Haltestelle nach ihrem Namen.",
+      "stopUnavailable": "Die Haltestelle ist gerade nicht verfügbar. Suchen Sie eine Haltestelle nach ihrem Namen."
+    },
+    "plan": {
+      "title": "Reise planen",
+      "chooseTo": "Wählen Sie, wo die Reise endet."
     },
     "login": {
       "title": "Anmelden"
@@ -52,6 +62,11 @@
     "routes": {
       "title": "Meine Strecken"
     }
+  },
+  "nav": {
+    "overview": "Übersicht",
+    "departures": "Abfahrten",
+    "plan": "Planen"
   },
   "settings": {
     "language": "Sprache",
@@ -390,10 +405,8 @@
     "favouriteToggle": "Lieblingsverkehrsunternehmen: {operator}"
   },
   "home": {
-    "showDepartures": "Abfahrten anzeigen",
     "showJourneys": "Verbindungen suchen",
     "change": "Ändern",
-    "summaryDepartures": "Abfahrten ab {from}",
     "summaryJourney": "{from} → {to}, {when}",
     "whenNow": "jetzt losfahren",
     "whenDepart": "Abfahrt {time}",
@@ -711,12 +724,9 @@
   },
   "activeJourney": {
     "region": "Aktive Reise",
-    "allStops": "Alle Haltestellen",
     "end": "Reise beenden",
     "endTitle": "Reise beenden?",
     "endQuestion": "{name} beenden? Der Bericht wird geöffnet.",
-    "backToJourney": "Zurück zur Reise",
-    "bannerText": "Die Reise {name} ist aktiv.",
     "switch": "Wechseln",
     "switchTo": "Zu {name} wechseln",
     "notAvailable": "Derzeit nicht verfügbar",
@@ -802,6 +812,13 @@
       "none": "Keine alternative Route ist erreichbar.",
       "find": "Verbindung von {from} nach {to} suchen"
     }
+  },
+  "currentRideMap": {
+    "heading": "Ihre Fahrt",
+    "nextStop": "Nächster Halt: {stop}",
+    "boardAt": "Einsteigen in {stop}",
+    "getOffAt": "Aussteigen in {stop}",
+    "stopsTo": "Halte bis {stop}"
   },
   "journeyReport": {
     "title": "Bericht: {name}",
@@ -1200,5 +1217,26 @@
       "set": "Wecker in der Uhr-App auf {time} gestellt.",
       "failed": "Keine Uhr-App konnte den Wecker stellen."
     }
+  },
+  "nearbyStopLinks": {
+    "heading": "Haltestellen in der Nähe",
+    "locating": "Haltestellen in Ihrer Nähe werden gesucht …",
+    "unavailable": "Haltestellen in Ihrer Nähe sind gerade nicht verfügbar.",
+    "none": "Keine Haltestellen im Umkreis von {distance}.",
+    "separator": ", ",
+    "allDepartures": "Alle Abfahrten"
+  },
+  "nextJourney": {
+    "heading": "Nächste Reise",
+    "start": "Beginnt {time} in {stop}",
+    "startNoStop": "Beginnt {time}"
+  },
+  "quickStart": {
+    "heading": "Hier beginnen",
+    "intro": "Wählen Sie eine Haltestelle und sehen Sie, was abfährt.",
+    "findStop": "Haltestelle suchen",
+    "useLocation": "Meinen Standort verwenden",
+    "plan": "Reise planen",
+    "saveRoute": "Eine oft gefahrene Strecke speichern"
   }
 }

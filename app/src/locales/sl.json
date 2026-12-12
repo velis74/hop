@@ -29,7 +29,17 @@
   },
   "pages": {
     "home": {
-      "title": "Odhodi"
+      "title": "Pregled"
+    },
+    "departures": {
+      "title": "Odhodi",
+      "stop": "Postaja",
+      "unknownStop": "Te postaje ne poznamo. Postajo poiščite po imenu.",
+      "stopUnavailable": "Postaja trenutno ni na voljo. Postajo poiščite po imenu."
+    },
+    "plan": {
+      "title": "Načrtuj potovanje",
+      "chooseTo": "Izberite, kje se pot konča."
     },
     "login": {
       "title": "Prijava"
@@ -52,6 +62,11 @@
     "routes": {
       "title": "Moje poti"
     }
+  },
+  "nav": {
+    "overview": "Pregled",
+    "departures": "Odhodi",
+    "plan": "Načrtuj"
   },
   "settings": {
     "language": "Jezik",
@@ -390,10 +405,8 @@
     "favouriteToggle": "Priljubljen prevoznik: {operator}"
   },
   "home": {
-    "showDepartures": "Pokaži odhode",
     "showJourneys": "Poišči povezave",
     "change": "Spremeni",
-    "summaryDepartures": "Odhodi: {from}",
     "summaryJourney": "{from} → {to}, {when}",
     "whenNow": "odhod zdaj",
     "whenDepart": "odhod {time}",
@@ -711,12 +724,9 @@
   },
   "activeJourney": {
     "region": "Aktivno potovanje",
-    "allStops": "Vse postaje",
     "end": "Končaj potovanje",
     "endTitle": "Končam potovanje?",
     "endQuestion": "Končam potovanje {name}? Odpre se njegovo poročilo.",
-    "backToJourney": "Nazaj na potovanje",
-    "bannerText": "Potovanje {name} je aktivno.",
     "switch": "Preklopi",
     "switchTo": "Preklopi na: {name}",
     "notAvailable": "Trenutno ni na voljo",
@@ -802,6 +812,13 @@
       "none": "Nobena alternativna pot ni dosegljiva.",
       "find": "Poišči povezavo: {from} – {to}"
     }
+  },
+  "currentRideMap": {
+    "heading": "Vaša vožnja",
+    "nextStop": "Naslednja postaja: {stop}",
+    "boardAt": "Vstop na postaji {stop}",
+    "getOffAt": "Izstop na postaji {stop}",
+    "stopsTo": "Postaje do postaje {stop}"
   },
   "journeyReport": {
     "title": "Poročilo: {name}",
@@ -1200,5 +1217,26 @@
       "set": "Alarm je nastavljen ob {time} v aplikaciji ura.",
       "failed": "Nobena aplikacija ura ni mogla nastaviti alarma."
     }
+  },
+  "nearbyStopLinks": {
+    "heading": "Bližnje postaje",
+    "locating": "Iščem postaje v vaši bližini …",
+    "unavailable": "Postaje v vaši bližini trenutno niso na voljo.",
+    "none": "V {distance} ni nobene postaje.",
+    "separator": ", ",
+    "allDepartures": "Vsi odhodi"
+  },
+  "nextJourney": {
+    "heading": "Naslednje potovanje",
+    "start": "Začetek {time}, {stop}",
+    "startNoStop": "Začetek {time}"
+  },
+  "quickStart": {
+    "heading": "Začnite tukaj",
+    "intro": "Izberite postajo in poglejte, kaj odpelje.",
+    "findStop": "Poišči postajo",
+    "useLocation": "Uporabi mojo lokacijo",
+    "plan": "Načrtuj potovanje",
+    "saveRoute": "Shrani pot, po kateri se pogosto vozite"
   }
 }

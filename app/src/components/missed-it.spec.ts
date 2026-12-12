@@ -444,9 +444,10 @@ describe('MissedIt', () => {
     const { wrapper, router } = await mountApp(MissedIt, {
       props: { stops: [LJUBLJANA] },
       routes: [
-        { path: '/', name: 'home', component: { render: () => null } },
-        { path: '/ride/:tripId', name: 'ride', component: { render: () => null } },
+        { path: '/departures', name: 'departures', component: { render: () => null } },
+        { path: '/departures/ride/:tripId', name: 'ride', component: { render: () => null } },
       ],
+      route: '/departures',
     });
     await search(wrapper, 'LPV 2418');
     await button(wrapper, 'Details').trigger('click');

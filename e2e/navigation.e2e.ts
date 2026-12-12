@@ -8,7 +8,6 @@ import {
   NEAR_LJUBLJANA,
   navigateTo,
   openNavigation,
-  stopField,
   tabTo,
   test,
 } from './support';
@@ -51,8 +50,9 @@ test.describe('narrow screen', () => {
     await button.click();
     await expect(button).toHaveAttribute('aria-expanded', 'true');
     await expect(navigation).toBeInViewport();
-    await expect(navigationLink(navigation, 'Departures')).toBeFocused();
-    await expect(navigationLink(navigation, 'Departures')).toHaveAttribute('aria-current', 'page');
+    await expect(navigationLink(navigation, 'Overview')).toBeFocused();
+    await expect(navigationLink(navigation, 'Overview')).toHaveAttribute('aria-current', 'page');
+    await expect(navigationLink(navigation, 'Departures')).not.toHaveAttribute('aria-current', 'page');
     await expect(navigationLink(navigation, 'Settings')).toBeVisible();
     await expect(navigationLink(navigation, 'Log in')).toBeVisible();
     await expectNoSeriousViolations(page);
@@ -84,7 +84,7 @@ test.describe('narrow screen', () => {
 
     const navigation = await openNavigation(page);
     await expect(navigationLink(navigation, 'Settings')).toHaveAttribute('aria-current', 'page');
-    await expect(navigationLink(navigation, 'Departures')).not.toHaveAttribute('aria-current', 'page');
+    await expect(navigationLink(navigation, 'Overview')).not.toHaveAttribute('aria-current', 'page');
   });
 });
 
@@ -100,14 +100,14 @@ test.describe('wide screen', () => {
     await expect(menuButton(page)).toHaveCount(0);
     await expect(navigation).toBeInViewport();
     expect(await width(navigation)).toBeLessThan(100);
-    for (const name of ['Departures', 'Settings', 'Log in'])
+    for (const name of ['Overview', 'Departures', 'Plan', 'Settings', 'Log in'])
       await expect(navigationLink(navigation, name)).toBeVisible();
-    await expect(navigationLink(navigation, 'Departures')).toHaveAttribute('aria-current', 'page');
+    await expect(navigationLink(navigation, 'Overview')).toHaveAttribute('aria-current', 'page');
     await expectNoSeriousViolations(page);
 
     await tabTo(page, navigationLink(navigation, 'Settings'));
     await expect.poll(() => width(navigation), { message: 'focus widens the rail' }).toBeGreaterThanOrEqual(200);
-    await tabTo(page, stopField(page, 'From'));
+    await tabTo(page, page.getByRole('link', { name: 'Data sources and attributions', exact: true }));
     await expect.poll(() => width(navigation), { message: 'the rail narrows when focus leaves' }).toBeLessThan(100);
 
     const box = (await navigation.boundingBox())!;

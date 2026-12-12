@@ -27,7 +27,7 @@ dialog that asks you to turn location on.
 ## Reminders while hop! is closed
 
 When you save a reminder, the app schedules a notification at the set-off time. It comes while hop! is closed or in
-the background, also after the phone restarts. Tapping it opens hop! on the ride: the start screen for a route
+the background, also after the phone restarts. Tapping it opens hop! on the ride: the Overview for a route
 card, the journey for a journey ride.
 
 While hop! is closed or in the background, the reminder comes as a notification at the last set-off time the app

@@ -29,7 +29,17 @@
   },
   "pages": {
     "home": {
-      "title": "Polasci"
+      "title": "Pregled"
+    },
+    "departures": {
+      "title": "Polasci",
+      "stop": "Stanica",
+      "unknownStop": "Ova stanica nije poznata. Potražite stanicu po nazivu.",
+      "stopUnavailable": "Stanica trenutačno nije dostupna. Potražite stanicu po nazivu."
+    },
+    "plan": {
+      "title": "Planiraj putovanje",
+      "chooseTo": "Odaberite gdje putovanje završava."
     },
     "login": {
       "title": "Prijava"
@@ -52,6 +62,11 @@
     "routes": {
       "title": "Moje rute"
     }
+  },
+  "nav": {
+    "overview": "Pregled",
+    "departures": "Polasci",
+    "plan": "Planiraj"
   },
   "settings": {
     "language": "Jezik",
@@ -390,10 +405,8 @@
     "favouriteToggle": "Omiljeni prijevoznik: {operator}"
   },
   "home": {
-    "showDepartures": "Prikaži polaske",
     "showJourneys": "Pronađi veze",
     "change": "Promijeni",
-    "summaryDepartures": "Polasci: {from}",
     "summaryJourney": "{from} → {to}, {when}",
     "whenNow": "polazak sada",
     "whenDepart": "polazak {time}",
@@ -711,12 +724,9 @@
   },
   "activeJourney": {
     "region": "Aktivno putovanje",
-    "allStops": "Sva stajališta",
     "end": "Završi putovanje",
     "endTitle": "Završiti putovanje?",
     "endQuestion": "Završiti {name}? Otvara se njegovo izvješće.",
-    "backToJourney": "Natrag na putovanje",
-    "bannerText": "Putovanje {name} je aktivno.",
     "switch": "Prebaci",
     "switchTo": "Prebaci na: {name}",
     "notAvailable": "Trenutačno nije dostupno",
@@ -802,6 +812,13 @@
       "none": "Nijedna alternativna ruta nije dostupna.",
       "find": "Pronađi vezu: {from} – {to}"
     }
+  },
+  "currentRideMap": {
+    "heading": "Vaša vožnja",
+    "nextStop": "Sljedeća stanica: {stop}",
+    "boardAt": "Ulaz na stanici {stop}",
+    "getOffAt": "Izlaz na stanici {stop}",
+    "stopsTo": "Stanice do {stop}"
   },
   "journeyReport": {
     "title": "Izvještaj: {name}",
@@ -1200,5 +1217,26 @@
       "set": "Alarm je postavljen za {time} u aplikaciji sata.",
       "failed": "Nijedna aplikacija sata nije mogla postaviti alarm."
     }
+  },
+  "nearbyStopLinks": {
+    "heading": "Obližnje stanice",
+    "locating": "Tražim stanice u vašoj blizini…",
+    "unavailable": "Stanice u vašoj blizini trenutačno nisu dostupne.",
+    "none": "Nema stanica unutar {distance}.",
+    "separator": ", ",
+    "allDepartures": "Svi polasci"
+  },
+  "nextJourney": {
+    "heading": "Sljedeće putovanje",
+    "start": "Počinje {time}, {stop}",
+    "startNoStop": "Počinje {time}"
+  },
+  "quickStart": {
+    "heading": "Počnite ovdje",
+    "intro": "Odaberite stanicu i pogledajte što polazi.",
+    "findStop": "Pronađi stanicu",
+    "useLocation": "Koristi moju lokaciju",
+    "plan": "Isplaniraj putovanje",
+    "saveRoute": "Spremi rutu kojom često putujete"
   }
 }

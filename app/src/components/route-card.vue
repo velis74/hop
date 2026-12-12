@@ -63,6 +63,7 @@ import { useI18n } from 'vue-i18n';
 import { useRouter } from 'vue-router';
 
 import { type Itinerary, journeys as fetchJourneys, type Leg } from '../api/hop-api';
+import { journeyLocation } from '../composables/detail-locations';
 import { MAX_CARD_CONNECTIONS } from '../composables/route-cards';
 import { knownZone, toZonedIso } from '../composables/time-zone';
 import { REFRESH_INTERVAL_MS, useRefreshScheduler } from '../composables/use-refresh-scheduler';
@@ -312,7 +313,7 @@ const connections = computed<Connection[] | null>(
 
 function openDetails(itinerary: Itinerary): void {
   details.openItinerary(itinerary);
-  void router.push({ name: 'journey', query: { id: itinerary.id } });
+  void router.push(journeyLocation(router.currentRoute.value, { id: itinerary.id }));
 }
 </script>
 

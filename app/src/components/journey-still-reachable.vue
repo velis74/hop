@@ -34,6 +34,7 @@ import { useRouter } from 'vue-router';
 
 import type { Departure } from '../api/hop-api';
 import { planFrom, useActiveJourneyLive, useSwitchAlternative } from '../composables/active-journey';
+import { findingTransportLocation } from '../composables/finding-transport';
 import { departureKey } from '../composables/missed-search';
 import { allRides, reachabilityChecks, routeSections, searchReaches } from '../journeys/model';
 import type { Journey } from '../journeys/types';
@@ -123,10 +124,7 @@ async function switchTo(alternativeId: string): Promise<void> {
 function findConnection(): void {
   const found = location.value;
   if (!found) return;
-  void router.push({
-    path: '/',
-    query: { journey: props.journey.id, section: found.sectionId, ride: found.ride.id },
-  });
+  void router.push(findingTransportLocation(props.journey.id, found.sectionId, found.ride.id));
 }
 </script>
 

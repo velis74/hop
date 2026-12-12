@@ -4,6 +4,7 @@ import {
   chooseExperience,
   chooseStop,
   departureItems,
+  departuresOrNone,
   departuresList,
   expectHeadingsInOrder,
   expectNoSeriousViolations,
@@ -12,7 +13,6 @@ import {
   NEAR_LJUBLJANA,
   NEAREST_STOP,
   OTHER_STOP,
-  pickStop,
   test,
 } from './support';
 
@@ -22,7 +22,7 @@ test.describe('with location', () => {
   test.beforeEach(async ({ page }) => {
     // The dev server serves each module as its own resource; the default buffer of 250 entries fills before the tiles.
     await page.addInitScript(() => performance.setResourceTimingBufferSize(10_000));
-    await page.goto('/');
+    await page.goto('/departures');
     await chooseExperience(page);
     await expect(page.getByRole('heading', { name: 'Departures', exact: true })).toBeVisible();
   });
@@ -50,11 +50,11 @@ test.describe('with location', () => {
     await expectNoSeriousViolations(page);
   });
 
-  test('choosing another "From" stop shows its departures', async ({ page }) => {
+  test('choosing another stop shows its departures', async ({ page }) => {
     await expect(page.getByRole('heading', { level: 2, name: NEAREST_STOP, exact: true })).toBeVisible();
-    await chooseStop(page, 'From', OTHER_STOP);
+    await chooseStop(page, 'Stop', OTHER_STOP);
     await expect(page.getByRole('heading', { level: 2, name: OTHER_STOP, exact: true })).toBeVisible();
-    if (inServiceHours()) await expect(departuresList(page, OTHER_STOP)).toBeVisible();
+    if (inServiceHours()) await expect(departuresOrNone(page, OTHER_STOP)).toBeVisible();
     await expectNoSeriousViolations(page);
   });
 
@@ -110,13 +110,35 @@ test.describe('without location', () => {
   test.use({ permissions: [] });
 
   test('a stop search replaces the nearest stop', async ({ page }) => {
-    await page.goto('/');
+    await page.goto('/departures');
     await chooseExperience(page);
     await expect(page.getByRole('heading', { name: 'Departures', exact: true })).toBeVisible();
     await expectNoSeriousViolations(page);
 
-    await pickStop(page, NEAREST_STOP);
+    await chooseStop(page, 'Stop', NEAREST_STOP);
     await expect(page.getByRole('heading', { level: 2, name: NEAREST_STOP, exact: true })).toBeVisible();
     if (inServiceHours()) await expect(departureItems(departuresList(page)).first()).toBeVisible();
+  });
+
+  test('an unknown stop in the address says that the stop is not known', async ({ page }) => {
+    const answer = page.waitForResponse(
+      (response) => new URL(response.url()).pathname === '/api/v1/stops/no-such-stop',
+    );
+    await page.goto('/departures?stop=no-such-stop');
+    await chooseExperience(page);
+    expect((await answer).status(), 'GET /api/v1/stops/{id} answers 404 for a stop MOTIS does not know').toBe(404);
+    await expect(page.getByText('This stop is not known. Find a stop by name.', { exact: true })).toBeVisible();
+    await expect(page.getByRole('combobox', { name: 'Stop', exact: true })).toBeVisible();
+    await expectNoSeriousViolations(page);
+
+    // An unknown stop of a known timetable.
+    const known = page.waitForResponse(
+      (response) => new URL(response.url()).pathname === '/api/v1/stops/ijpp_no-such-stop',
+    );
+    await page.goto('/departures?stop=ijpp_no-such-stop');
+    expect((await known).status(), 'GET /api/v1/stops/{id} answers 404 for an unknown stop of a known timetable').toBe(
+      404,
+    );
+    await expect(page.getByText('This stop is not known. Find a stop by name.', { exact: true })).toBeVisible();
   });
 });

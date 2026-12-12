@@ -2,13 +2,11 @@ import { type APIResponse, expect, type Locator, type Page } from '@playwright/t
 
 import {
   card,
-  cardNames,
   clockDistance,
   DEPARTURES,
   type Departure,
   ljubljanaIso,
   minutesOfDay,
-  openForm,
   openStart,
   R2,
   R6,
@@ -18,14 +16,18 @@ import {
   STOPS,
 } from './routes-support';
 import {
+  chooseExperience,
   chooseStop,
   departuresBoard,
   escapeRegExp,
   expectNoSeriousViolations,
+  expectStopShown,
   focusedHeading,
   hhmm,
   isApiRequest,
   NEAR_LJUBLJANA,
+  NEAREST_STOP,
+  navigateTo,
   tabTo,
   test,
 } from './support';
@@ -70,30 +72,17 @@ async function uniqueLine(page: Page, stop: RouteStop, from: number, to: number)
   return undefined;
 }
 
-/** The "Did I miss it?" button of the start screen, outside the route cards. */
+/** The "Did I miss it?" button of the Departures page, or of a route card. */
 function missedButton(scope: Page | Locator): Locator {
   return scope.getByRole('button', { name: MISSED, exact: true });
 }
 
-/** The "Did I miss it?" button of the start screen when route cards have their own. */
-async function startMissedButton(page: Page): Promise<Locator> {
-  await openForm(page);
-  const cards = await Promise.all((await cardNames(page)).map((name) => card(page, name).elementHandle()));
-  let found: Locator | undefined;
-  await expect(async () => {
-    for (const button of await missedButton(page).all()) {
-      const inCard = await button.evaluate(
-        (element, regions) => regions.some((region) => region?.contains(element)),
-        cards,
-      );
-      if (!inCard) {
-        found = button;
-        return;
-      }
-    }
-    throw new Error('no "Did I miss it?" button outside the route cards');
-  }).toPass();
-  return found!;
+/** Opens the Departures page of a new context and waits for the board of the nearest stop. */
+async function openDepartures(page: Page): Promise<void> {
+  await page.goto('/departures');
+  await chooseExperience(page);
+  await expect(page.getByRole('heading', { name: 'Departures', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 2, name: NEAREST_STOP, exact: true })).toBeVisible();
 }
 
 function missedDialog(page: Page): Locator {
@@ -125,13 +114,16 @@ function expectWindowTimes(text: string, at: number): void {
 
 test.use({ geolocation: NEAR_LJUBLJANA, permissions: ['geolocation'] });
 
-test.describe('on the start screen', () => {
+test.describe('on the Departures page', () => {
   test.beforeEach(async ({ page }) => {
-    await openStart(page);
+    await openDepartures(page);
   });
 
-  test('"Did I miss it?" is offered while "To" is empty', async ({ page }) => {
+  test('"Did I miss it?" is offered on the Departures page, not on the Plan page', async ({ page }) => {
     await expect(missedButton(page)).toBeVisible();
+    await navigateTo(page, 'Plan');
+    await expect(page.getByRole('heading', { name: 'Plan a journey', exact: true })).toBeVisible();
+    await expectStopShown(page, 'From', NEAREST_STOP);
     await chooseStop(page, 'To', 'Kranj');
     await expect(missedButton(page)).toHaveCount(0);
   });
@@ -168,10 +160,7 @@ test.describe('on the start screen', () => {
     });
   }
 
-  test('a line search answers for the coming ride in a panel above the departures and focuses it', async ({
-    page,
-    isMobile,
-  }) => {
+  test('a line search answers for the coming ride in a panel above the departures and focuses it', async ({ page }) => {
     const departure = await uniqueLine(page, STOPS.ljubljana, 2 * 60_000, TWO_HOURS);
     test.skip(!departure, 'no suitable departure found');
 
@@ -201,19 +190,14 @@ test.describe('on the start screen', () => {
     await expect(panel.getByRole('button', { name: 'Close', exact: true })).toBeVisible();
     await expectNoSeriousViolations(page);
 
-    if (isMobile) {
-      await page.getByRole('button', { name: 'Show departures', exact: true }).click();
-      expect(await focusedHeading(page)).not.toBe(MISSED);
-    } else {
-      // Without a departure in the next 60 minutes the board shows its empty text instead of the table.
-      const board = departuresBoard(page).or(page.getByText('No departures in the next 60 minutes.', { exact: true }));
-      await expect(board).toBeVisible();
-      const above = await panel.evaluate(
-        (element, list) => !!(element.compareDocumentPosition(list!) & Node.DOCUMENT_POSITION_FOLLOWING),
-        await board.elementHandle(),
-      );
-      expect(above, 'the panel precedes the departures').toBe(true);
-    }
+    // Without a departure in the next 60 minutes the board shows its empty text instead of the table.
+    const board = departuresBoard(page).or(page.getByText('No departures in the next 60 minutes.', { exact: true }));
+    await expect(board).toBeVisible();
+    const above = await panel.evaluate(
+      (element, list) => !!(element.compareDocumentPosition(list!) & Node.DOCUMENT_POSITION_FOLLOWING),
+      await board.elementHandle(),
+    );
+    expect(above, 'the panel precedes the departures').toBe(true);
   });
 
   test('a line search for a ride that has left says how long ago', async ({ page }) => {
@@ -441,7 +425,7 @@ test.describe('the answer panel', () => {
       },
     );
     await page.clock.install();
-    await openStart(page);
+    await openDepartures(page);
     await search(page, missedButton(page), departure!.line);
     const panel = panels(page);
     await expect(panel).toContainText(COUNTDOWN);
@@ -470,10 +454,10 @@ test.describe('the answer panel', () => {
     await page.clock.runFor(31_000);
     await expect.poll(() => live.innerText()).not.toBe(announced);
 
-    const ride = page.waitForURL(/\/ride\/[^?]+\?(?=.*\bfrom=)(?=.*\bat=)/u);
+    const ride = page.waitForURL(/\/departures\/ride\/[^?]+\?(?=.*\bfrom=)(?=.*\bat=)/u);
     await panel.getByRole('button', { name: 'Details', exact: true }).click();
     await ride;
-    expect(decodeURIComponent(new URL(page.url()).pathname)).toBe(`/ride/${departure!.trip_id}`);
+    expect(decodeURIComponent(new URL(page.url()).pathname)).toBe(`/departures/ride/${departure!.trip_id}`);
     await focusedHeading(page);
     await expect(
       page.getByRole('heading', { level: 2, name: new RegExp(escapeRegExp(departure!.line), 'u') }),
@@ -483,7 +467,7 @@ test.describe('the answer panel', () => {
   test('"Close" removes the panel and returns focus to "Did I miss it?"', async ({ page }) => {
     const departure = await uniqueLine(page, STOPS.ljubljana, 2 * 60_000, TWO_HOURS);
     test.skip(!departure, 'no suitable departure found');
-    await openStart(page);
+    await openDepartures(page);
     await search(page, missedButton(page), departure!.line);
     const panel = panels(page);
     await expect(panel).toHaveCount(1);
@@ -506,7 +490,7 @@ test.describe('the answer panel', () => {
       }
     });
     await page.clock.install();
-    await openStart(page);
+    await openDepartures(page);
     await search(page, missedButton(page), departure!.line);
     await expect(panels(page)).toContainText(departure!.line);
     await page.clock.runFor(1000);
@@ -524,7 +508,7 @@ test.describe('the answer panel', () => {
   test('the dialog and the panel work with the keyboard alone', async ({ page }) => {
     const departure = await uniqueLine(page, STOPS.ljubljana, 2 * 60_000, TWO_HOURS);
     test.skip(!departure, 'no suitable departure found');
-    await openStart(page);
+    await openDepartures(page);
     await tabTo(page, missedButton(page));
     await page.keyboard.press('Enter');
     const dialog = missedDialog(page);
@@ -558,7 +542,7 @@ test.describe('the answer panel', () => {
       }
     }
     test.skip(!line, 'no line with several departures found');
-    await openStart(page);
+    await openDepartures(page);
     await search(page, missedButton(page), line!);
     const panel = panels(page);
     await expect(panel).toContainText('Several departures match. Choose one:');
@@ -585,11 +569,6 @@ test.describe('in a route card', () => {
     await expect(missedButton(commute)).toBeVisible();
     await expect(missedButton(kranj)).toBeVisible();
 
-    // The start screen's panel first.
-    await search(page, await startMissedButton(page), ljubljana!.line);
-    await expect(panels(page)).toHaveCount(1);
-    await expect(commute.getByRole('region', { name: MISSED, exact: true })).toHaveCount(0);
-
     const request = page.waitForRequest(
       (candidate) => isApiRequest(candidate.url(), DEPARTURES) && new URL(candidate.url()).searchParams.has('line'),
     );
@@ -598,7 +577,7 @@ test.describe('in a route card', () => {
     const inCard = commute.getByRole('region', { name: MISSED, exact: true });
     await expect(inCard).toContainText(ljubljana!.line);
     await expect(inCard.getByRole('heading', { level: 4, name: MISSED, exact: true })).toBeVisible();
-    await expect(panels(page), 'the start screen panel is gone').toHaveCount(1);
+    await expect(panels(page)).toHaveCount(1);
     await expectNoSeriousViolations(page);
 
     const kranjRequest = page.waitForRequest(
@@ -633,22 +612,5 @@ test.describe('in a route card, with the keyboard', () => {
     const inCard = commute.getByRole('region', { name: MISSED, exact: true });
     await expect(inCard).toContainText(departure!.line);
     await expect(inCard.getByRole('heading', { name: MISSED, exact: true })).toBeFocused();
-  });
-});
-
-test.describe('in a route card, then the start screen', () => {
-  test("a search on the start screen removes the card's panel", async ({ page }) => {
-    const departure = await uniqueLine(page, STOPS.ljubljana, 2 * 60_000, TWO_HOURS);
-    test.skip(!departure, 'no suitable departure found');
-    await seedRoutes(page, [R6]);
-    await openStart(page);
-    const commute = card(page, 'Ljubljana to Kranj');
-    await search(page, missedButton(commute), departure!.line);
-    const inCard = commute.getByRole('region', { name: MISSED, exact: true });
-    await expect(inCard).toHaveCount(1);
-
-    await search(page, await startMissedButton(page), departure!.line);
-    await expect(inCard).toHaveCount(0);
-    await expect(panels(page)).toHaveCount(1);
   });
 });

@@ -49,18 +49,19 @@ async function nearbyLabels(page: Page): Promise<{ label: string; checked: boole
   return result;
 }
 
-async function openHome(page: Page): Promise<void> {
+/** Waits for the Departures page to show the board of the nearest stop with its nearby stops. */
+async function openDepartures(page: Page): Promise<void> {
   await expect(page.getByRole('heading', { name: 'Departures', exact: true })).toBeVisible();
-  await expectStopShown(page, 'From', NEAREST_STOP);
+  await expectStopShown(page, 'Stop', NEAREST_STOP);
   await expect(nearbyStops(page)).toBeVisible();
 }
 
 test.use({ geolocation: NEAR_LJUBLJANA, permissions: ['geolocation'] });
 
 test.beforeEach(async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/departures');
   await chooseExperience(page);
-  await openHome(page);
+  await openDepartures(page);
 });
 
 test('"Nearby stops" lists other stops within 300 m, all unchecked by default', async ({ page }) => {
@@ -69,7 +70,7 @@ test('"Nearby stops" lists other stops within 300 m, all unchecked by default', 
   for (const { label, checked } of stops) {
     const parts = NEARBY_LABEL.exec(label);
     expect(parts, `"${label}" is "<name>, <modes>, <distance> m"`).not.toBeNull();
-    expect(parts![1], 'the From stop itself is not listed').not.toBe(NEAREST_STOP);
+    expect(parts![1], 'the stop of the board is not listed').not.toBe(NEAREST_STOP);
     expect(Number(parts![3]), label).toBeLessThanOrEqual(300);
     expect(checked, label).toBe(false);
   }
@@ -127,8 +128,8 @@ test('"Include nearby stops by default" checks the stops of the chosen modes', a
     page.getByRole('group', { name: 'Include nearby stops by default' }).getByRole('checkbox', { name: 'Buses' }),
   ).toBeChecked();
 
-  await page.goto('/');
-  await openHome(page);
+  await page.goto('/departures');
+  await openDepartures(page);
   const stops = await nearbyLabels(page);
   const busStops = stops.filter(({ label }) => /\bbus/iu.test(NEARBY_LABEL.exec(label)?.[2] ?? ''));
   expect(busStops.length, stops.map(({ label }) => label).join('; ')).toBeGreaterThan(0);
@@ -163,8 +164,8 @@ test('"Add a stop" adds a stop by name, checked, and merges its departures', asy
     await expect(departureItems(departuresBoard(page)).filter({ hasText: DESTINATION }).first()).toBeVisible();
   }
 
-  // The added stop is remembered for this From stop.
+  // The added stop is remembered for this stop.
   await page.reload();
-  await openHome(page);
+  await openDepartures(page);
   await expect(nearbyCheckbox(page, DESTINATION)).toBeChecked();
 });

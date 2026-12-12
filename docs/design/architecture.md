@@ -226,7 +226,25 @@ Requests for permission ask for redistribution through the public API, not only 
 
 ## User interface
 
-- The start screen has a journey form: "From" (filled with the nearest stop), "To", a swap button and the time
+- Pages: **Overview** (`/`, the start page), **Departures** (`/departures`) and **Plan** (`/plan`, title "Plan a
+  journey"), then My routes, My journeys, Settings and About.
+- The Overview has the visible heading "Overview" and, top to bottom, sections each with a heading level 2 and a
+  region named by it: the current ride map while the active journey's current part is a ride
+  (`current-ride-map.vue`), the active journey while one is active, "My routes" (route cards, not shown while a
+  journey is active), the next saved journey that starts within 24 hours (`next-journey-card.vue`), and "Nearby
+  stops" (`nearby-stop-links.vue`: a list of links to the departures of each stop and "All departures"; when the
+  location ends without a position, the reason, with "Try my location again" when the device found no position or did
+  not answer in time). A rider
+  without saved routes and journeys gets "Start here" (`quick-start.vue`) in place of "Nearby stops": nearby stop
+  links, "Plan a journey", "Save a route you ride often" and, without a location, the reason when the location failed,
+  a stop search that opens the departures of the chosen stop and "Use my location" (it moves focus to "Start here").
+  The stop search stays once shown, also when a position arrives later. The Overview reads the location once on
+  opening and hands the position to every section.
+- Departures has a stop search ("Stop"), the departures board of the stop and the map. `?stop=<id>` opens the board of
+  that stop (`GET /api/v1/stops/{id}`; an unknown stop says "This stop is not known. Find a stop by name."). Without
+  `?stop` the stop is the nearest one by the device location, else the stop chosen last on the device
+  (`hop.lastFrom`). A stop chosen in the search is kept in the address as `?stop=`.
+- Plan has a journey form: "From" (filled with the nearest stop), "To", a swap button and the time
   choice "Leave now", "Depart at" or "Arrive by". A chosen time starts at the current instant and is local time in
   the stop's time zone: "Depart at" in the zone of "From", "Arrive by" in the zone of "To", or of "From" when "To"
   has none, else in the device's zone. Every stop of the API carries its IANA time zone (`time_zone`, UTC when the
@@ -235,38 +253,45 @@ Requests for permission ask for redistribution through the public API, not only 
   UTC at that instant differs from the device's, a hint under the field names the stop, the difference and both times
   ("Time at Ljubljana: 1 h ahead of yours. 14:30 there is 13:30 for you."), the device's time with the day of the week
   when it falls on another day. The summary of the search shows the time in the same zone.
-- Without "To" the start screen lists departures from the "From" stop in the next 60 minutes. Other stops within
+- Departures lists the departures from the stop in the next 60 minutes. Other stops within
   300 m are filter chips (mode icons, name, distance; screen readers get checkboxes) that add their departures to the
   list; the settings choose the modes whose nearby stops are checked by default. "Add a stop" finds any other stop
-  by name; added stops are kept on the device per "From" stop and checked by default. The list takes at most 10
-  stops, "From" included. A list of several stops names the stop of each departure.
-- With "To" the start screen lists journeys from MOTIS, one page at a time, with earlier and later pages. The map
+  by name; added stops are kept on the device per stop and checked by default. The list takes at most 10
+  stops, the chosen one included. A list of several stops names the stop of each departure.
+- With "From" and "To" Plan lists journeys from MOTIS, one page at a time, with earlier and later pages. The map
   draws the selected journey: one line per leg coloured by mode, walks dashed. Walking-only connections are not
   listed among the journeys: the answer's `walk` holds the walking connection between the places, up to 60 minutes
   (null when there is none), from the direct answer of MOTIS (`directModes=WALK`, `maxDirectTime=3600` on every
-  plan). A journey search also takes `from_lat` / `from_lon` in place of `from_stop_id`.
-- Layout: on wide screens (Vuetify `md` and up) the form is on top and below it the list (departures or journeys) is
-  on the left and the map on the right, sticky and as high as the viewport below the app bar. Narrow screens have one
-  column with the map below the list or the details.
-- Navigation: the app bar holds the logo and the title, a link to the start page. The main navigation (`nav` landmark
-  "Main navigation") is a Vuetify navigation drawer with Departures, My routes, Settings and About and, at the bottom,
+  plan). A journey search also takes `from_lat` / `from_lon` in place of `from_stop_id`. "From" starts with the
+  nearest stop, else the "From" stop chosen last on the device; without "To" Plan says "Choose where the journey
+  ends."
+- Layout of Departures and Plan: on wide screens (Vuetify `md` and up) the stop search or the form is on top and
+  below it the list (departures or journeys) is on the left and the map on the right, sticky and as high as the
+  viewport below the app bar. Narrow screens have one column with the map below the list or the details.
+- Navigation: the app bar holds the logo and the title, a link to the Overview. The main navigation (`nav` landmark
+  "Main navigation") is a Vuetify navigation drawer with Overview, Departures, Plan, My routes, My journeys, Settings
+  and About and, at the bottom,
   the logged-in email with "Log out", or "Log in"; the current page is marked with `aria-current="page"`. From `md` up
   it is a rail of icons that widens over the page on hover and while it holds keyboard focus. Below `md` it is a
   temporary drawer opened by the "Menu" button in the app bar (`aria-expanded`, `aria-controls`): opening moves focus
   to its first item and keeps Tab inside; navigation, Escape and the scrim close it, and focus returns to the button
   unless the new page has taken it.
-- Narrow screens show the views in succession: form, list, details. The form's submit button ("Show departures",
-  "Find journeys") opens the list (`/?view=list`) with the form collapsed to a one-line summary and a "Change"
-  button; a departure or a journey's "Details" opens its details. The browser Back returns to the list, then to the
-  form. Wide screens show the details in place of the list, beside the form and the map, with "Back to the list"; a
-  changed search closes them. A page change moves focus to the main region; a view change within a page moves it to
-  the heading of the new view, and a live region announces it.
-- Details are child routes of the start page, which keeps the search and the list while they are open:
-  `/ride/:tripId` (query `from` and `to`: the stop ids where the rider boards and gets off; `at`: the scheduled
-  departure at the boarding stop, which picks the visit of a stop the ride calls at more than once and the boarding
-  stop when `from` is a station the ride calls at by another stop id; without them the ride from its first to its
-  last stop) and `/journey` (query `id`: the itinerary chosen in the journeys list, kept in a
-  store for the browser tab and replaced by its newer version on every refresh of the list). A route card's refresh
+- Narrow screens show the views of Plan in succession: form, list, details. The form's submit button "Find journeys"
+  opens the list (`/plan?view=list`) with the form collapsed to a one-line summary and a "Change" button; a journey's
+  "Details" opens its details. The browser Back returns to the list, then to the form. On narrow screens Departures
+  shows the stop search with the board, and a ride's details alone. Wide screens show the details in place of the
+  list, beside the search and the map, with "Back to the list"; a changed search closes them. A page change moves
+  focus to the main region; a view change within a page moves it to the heading of the new view, and a live region
+  announces it.
+- Details are child routes of Departures and Plan, which keep the search and the list while they are open:
+  `/departures/ride/:tripId` and `/plan/ride/:tripId` (query `from` and `to`: the stop ids where the rider boards and
+  gets off; `at`: the scheduled departure at the boarding stop, which picks the visit of a stop the ride calls at more
+  than once and the boarding stop when `from` is a station the ride calls at by another stop id; without them the
+  ride from its first to its last stop) and `/plan/journey` (query `id`: the itinerary chosen in the journeys list,
+  kept in a store for the browser tab and replaced by its newer version on every refresh of the list). Details opened
+  from the Overview (a ride of the active journey, a route card's connection) carry `return=overview`, and "Back to
+  the list" returns to the Overview. The addresses `/ride/:tripId` and `/journey` redirect to
+  `/departures/ride/:tripId` and `/plan/journey` with their query. A route card's refresh
   replaces the itineraries of its connections in the details store in the same way.
 - Ride details (`GET /api/v1/trips/{trip_id}`): mode, line and headsign, the operator with the favourite toggle, the
   boarding stop with time, expected time, delay and platform, the exit stop, the travel time, a timeline of every stop
@@ -303,7 +328,7 @@ Requests for permission ask for redistribution through the public API, not only 
   that word is a number (`2418` matches `LPV 2418`, `210` matches `RG 210`, `48` matches `48` but not `148`). No match
   is an empty list.
 - `include_cancelled` (false by default) keeps cancelled departures; every departure carries `cancelled` (a
-  cancelled ride, or a ride that no longer calls at the stop). The departures list of the start screen leaves them
+  cancelled ride, or a ride that no longer calls at the stop). The departures board of Departures leaves them
   out; only "Did I miss it?" asks for them.
 
 ### Journey results
@@ -408,16 +433,16 @@ Requests for permission ask for redistribution through the public API, not only 
 - Every change re-reads the value, applies the change and writes the result. A `storage` event reloads the value,
   so tabs do not overwrite each other's changes. Without device storage the routes last for the page load.
 
-### Route cards on the start screen
+### Route cards on the Overview
 
-- When at least one route is saved, the start screen shows a section "My routes" (heading level 2) above the journey
-  form; on narrow screens it is part of the form view. It holds route cards, chosen as below.
+- When at least one route is saved and no journey is active, the Overview shows a section "My routes" (heading level
+  2). It holds route cards, chosen as below.
 - The setting is a radio group "Route cards on the start screen" in Settings: "Within 10 km", "Within 30 km"
   (default), "Within 100 km" and "Nearest route only". It is stored as the device value `hop.routeRadius`
   through `app/src/device-storage.ts`, a raw string `10`, `30`, `100` or `nearest`; any other value reads as 30 km.
-- The position is the one the start screen reads for the nearest stop, once per opening of the page while the app is
-  open. While it is read, the section says "Choosing your route cards by your location…". After 10 seconds without an
-  answer (an unanswered permission prompt keeps the request open), the cards are chosen as without a position until
+- The position is the one the Overview reads once per opening of the page while the app is open. While it is read,
+  the section says "Choosing your route cards by your location…". After 10 seconds without an answer (an
+  unanswered permission prompt keeps the request open), the cards are chosen as without a position until
   the position arrives. A route's distance is the great-circle distance from the position to the nearer of its
   two stops, from the stored coordinates.
 - With a limit in km a route qualifies when its distance is at most the limit. "Nearest route only" has no limit and
@@ -444,15 +469,15 @@ Requests for permission ask for redistribution through the public API, not only 
   the transfers ("No transfers", "1 transfer", "<n> transfers"), the delay when there is one, "Platform <p>" when the
   first ride has one, and each ride as "Train <line>" or "Bus <line>", followed by "Favourite" for a favourite
   operator; for example "05:12 – 05:40, No transfers, +3 min, Train LPV 2418". The times carry their dates as above.
-- Pressing a connection opens its journey details (`/journey?id=`, the itinerary handed to the details store). "Back
-  to the list" and the browser Back return to the start page.
+- Pressing a connection opens its journey details (`/plan/journey?id=&return=overview`, the itinerary handed to the
+  details store). "Back to the list" and the browser Back return to the Overview.
 - The card shows "Finding connections…" while its first load runs, "No connections found." for an empty answer, and
   "Connections are not available right now." when a load fails while no connections are shown. A failed refresh keeps
   the connections shown; the stale notice appears after two minutes without an update.
 - A card loads and refreshes its connections only while it is within the viewport (IntersectionObserver). A card
   outside it keeps its last connections and loads when it scrolls in.
 - "Swap direction" reverses the card and loads its connections; focus stays on the button. With a position the swap
-  lasts until the start page is left or reloaded. Without one, and for the cards of "Show all my routes", it is stored
+  lasts until the Overview is left or reloaded. Without one, and for the cards of "Show all my routes", it is stored
   as the saved direction. A stored swap also renames a route whose name is the default "<from> – <to>" to the new
   default.
 - "Did I miss it?" on the card searches the card's "from" stop (below).
@@ -466,10 +491,9 @@ Requests for permission ask for redistribution through the public API, not only 
 
 ### Did I miss it?
 
-- "Did I miss it?" is a button on the start screen with "From" and without "To", searching the stops of the
-  departures list, and on every route card, searching the card's "from" stop. It opens a dialog "Did I miss it?" with
-  one field, "Train, line or time", and the actions "Search" and "Cancel". The field is trimmed before validation and
-  is required ("This field is required.").
+- "Did I miss it?" is a button on Departures, searching the stops of the departures board, and on every route card,
+  searching the card's "from" stop. It opens a dialog "Did I miss it?" with one field, "Train, line or time", and the
+  actions "Search" and "Cancel". The field is trimmed before validation and is required ("This field is required.").
 - A time is written `14:30`, `14.30` or `9:05`. It means that local time in the zone of the searched stop on the day
   that puts it nearest to now (at 00:30, `23:50` is yesterday). Anything else, digits only included (`LPV 2418`,
   `A6375`, `2418`, `1430`), is a line or train number searched with `line`.
@@ -479,8 +503,8 @@ Requests for permission ask for redistribution through the public API, not only 
   answered at once. A time that occurs twice on the day of a change to standard time offers both occurrences; a time
   that does not exist on the day of a change to summer time offers the closest departures.
 - One answer panel is shown at a time; a new search closes the previous panel. The panel is a region "Did I miss it?"
-  above the departures list, or inside the card whose button started the search. Its heading is level 3 on the start
-  screen and level 4 in a card; a view change of the start page focuses the list's heading, never the panel's.
+  above the departures list, or inside the card whose button started the search. Its heading is level 3 on Departures
+  and level 4 in a card; a view change of Departures focuses the board's heading, never the panel's.
 - The panel names the ride and the stop and says "Departs in 5 min", "Departs in 5 min (3 min late)", "Departs in 5
   min (1 min early)", "Departs now", "Departed 7 min ago" or "Cancelled". "Departs now" holds while the expected
   departure is less than one minute before or after now. Minutes are counted from the expected departure on the
@@ -684,10 +708,14 @@ Requests for permission ask for redistribution through the public API, not only 
 - At most one journey is active. It starts with "Start journey", or by itself while the app is open when its next
   ride departs within 3 hours or it has a ride under way. It ends with "End journey" or 30 minutes after the arrival
   of its last ride, and then opens its report once. An ended journey does not start by itself again.
-- The active journey follows the main route. The start screen shows the current ride (state, delay, platform, time to
-  its exit stop), then the next transfers and sections; below the current ride it lists the alternatives that leave
-  from a stay still ahead, each with its next departure and "Switch", which applies it. A banner names the journey,
-  with "All stops" (back to discovery while the journey stays active) and "Back to the journey".
+- The active journey follows the main route. The Overview shows it in place of the route cards (journey mode): the
+  current ride (`current-ride.vue`, heading level 3), then the next transfers and sections; below the current ride it
+  lists the alternatives that leave from a stay still ahead, each with its next departure and "Switch", which applies
+  it. A current ride is named by its heading; its times, delay, platform and freshness are in the current ride map
+  above the active journey, and the current ride adds the countdown to its departure or, on board, to its exit stop
+  ("Departs in 13 min (3 min late)", "On board: arrives at Kranj in 20 min"), a cancelled exit stop and "Did I miss
+  it?". A transport between stays shows its times and state (starts in, ends in). For 10 minutes after a ride has
+  arrived the current ride says "Arrived at <stop>"; with no item left it says that all rides have arrived.
 - Delay impact: with a delayed current ride the app shows the margin to every following transfer and marks the ones
   that the delay misses. For the next ride marked "Paid" it searches a connection from the current position or the
   current ride's exit stop to that ride's boarding stop arriving before its departure, and offers the earliest; it also
@@ -698,7 +726,20 @@ Requests for permission ask for redistribution through the public API, not only 
   out when that stop is a main stay), a first section with the current section's legs up to the current ride, and a
   second section with the catch-up and the paid ride's section's legs from the paid ride on, to that section's to
   stay. The offer names the main stays it skips.
-- Without a connection the active journey shows the stored status with its age and the stale notice.
+- Without a connection the active journey shows the stored status with its age and the stale notice (of the current
+  ride map while it is shown).
+- Current ride map ("Your ride", Overview): while the current part of the active journey is a ride, the app loads the
+  ride (`GET /api/v1/trips/{trip_id}`) and loads it again every 30 seconds on the ticks of the active journey's
+  scheduler. Above the map: "Board at <stop>" with time, delay and platform before the boarding stop is passed, then
+  "Next stop: <stop>" (the first stop not passed and not cancelled, else the exit stop) in a polite live region, and
+  "Get off at <stop>" with its expected time and delay. Until the ride has loaded, these come from the ride's stored
+  status (else the journey's ride). "Last updated <time>" while the latest load of the facts shown failed, the stale
+  notice when they are older than 2 minutes, and "The stops of this ride are not available right now." when the ride
+  fails to load. The map draws the ride from the last stop passed after boarding (else the boarding stop, at most the
+  stop before the exit) to the exit stop: the path cut between them, the stops between them (cancelled ones faint),
+  both ends as markers and the device position, followed while the map is shown, as a dot. Its text version is the
+  ordered list "Stops to <exit stop>" of the stops still ahead with expected times, delays, platforms and
+  cancellations.
 
 ### Journey report and CSV export
 

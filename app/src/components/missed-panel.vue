@@ -79,6 +79,7 @@ import { useI18n } from 'vue-i18n';
 import { useRouter } from 'vue-router';
 
 import { type Departure, type RideStatus, tripStatus } from '../api/hop-api';
+import { rideLocation } from '../composables/detail-locations';
 import {
   announcedKey,
   countdown,
@@ -303,11 +304,12 @@ onBeforeUnmount(() => observer?.disconnect());
 function openDetails(): void {
   const departure = ride.value;
   if (!departure) return;
-  void router.push({
-    name: 'ride',
-    params: { tripId: departure.trip_id },
-    query: { from: departure.stop_id, at: departure.scheduled_departure },
-  });
+  void router.push(
+    rideLocation(router.currentRoute.value, departure.trip_id, {
+      from: departure.stop_id,
+      at: departure.scheduled_departure,
+    }),
+  );
 }
 
 /** Moves focus to the panel's heading. */

@@ -79,7 +79,7 @@ All times are UTC (ISO 8601). Stop ids carry the dataset tag as prefix (`ijpp_11
 | Later stops of a trip | `GET /api/v6/trip?tripId={tripId}&detailedLegs=false` | `samples/trip.json` |
 | Ride details with the path | `GET /api/v6/trip?tripId={tripId}` | `samples/trip-detailed.json` |
 | Journey planning | `GET /api/v5/plan?fromPlace={stopId or lat,lon}&toPlace={stopId}&time={ISO}&arriveBy={bool}` (optional `pageCursor`) | `samples/plan.json` |
-| Routes serving a stop | `GET /api/v6/stop?stopId={id}` | `samples/stop.json` |
+| One stop and the routes serving it (404 for an unknown stop) | `GET /api/v6/stop?stopId={id}` | `samples/stop.json` |
 
 - `stoptimes`: each `stopTimes[]` entry has `place.departure` (real-time estimate when available) and
   `place.scheduledDeparture`; the delay is their difference. `realTime` is `true` when the trip has real-time data;
