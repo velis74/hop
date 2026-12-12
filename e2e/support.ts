@@ -23,6 +23,8 @@ export const NEAR_LJUBLJANA = { latitude: 46.0584, longitude: 14.5127 };
 export const NEAREST_STOP = 'Ljubljana';
 export const DESTINATION = 'Kranj';
 export const OTHER_STOP = 'Lesce-Bled';
+/** A bus station with departures every few minutes in service hours. */
+export const BUSY_STOP = 'Kranj AP';
 
 export type Experience = 'Simple and large' | 'Lively';
 
@@ -32,6 +34,16 @@ export function departuresList(page: Page, stop: string = NEAREST_STOP): Locator
     name: `Departures from ${stop}`,
     exact: true,
   });
+}
+
+/**
+ * The board of `stop`: its departures, or the notice that none leave within the board's window, which the live
+ * timetable gives for a smaller stop at some hours.
+ */
+export function departuresOrNone(page: Page, stop: string = NEAREST_STOP): Locator {
+  return departuresList(page, stop).or(
+    page.getByRole('region', { name: stop, exact: true }).getByText(/^No departures in the next \d+ minutes\.$/u),
+  );
 }
 
 /** Minutes since midnight in Europe/Ljubljana. */
@@ -224,6 +236,7 @@ export const STOP_IDS: Record<string, string> = {
   [NEAREST_STOP]: 'ijpp_1122804',
   [DESTINATION]: 'ijpp_1122811',
   [OTHER_STOP]: 'ijpp_1122816',
+  [BUSY_STOP]: 'ijpp_1121237',
 };
 
 export function escapeRegExp(text: string): string {

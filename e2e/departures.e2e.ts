@@ -4,6 +4,7 @@ import {
   chooseExperience,
   chooseStop,
   departureItems,
+  departuresOrNone,
   departuresList,
   expectHeadingsInOrder,
   expectNoSeriousViolations,
@@ -53,7 +54,7 @@ test.describe('with location', () => {
     await expect(page.getByRole('heading', { level: 2, name: NEAREST_STOP, exact: true })).toBeVisible();
     await chooseStop(page, 'Stop', OTHER_STOP);
     await expect(page.getByRole('heading', { level: 2, name: OTHER_STOP, exact: true })).toBeVisible();
-    if (inServiceHours()) await expect(departuresList(page, OTHER_STOP)).toBeVisible();
+    if (inServiceHours()) await expect(departuresOrNone(page, OTHER_STOP)).toBeVisible();
     await expectNoSeriousViolations(page);
   });
 

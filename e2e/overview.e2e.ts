@@ -23,7 +23,7 @@ import {
 import { cardHeadings, cardsHeading, expectCards, R6, seedRoutes } from './routes-support';
 import {
   chooseExperience,
-  departuresList,
+  departuresOrNone,
   escapeRegExp,
   expectHeadingsInOrder,
   expectNoSeriousViolations,
@@ -96,13 +96,7 @@ async function expectDeparturesOf(page: Page, stop: string): Promise<void> {
   await expect(heading(page, 1, 'Departures')).toBeVisible();
   await expect(page).toHaveTitle('Departures – hop!');
   await expect(page.getByRole('heading', { level: 2, name: stop, exact: true })).toBeVisible();
-  // The live timetable may have no departure of a smaller stop within the board's window.
-  const board = region(page, stop);
-  if (inServiceHours()) {
-    await expect(
-      departuresList(page, stop).or(board.getByText(/^No departures in the next \d+ minutes\.$/)),
-    ).toBeVisible();
-  }
+  if (inServiceHours()) await expect(departuresOrNone(page, stop)).toBeVisible();
 }
 
 /**

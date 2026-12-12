@@ -7,6 +7,7 @@ import {
   departureItems,
   departuresBoard,
   departuresList,
+  BUSY_STOP,
   DESTINATION,
   detailsControl,
   expectNoSeriousViolations,
@@ -231,9 +232,9 @@ test.describe('narrow screen', () => {
     await openDepartures(page);
 
     // Choosing a stop shows its board below the stop search, kept in the address.
-    await searchStop(page, 'Stop', DESTINATION);
-    await expect(page).toHaveURL(new RegExp(`[?&]stop=${STOP_IDS[DESTINATION]}\\b`, 'u'));
-    const list = departuresList(page, DESTINATION);
+    await searchStop(page, 'Stop', BUSY_STOP);
+    await expect(page).toHaveURL(new RegExp(`[?&]stop=${STOP_IDS[BUSY_STOP]}\\b`, 'u'));
+    const list = departuresList(page, BUSY_STOP);
     const item = departureItems(list).first();
     await expect(item).toBeVisible();
     await expect(stopField(page, 'Stop')).toBeVisible();
@@ -255,10 +256,10 @@ test.describe('narrow screen', () => {
 
     // Back → the board of the chosen stop with the stop search above it.
     await page.goBack();
-    await expect(departuresList(page, DESTINATION)).toBeVisible();
+    await expect(departuresList(page, BUSY_STOP)).toBeVisible();
     await expect(stopField(page, 'Stop')).toBeVisible();
     const listHeading = await focusedHeading(page);
-    expect(listHeading).toContain(DESTINATION);
+    expect(listHeading).toContain(BUSY_STOP);
     await expectViewAnnounced(page, listHeading);
     await expectNoSeriousViolations(page);
   });
