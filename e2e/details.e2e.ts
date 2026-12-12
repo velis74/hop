@@ -246,9 +246,10 @@ test('a ride opened with its entry and exit stop shows both, the travel time and
     );
   test.skip(!leg, `no direct ride from ${NEAREST_STOP} to ${DESTINATION} in the journeys`);
 
+  // The experience is chosen first, so the details are opened as by a link (a reload) of a returning user.
+  await openPage(page, '/departures');
   const answer = tripResponse(page);
-  await openPage(
-    page,
+  await page.goto(
     `/departures/ride/${encodeURIComponent(leg!.trip_id!)}?from=${STOP_IDS[NEAREST_STOP]}&to=${STOP_IDS[DESTINATION]}`,
   );
   const trip = await answer;
