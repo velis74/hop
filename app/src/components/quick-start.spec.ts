@@ -94,26 +94,19 @@ describe('QuickStart', () => {
   it.each([
     ['unavailable', 'The device could not find your location. Find a stop by name.'],
     ['timeout', 'Finding your location took too long. Find a stop by name.'],
-  ])('says why there is no position (%s) next to "Use my location"', async (failure, message) => {
-    const { wrapper } = await render({ position: null, located: true, locationFailure: failure });
-
-    expect(wrapper.text()).toContain(message);
-    expect(button(wrapper, 'Use my location')).toBeDefined();
-  });
-
-  it.each([
     [
       'denied',
       'Location access is turned off for this page. Find a stop by name, or allow location in the browser settings.',
     ],
     ['insecure', 'The browser gives a location only to pages served over HTTPS. Find a stop by name.'],
     ['unsupported', 'This device gives no location. Find a stop by name.'],
-  ])('says why there is no position (%s), without "Use my location"', async (failure, message) => {
+  ])('says why there is no position (%s) next to the stop search and "Use my location"', async (failure, message) => {
     const { wrapper } = await render({ position: null, located: true, locationFailure: failure });
 
     expect(wrapper.text()).toContain(message);
     expect(wrapper.get('.quick-start-find label').text()).toBe('Find a stop');
-    expect(button(wrapper, 'Use my location')).toBeUndefined();
+    await button(wrapper, 'Use my location')!.trigger('click');
+    expect(wrapper.emitted('locate')).toHaveLength(1);
   });
 
   it('moves focus to the heading on "Use my location" and says why the next attempt failed', async () => {

@@ -7,13 +7,7 @@
         {{ t(`departures.locationFailure.${locationFailure}`) }}
       </p>
       <stop-search :label="t('quickStart.findStop')" @update:model-value="openStop" />
-      <v-btn
-        v-if="withoutPosition && offerLocate"
-        variant="tonal"
-        prepend-icon="mdi-crosshairs-gps"
-        class="mt-2"
-        @click="locate"
-      >
+      <v-btn v-if="withoutPosition" variant="tonal" prepend-icon="mdi-crosshairs-gps" class="mt-2" @click="locate">
         {{ t('quickStart.useLocation') }}
       </v-btn>
     </div>
@@ -66,12 +60,6 @@ const withoutPosition = computed(() => !props.position && (props.located || prop
 /** The stop search stays once shown, so a later position does not take it, or its text, from the rider. */
 const searchShown = ref(false);
 watch(withoutPosition, (without) => (searchShown.value ||= without), { immediate: true });
-
-/** Without a failure the request is still open; a device without a fix or an answer in time may give one later. */
-const offerLocate = computed(
-  () =>
-    props.locationFailure === null || props.locationFailure === 'unavailable' || props.locationFailure === 'timeout',
-);
 
 /** The button leaves while the location is read again, so focus moves to the heading. */
 function locate(): void {
