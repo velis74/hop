@@ -232,7 +232,9 @@ Requests for permission ask for redistribution through the public API, not only 
   region named by it: the current ride map while the active journey's current part is a ride
   (`current-ride-map.vue`), the active journey while one is active, "My routes" (route cards, not shown while a
   journey is active), the next saved journey that starts within 24 hours (`next-journey-card.vue`), and "Nearby
-  stops" (`nearby-stop-links.vue`: a list of links to the departures of each stop and "All departures"). A rider
+  stops" (`nearby-stop-links.vue`: a list of links to the departures of each stop and "All departures"; when the
+  location ends without a position, the reason, with "Try my location again" when the device found no position or did
+  not answer in time). A rider
   without saved routes and journeys gets "Start here" (`quick-start.vue`) in place of "Nearby stops": nearby stop
   links, "Plan a journey", "Save a route you ride often" and, without a location, a stop search that opens the
   departures of the chosen stop and "Use my location". The Overview reads the location once on opening and hands the

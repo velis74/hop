@@ -180,6 +180,41 @@ describe('NearbyStopLinks', () => {
     expect(fetchNearby).not.toHaveBeenCalled();
   });
 
+  it.each([
+    [
+      'denied',
+      'Location access is turned off for this page. Find a stop by name, or allow location in the browser settings.',
+    ],
+    ['insecure', 'The browser gives a location only to pages served over HTTPS. Find a stop by name.'],
+    ['unsupported', 'This device gives no location. Find a stop by name.'],
+  ])('says why there is no position (%s), without "Try my location again"', async (failure, message) => {
+    const { wrapper } = await render({ position: null, located: true, locationFailure: failure });
+
+    expect(wrapper.get('h2').text()).toBe('Nearby stops');
+    expect(wrapper.text()).toContain(message);
+    expect(wrapper.find('button').exists()).toBe(false);
+    expect(wrapper.get('.nearby-stop-links-all').attributes('href')).toBe('/departures');
+    expect(fetchNearby).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ['unavailable', 'The device could not find your location. Find a stop by name.'],
+    ['timeout', 'Finding your location took too long. Find a stop by name.'],
+  ])('offers "Try my location again" when the device found no position (%s)', async (failure, message) => {
+    const { wrapper } = await render({ position: null, located: true, locationFailure: failure });
+
+    expect(wrapper.text()).toContain(message);
+    const retry = wrapper.get('button');
+    expect(retry.text()).toBe('Try my location again');
+    await retry.trigger('click');
+    expect(wrapper.emitted('locate')).toHaveLength(1);
+    expect(document.activeElement).toBe(wrapper.get('h2').element);
+
+    await wrapper.setProps({ located: false, locationFailure: null });
+    expect(wrapper.text()).toContain('Finding stops near you…');
+    expect(wrapper.find('button').exists()).toBe(false);
+  });
+
   it('keeps the stops of the latest position when an earlier answer arrives later', async () => {
     const elsewhere = { lat: 46.24, lon: 14.36 };
     fetchNearby.mockImplementation((lat) =>

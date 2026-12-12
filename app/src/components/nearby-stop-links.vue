@@ -1,8 +1,10 @@
 <template>
-  <section v-if="!located || position" class="nearby-stop-links" :aria-labelledby="headingId">
+  <section v-if="!located || position || locationFailure" class="nearby-stop-links" :aria-labelledby="headingId">
     <component
       :is="`h${headingLevel}`"
       :id="headingId"
+      ref="heading"
+      tabindex="-1"
       class="mb-2"
       :class="headingLevel === 2 ? 'text-headline-small' : 'text-title-large'"
     >
@@ -11,6 +13,12 @@
     <p v-if="!located || state === 'loading'" class="text-body-medium text-medium-emphasis">
       {{ t('nearbyStopLinks.locating') }}
     </p>
+    <div v-else-if="!position && locationFailure" class="d-flex flex-wrap align-center ga-2 mb-2">
+      <p class="text-body-medium">{{ t(`departures.locationFailure.${locationFailure}`) }}</p>
+      <v-btn v-if="retryable" variant="outlined" prepend-icon="mdi-crosshairs-gps" @click="locateAgain">
+        {{ t('departures.locateAgain') }}
+      </v-btn>
+    </div>
     <p v-else-if="state === 'failed'" class="text-body-medium text-medium-emphasis">
       {{ t('nearbyStopLinks.unavailable') }}
     </p>
@@ -39,18 +47,27 @@
 </template>
 
 <script setup lang="ts">
-import { ref, useId, watch } from 'vue';
+import { computed, ref, useId, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 
 import { nearbyStops, type NearbyStop } from '../api/hop-api';
-import type { Coordinates } from '../composables/use-geolocation';
+import type { Coordinates, LocationFailure } from '../composables/use-geolocation';
 import { useModeNames } from '../composables/use-mode-names';
 import { MODE_ICONS } from '../composables/use-ride-text';
 import { LOCALE_TAGS, type SupportedLocale } from '../i18n';
 
-const props = withDefaults(defineProps<{ position: Coordinates | null; located: boolean; headingLevel?: 2 | 3 }>(), {
-  headingLevel: 2,
-});
+/** `locationFailure`: why the location reading ended without a position, shown in place of the stops. */
+const props = withDefaults(
+  defineProps<{
+    position: Coordinates | null;
+    located: boolean;
+    headingLevel?: 2 | 3;
+    locationFailure?: LocationFailure | null;
+  }>(),
+  { headingLevel: 2, locationFailure: null },
+);
+/** `locate`: the rider asks for the location again. */
+const emit = defineEmits<{ locate: [] }>();
 
 /** The first search radius; the wider one applies when it holds no stop. */
 const RADIUS_M = 1000;
@@ -60,6 +77,16 @@ const MAX_STOPS = 5;
 const { t, locale } = useI18n();
 const modeNames = useModeNames();
 const headingId = `${useId()}-heading`;
+const heading = ref<HTMLElement | null>(null);
+
+/** A device without a fix or without an answer in time may give a position on the next attempt. */
+const retryable = computed(() => props.locationFailure === 'unavailable' || props.locationFailure === 'timeout');
+
+/** The button leaves while the location is read again, so focus moves to the heading. */
+function locateAgain(): void {
+  heading.value?.focus();
+  emit('locate');
+}
 
 const stops = ref<NearbyStop[]>([]);
 const state = ref<'idle' | 'loading' | 'loaded' | 'failed'>('idle');

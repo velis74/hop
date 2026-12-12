@@ -134,7 +134,40 @@ describe('OverviewPage', () => {
     expect(wrapper.findComponent(NearbyStopLinks).props()).toMatchObject({
       position: { lat: HERE.lat, lon: HERE.lon },
       located: true,
+      locationFailure: null,
     });
+  });
+
+  it('says why there is no position in place of the nearby stops once the rider has a saved route', async () => {
+    seedRoute();
+    mockGeolocation('denied');
+    const { wrapper } = await render();
+
+    expect(wrapper.findComponent(QuickStart).exists()).toBe(false);
+    const nearby = wrapper.get('section.nearby-stop-links');
+    expect(nearby.get('h2').text()).toBe('Nearby stops');
+    expect(nearby.text()).toContain(
+      'Location access is turned off for this page. Find a stop by name, or allow location in the browser settings.',
+    );
+    expect(nearby.find('button').exists()).toBe(false);
+  });
+
+  it('reads the location again from the nearby stops when the device found no position', async () => {
+    seedRoute();
+    mockGeolocation('unavailable');
+    mockApi('get', '/stops/nearby', [{ ...LJUBLJANA, distance_m: 40 }]);
+    const { wrapper } = await render();
+
+    const nearby = () => wrapper.get('section.nearby-stop-links');
+    expect(nearby().text()).toContain('The device could not find your location. Find a stop by name.');
+    const geolocation = mockGeolocation(HERE);
+    await nearby().get('button').trigger('click');
+    await settle();
+
+    expect(geolocation.requests).toHaveLength(1);
+    expect(nearby().text()).not.toContain('The device could not find your location.');
+    const links = nearby().findAll('li a');
+    expect(links.map((link) => link.attributes('aria-label'))).toEqual(['Ljubljana, Train, 40 m']);
   });
 
   it('shows the nearby stops once the rider has a saved journey', async () => {
