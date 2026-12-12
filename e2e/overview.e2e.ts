@@ -96,7 +96,13 @@ async function expectDeparturesOf(page: Page, stop: string): Promise<void> {
   await expect(heading(page, 1, 'Departures')).toBeVisible();
   await expect(page).toHaveTitle('Departures – hop!');
   await expect(page.getByRole('heading', { level: 2, name: stop, exact: true })).toBeVisible();
-  if (inServiceHours()) await expect(departuresList(page, stop)).toBeVisible();
+  // The live timetable may have no departure of a smaller stop within the board's window.
+  const board = region(page, stop);
+  if (inServiceHours()) {
+    await expect(
+      departuresList(page, stop).or(board.getByText(/^No departures in the next \d+ minutes\.$/)),
+    ).toBeVisible();
+  }
 }
 
 /**
