@@ -43,9 +43,15 @@ const now = ref(Date.now());
 const tick = setInterval(() => (now.value = Date.now()), TICK_MS);
 onBeforeUnmount(() => clearInterval(tick));
 
-/** Where the journey starts: the boarding stop of its first main ride, else its first stay. */
-function firstStop(journey: Journey): string | null {
-  return mainRides(journey)[0]?.ride.from.name ?? journey.stays[0]?.name ?? null;
+/**
+ * The place of `start`: the first stay when `start` is its departure, else the boarding stop of the first main ride,
+ * else the first stay.
+ */
+function startPlace(journey: Journey, start: ZonedTime): string | null {
+  const stay = journey.stays[0];
+  const stayDeparture = stay?.departure ? Date.parse(stay.departure) : NaN;
+  if (stayDeparture === Date.parse(start.iso)) return stay.name;
+  return mainRides(journey)[0]?.ride.from.name ?? stay?.name ?? null;
 }
 
 /** The saved journey, not active and not ended, that starts earliest within the next 24 hours. */
@@ -57,7 +63,7 @@ const next = computed<{ journey: Journey; start: ZonedTime; stop: string | null 
     if (!start) continue;
     const startMs = Date.parse(start.iso);
     if (startMs < now.value || startMs - now.value > WITHIN_MS) continue;
-    if (!best || startMs < Date.parse(best.start.iso)) best = { journey, start, stop: firstStop(journey) };
+    if (!best || startMs < Date.parse(best.start.iso)) best = { journey, start, stop: startPlace(journey, start) };
   }
   return best;
 });

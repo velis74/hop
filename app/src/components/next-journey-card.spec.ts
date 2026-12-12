@@ -101,6 +101,32 @@ describe('NextJourneyCard', () => {
     expect(wrapper.get('.next-journey-start').text()).toBe('Starts 09:30 at Bled');
   });
 
+  it('names the first stay when its departure is the start, not the boarding stop of a later ride', async () => {
+    seed([
+      journey(
+        [stay('ljubljana', { departure: at('08:00') }), stay('kranj'), stay('bled')],
+        [null, connection(ride('r1', 'kranj', 'bled', '12:00', '12:40'))],
+        { id: 'mixed', name: 'Mixed' },
+      ),
+    ]);
+    const { wrapper } = await render();
+
+    expect(wrapper.get('.next-journey-start').text()).toBe('Starts 08:00 at Ljubljana');
+  });
+
+  it('names the boarding stop of the first ride when its departure is the start', async () => {
+    seed([
+      journey(
+        [stay('ljubljana', { departure: at('09:00') }), stay('kranj'), stay('bled')],
+        [null, connection(ride('r1', 'kranj', 'bled', '08:30', '09:10'))],
+        { id: 'mixed', name: 'Mixed' },
+      ),
+    ]);
+    const { wrapper } = await render();
+
+    expect(wrapper.get('.next-journey-start').text()).toBe('Starts 08:30 at Kranj');
+  });
+
   it('hides the journey once its start has passed', async () => {
     seed([trip('soon', 'Soon', '07:01')]);
     const { wrapper } = await render();
