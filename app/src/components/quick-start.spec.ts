@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { defineComponent } from 'vue';
-import type { RouteRecordRaw } from 'vue-router';
+import type { Router, RouteRecordRaw } from 'vue-router';
 
 import { flushPromises, mockApi, mountApp, TEXT_INPUT } from '../test-utils';
 
@@ -20,6 +20,11 @@ const DEBOUNCE_MS = 250;
 
 function wait(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+/** Waits until the router is at the route `name`: the open menu's back-button guard delays a navigation by a timer. */
+async function arrive(router: Router, name: string): Promise<void> {
+  for (let attempt = 0; attempt < 100 && router.currentRoute.value.name !== name; attempt += 1) await wait(10);
 }
 
 async function render(props: Record<string, unknown>) {
@@ -97,11 +102,8 @@ describe('QuickStart', () => {
     await flushPromises();
     const option = document.body.querySelector<HTMLElement>('.v-overlay-container .v-list-item');
     expect(option).not.toBeNull();
-    console.warn('OPTIONS', document.body.querySelectorAll('.v-overlay-container .v-list-item').length, option!.textContent);
-    router.afterEach((to, _f, fail) => console.warn('NAV', to.fullPath, String(fail)));
     option!.click();
-    await flushPromises();
-    console.warn('EMITTED', JSON.stringify(wrapper.findComponent({ name: 'StopSearch' }).emitted()));
+    await arrive(router, 'departures');
 
     expect(router.currentRoute.value.name).toBe('departures');
     expect(router.currentRoute.value.query).toEqual({ stop: 'si:1' });
