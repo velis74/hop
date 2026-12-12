@@ -20,7 +20,7 @@
     <p v-if="error && !trip" class="text-body-medium mt-1">{{ t('ride.stopsUnavailable') }}</p>
     <stale-notice :updated-at="factsUpdatedAt" :now="live.now" :live="false" />
 
-    <current-ride-map-canvas v-if="route" :route="route" :position="position" class="mt-2" />
+    <current-ride-map-canvas v-if="route" :route="route" :position="shownPosition" class="mt-2" />
 
     <template v-if="trip && stops">
       <h3 :id="listHeadingId" class="text-title-small mt-3 mb-1">
@@ -56,7 +56,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, useId } from 'vue';
+import { computed, onBeforeUnmount, ref, useId, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 
 import type { TripStop } from '../api/hop-api';
@@ -71,7 +71,7 @@ import {
   rideStops,
   useCurrentRideTrip,
 } from '../composables/current-ride-map';
-import type { Coordinates } from '../composables/use-geolocation';
+import { type Coordinates, watchPosition } from '../composables/use-geolocation';
 import { legStopZone } from '../composables/use-journey-text';
 import { useRideText } from '../composables/use-ride-text';
 import { useTimeFormat } from '../composables/use-time-format';
@@ -81,7 +81,10 @@ import type { Journey } from '../journeys/types';
 import CurrentRideMapCanvas from './current-ride-map-canvas.vue';
 import StaleNotice from './stale-notice.vue';
 
-/** The current ride of the active journey on a map, from where the vehicle is to the rider's exit stop. */
+/**
+ * The current ride of the active journey on a map, from where the vehicle is to the rider's exit stop. `position` is
+ * the device position until the map's own watch of the device position reports one.
+ */
 const props = defineProps<{ journey: Journey; state: CurrentState; position: Coordinates | null }>();
 
 const { t } = useI18n();
@@ -94,6 +97,25 @@ const listHeadingId = `${useId()}-stops`;
 const ride = computed(() => (props.state.current?.kind === 'ride' ? props.state.current.ride : null));
 const tripId = computed(() => ride.value?.tripId ?? null);
 const { trip, error, updatedAt } = useCurrentRideTrip(tripId);
+
+/** The device position, followed while a ride is shown; a failed reading keeps the last one. */
+const followed = ref<Coordinates | null>(null);
+const shownPosition = computed(() => followed.value ?? props.position);
+let stopFollowing: (() => void) | null = null;
+watch(
+  () => ride.value !== null,
+  (shown) => {
+    stopFollowing?.();
+    stopFollowing = shown
+      ? watchPosition(
+          (coords) => (followed.value = coords),
+          () => undefined,
+        )
+      : null;
+  },
+  { immediate: true },
+);
+onBeforeUnmount(() => stopFollowing?.());
 /** The ride's live status; its facts stand in for the trip's until the trip has loaded. */
 const status = computed(() => (ride.value ? live.statuses[ride.value.id] : undefined));
 

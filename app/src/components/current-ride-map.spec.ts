@@ -14,6 +14,19 @@ import CurrentRideMap from './current-ride-map.vue';
 
 vi.mock('maplibre-gl', async () => (await import('../test-utils')).maplibreFake.module);
 
+/** The device position watch the map starts: its callback and how often it was stopped. */
+const positionWatch = vi.hoisted(() => ({
+  onPosition: null as ((coords: { lat: number; lon: number }) => void) | null,
+  stopped: 0,
+}));
+vi.mock('../composables/use-geolocation', async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  watchPosition: (onPosition: (coords: { lat: number; lon: number }) => void) => {
+    positionWatch.onPosition = onPosition;
+    return () => (positionWatch.stopped += 1);
+  },
+}));
+
 /** The ride Ljubljana – Jesenice of the test trip `trip-1`. */
 const RIDE: RideLeg = ride('r1', 'ljubljana', 'lesce', '2026-11-27T10:00:00+01:00', '2026-11-27T10:58:00+01:00', {
   tripId: 'trip-1',
@@ -218,6 +231,26 @@ describe('CurrentRideMap', () => {
     );
     expect(position?.lngLat).toEqual([14.4, 46.1]);
     expect(position?.options.element?.getAttribute('aria-hidden')).toBe('true');
+  });
+
+  it('moves the device position dot as the device moves, and stops following it when gone', async () => {
+    positionWatch.stopped = 0;
+    const { wrapper } = await render({
+      state: rideState(true),
+      answer: tripWith([0]),
+      position: { lat: 46.1, lon: 14.4 },
+    });
+    const dot = () =>
+      maplibreFake.markers.find((marker) =>
+        marker.options.element?.classList.contains('current-ride-map-marker--position'),
+      );
+
+    positionWatch.onPosition!({ lat: 46.3, lon: 14.2 });
+    await nextTick();
+    expect(dot()?.lngLat).toEqual([14.2, 46.3]);
+
+    wrapper.unmount();
+    expect(positionWatch.stopped).toBe(1);
   });
 
   it('shows the journey ride before the trip has loaded', async () => {
