@@ -144,6 +144,14 @@ describe('CurrentRideMap', () => {
     expect(items[1].text()).toContain('Get off here');
   });
 
+  it('separates the words of the details and the stops in the text a screen reader reads', async () => {
+    const { wrapper } = await render({ answer: tripWith([], { 0: { delay_minutes: 3 } }) });
+    const spoken = (selector: string) => wrapper.get(selector).element.textContent?.replace(/\s+/g, ' ').trim();
+
+    expect(spoken('.current-ride-map__details')).toMatch(/^10:00 \+3 min Platform 3$/);
+    expect(spoken('ol li')).toMatch(/^Ljubljana 10:00 \+3 min Platform 3 Get on here$/);
+  });
+
   it('lists the boarding stop before departure', async () => {
     const { wrapper } = await render();
 

@@ -6,8 +6,9 @@
     <div aria-live="polite" aria-atomic="true">
       <p v-if="headline" class="current-ride-map__next text-headline-small" data-next-stop>{{ headline }}</p>
     </div>
+    <!-- A trailing space in each span separates the words in the text content; flex lays out the spans. -->
     <p v-if="headlineDetails.length" class="current-ride-map__details text-body-large">
-      <span v-for="detail in headlineDetails" :key="detail.key" :class="detail.class">{{ detail.text }}</span>
+      <span v-for="detail in headlineDetails" :key="detail.key" :class="detail.class">{{ `${detail.text} ` }}</span>
     </p>
     <p v-if="exitText" class="current-ride-map__exit text-title-medium mt-2" data-exit-stop>
       <!-- The space separates the name from the time in the text content; flex lays out the spans. -->
@@ -35,16 +36,16 @@
           }"
         >
           <span class="current-ride-map__stop-dot" aria-hidden="true" />
-          <span class="current-ride-map__stop-name">{{ stop.name }}</span>
+          <span class="current-ride-map__stop-name">{{ `${stop.name} ` }}</span>
           <span class="current-ride-map__stop-details text-body-medium">
-            <span v-if="stopTime(index, stop)">{{ stopTime(index, stop) }}</span>
+            <span v-if="stopTime(index, stop)">{{ `${stopTime(index, stop)} ` }}</span>
             <span v-if="stop.delay_minutes" :class="delayClass(stop.delay_minutes)">
-              {{ delayText(stop.delay_minutes) }}
+              {{ `${delayText(stop.delay_minutes)} ` }}
             </span>
-            <span v-if="stop.platform">{{ t('departures.platform', { platform: stop.platform }) }}</span>
-            <span v-if="stop.cancelled" class="text-error font-weight-bold">{{ t('ride.stopCancelled') }}</span>
-            <span v-if="index === stops.entry" class="current-ride-map__tag">{{ t('ride.boardHere') }}</span>
-            <span v-else-if="index === stops.exit" class="current-ride-map__tag">{{ t('ride.getOffHere') }}</span>
+            <span v-if="stop.platform">{{ `${t('departures.platform', { platform: stop.platform })} ` }}</span>
+            <span v-if="stop.cancelled" class="text-error font-weight-bold">{{ `${t('ride.stopCancelled')} ` }}</span>
+            <span v-if="index === stops.entry" class="current-ride-map__tag">{{ `${t('ride.boardHere')} ` }}</span>
+            <span v-else-if="index === stops.exit" class="current-ride-map__tag">{{ `${t('ride.getOffHere')} ` }}</span>
           </span>
         </li>
       </ol>
