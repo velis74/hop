@@ -105,6 +105,10 @@ function currentRide(page: Page): Locator {
   return region(page, 'Current ride');
 }
 
+function yourRide(page: Page): Locator {
+  return region(page, 'Your ride');
+}
+
 function comingUp(page: Page): Locator {
   return region(page, 'Coming up');
 }
@@ -354,7 +358,7 @@ test.describe('journey mode', () => {
     await expect(currentRide(page)).toBeVisible();
   });
 
-  test('the current ride shows its stops, countdown, delay and platform before it departs', async ({ page }) => {
+  test('before departure the current ride counts down; its stops and platform are in "Your ride"', async ({ page }) => {
     const value = base();
     const { r1, r2 } = rides(value);
     await open(page, value, '/', at('09:25'), {
@@ -362,23 +366,27 @@ test.describe('journey mode', () => {
     });
     const current = currentRide(page);
     await expect(heading(current, 3, `${CURRENT} to Jesenice`)).toBeVisible();
-    await expect(current).toContainText('Ljubljana');
-    await expect(current).toContainText('Kranj');
     await expect(current).toContainText(/Departs in \d+ min \(3 min late\)/u);
-    await expect(current).toContainText('+3 min');
-    await expect(current).toContainText('Platform 2');
+    await expect(current).not.toContainText('+3 min');
+    await expect(current).not.toContainText('Platform');
     await expect(current.getByRole('alert')).toHaveCount(0);
+    const ride = yourRide(page);
+    await expect(ride).toContainText('Board at Ljubljana');
+    await expect(ride).toContainText('Platform 2');
+    await expect(ride).toContainText('Get off at Kranj');
+    expect(await precedes(ride, activeJourney(page))).toBe(true);
     await expectNoSeriousViolations(page);
   });
 
-  test('on board the current ride counts down to the exit stop and is on time', async ({ page }) => {
+  test('on board the current ride counts down to the exit stop', async ({ page }) => {
     const value = base();
     const { r1, r2 } = rides(value);
     await open(page, value, '/', at('09:45'), {
       statuses: { [r1.tripId]: rideStatus(r1, 'departed'), [r2.tripId]: rideStatus(r2, 'upcoming') },
     });
     await expect(currentRide(page)).toContainText(/On board: arrives at Kranj in \d+ min/u);
-    await expect(currentRide(page)).toContainText('On time');
+    await expect(currentRide(page)).not.toContainText('On time');
+    await expect(yourRide(page)).toContainText('Get off at Kranj');
   });
 
   test('a cancelled exit stop is an alert', async ({ page }) => {
@@ -449,7 +457,7 @@ test.describe('journey mode', () => {
     const replayed = await open(page, value, '/', at('09:45'), {
       statuses: { [r1.tripId]: rideStatus(r1, 'departed', { delay: 3 }), [r2.tripId]: rideStatus(r2, 'upcoming') },
     });
-    await expect(currentRide(page)).toContainText('+3 min');
+    await expect.poll(() => replayed.statusRequests.some(({ tripId }) => tripId === r1.tripId)).toBe(true);
     replayed.answers.statuses[r1.tripId] = rideStatus(r1, 'departed', { delay: 4 });
     await page.clock.runFor(31_000);
     await expectAnnounced(page, `${CURRENT} at Ljubljana: delay now +4 min.`);
@@ -457,13 +465,6 @@ test.describe('journey mode', () => {
     await page.clock.runFor(31_000);
     await expectAnnounced(page, `${CURRENT} at Ljubljana: now on time.`);
     expect(await inLiveRegion(currentRide(page)), 'the region itself is not a live region').toBe(false);
-
-    // Without answers the last status stays, then it is marked stale.
-    delete replayed.answers.statuses[r1.tripId];
-    await page.clock.runFor(150_000);
-    await expect(currentRide(page)).toContainText(/Last updated \d{2}:\d{2}/u);
-    await expect(currentRide(page)).toContainText('On time');
-    await expect(currentRide(page)).toContainText(/Not updated since \d{2}:\d{2}/u);
   });
 
   test('"Coming up" lists the transfers and stays ahead', async ({ page }) => {

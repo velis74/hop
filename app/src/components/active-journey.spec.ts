@@ -235,7 +235,7 @@ describe('ActiveJourney', () => {
     expect(alerts[0].text()).toBe('Your stop is cancelled');
   });
 
-  it('leaves the ride facts to the ride map and keeps "Your stop is cancelled" and "Did I miss it?"', async () => {
+  it('leaves the ride facts to the ride map, keeping the countdown, a cancelled stop and "Did I miss it"', async () => {
     const { wrapper } = await render({ rideFactsOnMap: true });
     useActiveJourneyLive().setStatuses(
       {
@@ -259,7 +259,7 @@ describe('ActiveJourney', () => {
     expect(heading.element.tagName).toBe('H3');
     expect(heading.text()).toBe('Train LPV 2418 to Jesenice');
     expect(region.text()).not.toContain('08:05');
-    expect(region.text()).not.toContain('Departs in');
+    expect(region.text()).toContain('Departs in 13 min (3 min late)');
     expect(region.text()).not.toContain('+3 min');
     expect(region.text()).not.toContain('Platform 4');
     expect(region.get('[role="alert"]').text()).toBe('Your stop is cancelled');

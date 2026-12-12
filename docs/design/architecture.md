@@ -710,10 +710,11 @@ Requests for permission ask for redistribution through the public API, not only 
 - The active journey follows the main route. The Overview shows it in place of the route cards (journey mode): the
   current ride (`current-ride.vue`, heading level 3), then the next transfers and sections; below the current ride it
   lists the alternatives that leave from a stay still ahead, each with its next departure and "Switch", which applies
-  it. A current ride is named by its heading; its times, state, delay, platform and freshness are in the current ride
-  map above the active journey, and the current ride adds a cancelled exit stop and "Did I miss it?". A transport
-  between stays shows its times and state (starts in, ends in). For 10 minutes after a ride has arrived the current
-  ride says "Arrived at <stop>"; with no item left it says that all rides have arrived.
+  it. A current ride is named by its heading; its times, delay, platform and freshness are in the current ride map
+  above the active journey, and the current ride adds the countdown to its departure or, on board, to its exit stop
+  ("Departs in 13 min (3 min late)", "On board: arrives at Kranj in 20 min"), a cancelled exit stop and "Did I miss
+  it?". A transport between stays shows its times and state (starts in, ends in). For 10 minutes after a ride has
+  arrived the current ride says "Arrived at <stop>"; with no item left it says that all rides have arrived.
 - Delay impact: with a delayed current ride the app shows the margin to every following transfer and marks the ones
   that the delay misses. For the next ride marked "Paid" it searches a connection from the current position or the
   current ride's exit stop to that ride's boarding stop arriving before its departure, and offers the earliest; it also
@@ -724,7 +725,8 @@ Requests for permission ask for redistribution through the public API, not only 
   out when that stop is a main stay), a first section with the current section's legs up to the current ride, and a
   second section with the catch-up and the paid ride's section's legs from the paid ride on, to that section's to
   stay. The offer names the main stays it skips.
-- Without a connection the active journey shows the stored status with its age and the stale notice.
+- Without a connection the active journey shows the stored status with its age and the stale notice (of the current
+  ride map while it is shown).
 - Current ride map ("Your ride", Overview): while the current part of the active journey is a ride, the app loads the
   ride (`GET /api/v1/trips/{trip_id}`) and loads it again every 30 seconds on the ticks of the active journey's
   scheduler. Above the map: "Board at <stop>" with time, delay and platform before the boarding stop is passed, then

@@ -19,7 +19,9 @@
             })
           }}
         </p>
-        <p class="current-ride__state text-title-large">{{ stateText }}</p>
+      </template>
+      <p class="current-ride__state text-title-large">{{ stateText }}</p>
+      <template v-if="!rideFactsOnMap">
         <p v-if="delay !== null" :class="{ 'text-error font-weight-bold': delay > 0 }">{{ delayText(delay) }}</p>
         <p v-if="platform">{{ t('departures.platform', { platform }) }}</p>
       </template>
@@ -84,8 +86,8 @@ import StaleNotice from './stale-notice.vue';
 
 /**
  * The region "Current ride" of journey mode (F items 70–72, I items 95–98). `rideFactsOnMap`: the current ride map
- * shows the ride's times, state, delay, platform and freshness, so a ride shows only a cancelled exit stop and "Did I
- * miss it?".
+ * shows the ride's times, delay, platform and freshness, so a ride shows only its countdown, a cancelled exit stop and
+ * "Did I miss it?".
  */
 const props = withDefaults(defineProps<{ journey: Journey; state: CurrentState; rideFactsOnMap?: boolean }>(), {
   rideFactsOnMap: false,
