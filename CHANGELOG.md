@@ -127,13 +127,12 @@ All notable changes to this project are documented in this file. The format is b
   longer loaded (about 440 KiB less to download on the first visit).
 - API: one stop by id (`/stops/{id}`), with the transport modes of its station; an unknown id answers 404
   `hop.stop_not_found`.
-- Web app: three pages in place of the start screen. The Overview (`/`) shows the current ride map, the active
-  journey, the route cards, the next planned journey within 24 hours and links to the nearby stops with "All
-  departures". Departures (`/departures`) has the stop search, nearby stops, departures board and map; `?stop=<id>`
-  opens the board of that stop. Plan (`/plan`, "Plan a journey") has the "From" and "To" form, the journey results
-  and the map. Ride and journey details open under their page (`/departures/ride/:tripId`, `/plan/ride/:tripId`,
-  `/plan/journey`); the old addresses `/ride/:tripId` and `/journey` lead there. The navigation lists Overview,
-  Departures and Plan first.
+- Web app: the Overview, Departures and Plan pages. The Overview (`/`) shows the current ride map, the active journey,
+  the route cards, the next planned journey within 24 hours and links to the nearby stops with "All departures".
+  Departures (`/departures`) has the stop search, nearby stops, departures board and map; `?stop=<id>` opens the board
+  of that stop. Plan (`/plan`, "Plan a journey") has the "From" and "To" form, the journey results and the map. Ride and
+  journey details open under their page (`/departures/ride/:tripId`, `/plan/ride/:tripId`, `/plan/journey`). The
+  navigation lists Overview, Departures and Plan first.
 - Web app: the current ride map ("Your ride") on the Overview while the active journey is on a ride: "Board at"
   before boarding, then the next stop and "Get off at" the exit stop, the map of the ride from the last stop passed to
   the exit with the stops in between and your position, and the list of the stops still ahead with times, delays,
