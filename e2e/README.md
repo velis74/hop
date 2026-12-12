@@ -5,14 +5,16 @@ from recorded fixtures or rewritten with `page.route` only where a scenario need
 give on demand: failures in `refresh.e2e.ts`, delays, platforms and failures in `missed.e2e.ts` and `routes.e2e.ts`,
 the trip status that the live region scenario of `missed.e2e.ts` polls (the first live answer, repeated),
 the trip status, journeys and departures answers of the active journey in `my-journeys-*.e2e.ts`
-(`fixtures/my-journeys-*.json`), and the connections, walking time and trip status answers in `get-moving.e2e.ts`
-(with stubs of `Notification`, `AudioContext` and the position watch).
+(`fixtures/my-journeys-*.json`), the connections, walking time and trip status answers in `get-moving.e2e.ts`
+(with stubs of `Notification`, `AudioContext` and the position watch), and the trip status and ride answers of
+the ride on the Overview in `overview.e2e.ts` (with a stub of the refused location).
 They select elements only by role and accessible name, and every page is checked with axe (no serious or critical
 WCAG 2.2 A/AA violations).
 
 | File | Covers |
 | --- | --- |
 | `experience.e2e.ts` | experience dialog, its persistence, settings (experience, theme, language), reduced motion |
+| `overview.e2e.ts` | Overview page: "Start here" (nearby stop links, "All departures", "Plan a journey", "Save a route you ride often", "Find a stop" and "Use my location" without location), "No stops within", route cards with a saved route, "Next journey" within 24 h, "Your ride" of the active journey (map, next stop, exit, boarding stop, stops list), navigation order with titles of Overview, Departures and Plan, old `/ride/…` and `/journey` addresses |
 | `departures.e2e.ts` | departures from the nearest stop, "From" stop search, map and its attribution, live region, refresh |
 | `journeys.e2e.ts` | "From"/"To" form, journey list, "Earlier"/"Later", "Depart at"/"Arrive by" in the stop's time zone with the time hint (browser in other zones), swap, map, clearing "To" with its clear button, chosen stop as the field's description |
 | `journey-filter.e2e.ts` | filter field above the journey list (time per mode with spaced units, transfers, times, delay, words, relative times, the transfer limit sent to the API, description and errors, "Search" and "Search help" buttons, count of journeys shown), unselecting a hidden journey, "Order" (kept after a reload), English field names in Slovenian |
