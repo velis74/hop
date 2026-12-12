@@ -1,12 +1,12 @@
 # My routes
 
 A route is a pair of stops you travel between, for example Lesce-Bled – Salzburg Hbf. A saved route holds for both
-directions. hop! keeps your routes on your device and shows the next connections of the nearest ones on the start
-screen.
+directions. hop! keeps your routes on your device and shows the next connections of the nearest ones on the
+Overview.
 
 ## Saving a route
 
-- In the journey form, choose **From** and **To** (two different stops) and press **Save route**.
+- In the journey form on **Plan**, choose **From** and **To** (two different stops) and press **Save route**.
 - In the journey results, a selected journey has **Save route**; so do the journey details. It saves the journey's
   first and last stop.
 
@@ -31,14 +31,14 @@ A new route is named after its stops, "Ljubljana – Kranj".
 Routes saved by a newer version of hop! are shown but cannot be changed: the page then says "These routes were
 saved by a newer version of hop! and cannot be changed here."
 
-## Route cards on the start screen
+## Route cards on the Overview
 
-When you have saved routes, the start screen shows the section **My routes** above the journey form, with a card for
-each route chosen below.
+When you have saved routes, the **Overview** shows the section **My routes**, with a card for each route chosen
+below. While a journey is active, the Overview shows the journey in its place.
 
 ### Which routes get a card
 
-hop! reads your position when you open the start screen, only while the app is open, and measures the distance
+hop! reads your position when you open the Overview, only while the app is open, and measures the distance
 from you to the nearer stop of each route. Choose the distance in **Settings**, under **Route cards on the start
 screen**:
 
@@ -68,7 +68,7 @@ are near the Wolfgangsee.
 
 **Swap direction** reverses the card:
 
-- With your position, the swap lasts until you leave or reload the start screen.
+- With your position, the swap lasts until you leave or reload the Overview.
 - Without your position, and on the cards of **Show all my routes**, the swap changes the saved direction of the route.
   A route still named after its stops is renamed to match ("Kranj – Ljubljana" becomes "Ljubljana – Kranj").
 
@@ -93,8 +93,8 @@ announced once to screen readers.
 
 ## Did I miss it?
 
-**Did I miss it?** answers whether a train or bus has already left. The button is on the start screen when **From** is
-chosen and **To** is empty, and on every route card.
+**Did I miss it?** answers whether a train or bus has already left. The button is on **Departures** and on every route
+card.
 
 1. Press **Did I miss it?**.
 2. In **Train, line or time**, enter a line or train number (`LPV 2418`, `2418`) or a departure time (`14:30`,
@@ -103,7 +103,7 @@ chosen and **To** is empty, and on every route card.
 
 hop! searches the departures from 2 hours before now to 2 hours after now, cancelled ones included:
 
-- on the start screen, at the stops of the departures list;
+- on **Departures**, at the stops of the departures list;
 - on a route card, at the card's first stop (the stop the card runs from).
 
 A time means the departures scheduled at that minute. When none departs then, the departures within 15 minutes of the
@@ -132,5 +132,5 @@ removes the answer. Only one answer is shown at a time.
 | "Not updated since" notice | After two minutes without an update |
 | Did I miss it? search window | From 2 hours before now to 2 hours after now |
 | Departures offered for an entered time | Within 15 minutes of it |
-| Location | Read when you open the start screen, only while the app is open |
+| Location | Read when you open the Overview, only while the app is open |
 | Waiting for the position | 10 seconds; then the cards are shown as without a position |

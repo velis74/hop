@@ -161,6 +161,14 @@ class MotisClient:
             params["type"] = match_type
         return await self._get("/api/v1/reverse-geocode", params)
 
+    async def stop(self, stop_id: str) -> JsonObject:
+        """
+        The stop `stop_id` (`place`, a MOTIS `Place`) and the routes serving it (`routes`). Raises
+        `MotisNotFoundError` for an unknown stop: MOTIS answers 404 for an unknown timetable prefix and 400 for an
+        unknown stop of a known timetable.
+        """
+        return await self._get("/api/v6/stop", {"stopId": stop_id}, not_found=(400, 404))
+
     async def stop_times(self, stop_id: str, start: datetime, window_seconds: int) -> JsonObject:
         """
         Departures from `stop_id` from `start` on, with each trip's later stops (`nextStops`). MOTIS returns at least

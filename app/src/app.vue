@@ -42,11 +42,28 @@
           <li>
             <v-list-item
               :to="{ name: 'home' }"
-              prepend-icon="mdi-train-bus"
-              :title="t('pages.home.title')"
+              prepend-icon="mdi-view-dashboard-outline"
+              :title="t('nav.overview')"
               :density="itemDensity"
               rounded="lg"
-              @click="activeJourneyLive.setAllStops(false)"
+            />
+          </li>
+          <li>
+            <v-list-item
+              :to="{ name: 'departures' }"
+              prepend-icon="mdi-train-bus"
+              :title="t('nav.departures')"
+              :density="itemDensity"
+              rounded="lg"
+            />
+          </li>
+          <li>
+            <v-list-item
+              :to="{ name: 'plan' }"
+              prepend-icon="mdi-map-search-outline"
+              :title="t('nav.plan')"
+              :density="itemDensity"
+              rounded="lg"
             />
           </li>
           <li>

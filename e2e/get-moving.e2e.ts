@@ -28,7 +28,6 @@ import {
   type Itinerary,
   type Journeys,
   type Leg,
-  openForm,
   openStart,
   R6,
   seedRoutes,
@@ -697,17 +696,15 @@ async function openCards(page: Page, experience: Experience = 'Lively'): Promise
   else {
     await page.goto('/');
     await chooseExperience(page, experience);
-    await openForm(page);
   }
   const region = card(page, CARD);
   await expect(connectionsList(region)).toBeVisible();
   return region;
 }
 
-/** Shows the cards again after a navigation inside the app. */
+/** Shows the cards on the Overview again after a navigation inside the app. */
 async function backToCards(page: Page): Promise<Locator> {
-  await navigateTo(page, 'Departures');
-  await openForm(page);
+  await navigateTo(page, 'Overview');
   const region = card(page, CARD);
   await expect(connectionsList(region)).toBeVisible();
   return region;
@@ -780,14 +777,14 @@ async function setReminder(page: Page, opener: Locator, choice: Choice = {}): Pr
   await expect(form).toBeHidden();
 }
 
-/** Opens the start page in another tab of the context; the device already has the experience and the routes. */
+/** Opens the Overview in another tab of the context; the device already has the experience and the routes. */
 async function openOtherTab(context: BrowserContext): Promise<Page> {
   const other = await context.newPage();
   await other.goto('/');
   const choose = other.getByRole('dialog', { name: 'Choose your experience' });
-  await expect(other.getByRole('heading', { name: 'Departures', exact: true }).or(choose).first()).toBeVisible();
+  const overview = other.getByRole('heading', { level: 1, name: 'Overview', exact: true });
+  await expect(overview.or(choose).first()).toBeVisible();
   if (await choose.isVisible()) await chooseExperience(other);
-  await openForm(other);
   return other;
 }
 
@@ -1206,7 +1203,7 @@ test.describe('loud alarm', () => {
     expect(await plays(page), 'the alarm stops after 60 s').toBe(total);
   });
 
-  test('clicking the system notification stops its alarm, closes it and opens the start page', async ({
+  test('clicking the system notification stops its alarm, closes it and opens the Overview', async ({
     page,
     context,
   }) => {
@@ -1304,7 +1301,6 @@ test.describe('rescheduling', () => {
       page,
       remindersValue([reminder({ useLocation: true }), secondReminder({ useLocation: true })]),
     );
-    await openForm(page);
     const region = card(page, CARD);
     await expect(bell(region)).toHaveAccessibleDescription('Set off at 08:19');
     await expect(
@@ -1476,7 +1472,6 @@ test.describe('two tabs', () => {
     await chooseExperience(page);
     const value = remindersValue([reminder()], 2);
     await storeAndReload(page, value);
-    await openForm(page);
     const region = card(page, CARD);
     await expect(bell(region)).toHaveAccessibleDescription('Set off at 08:27');
     const form = await openReminder(page, bell(region));
@@ -1772,7 +1767,6 @@ test.describe('keyboard and accessibility', () => {
     await expect(page.locator('html')).toHaveAttribute('lang', /^sl/u);
     await expect(settingsGroup(page)).toHaveCount(0);
     await page.goto('/');
-    await openForm(page);
     const slovenianBell = page.getByRole('button', { name: /^Opomnik za odhod/u }).first();
     await expect(slovenianBell).toBeVisible();
     await slovenianBell.click();

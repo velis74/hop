@@ -9,7 +9,7 @@ The [Android and iOS app](./android-ios-app) also reminds you while it is closed
 
 ## Where the bell is
 
-- **Route cards** on the start screen: the first of a card's next connections has a bell button after it. A connection
+- **Route cards** on the Overview: the first of a card's next connections has a bell button after it. A connection
   further down the list has one only while it has a reminder. The reminder is for the connection's first train or bus,
   from the stop where you board it.
 - **Journeys**: every ride of a section has a bell after **Plan and realisation**, as long as the ride has not departed.
@@ -90,7 +90,7 @@ location off for every reminder.
 
 When you save the first reminder, your browser asks whether hop! may show notifications. With your permission the
 reminder is a notification "Time to get moving", for example "Train LPV 2418 leaves Ljubljana at 08:34 (+4 min),
-platform 2. 6 min to the stop.". Clicking it opens the start screen (route card) or the journey.
+platform 2. 6 min to the stop.". Clicking it opens the Overview (route card) or the journey.
 
 Without the permission, the reminder appears as a banner **Get moving** at the top of the page, which screen readers
 announce. Browsers that do not show notifications from a page, such as Chrome on Android, show the banner.

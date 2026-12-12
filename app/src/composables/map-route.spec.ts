@@ -13,6 +13,27 @@ describe('map routes', () => {
     ]);
   });
 
+  it('cuts the path at the visit of a stop the trip calls at twice that the stop index names', () => {
+    const [t, a, b, c] = trip().stops;
+    const loop = trip({
+      geometry: [
+        [t.lat, t.lon],
+        [a.lat, a.lon],
+        [b.lat, b.lon],
+        [c.lat, c.lon],
+        [a.lat, a.lon],
+        [t.lat, t.lon],
+      ],
+      stops: [t, a, b, c, a, t],
+    });
+
+    expect(tripSection(loop, 4, 5)).toEqual([
+      [a.lat, a.lon],
+      [t.lat, t.lon],
+    ]);
+    expect(tripSection(loop, 0, 4)).toEqual(loop.geometry.slice(0, 5));
+  });
+
   it('joins the stops with straight lines when the ride has no path', () => {
     expect(tripSection(trip({ geometry: [] }), 0, 1)).toEqual([
       [46.05, 14.51],

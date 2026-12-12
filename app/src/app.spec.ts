@@ -61,7 +61,7 @@ function navigationControl(name: string): HTMLElement | undefined {
 }
 
 describe('app', () => {
-  it('has a skip link, the title linking home, departures, settings, about and login in the navigation', async () => {
+  it('has a skip link, the title linking home, and the pages in order with login in the navigation', async () => {
     mockAnonymousSession();
     const { router } = await mountApp(App, { route: '/settings' });
 
@@ -75,13 +75,21 @@ describe('app', () => {
     expect(title.getAttribute('href')).toBe('/');
     expect(title.querySelector('img')?.getAttribute('alt')).toBe('');
 
-    expect(navigationControl('Departures')?.getAttribute('href')).toBe('/');
-    expect(navigationControl('Settings')?.getAttribute('href')).toBe('/settings');
+    const items = [...navigation().querySelector('ul')!.querySelectorAll<HTMLAnchorElement>('a')];
+    expect(items.map((item) => [item.textContent?.trim(), item.getAttribute('href')])).toEqual([
+      ['Overview', '/'],
+      ['Departures', '/departures'],
+      ['Plan', '/plan'],
+      ['My routes', '/routes'],
+      ['My journeys', '/journeys'],
+      ['Settings', '/settings'],
+      ['About', '/about'],
+    ]);
     expect(navigationControl('About')?.getAttribute('href')).toBe('/about');
     expect(navigationControl('Log in')?.getAttribute('href')).toBe('/login');
     expect(navigationControl('Log out')).toBeUndefined();
     expect(navigationControl('Settings')?.getAttribute('aria-current')).toBe('page');
-    expect(navigationControl('Departures')?.hasAttribute('aria-current')).toBe(false);
+    expect(navigationControl('Overview')?.hasAttribute('aria-current')).toBe(false);
 
     expect(navigation().getAttribute('aria-label')).toBe('Main navigation');
     navigationControl('Log in')!.click();
@@ -208,7 +216,7 @@ describe('app', () => {
       expect(navigation().classList.contains('v-navigation-drawer--active')).toBe(false);
 
       button.click();
-      await vi.waitFor(() => expect(document.activeElement).toBe(navigationControl('Departures')));
+      await vi.waitFor(() => expect(document.activeElement).toBe(navigationControl('Overview')));
       expect(button.getAttribute('aria-expanded')).toBe('true');
       expect(navigation().classList.contains('v-navigation-drawer--active')).toBe(true);
       expect(navigation().classList.contains('v-navigation-drawer--temporary')).toBe(true);
@@ -219,9 +227,9 @@ describe('app', () => {
       expect(navigation().classList.contains('v-navigation-drawer--active')).toBe(false);
 
       button.click();
-      await vi.waitFor(() => expect(document.activeElement).toBe(navigationControl('Departures')));
+      await vi.waitFor(() => expect(document.activeElement).toBe(navigationControl('Overview')));
       navigationControl('Departures')!.click();
-      await vi.waitFor(() => expect(router.currentRoute.value.name).toBe('home'));
+      await vi.waitFor(() => expect(router.currentRoute.value.name).toBe('departures'));
       await vi.waitFor(() => expect(button.getAttribute('aria-expanded')).toBe('false'));
       expect(navigation().classList.contains('v-navigation-drawer--active')).toBe(false);
     } finally {
@@ -290,24 +298,34 @@ describe('app', () => {
     expect(document.querySelector('.vuetify-string')?.textContent).toBe('Close');
   });
 
-  it('links My routes after Departures in the navigation', async () => {
+  it('links My routes after Plan in the navigation', async () => {
     mockAnonymousSession();
     await mountApp(App, { route: '/routes' });
     const names = [...navigation().querySelectorAll<HTMLElement>('ul:first-of-type a')].map((link) =>
       link.textContent?.trim(),
     );
-    expect(names.slice(0, 5)).toEqual(['Departures', 'My routes', 'My journeys', 'Settings', 'About']);
+    expect(names.slice(0, 7)).toEqual([
+      'Overview',
+      'Departures',
+      'Plan',
+      'My routes',
+      'My journeys',
+      'Settings',
+      'About',
+    ]);
     expect(navigationControl('My routes')?.getAttribute('href')).toBe('/routes');
     expect(navigationControl('My routes')?.getAttribute('aria-current')).toBe('page');
   });
 
-  it('lists Departures, My routes, My journeys, Settings and About, My journeys with a suitcase', async () => {
+  it('lists the pages with their icons, My journeys with a suitcase', async () => {
     mockAnonymousSession();
     await mountApp(App, { route: '/journeys' });
 
     const links = navigation().querySelector('ul')!.querySelectorAll<HTMLElement>('a');
     const names = [...links].map((link) => link.textContent?.trim());
-    expect(names).toEqual(['Departures', 'My routes', 'My journeys', 'Settings', 'About']);
+    expect(names).toEqual(['Overview', 'Departures', 'Plan', 'My routes', 'My journeys', 'Settings', 'About']);
+    expect(navigationControl('Overview')?.querySelector('.mdi-view-dashboard-outline')).not.toBeNull();
+    expect(navigationControl('Plan')?.querySelector('.mdi-map-search-outline')).not.toBeNull();
     const journeys = navigationControl('My journeys')!;
     expect(journeys.getAttribute('href')).toBe('/journeys');
     expect(journeys.getAttribute('aria-current')).toBe('page');

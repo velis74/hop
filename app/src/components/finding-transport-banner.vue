@@ -23,7 +23,7 @@ import { useRouter } from 'vue-router';
 import { useFindingTransport } from '../composables/finding-transport';
 import { openJourneyPage } from '../journeys/page-handoff';
 
-/** The banner "Finding transport" of the start page while the planner finds transport for a section (D item 46). */
+/** The banner "Finding transport" of the Plan page while the planner finds transport for a section (D item 46). */
 const { t } = useI18n();
 const router = useRouter();
 const finding = useFindingTransport();

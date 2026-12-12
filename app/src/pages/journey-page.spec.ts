@@ -44,7 +44,7 @@ const BUS = trip({
   stops: [tripStop('x1', 'Divača AP', null, '11:25'), tripStop('x2', 'Koper', '11:35', null)],
 });
 
-async function render(value: Itinerary | null = journey(), route = '/journey') {
+async function render(value: Itinerary | null = journey(), route = '/plan/journey') {
   setActivePinia(createPinia());
   if (value) useTripDetailsStore().openItinerary(value);
   mockApi('get', '/trips/:id', ({ params }: { params: Record<string, string> }) =>
@@ -112,7 +112,7 @@ describe('JourneyPage', () => {
     setActivePinia(createPinia());
     useTripDetailsStore().openItinerary(itinerary({ legs: [leg({ ticket_url: 'https://tickets.example/' })] }));
     mockApi('get', '/trips/:id', () => HttpResponse.error());
-    const { wrapper } = await mountApp(JourneyPage, { route: '/journey' });
+    const { wrapper } = await mountApp(JourneyPage, { route: '/plan/journey' });
     await flushPromises();
 
     const ride = wrapper.get('.journey-step--ride');
@@ -129,7 +129,7 @@ describe('JourneyPage', () => {
   });
 
   it('says the journey is no longer available without one or for another one', async () => {
-    const { wrapper } = await render(journey(), '/journey?id=other');
+    const { wrapper } = await render(journey(), '/plan/journey?id=other');
 
     expect(wrapper.get('h2').text()).toBe('Journey');
     expect(wrapper.text()).toContain('This journey is no longer available.');

@@ -57,6 +57,7 @@ import {
   useActiveJourneyText,
   useSwitchAlternative,
 } from '../composables/active-journey';
+import { journeyLocation } from '../composables/detail-locations';
 import { legStopZone } from '../composables/use-journey-text';
 import {
   type AlternativeDraft,
@@ -295,7 +296,7 @@ const catching = computed(() => {
 
 function openDetails(itinerary: Itinerary): void {
   details.openItinerary(itinerary);
-  void router.push({ name: 'journey', query: { id: itinerary.id, return: 'active-journey' } });
+  void router.push(journeyLocation(router.currentRoute.value, { id: itinerary.id }));
 }
 
 /** "Add to the journey" and "Add and switch" (G item 80). */

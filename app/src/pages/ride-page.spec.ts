@@ -21,7 +21,7 @@ async function settle(): Promise<void> {
   }
 }
 
-async function render(route = '/ride/trip-1?from=s2') {
+async function render(route = '/departures/ride/trip-1?from=s2') {
   const mounted = await mountApp(RidePage, { route });
   await settle();
   return mounted;
@@ -66,7 +66,7 @@ describe('RidePage', () => {
 
   it('ends the ride at the stop given as "to" and starts at the first stop without "from"', async () => {
     mockApi('get', '/trips/:id', trip());
-    const { wrapper } = await render('/ride/trip-1?to=s3');
+    const { wrapper } = await render('/departures/ride/trip-1?to=s3');
 
     const stops = timeline(wrapper);
     expect(stops).toHaveLength(3);
@@ -108,7 +108,7 @@ describe('RidePage', () => {
 
   it('marks passed stops in text, not only by their look', async () => {
     mockApi('get', '/trips/:id', trip());
-    const { wrapper } = await render('/ride/trip-1');
+    const { wrapper } = await render('/departures/ride/trip-1');
 
     const first = wrapper.get('.ride-timeline > li');
     expect(first.classes()).toContain('ride-stop--passed');
@@ -242,7 +242,7 @@ describe('RidePage', () => {
       '/trips/:id',
       trip({ stops: [tripStop('a', 'A', null, '10:00'), tripStop('b', 'B', '10:10', null)] }),
     );
-    const { wrapper } = await mountApp(RidePage, { route: '/ride/trip-1', locale: 'sl' });
+    const { wrapper } = await mountApp(RidePage, { route: '/departures/ride/trip-1', locale: 'sl' });
     await flushPromises();
 
     expect(wrapper.get('h2').text()).toBe('Vlak RG 2100 proti Jesenice');

@@ -62,12 +62,20 @@ function nearestIndex(points: [number, number][], stop: MapPoint, from = 0): num
   return best;
 }
 
-/** The part of the trip's path between the stops `entry` and `exit`; the straight lines between stops without one. */
+/**
+ * The part of the trip's path between the stops `entry` and `exit`; the straight lines between stops without one.
+ * Each stop up to `exit` is matched on the path after the previous one, so a stop the trip calls at twice is cut at
+ * the visit its index names.
+ */
 export function tripSection(trip: Trip, entry: number, exit: number): [number, number][] {
   const stops = trip.stops.slice(entry, exit + 1);
   if (trip.geometry.length < 2) return stops.map((stop) => [stop.lat, stop.lon]);
-  const start = nearestIndex(trip.geometry, trip.stops[entry]);
-  const end = nearestIndex(trip.geometry, trip.stops[exit], start);
+  let start = 0;
+  let end = 0;
+  for (let index = 0; index <= exit; index += 1) {
+    end = nearestIndex(trip.geometry, trip.stops[index], end);
+    if (index === entry) start = end;
+  }
   const section = trip.geometry.slice(start, end + 1);
   return section.length > 1 ? section : stops.map((stop) => [stop.lat, stop.lon]);
 }

@@ -394,12 +394,21 @@ const Blank = { render: () => null };
 
 /** The app's routes by name and path; a page renders only where a spec passes its own `routes`. */
 export const STUB_ROUTES: RouteRecordRaw[] = [
+  { path: '/', name: 'home', component: Blank, meta: { titleKey: 'pages.home.title' } },
   {
-    path: '/',
+    path: '/departures',
     component: Blank,
     children: [
-      { path: '', name: 'home', component: Blank, meta: { titleKey: 'pages.home.title' } },
+      { path: '', name: 'departures', component: Blank, meta: { titleKey: 'pages.departures.title' } },
       { path: 'ride/:tripId', name: 'ride', component: Blank, meta: { titleKey: 'pages.ride.title' } },
+    ],
+  },
+  {
+    path: '/plan',
+    component: Blank,
+    children: [
+      { path: '', name: 'plan', component: Blank, meta: { titleKey: 'pages.plan.title' } },
+      { path: 'ride/:tripId', name: 'planRide', component: Blank, meta: { titleKey: 'pages.ride.title' } },
       { path: 'journey', name: 'journey', component: Blank, meta: { titleKey: 'pages.journey.title' } },
     ],
   },
@@ -417,12 +426,31 @@ export const STUB_ROUTES: RouteRecordRaw[] = [
 export const APP_ROUTES: RouteRecordRaw[] = [
   {
     path: '/',
-    component: () => import('./pages/home-page.vue'),
+    name: 'home',
+    component: () => import('./pages/overview-page.vue'),
+    meta: { titleKey: 'pages.home.title' },
+  },
+  {
+    path: '/departures',
+    component: () => import('./pages/departures-page.vue'),
     children: [
-      { path: '', name: 'home', component: Blank, meta: { titleKey: 'pages.home.title' } },
+      { path: '', name: 'departures', component: Blank, meta: { titleKey: 'pages.departures.title' } },
       {
         path: 'ride/:tripId',
         name: 'ride',
+        component: () => import('./pages/ride-page.vue'),
+        meta: { titleKey: 'pages.ride.title' },
+      },
+    ],
+  },
+  {
+    path: '/plan',
+    component: () => import('./pages/plan-page.vue'),
+    children: [
+      { path: '', name: 'plan', component: Blank, meta: { titleKey: 'pages.plan.title' } },
+      {
+        path: 'ride/:tripId',
+        name: 'planRide',
         component: () => import('./pages/ride-page.vue'),
         meta: { titleKey: 'pages.ride.title' },
       },

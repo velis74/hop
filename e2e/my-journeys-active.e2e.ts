@@ -37,6 +37,7 @@ import {
   tripNotFound,
   walkLeg,
 } from './my-journeys-support';
+import { R6, ROUTES_KEY, stored as storedRoutes } from './routes-support';
 import { chooseExperience, expectNoSeriousViolations, NEAR_LJUBLJANA, navigateTo, test } from './support';
 
 const NAME = 'Ljubljana – Lesce-Bled';
@@ -67,7 +68,8 @@ function rides(value: StoredJourneys): { r1: RideLeg; r2: RideLeg } {
 }
 
 /**
- * Seeds the journeys, replays the answers and opens `path` with the clock at `now` (Ljubljana time on 1 Dec). A
+ * Seeds the journeys (and the other device values `others`), replays the answers and opens `path` with the clock at
+ * `now` (Ljubljana time on 1 Dec). A
  * journey page is ready once its heading is shown and, when the answers have ride statuses, its first status request
  * is made: the scheduler polls only the journey shown, so a test advancing the clock earlier sees no statuses.
  */
@@ -77,8 +79,9 @@ async function open(
   path: string,
   now: string,
   answers: Partial<Answers> = {},
+  others: Record<string, string> = {},
 ): Promise<Replayed> {
-  await seedJourneys(page, value);
+  await seedJourneys(page, value, others);
   const replayed = await replay(page, answers);
   await page.clock.install({ time: new Date(now) });
   await page.goto(path);
@@ -100,6 +103,10 @@ function activeJourney(page: Page): Locator {
 
 function currentRide(page: Page): Locator {
   return region(page, 'Current ride');
+}
+
+function yourRide(page: Page): Locator {
+  return region(page, 'Your ride');
 }
 
 function comingUp(page: Page): Locator {
@@ -146,13 +153,13 @@ async function withoutPosition(context: BrowserContext): Promise<void> {
 test.use({ geolocation: NEAR_LJUBLJANA, permissions: ['geolocation'] });
 
 test.describe('starting a journey', () => {
-  test('"Start journey" makes the journey active and opens the start page in journey mode', async ({ page }) => {
+  test('"Start journey" makes the journey active and opens the Overview with the active journey', async ({ page }) => {
     await open(page, notStarted(), '/journeys/jd', BEFORE_TRIP);
     await button(page, 'Start journey').click();
     await expect.poll(() => pathOf(page)).toBe('/');
+    await expect(heading(page, 1, 'Overview')).toBeVisible();
     const mode = activeJourney(page);
     await expect(heading(mode, 2, NAME)).toBeVisible();
-    await expect(button(mode, 'All stops')).toBeVisible();
     await expect(button(mode, 'End journey')).toBeVisible();
     const value = (await storedJourneys(page))!;
     expect(value.activeJourneyId).toBe('jd');
@@ -324,39 +331,34 @@ test.describe('ending a journey', () => {
 });
 
 test.describe('journey mode', () => {
-  test('the start page shows the journey; "All stops" and "Back to the journey" switch, kept for the tab', async ({
-    page,
-  }) => {
+  test('the Overview shows the journey in place of the route cards; Departures shows no journey', async ({ page }) => {
     const value = base();
     const { r1, r2 } = rides(value);
-    await open(page, value, '/', at('09:45'), {
-      statuses: { [r1.tripId]: rideStatus(r1, 'departed'), [r2.tripId]: rideStatus(r2, 'upcoming') },
-    });
+    const statuses = { [r1.tripId]: rideStatus(r1, 'departed'), [r2.tripId]: rideStatus(r2, 'upcoming') };
+    await open(page, value, '/', at('09:45'), { statuses }, { [ROUTES_KEY]: storedRoutes([R6]) });
+    await expect(heading(page, 1, 'Overview')).toBeVisible();
     const mode = activeJourney(page);
     await expect(heading(mode, 2, NAME)).toBeVisible();
     await expect(page.getByRole('combobox', { name: 'To', exact: true })).toHaveCount(0);
+    await expect(heading(page, 2, 'My routes')).toHaveCount(0);
     const order = [currentRide(page), alternativesAhead(page), comingUp(page)];
     for (const part of order) await expect(part).toBeVisible();
     for (let i = 1; i < order.length; i += 1) expect(await precedes(order[i - 1], order[i])).toBe(true);
     await expect(delayImpact(page)).toHaveCount(0);
     await expectNoSeriousViolations(page);
 
-    await button(mode, 'All stops').click();
-    const banner = activeJourney(page);
-    await expect(banner).toContainText(`Journey ${NAME} is active.`);
-    await expect(page.getByRole('combobox', { name: 'From', exact: true }).first()).toBeAttached();
+    await navigateTo(page, 'Departures');
+    await expect(heading(page, 1, 'Departures')).toBeVisible();
+    await expect(page.getByRole('combobox', { name: 'Stop', exact: true })).toBeVisible();
+    await expect(activeJourney(page)).toHaveCount(0);
     await expect(currentRide(page)).toHaveCount(0);
-    await page.reload();
-    await expect(activeJourney(page)).toContainText(`Journey ${NAME} is active.`);
-    await button(activeJourney(page), 'Back to the journey').click();
-    await expect(currentRide(page)).toBeVisible();
 
     await page.goto('/journeys');
-    await navigateTo(page, 'Departures');
+    await navigateTo(page, 'Overview');
     await expect(currentRide(page)).toBeVisible();
   });
 
-  test('the current ride shows its stops, countdown, delay and platform before it departs', async ({ page }) => {
+  test('before departure the current ride counts down; its stops and platform are in "Your ride"', async ({ page }) => {
     const value = base();
     const { r1, r2 } = rides(value);
     await open(page, value, '/', at('09:25'), {
@@ -364,23 +366,27 @@ test.describe('journey mode', () => {
     });
     const current = currentRide(page);
     await expect(heading(current, 3, `${CURRENT} to Jesenice`)).toBeVisible();
-    await expect(current).toContainText('Ljubljana');
-    await expect(current).toContainText('Kranj');
     await expect(current).toContainText(/Departs in \d+ min \(3 min late\)/u);
-    await expect(current).toContainText('+3 min');
-    await expect(current).toContainText('Platform 2');
+    await expect(current).not.toContainText('+3 min');
+    await expect(current).not.toContainText('Platform');
     await expect(current.getByRole('alert')).toHaveCount(0);
+    const ride = yourRide(page);
+    await expect(ride).toContainText('Board at Ljubljana');
+    await expect(ride).toContainText('Platform 2');
+    await expect(ride).toContainText('Get off at Kranj');
+    expect(await precedes(ride, activeJourney(page))).toBe(true);
     await expectNoSeriousViolations(page);
   });
 
-  test('on board the current ride counts down to the exit stop and is on time', async ({ page }) => {
+  test('on board the current ride counts down to the exit stop', async ({ page }) => {
     const value = base();
     const { r1, r2 } = rides(value);
     await open(page, value, '/', at('09:45'), {
       statuses: { [r1.tripId]: rideStatus(r1, 'departed'), [r2.tripId]: rideStatus(r2, 'upcoming') },
     });
     await expect(currentRide(page)).toContainText(/On board: arrives at Kranj in \d+ min/u);
-    await expect(currentRide(page)).toContainText('On time');
+    await expect(currentRide(page)).not.toContainText('On time');
+    await expect(yourRide(page)).toContainText('Get off at Kranj');
   });
 
   test('a cancelled exit stop is an alert', async ({ page }) => {
@@ -451,7 +457,7 @@ test.describe('journey mode', () => {
     const replayed = await open(page, value, '/', at('09:45'), {
       statuses: { [r1.tripId]: rideStatus(r1, 'departed', { delay: 3 }), [r2.tripId]: rideStatus(r2, 'upcoming') },
     });
-    await expect(currentRide(page)).toContainText('+3 min');
+    await expect.poll(() => replayed.statusRequests.some(({ tripId }) => tripId === r1.tripId)).toBe(true);
     replayed.answers.statuses[r1.tripId] = rideStatus(r1, 'departed', { delay: 4 });
     await page.clock.runFor(31_000);
     await expectAnnounced(page, `${CURRENT} at Ljubljana: delay now +4 min.`);
@@ -459,13 +465,6 @@ test.describe('journey mode', () => {
     await page.clock.runFor(31_000);
     await expectAnnounced(page, `${CURRENT} at Ljubljana: now on time.`);
     expect(await inLiveRegion(currentRide(page)), 'the region itself is not a live region').toBe(false);
-
-    // Without answers the last status stays, then it is marked stale.
-    delete replayed.answers.statuses[r1.tripId];
-    await page.clock.runFor(150_000);
-    await expect(currentRide(page)).toContainText(/Last updated \d{2}:\d{2}/u);
-    await expect(currentRide(page)).toContainText('On time');
-    await expect(currentRide(page)).toContainText(/Not updated since \d{2}:\d{2}/u);
   });
 
   test('"Coming up" lists the transfers and stays ahead', async ({ page }) => {
@@ -516,7 +515,7 @@ test.describe('journey mode', () => {
     await page.goto('/journeys/jd');
     await button(page, 'Remove transport of Kranj to Lesce-Bled').click();
     await button(dialog(page, 'Remove transport?'), 'Yes').click();
-    await navigateTo(page, 'Departures');
+    await navigateTo(page, 'Overview');
     await expect(currentRide(page)).toBeVisible();
     await expect(comingUp(page)).not.toContainText(`Transfer at Kranj to ${NEXT}`);
   });
@@ -834,14 +833,15 @@ test.describe('delay impact', () => {
     expect((await storedJourneys(page))!.activeJourneyId).toBe('jd');
   });
 
-  test('"Details" of a catch-up opens the planner details, and "Back to the list" returns to journey mode', async ({
+  test('"Details" of a catch-up opens the planner details, and "Back to the list" returns to the Overview', async ({
     page,
     context,
   }) => {
     await openFixture(page, context, delayFixture('missed-catch-up'));
     await button(activeJourney(page), 'Details').click();
-    await expect(page).toHaveURL(/\/journey\b.*[?&]return=active-journey\b/u);
+    await expect(page).toHaveURL(/\/plan\/journey\b.*[?&]return=overview\b/u);
     await button(page, 'Back to the list').click();
+    await expect.poll(() => pathOf(page)).toBe('/');
     await expect(currentRide(page)).toBeVisible();
   });
 
@@ -987,7 +987,7 @@ test.describe('"Did I miss it?" in journey mode', () => {
     const panel = region(page, MISSED);
     await expect(panel).toContainText('No alternative route is reachable.');
     await button(panel, 'Find a connection from Ljubljana to Kranj').click();
-    await expect(page).toHaveURL(/\/\?(?=.*\bjourney=jd\b)(?=.*\bsection=x1\b)/u);
+    await expect(page).toHaveURL(/\/plan\?(?=.*\bjourney=jd\b)(?=.*\bsection=x1\b)/u);
     await expect(region(page, 'Finding transport')).toBeVisible();
   });
 

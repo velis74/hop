@@ -32,7 +32,9 @@ describe('router', () => {
   });
 
   it.each([
-    ['/', 'Departures – hop!'],
+    ['/', 'Overview – hop!'],
+    ['/departures', 'Departures – hop!'],
+    ['/plan', 'Plan a journey – hop!'],
     ['/login', 'Log in – hop!'],
     ['/signup', 'Create an account – hop!'],
     ['/settings', 'Settings – hop!'],
@@ -100,25 +102,54 @@ describe('router', () => {
   });
 
   it.each([
-    ['/ride/trip-1', 'Ride details – hop!'],
-    ['/journey', 'Journey details – hop!'],
+    ['/departures/ride/trip-1', 'Ride details – hop!'],
+    ['/plan/ride/trip-1', 'Ride details – hop!'],
+    ['/plan/journey', 'Journey details – hop!'],
   ])('titles the details at %s', async (path, title) => {
     await go(path);
 
     expect(document.title).toBe(title);
   });
 
-  it('leaves focus to the start page when it changes between its list and its details', async () => {
+  it.each([
+    ['/ride/trip-1?from=s2#map', '/departures/ride/trip-1?from=s2#map', 'ride'],
+    ['/journey?id=it-1', '/plan/journey?id=it-1', 'journey'],
+  ])('redirects the old details address %s with its query', async (path, target, name) => {
+    await go(path);
+
+    expect(router.currentRoute.value.fullPath).toBe(target);
+    expect(router.currentRoute.value.name).toBe(name);
+  });
+
+  it.each([
+    ['/departures', '/departures/ride/trip-1'],
+    ['/plan', '/plan/ride/trip-1'],
+    ['/plan', '/plan/journey'],
+  ])('leaves focus to the page %s when it changes between its list and its details %s', async (list, details) => {
+    await go('/settings');
+    await go(list);
+    main.blur();
+
+    await go(details);
+    expect(document.activeElement).not.toBe(main);
+
+    await go(list);
+    expect(document.activeElement).not.toBe(main);
+  });
+
+  it('moves focus to the main region between Overview, Departures and Plan', async () => {
     await go('/settings');
     await go('/');
     main.blur();
 
-    await go('/ride/trip-1');
-    expect(document.activeElement).not.toBe(main);
+    await go('/departures');
+    expect(document.activeElement).toBe(main);
 
-    await go('/');
-    expect(document.activeElement).not.toBe(main);
+    main.blur();
+    await go('/plan');
+    expect(document.activeElement).toBe(main);
   });
+
   it('titles My journeys', async () => {
     await go('/journeys');
 

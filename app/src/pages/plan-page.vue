@@ -1,32 +1,13 @@
 <template>
-  <v-container class="home-page" :class="{ 'home-page--wide': wide }">
-    <h1
-      ref="pageHeading"
-      tabindex="-1"
-      class="text-headline-large mb-4"
-      :class="{ 'visually-hidden': !showFilter || journeyMode }"
-    >
-      {{ t('pages.home.title') }}
+  <v-container class="plan-page" :class="{ 'plan-page--wide': wide }">
+    <h1 ref="pageHeading" tabindex="-1" class="text-headline-large mb-4" :class="{ 'visually-hidden': !showFilter }">
+      {{ t('pages.plan.title') }}
     </h1>
 
     <!-- Finding transport for a journey section (D item 46). -->
     <finding-transport-banner class="mb-4" />
 
-    <!-- ---- Journey mode: "All stops" banner (F item 69) ---- -->
-    <section
-      v-if="journeyActive && activeJourneyLive.allStops && !findingTransport"
-      :aria-labelledby="journeyBannerId"
-      class="journey-mode-banner mb-4"
-    >
-      <span :id="journeyBannerId" class="visually-hidden">{{ t('activeJourney.region') }}</span>
-      <p>{{ t('activeJourney.bannerText', { name: journeyActive.name }) }}</p>
-      <v-btn variant="outlined" prepend-icon="mdi-arrow-left" @click="activeJourneyLive.setAllStops(false)">
-        {{ t('activeJourney.backToJourney') }}
-      </v-btn>
-    </section>
-    <!-- ---- End of journey mode banner ---- -->
-
-    <template v-if="showFilter && !journeyMode">
+    <template v-if="showFilter">
       <p v-if="locating" class="mb-4">
         <v-progress-circular indeterminate size="20" width="2" class="mr-2" aria-hidden="true" />
         {{ t('departures.locating') }}
@@ -39,54 +20,36 @@
       </div>
     </template>
 
-    <div v-if="!journeyMode" v-show="showFilter">
-      <route-cards :position="position" :located="located" class="mb-4">
-        <template #missed="{ stop }">
-          <missed-it :stops="[stop]" :heading-level="4" class="mb-2" />
-        </template>
-      </route-cards>
-    </div>
-
     <journey-form
-      v-if="!journeyMode"
       v-show="showFilter"
       v-model:from="from"
       v-model:to="to"
       v-model:time-mode="timeMode"
       v-model:time="time"
-      :submit-label="wide ? undefined : submitLabel"
+      :submit-label="wide ? undefined : t('home.showJourneys')"
       class="mb-4"
       @submit="showList"
     />
 
-    <div v-if="step === 'list' && !wide && !journeyMode" class="search-summary mb-4">
+    <div v-if="step === 'list' && !wide" class="search-summary mb-4">
       <p class="search-summary-text">{{ summary }}</p>
       <v-btn variant="outlined" prepend-icon="mdi-pencil" @click="showFilterStep">{{ t('home.change') }}</v-btn>
     </div>
 
-    <div class="home-columns">
-      <div ref="listColumn" class="home-list-column">
-        <div v-if="!journeyMode" v-show="step !== 'details'">
-          <template v-if="from && !to && !isPositionStop(from)">
-            <missed-it :stops="[from, ...nearbyChecked]" class="mb-4" />
-            <nearby-stops v-model="nearbySelected" :stop="from" class="mb-4" @checked-stops="nearbyChecked = $event" />
-            <departures-board :stop="from" :stop-ids="boardStopIds" />
-          </template>
-          <template v-else-if="to">
-            <journey-results
-              v-if="from"
-              v-model:itinerary="itinerary"
-              :from="from"
-              :to="to"
-              :time-mode="timeMode"
-              :time="time"
-            />
-            <p v-else class="mb-4">{{ t('journey.chooseFrom') }}</p>
-          </template>
+    <div class="plan-columns">
+      <div ref="listColumn" class="plan-list-column">
+        <div v-show="step !== 'details'">
+          <journey-results
+            v-if="from && to"
+            v-model:itinerary="itinerary"
+            :from="from"
+            :to="to"
+            :time-mode="timeMode"
+            :time="time"
+          />
+          <p v-else-if="to" class="mb-4">{{ t('journey.chooseFrom') }}</p>
+          <p v-else-if="from" class="mb-4">{{ t('pages.plan.chooseTo') }}</p>
         </div>
-        <!-- ---- Journey mode (F item 69) ---- -->
-        <active-journey v-else-if="journeyActive && step !== 'details'" :journey="journeyActive" class="mb-4" />
-        <!-- ---- End of journey mode ---- -->
         <div ref="detailsContainer">
           <router-view v-slot="{ Component }">
             <component :is="Component" @back="backToList" />
@@ -94,13 +57,8 @@
         </div>
       </div>
 
-      <div v-if="(from && !journeyMode) || details.mapRoute" class="home-map-column">
-        <stop-map
-          :stop="journeyMode ? null : from"
-          :itinerary="to ? itinerary : null"
-          :route="details.mapRoute"
-          class="home-map"
-        />
+      <div v-if="from || details.mapRoute" class="plan-map-column">
+        <stop-map :stop="from" :itinerary="to ? itinerary : null" :route="details.mapRoute" class="plan-map" />
       </div>
     </div>
 
@@ -115,36 +73,28 @@
 </template>
 
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, useId, watch } from 'vue';
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { type RouteLocationRaw, useRoute, useRouter } from 'vue-router';
 import { useDisplay } from 'vuetify';
 
 import { type Itinerary, nearbyStops as fetchNearbyStops, type Stop } from '../api/hop-api';
-import ActiveJourney from '../components/active-journey.vue';
-import DeparturesBoard from '../components/departures-board.vue';
 import FindingTransportBanner from '../components/finding-transport-banner.vue';
 import JourneyForm, { type TimeMode } from '../components/journey-form.vue';
 import JourneyResults from '../components/journey-results.vue';
-import MissedIt from '../components/missed-it.vue';
-import NearbyStops from '../components/nearby-stops.vue';
-import RouteCards from '../components/route-cards.vue';
 import StopMap from '../components/stop-map.vue';
-import { useActiveJourneyLive } from '../composables/active-journey';
+import { RETURN_TO_OVERVIEW } from '../composables/detail-locations';
 import {
   plannerPrefill,
   planningQuery,
   useFindingTransport,
   withPlanningQuery,
 } from '../composables/finding-transport';
-import { CARD_POSITION_WAIT_MS } from '../composables/route-cards';
 import { timeZoneStop } from '../composables/time-zone';
-import { type Coordinates, currentPosition } from '../composables/use-geolocation';
+import { currentPosition } from '../composables/use-geolocation';
 import { formatTime } from '../composables/use-time-format';
 import { readDeviceValue, writeDeviceValue } from '../device-storage';
 import { LOCALE_TAGS, type SupportedLocale } from '../i18n';
-import { isPositionStop } from '../journeys/position-stop';
-import { useJourneysStore } from '../stores/journeys';
 import { useTripDetailsStore } from '../stores/trip-details';
 
 const { t, locale } = useI18n();
@@ -153,16 +103,16 @@ const router = useRouter();
 const display = useDisplay();
 const details = useTripDetailsStore();
 
-/** Wide screens show the form, the list (or the details) and the map at once. */
+/** Wide screens show the form, the results (or the details) and the map at once. */
 const wide = computed(() => display.mdAndUp.value);
 
 /**
- * The view on narrow screens: the form, the list with the form collapsed to a summary, or the details. Wide screens
- * show the form in every view and the details in place of the list.
+ * The view on narrow screens: the form, the results with the form collapsed to a summary, or the details. Wide
+ * screens show the form in every view and the details in place of the results.
  */
 const step = computed<'filter' | 'list' | 'details'>(() => {
-  if (route.name === 'ride' || route.name === 'journey') return 'details';
-  return route.query.view === 'list' && from.value ? 'list' : 'filter';
+  if (route.name === 'planRide' || route.name === 'journey') return 'details';
+  return route.query.view === 'list' && from.value && to.value ? 'list' : 'filter';
 });
 const showFilter = computed(() => wide.value || step.value === 'filter');
 
@@ -174,16 +124,14 @@ const viewAnnouncement = ref('');
 const locating = ref(false);
 const locationMessage = ref('');
 const locationRetry = ref(false);
-/**
- * The position read on opening, for the route cards; `located` once the attempt has ended or
- * {@link CARD_POSITION_WAIT_MS} have passed.
- */
-const position = ref<Coordinates | null>(null);
-const located = ref(false);
 
 const LAST_FROM_KEY = 'hop.lastFrom';
 
 const from = ref<Stop | null>(null);
+const to = ref<Stop | null>(null);
+const timeMode = ref<TimeMode>('now');
+const time = ref('');
+const itinerary = ref<Itinerary | null>(null);
 
 /** The From stop last chosen on this device. */
 function lastFrom(): Stop | null {
@@ -204,32 +152,6 @@ function useLastFrom(): void {
   from.value = lastFrom();
   restoredFromId = from.value?.id ?? null;
 }
-const to = ref<Stop | null>(null);
-const timeMode = ref<TimeMode>('now');
-const time = ref('');
-const nearbySelected = ref<string[]>([]);
-const nearbyChecked = ref<Stop[]>([]);
-const itinerary = ref<Itinerary | null>(null);
-
-/* ---- Journey mode (F item 69) ------------------------------------------------------------------------------------ */
-// While a journey is active the start page shows it instead of the route cards and the form, unless "All stops"
-// was chosen in this tab or the planner finds transport for a section.
-const journeysStore = useJourneysStore();
-const activeJourneyLive = useActiveJourneyLive();
-const journeyActive = computed(() => journeysStore.activeJourney);
-const journeyBannerId = `${useId()}-journey-banner`;
-const journeyMode = computed(
-  () => !!journeyActive.value && !activeJourneyLive.allStops && !route.query.journey && !route.query.section,
-);
-
-// "All stops" moves focus to the page heading, "Back to the journey" to the journey's heading.
-watch(journeyMode, async (shown, before) => {
-  if (!journeyActive.value || shown === before) return;
-  await nextTick();
-  if (shown) document.querySelector<HTMLElement>('[data-active-journey-heading]')?.focus();
-  else pageHeading.value?.focus();
-});
-/* ---- End of journey mode ----------------------------------------------------------------------------------------- */
 
 /* ---- Finding transport for a journey section (D item 46) ------------------------------------------------------ */
 // `?journey=<id>&section=<sectionId>` (optional `&ride=<rideId>`) fills From, To and the time and lists the results.
@@ -259,17 +181,11 @@ onMounted(() => {
 });
 /* ---- End of finding transport ---------------------------------------------------------------------------------- */
 
-const boardStopIds = computed(() => (from.value ? [from.value.id, ...nearbySelected.value] : []));
-
+/** Fills an empty From with the stop nearest to the device, else with the From stop chosen last on this device. */
 async function locate(): Promise<void> {
   locating.value = true;
   locationMessage.value = '';
-  // An unanswered permission prompt keeps the request open; the cards do not wait for it.
-  const positionWait = setTimeout(() => (located.value = true), CARD_POSITION_WAIT_MS);
   const result = await currentPosition();
-  clearTimeout(positionWait);
-  position.value = 'failure' in result ? null : result.coords;
-  located.value = true;
   if ('failure' in result) {
     locating.value = false;
     locationMessage.value = t(`departures.locationFailure.${result.failure}`);
@@ -298,7 +214,6 @@ async function locate(): Promise<void> {
 watch(
   () => from.value?.id,
   () => {
-    nearbySelected.value = [];
     // A From filled for a journey section is not kept as the last From.
     if (!from.value || findingTransport.value) return;
     writeDeviceValue(
@@ -321,11 +236,9 @@ watch(to, (value) => {
   if (!value) itinerary.value = null;
 });
 
-const LIST_LOCATION: RouteLocationRaw = {
-  name: 'home',
-  query: { view: 'list' },
-};
-const FILTER_LOCATION: RouteLocationRaw = { name: 'home' };
+const LIST_LOCATION: RouteLocationRaw = { name: 'plan', query: { view: 'list' } };
+const FILTER_LOCATION: RouteLocationRaw = { name: 'plan' };
+const PLAN_VIEWS = new Set(['plan', 'planRide', 'journey']);
 
 /** The location each location this page pushed was pushed from, for histories that do not keep it. */
 const pushedFrom = new Map<string, string>();
@@ -345,20 +258,20 @@ function previousLocation(): string | null {
 }
 
 /**
- * Goes back in the history when the current view was opened from `location` (or, with `anyHomeView`, from any view of
+ * Goes back in the history when the current view was opened from `location` (or, with `anyPlanView`, from any view of
  * this page), else replaces the view with `location`.
  */
-function returnTo(raw: RouteLocationRaw, anyHomeView = false): void {
+function returnTo(raw: RouteLocationRaw, anyPlanView = false): void {
   const location = withPlanningQuery(raw, route.query);
   const target = router.resolve(location).fullPath;
   const previous = previousLocation();
-  const isHomeView = previous !== null && anyHomeView && router.resolve(previous).name === 'home';
-  if (previous === target || isHomeView) router.back();
+  const isPlanView = previous !== null && anyPlanView && PLAN_VIEWS.has(String(router.resolve(previous).name));
+  if (previous === target || isPlanView) router.back();
   else void router.replace(location);
 }
 
 function showList(): void {
-  if (!from.value) return;
+  if (!from.value || !to.value) return;
   push(LIST_LOCATION);
 }
 
@@ -367,9 +280,11 @@ function showFilterStep(): void {
 }
 
 function backToList(): void {
-  // Details opened from journey mode return to it (G item 80).
-  if (route.query.return === 'active-journey') {
-    returnTo({ name: 'home' }, true);
+  // Details opened from the Overview return to it.
+  if (route.query.return === RETURN_TO_OVERVIEW) {
+    const previous = previousLocation();
+    if (previous !== null && router.resolve(previous).name === 'home') router.back();
+    else void router.replace({ name: 'home' });
     return;
   }
   returnTo(wide.value ? FILTER_LOCATION : LIST_LOCATION, true);
@@ -385,16 +300,9 @@ const whenText = computed(() => {
 });
 
 const summary = computed(() => {
-  if (!from.value) return '';
-  if (!to.value) return t('home.summaryDepartures', { from: from.value.name });
-  return t('home.summaryJourney', {
-    from: from.value.name,
-    to: to.value.name,
-    when: whenText.value,
-  });
+  if (!from.value || !to.value) return '';
+  return t('home.summaryJourney', { from: from.value.name, to: to.value.name, when: whenText.value });
 });
-
-const submitLabel = computed(() => t(to.value ? 'home.showJourneys' : 'home.showDepartures'));
 
 /** Pushed into an announcement so that the same text is read again. */
 function announce(text: string): void {
@@ -402,6 +310,12 @@ function announce(text: string): void {
   void nextTick(() => {
     viewAnnouncement.value = text;
   });
+}
+
+let headingObserver: MutationObserver | null = null;
+
+function headingText(heading: HTMLElement): string {
+  return heading.textContent?.replace(/\s+/gu, ' ').trim() ?? '';
 }
 
 /** Moves focus to the heading of the view that is now shown and announces the view. */
@@ -425,24 +339,14 @@ async function focusView(): Promise<void> {
   if (step.value === 'details') {
     const detailsHeading = heading;
     announce(headingText(detailsHeading));
-    // The heading names the ride once it has loaded; the new name is announced.
+    // The heading names the ride or journey once it has loaded; the new name is announced.
     headingObserver = new MutationObserver(() => announce(headingText(detailsHeading)));
-    headingObserver.observe(detailsHeading, {
-      characterData: true,
-      childList: true,
-      subtree: true,
-    });
+    headingObserver.observe(detailsHeading, { characterData: true, childList: true, subtree: true });
   } else {
-    // Wide screens show the form with every view; the form's view announces the list beside it.
+    // Wide screens show the form with every view; the form's view announces the results beside it.
     const view = wide.value ? 'list' : step.value;
     announce(t(`home.views.${view}`, { heading: headingText(heading) }));
   }
-}
-
-let headingObserver: MutationObserver | null = null;
-
-function headingText(heading: HTMLElement): string {
-  return heading.textContent?.replace(/\s+/gu, ' ').trim() ?? '';
 }
 
 watch(step, () => void focusView());
@@ -455,18 +359,18 @@ watch([() => from.value?.id, () => to.value?.id, timeMode, time], (next, previou
 });
 
 onMounted(() => {
-  void locate();
-  // Details opened directly (a link, a reload) get focus like details opened from the list.
+  if (!from.value) void locate();
+  // Details opened directly (a link, a reload) get focus like details opened from the results.
   if (step.value === 'details') void focusView();
 });
 </script>
 
 <style scoped>
-.home-page {
+.plan-page {
   max-width: 760px;
 }
 
-.home-page--wide {
+.plan-page--wide {
   max-width: 1400px;
 }
 
@@ -474,17 +378,6 @@ onMounted(() => {
 .data-attribution a {
   display: inline-block;
   padding-block: 4px;
-}
-
-.journey-mode-banner {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 12px 16px;
-  border: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
-  border-radius: 8px;
 }
 
 .search-summary {
@@ -500,71 +393,37 @@ onMounted(() => {
   font-weight: 500;
 }
 
-.home-columns {
+.plan-columns {
   display: grid;
   gap: 24px;
 }
 
-.home-map :deep(.stop-map-canvas) {
+.plan-map :deep(.stop-map-canvas) {
   height: 260px;
 }
 
-/* Wide: a departures table fills the list column below the app bar and scrolls its rows inside itself. */
-.home-page--wide .home-list-column > :first-child:has(> .departures-board > .departures-list) {
-  display: flex;
-  flex-direction: column;
-  height: calc(100dvh - var(--v-layout-top, 64px));
-  overflow-y: auto;
-}
-
-.home-page--wide .home-list-column > :first-child:has(> .departures-board > .departures-list) > * {
-  flex: none;
-}
-
-.home-page--wide .home-list-column > :first-child > .departures-board:has(> .departures-list) {
-  display: flex;
-  flex: 1 1 0;
-  flex-direction: column;
-  min-height: 0;
-}
-
-.home-page--wide .home-list-column > :first-child > .departures-board:has(> .departures-list) > :deep(*) {
-  flex: none;
-}
-
-.home-page--wide .home-list-column > :first-child > .departures-board > :deep(.departures-list) {
-  flex: 1 1 0;
-  min-height: 15em;
-}
-
-/* Narrow: a departures table is as high as its rows, at most the viewport below the app bar. */
-.home-page:not(.home-page--wide) .home-list-column > :first-child > .departures-board > :deep(.departures-list) {
-  height: min(var(--departures-list-content-height), calc(100dvh - var(--v-layout-top, 64px)));
-  min-height: 15em;
-}
-
 /* The journeys fill the viewport below the app bar; their table scrolls its rows inside itself. */
-.home-list-column > :first-child > .journey-results {
+.plan-list-column > :first-child > .journey-results {
   height: calc(100dvh - var(--v-layout-top, 64px));
 }
 
-.home-page--wide .home-columns {
+.plan-page--wide .plan-columns {
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   align-items: start;
 }
 
-/* The map stays in view beside the list, as high as the viewport below the app bar. */
-.home-page--wide .home-map-column {
+/* The map stays in view beside the results, as high as the viewport below the app bar. */
+.plan-page--wide .plan-map-column {
   position: sticky;
   top: var(--v-layout-top, 64px);
   height: calc(100dvh - var(--v-layout-top, 64px));
 }
 
-.home-page--wide .home-map {
+.plan-page--wide .plan-map {
   height: 100%;
 }
 
-.home-page--wide .home-map :deep(.stop-map-canvas) {
+.plan-page--wide .plan-map :deep(.stop-map-canvas) {
   height: auto;
 }
 </style>

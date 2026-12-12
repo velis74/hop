@@ -5,7 +5,7 @@ import { connection, journey, ms, ride, status, stay, ZONE } from '../journeys/t
 import { JOURNEYS_KEY, type Journey, type StoredJourneys } from '../journeys/types';
 import { flushPromises, mockApi, mountApp } from '../test-utils';
 
-import { ALL_STOPS_KEY, useActiveJourneyLive, useActiveJourneyScheduler } from './active-journey';
+import { useActiveJourneyLive, useActiveJourneyScheduler } from './active-journey';
 import type { RefreshClock } from './use-refresh-scheduler';
 
 const browserZone = process.env.TZ;
@@ -79,17 +79,15 @@ describe('useActiveJourneyScheduler', () => {
     expect(useActiveJourneyLive().endedBanner).toBeNull();
   });
 
-  it('shows the "Journey ended" banner when the journey ends by itself during "All stops"', async () => {
+  it('shows the "Journey ended" banner when the journey ends by itself while another page is shown', async () => {
     seed(active());
-    window.sessionStorage.setItem(ALL_STOPS_KEY, '1');
     mockApi('get', '/trips/:id/status', { detail: 'Refused.' }, { status: 502 });
     current = ms('10:36');
-    const { router } = await mountApp(Host);
+    const { router } = await mountApp(Host, { route: '/departures' });
     await settle();
 
     const live = useActiveJourneyLive();
-    expect(router.currentRoute.value.fullPath).toBe('/');
+    expect(router.currentRoute.value.fullPath).toBe('/departures');
     expect(live.endedBanner).toEqual({ journeyId: 'j1', name: 'Test journey' });
-    expect(live.allStops).toBe(false);
   });
 });

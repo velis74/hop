@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
-import { mockApi } from '../test-utils';
+import { apiError, mockApi } from '../test-utils';
 
-import { accountMe, departures, journeys, nearbyStops, searchStops, trip, tripStatus } from './hop-api';
+import { accountMe, departures, journeys, nearbyStops, searchStops, stop, trip, tripStatus } from './hop-api';
 
 const STOP = { id: 'si:1', name: 'Ljubljana', lat: 46.0569, lon: 14.5058, modes: ['rail'] };
 
@@ -25,6 +25,20 @@ describe('hop! API client', () => {
     await expect(searchStops('Ljub')).resolves.toEqual([STOP]);
 
     expect(requests[0].url.searchParams.get('q')).toBe('Ljub');
+  });
+
+  it('asks for one stop by its id, encoded as one path segment', async () => {
+    const requests = mockApi('get', '/stops/:id', STOP);
+
+    await expect(stop('si:1/2')).resolves.toEqual(STOP);
+
+    expect(requests[0].url.pathname).toBe('/api/v1/stops/si%3A1%2F2');
+  });
+
+  it('rejects an unknown stop', async () => {
+    mockApi('get', '/stops/:id', apiError('hop.stop_not_found'), { status: 404 });
+
+    await expect(stop('ijpp_0')).rejects.toThrow();
   });
 
   it('asks for departures of the next hour of all stops, as a repeated stop key', async () => {

@@ -42,7 +42,7 @@ import {
   test,
 } from './support';
 
-const NAV = ['Departures', 'My routes', 'My journeys', 'Settings', 'About'];
+const NAV = ['Overview', 'Departures', 'Plan', 'My routes', 'My journeys', 'Settings', 'About'];
 
 async function openJourneys(page: Page): Promise<void> {
   await openAt(page, '/journeys', BEFORE_TRIP);
@@ -101,11 +101,12 @@ test.describe('navigation and the empty list', () => {
       );
       expect(follows, `${NAV[i]} follows ${NAV[i - 1]}`).toBe(true);
     }
+    const myJourneys = links[NAV.indexOf('My journeys')];
     expect(
-      await links[2].evaluate((element) => !!element.querySelector('svg, i, img, .v-icon, [class*="icon"]')),
+      await myJourneys.evaluate((element) => !!element.querySelector('svg, i, img, .v-icon, [class*="icon"]')),
       'the link has an icon',
     ).toBe(true);
-    await links[2].click();
+    await myJourneys.click();
     await expect(page).toHaveURL(/\/journeys$/u);
     await expect(page).toHaveTitle('My journeys – hop!');
     await expect(heading(page, 1, 'My journeys')).toBeVisible();

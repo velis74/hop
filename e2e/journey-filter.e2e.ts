@@ -252,10 +252,10 @@ async function expectAnnounced(page: Page, text: RegExp): Promise<void> {
     .toBe(true);
 }
 
-/** Opens the start page at NOW and plans from the nearest stop (Ljubljana) to Kranj. */
+/** Opens the planner at NOW and plans from the nearest stop (Ljubljana) to Kranj. */
 async function planJourneys(page: Page): Promise<Replayed> {
   const replayed = await replay(page, { journeys: answer });
-  await openAt(page, '/', NOW);
+  await openAt(page, '/plan', NOW);
   await showJourneys(page);
   return replayed;
 }
@@ -552,7 +552,7 @@ test.describe('with a Slovenian browser', () => {
   test('the English field names are accepted', async ({ page }) => {
     await replay(page, { journeys: answer });
     await page.clock.install({ time: new Date(NOW) });
-    await page.goto('/');
+    await page.goto('/plan');
     const experience = page.getByRole('dialog', { name: 'Izberite način prikaza' });
     await expect(experience).toBeVisible();
     await experience.getByRole('radio', { name: 'Živahno', exact: true }).check();

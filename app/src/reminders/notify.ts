@@ -165,7 +165,7 @@ export function reminderTexts(reminder: Reminder, state: ReminderState, kind: Re
 
 let sequence = 0;
 
-/** The page of the reminder: the start page for a route, the journey's page for a journey. */
+/** The page of the reminder: the Overview for a route, the journey's page for a journey. */
 export function reminderPath(reminder: Reminder): string {
   return reminder.source.kind === 'journey' ? `/journeys/${encodeURIComponent(reminder.source.journeyId)}` : '/';
 }

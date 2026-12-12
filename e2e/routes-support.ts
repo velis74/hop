@@ -123,11 +123,18 @@ export async function openForm(page: Page): Promise<void> {
   if (await change.isVisible()) await change.click();
 }
 
-/** Opens the start page of a new context, answers the experience dialog and shows the journey form. */
+/** Opens the start screen (the Overview) of a new context and answers the experience dialog. */
 export async function openStart(page: Page): Promise<void> {
   await page.goto('/');
   await chooseExperience(page);
-  await expect(page.getByRole('heading', { name: 'Departures', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Overview', exact: true })).toBeVisible();
+}
+
+/** Opens the Plan page of a new context, answers the experience dialog and shows the journey form. */
+export async function openPlan(page: Page): Promise<void> {
+  await page.goto('/plan');
+  await chooseExperience(page);
+  await expect(page.getByRole('heading', { level: 1, name: 'Plan a journey', exact: true })).toBeVisible();
   await openForm(page);
 }
 
@@ -138,7 +145,7 @@ const CARD_NAME = new RegExp(
   'u',
 );
 
-/** The heading level 2 "My routes" of the route cards on the start page. */
+/** The heading level 2 "My routes" of the route cards on the Overview. */
 export function cardsHeading(page: Page): Locator {
   return page.getByRole('heading', {
     level: 2,
@@ -156,7 +163,7 @@ export async function cardNames(page: Page): Promise<string[]> {
   return (await cardHeadings(page).allInnerTexts()).map((text) => text.trim());
 }
 
-/** Waits until the start page shows exactly these cards, in this order. */
+/** Waits until the Overview shows exactly these cards, in this order. */
 export async function expectCards(page: Page, names: string[]): Promise<void> {
   await expect(cardHeadings(page)).toHaveCount(names.length);
   await expect.poll(() => cardNames(page)).toEqual(names);

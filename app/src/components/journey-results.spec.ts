@@ -273,7 +273,7 @@ describe('JourneyResults', () => {
     await wrapper.get('[role="row"].df-anchored button[aria-label="Details"]').trigger('click');
     await settle();
 
-    expect(router.currentRoute.value.fullPath).toBe('/journey?id=it-1');
+    expect(router.currentRoute.value.fullPath).toBe('/plan/journey?id=it-1');
     expect(details.itinerary?.transfers).toBe(1);
 
     transfers = 2;

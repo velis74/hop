@@ -60,7 +60,7 @@ function bannerText(): string | null {
   return document.querySelector('section[aria-label="Finding transport"]')?.textContent ?? null;
 }
 
-describe('HomePage finding transport for a journey section', () => {
+describe('PlanPage finding transport for a journey section', () => {
   let journeyRequests: ReturnType<typeof mockApi>;
 
   beforeEach(() => {
@@ -78,7 +78,7 @@ describe('HomePage finding transport for a journey section', () => {
 
   it('plans between the stays\' stops at the from stay\'s departure, with the banner and "Use for"', async () => {
     seedJourneys([plannerJourney()]);
-    const { router } = await renderApp('/?journey=j1&section=x1');
+    const { router } = await renderApp('/plan?journey=j1&section=x1');
 
     expect(bannerText()).toContain('Finding transport for Coast and lakes: Ljubljana to Koper');
     expect(stopFieldText('From')).toContain('Ljubljana');
@@ -94,7 +94,7 @@ describe('HomePage finding transport for a journey section', () => {
     expect(buttons('Use for Ljubljana to Koper')).toHaveLength(1);
     expect(buttons('Add to existing journey')).toHaveLength(1);
     expect(window.localStorage.getItem('hop.lastFrom')).toBeNull();
-    expect(router.currentRoute.value.fullPath).toBe('/?journey=j1&section=x1');
+    expect(router.currentRoute.value.fullPath).toBe('/plan?journey=j1&section=x1');
     // The save buttons of a result are shown with its legs once it is selected.
     expect(buttons('Save as my journey')).toHaveLength(1);
   });
@@ -107,7 +107,7 @@ describe('HomePage finding transport for a journey section', () => {
       { id: 'y2', fromStayId: 's1', toStayId: 's2', transport: null },
     ];
     seedJourneys([journey]);
-    await renderApp('/?journey=j1&section=y1');
+    await renderApp('/plan?journey=j1&section=y1');
 
     expect(stopFieldText('From')).toContain('Bled');
     const params = Object.fromEntries(journeyRequests.at(-1)!.url.searchParams);
@@ -120,18 +120,18 @@ describe('HomePage finding transport for a journey section', () => {
 
   it('keeps the section in the address of the details, which also offer "Use for"', async () => {
     seedJourneys([plannerJourney()]);
-    const { router } = await renderApp('/?journey=j1&section=x1');
+    const { router } = await renderApp('/plan?journey=j1&section=x1');
 
     document.querySelector<HTMLButtonElement>('.journey-card-content button[aria-label="Details"]')!.click();
-    await arrive(router, '/journey?journey=j1&section=x1&id=it-1');
+    await arrive(router, '/plan/journey?journey=j1&section=x1&id=it-1');
 
-    expect(router.currentRoute.value.fullPath).toBe('/journey?journey=j1&section=x1&id=it-1');
+    expect(router.currentRoute.value.fullPath).toBe('/plan/journey?journey=j1&section=x1&id=it-1');
     expect(document.querySelector('.journey-page')?.textContent).toContain('Use for Ljubljana to Koper');
     expect(bannerText()).not.toBeNull();
   });
 
   it('shows nothing of a journey for an unknown journey', async () => {
-    await renderApp('/?journey=nope&section=x1');
+    await renderApp('/plan?journey=nope&section=x1');
     expect(bannerText()).toBeNull();
     expect(buttons('Use for Ljubljana to Koper')).toHaveLength(0);
   });
@@ -139,15 +139,15 @@ describe('HomePage finding transport for a journey section', () => {
   it('lists the results on a narrow screen', async () => {
     vi.stubGlobal('innerWidth', 400);
     seedJourneys([plannerJourney()]);
-    const { router } = await renderApp('/?journey=j1&section=x1');
+    const { router } = await renderApp('/plan?journey=j1&section=x1');
 
-    expect(router.currentRoute.value.fullPath).toBe('/?journey=j1&section=x1&view=list');
+    expect(router.currentRoute.value.fullPath).toBe('/plan?journey=j1&section=x1&view=list');
     expect(document.querySelector('.search-summary')?.textContent).toContain('Ljubljana');
   });
 
-  it('returns from details opened in journey mode to the start page', async () => {
+  it('returns from details opened from the Overview to the Overview', async () => {
     window.sessionStorage.setItem('hop.detailsItinerary', JSON.stringify(itinerary()));
-    const { router } = await renderApp('/journey?id=it-1&return=active-journey');
+    const { router } = await renderApp('/plan/journey?id=it-1&return=overview');
 
     document.querySelector<HTMLButtonElement>('.back-to-list')!.click();
     await settle();

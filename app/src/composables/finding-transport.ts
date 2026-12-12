@@ -12,7 +12,7 @@ import { useJourneysStore } from '../stores/journeys';
 import type { TimeMode } from './time-zone';
 import { formatTime } from './use-time-format';
 
-/** Query keys of the start page while it finds transport for a section of a journey (D item 46). */
+/** Query keys of the Plan page while it finds transport for a section of a journey (D item 46). */
 export const PLANNING_QUERY_KEYS = ['journey', 'section', 'ride'] as const;
 
 /** The section of a journey the planner finds transport for. */
@@ -65,7 +65,7 @@ export function findingTransportFor(journeys: readonly Journey[], query: Locatio
   return null;
 }
 
-/** The section the start page finds transport for, from the current route's query. */
+/** The section the Plan page finds transport for, from the current route's query. */
 export function useFindingTransport(): ComputedRef<FindingTransport | null> {
   const route = useRoute();
   const journeys = useJourneysStore();
@@ -82,7 +82,7 @@ export function planningQuery(query: LocationQuery): Record<string, string> {
   return kept;
 }
 
-/** `location` with the planning keys of `query` added, so that a view change of the start page keeps them. */
+/** `location` with the planning keys of `query` added, so that a view change of the Plan page keeps them. */
 export function withPlanningQuery(location: RouteLocationRaw, query: LocationQuery): RouteLocationRaw {
   const kept = planningQuery(query);
   if (!Object.keys(kept).length || typeof location === 'string') return location;
@@ -90,11 +90,11 @@ export function withPlanningQuery(location: RouteLocationRaw, query: LocationQue
 }
 
 /**
- * The start page finding transport for `sectionId` of `journeyId` ("Find a connection"); with `rideId`, from that
+ * The Plan page finding transport for `sectionId` of `journeyId` ("Find a connection"); with `rideId`, from that
  * ride's boarding stop at the current time.
  */
 export function findingTransportLocation(journeyId: string, sectionId: string, rideId?: string): RouteLocationRaw {
-  return { name: 'home', query: { journey: journeyId, section: sectionId, ...(rideId ? { ride: rideId } : {}) } };
+  return { name: 'plan', query: { journey: journeyId, section: sectionId, ...(rideId ? { ride: rideId } : {}) } };
 }
 
 /**

@@ -23,6 +23,8 @@ export const NEAR_LJUBLJANA = { latitude: 46.0584, longitude: 14.5127 };
 export const NEAREST_STOP = 'Ljubljana';
 export const DESTINATION = 'Kranj';
 export const OTHER_STOP = 'Lesce-Bled';
+/** A bus station with departures every few minutes in service hours. */
+export const BUSY_STOP = 'Kranj AP';
 
 export type Experience = 'Simple and large' | 'Lively';
 
@@ -32,6 +34,16 @@ export function departuresList(page: Page, stop: string = NEAREST_STOP): Locator
     name: `Departures from ${stop}`,
     exact: true,
   });
+}
+
+/**
+ * The board of `stop`: its departures, or the notice that none leave within the board's window, which the live
+ * timetable gives for a smaller stop at some hours.
+ */
+export function departuresOrNone(page: Page, stop: string = NEAREST_STOP): Locator {
+  return departuresList(page, stop).or(
+    page.getByRole('region', { name: stop, exact: true }).getByText(/^No departures in the next \d+ minutes\.$/u),
+  );
 }
 
 /** Minutes since midnight in Europe/Ljubljana. */
@@ -217,12 +229,14 @@ export async function pickStop(page: Page, name: string): Promise<void> {
   await chooseStop(page, 'From', name);
 }
 
-export type StopField = 'From' | 'To';
+/** Labels of the stop search fields: From and To of the planner, Stop of the departures page. */
+export type StopField = 'From' | 'To' | 'Stop';
 
 export const STOP_IDS: Record<string, string> = {
   [NEAREST_STOP]: 'ijpp_1122804',
   [DESTINATION]: 'ijpp_1122811',
   [OTHER_STOP]: 'ijpp_1122816',
+  [BUSY_STOP]: 'ijpp_1121237',
 };
 
 export function escapeRegExp(text: string): string {
@@ -231,7 +245,8 @@ export function escapeRegExp(text: string): string {
 
 /** Matches an accessible name that is the stop name, optionally followed by details after a comma or a line break. */
 export function stopNamePattern(name: string): RegExp {
-  return new RegExp(`^${escapeRegExp(name)}(?![\\p{L}\\p{N} ])`, 'u');
+  // Hidden text in a name may add a space before its separator: "Ljubljana , Train, 21 m".
+  return new RegExp(`^${escapeRegExp(name)}(?! *[\\p{L}\\p{N}])`, 'u');
 }
 
 export function stopField(page: Page, label: StopField): Locator {

@@ -243,7 +243,7 @@ describe('DeparturesList', () => {
     const main = wrapper.get(`#${link.attributes('aria-describedby')}`);
     expect(main.text()).toContain('IC 502');
     const href = new URL(link.attributes('href')!, 'http://localhost');
-    expect(href.pathname).toBe('/ride/20261127_14:42_ijpp%2F1');
+    expect(href.pathname).toBe('/departures/ride/20261127_14:42_ijpp%2F1');
     expect(Object.fromEntries(href.searchParams)).toEqual({
       from: 'si:3',
       at: departure().scheduled_departure,

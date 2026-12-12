@@ -210,6 +210,12 @@ export async function searchStops(q: string): Promise<Stop[]> {
   return response.data;
 }
 
+/** The stop `id`; rejects with a 404 (`hop.stop_not_found`) for an unknown stop. */
+export async function stop(id: string): Promise<Stop> {
+  const response = await api.get<Stop>(`/stops/${encodeURIComponent(id)}`);
+  return response.data;
+}
+
 /** Departures of all `stopIds` within `windowMinutes` from the start, merged and ordered by departure time. */
 export async function departures(
   stopIds: string[],
