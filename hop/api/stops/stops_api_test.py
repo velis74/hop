@@ -288,6 +288,18 @@ def test_unknown_stop_is_a_404(api, motis):
     assert body["detail_params"] == {"stop_id": "ijpp_0"}
 
 
+def test_unknown_stop_of_a_known_timetable_is_a_404(api, motis):
+    # MOTIS answers 400 for an id whose timetable prefix exists but whose stop does not.
+    motis.answer(
+        "/api/v6/stop", httpx.Response(400, json={"error": "either stopId or center with radius must be provided"})
+    )
+
+    response = api.get("/api/v1/stops/ijpp_no-such-stop")
+
+    assert response.status_code == 404
+    assert response.json()["detail_code"] == "hop.stop_not_found"
+
+
 def test_one_stop_when_motis_fails_is_a_502(api, motis):
     motis.answer("/api/v6/stop", httpx.Response(503, text="maintenance"))
 

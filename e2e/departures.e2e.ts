@@ -129,5 +129,15 @@ test.describe('without location', () => {
     await expect(page.getByText('This stop is not known. Find a stop by name.', { exact: true })).toBeVisible();
     await expect(page.getByRole('combobox', { name: 'Stop', exact: true })).toBeVisible();
     await expectNoSeriousViolations(page);
+
+    // An unknown stop of a known timetable.
+    const known = page.waitForResponse(
+      (response) => new URL(response.url()).pathname === '/api/v1/stops/ijpp_no-such-stop',
+    );
+    await page.goto('/departures?stop=ijpp_no-such-stop');
+    expect((await known).status(), 'GET /api/v1/stops/{id} answers 404 for an unknown stop of a known timetable').toBe(
+      404,
+    );
+    await expect(page.getByText('This stop is not known. Find a stop by name.', { exact: true })).toBeVisible();
   });
 });
