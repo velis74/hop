@@ -1490,7 +1490,9 @@ test.describe('without location', () => {
     await seedRoutes(page, [R1, R2, R3, R4], '10');
     await openStart(page);
     await expectCards(page, ['Kranj to Ljubljana', 'Kranj to Lesce-Bled', 'Lesce-Bled to Jesenice', 'Maribor to Ptuj']);
-    await expect(page.getByRole('heading', { level: 2, name: 'Nearby stops', exact: true })).toHaveCount(0);
+    const nearby = page.getByRole('region', { name: 'Nearby stops', exact: true });
+    await expect(nearby.getByText(DENIED)).toBeVisible();
+    await expect(nearby.getByRole('listitem').getByRole('link')).toHaveCount(0);
     await expectNoSeriousViolations(page);
 
     await navigateTo(page, 'Departures');
