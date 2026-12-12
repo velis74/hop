@@ -1200,5 +1200,27 @@
       "set": "Alarm je postavljen za {time} u aplikaciji sata.",
       "failed": "Nijedna aplikacija sata nije mogla postaviti alarm."
     }
+  },
+  "nearbyStopLinks": {
+    "heading": "Obližnje stanice",
+    "locating": "Tražim stanice u vašoj blizini…",
+    "unavailable": "Stanice u vašoj blizini trenutačno nisu dostupne.",
+    "none": "Nema stanica unutar {distance}.",
+    "stop": "{name}, {modes}, {distance}",
+    "stopNoModes": "{name}, {distance}",
+    "allDepartures": "Svi polasci"
+  },
+  "nextJourney": {
+    "heading": "Sljedeće putovanje",
+    "start": "Počinje {time}, {stop}",
+    "startNoStop": "Počinje {time}"
+  },
+  "quickStart": {
+    "heading": "Počnite ovdje",
+    "intro": "Odaberite stanicu i pogledajte što polazi.",
+    "findStop": "Pronađi stanicu",
+    "useLocation": "Koristi moju lokaciju",
+    "plan": "Isplaniraj putovanje",
+    "saveRoute": "Spremi rutu kojom često putujete"
   }
 }
