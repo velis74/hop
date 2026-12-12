@@ -1217,5 +1217,27 @@
       "set": "Wecker in der Uhr-App auf {time} gestellt.",
       "failed": "Keine Uhr-App konnte den Wecker stellen."
     }
+  },
+  "nearbyStopLinks": {
+    "heading": "Haltestellen in der Nähe",
+    "locating": "Haltestellen in Ihrer Nähe werden gesucht …",
+    "unavailable": "Haltestellen in Ihrer Nähe sind gerade nicht verfügbar.",
+    "none": "Keine Haltestellen im Umkreis von {distance}.",
+    "stop": "{name}, {modes}, {distance}",
+    "stopNoModes": "{name}, {distance}",
+    "allDepartures": "Alle Abfahrten"
+  },
+  "nextJourney": {
+    "heading": "Nächste Reise",
+    "start": "Beginnt {time} in {stop}",
+    "startNoStop": "Beginnt {time}"
+  },
+  "quickStart": {
+    "heading": "Hier beginnen",
+    "intro": "Wählen Sie eine Haltestelle und sehen Sie, was abfährt.",
+    "findStop": "Haltestelle suchen",
+    "useLocation": "Meinen Standort verwenden",
+    "plan": "Reise planen",
+    "saveRoute": "Eine oft gefahrene Strecke speichern"
   }
 }

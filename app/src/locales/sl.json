@@ -1217,5 +1217,27 @@
       "set": "Alarm je nastavljen ob {time} v aplikaciji ura.",
       "failed": "Nobena aplikacija ura ni mogla nastaviti alarma."
     }
+  },
+  "nearbyStopLinks": {
+    "heading": "Bližnje postaje",
+    "locating": "Iščem postaje v vaši bližini …",
+    "unavailable": "Postaje v vaši bližini trenutno niso na voljo.",
+    "none": "V {distance} ni nobene postaje.",
+    "stop": "{name}, {modes}, {distance}",
+    "stopNoModes": "{name}, {distance}",
+    "allDepartures": "Vsi odhodi"
+  },
+  "nextJourney": {
+    "heading": "Naslednje potovanje",
+    "start": "Začetek {time}, {stop}",
+    "startNoStop": "Začetek {time}"
+  },
+  "quickStart": {
+    "heading": "Začnite tukaj",
+    "intro": "Izberite postajo in poglejte, kaj odpelje.",
+    "findStop": "Poišči postajo",
+    "useLocation": "Uporabi mojo lokacijo",
+    "plan": "Načrtuj potovanje",
+    "saveRoute": "Shrani pot, po kateri se pogosto vozite"
   }
 }

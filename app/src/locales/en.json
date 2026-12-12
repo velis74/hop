@@ -1217,5 +1217,27 @@
       "set": "Alarm set for {time} in the clock app.",
       "failed": "No clock app could set the alarm."
     }
+  },
+  "nearbyStopLinks": {
+    "heading": "Nearby stops",
+    "locating": "Finding stops near you…",
+    "unavailable": "Stops near you are not available right now.",
+    "none": "No stops within {distance}.",
+    "stop": "{name}, {modes}, {distance}",
+    "stopNoModes": "{name}, {distance}",
+    "allDepartures": "All departures"
+  },
+  "nextJourney": {
+    "heading": "Next journey",
+    "start": "Starts {time} at {stop}",
+    "startNoStop": "Starts {time}"
+  },
+  "quickStart": {
+    "heading": "Start here",
+    "intro": "Pick a stop and see what leaves.",
+    "findStop": "Find a stop",
+    "useLocation": "Use my location",
+    "plan": "Plan a journey",
+    "saveRoute": "Save a route you ride often"
   }
 }
