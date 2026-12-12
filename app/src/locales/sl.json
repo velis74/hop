@@ -1223,8 +1223,7 @@
     "locating": "Iščem postaje v vaši bližini …",
     "unavailable": "Postaje v vaši bližini trenutno niso na voljo.",
     "none": "V {distance} ni nobene postaje.",
-    "stop": "{name}, {modes}, {distance}",
-    "stopNoModes": "{name}, {distance}",
+    "separator": ", ",
     "allDepartures": "Vsi odhodi"
   },
   "nextJourney": {

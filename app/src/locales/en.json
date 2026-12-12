@@ -1223,8 +1223,7 @@
     "locating": "Finding stops near you…",
     "unavailable": "Stops near you are not available right now.",
     "none": "No stops within {distance}.",
-    "stop": "{name}, {modes}, {distance}",
-    "stopNoModes": "{name}, {distance}",
+    "separator": ", ",
     "allDepartures": "All departures"
   },
   "nextJourney": {

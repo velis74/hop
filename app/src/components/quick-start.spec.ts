@@ -66,7 +66,7 @@ describe('QuickStart', () => {
 
     expect(requests).toHaveLength(1);
     expect(wrapper.get('h3').text()).toBe('Nearby stops');
-    expect(wrapper.findAll('li a').map((item) => item.attributes('aria-label'))).toContain('Kolodvor, Bus, 144 m');
+    expect(wrapper.findAll('li a').map((item) => item.text())).toContain('Kolodvor, Bus, 144 m');
     expect(wrapper.find(TEXT_INPUT).exists()).toBe(false);
     expect(button(wrapper, 'Use my location')).toBeUndefined();
   });

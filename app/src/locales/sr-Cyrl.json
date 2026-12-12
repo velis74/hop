@@ -1223,8 +1223,7 @@
     "locating": "Тражим станице у вашој близини…",
     "unavailable": "Станице у вашој близини тренутно нису доступне.",
     "none": "Нема станица у кругу од {distance}.",
-    "stop": "{name}, {modes}, {distance}",
-    "stopNoModes": "{name}, {distance}",
+    "separator": ", ",
     "allDepartures": "Сви поласци"
   },
   "nextJourney": {

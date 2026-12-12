@@ -27,12 +27,11 @@
     </p>
     <ul v-if="stops.length" class="nearby-stop-links-list">
       <li v-for="stop in stops" :key="stop.id">
-        <router-link
-          :to="{ name: 'departures', query: { stop: stop.id } }"
-          :aria-label="stopLabel(stop)"
-          class="nearby-stop-link"
-        >
-          <span class="nearby-stop-link-name">{{ stop.name }}</span>
+        <router-link :to="{ name: 'departures', query: { stop: stop.id } }" class="nearby-stop-link">
+          <span class="nearby-stop-link-name">
+            <span>{{ stop.name }}</span>
+            <span class="nearby-stop-link-hidden">{{ hiddenModes(stop) }}</span>
+          </span>
           <span class="nearby-stop-link-modes">
             <v-icon v-for="icon in modeIcons(stop)" :key="icon" :icon="icon" size="small" aria-hidden="true" />
           </span>
@@ -113,10 +112,10 @@ function modeIcons(stop: NearbyStop): string[] {
   return stop.modes.length ? stop.modes.map((mode) => MODE_ICONS[mode]) : [MODE_ICONS.other];
 }
 
-/** The link's accessible name: the stop name first, then its modes and distance. */
-function stopLabel(stop: NearbyStop): string {
-  const params = { name: stop.name, modes: modeNames(stop.modes), distance: formatDistance(stop.distance_m) };
-  return stop.modes.length ? t('nearbyStopLinks.stop', params) : t('nearbyStopLinks.stopNoModes', params);
+/** The modes between the name and the distance of a link's text, with the separators read around them. */
+function hiddenModes(stop: NearbyStop): string {
+  const separator = t('nearbyStopLinks.separator');
+  return stop.modes.length ? `${separator}${modeNames(stop.modes)}${separator}` : separator;
 }
 
 /** The nearest stops within 1 km of `position`, else within 5 km. */
@@ -176,6 +175,11 @@ watch(
   flex: 1 1 auto;
   min-width: 0;
   text-decoration: underline;
+}
+
+/* Inline and without size: an absolutely positioned element would get a space before the separator in the name. */
+.nearby-stop-link-hidden {
+  font-size: 0;
 }
 
 .nearby-stop-link-modes {

@@ -167,7 +167,7 @@ describe('OverviewPage', () => {
     expect(geolocation.requests).toHaveLength(1);
     expect(nearby().text()).not.toContain('The device could not find your location.');
     const links = nearby().findAll('li a');
-    expect(links.map((link) => link.attributes('aria-label'))).toEqual(['Ljubljana, Train, 40 m']);
+    expect(links.map((link) => link.text())).toEqual(['Ljubljana, Train, 40 m']);
   });
 
   it('shows the nearby stops once the rider has a saved journey', async () => {

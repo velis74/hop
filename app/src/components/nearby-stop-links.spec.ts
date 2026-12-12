@@ -80,7 +80,8 @@ describe('NearbyStopLinks', () => {
       expect(heading.text()).toBe('Nearby stops');
       expect(region.attributes('aria-labelledby')).toBe(heading.attributes('id'));
       const links = stopLinks(wrapper);
-      expect(links.map((link) => link.attributes('aria-label'))).toEqual([
+      expect(links.every((link) => link.attributes('aria-label') === undefined)).toBe(true);
+      expect(links.map((link) => link.text())).toEqual([
         'Ljubljana, Train and Bus, 21 m',
         'Kolodvor, Bus, 144 m',
         'Navje, 292 m',
@@ -99,7 +100,7 @@ describe('NearbyStopLinks', () => {
     },
   );
 
-  it('shows mode icons hidden from screen readers, and the distance', async () => {
+  it('shows mode icons hidden from screen readers, the modes as hidden text, and the distance', async () => {
     fetchNearby.mockResolvedValue(AROUND);
     const { wrapper } = await render({ position: POSITION, located: true });
     await settle();
@@ -111,7 +112,8 @@ describe('NearbyStopLinks', () => {
       'mdi-bus',
     ]);
     expect(icons.every((icon) => icon.attributes('aria-hidden') === 'true')).toBe(true);
-    expect(first.get('.nearby-stop-link-name').text()).toBe('Ljubljana');
+    expect(first.get('.nearby-stop-link-name > span:first-child').text()).toBe('Ljubljana');
+    expect(first.get('.nearby-stop-link-hidden').text()).toBe(', Train and Bus,');
     expect(first.get('.nearby-stop-link-distance').text()).toBe('21 m');
     // A stop without modes shows the generic transit icon.
     const navje = stopLinks(wrapper)[2];
@@ -128,7 +130,7 @@ describe('NearbyStopLinks', () => {
     await settle();
 
     expect(fetchNearby.mock.calls.map((call) => call[2])).toEqual([1000, 5000]);
-    expect(stopLinks(wrapper).map((link) => link.attributes('aria-label'))).toEqual(['Vič, Bus, 2.3 km']);
+    expect(stopLinks(wrapper).map((link) => link.text())).toEqual(['Vič, Bus, 2.3 km']);
   });
 
   it('says that no stop is within 5 km and still offers all departures', async () => {
@@ -241,7 +243,7 @@ describe('NearbyStopLinks', () => {
     await wrapper.setProps({ position: elsewhere });
     await settle(350);
 
-    expect(stopLinks(wrapper).map((link) => link.attributes('aria-label'))).toEqual(['Kranj, Train, 50 m']);
+    expect(stopLinks(wrapper).map((link) => link.text())).toEqual(['Kranj, Train, 50 m']);
   });
 
   it('uses a level 3 heading when asked', async () => {

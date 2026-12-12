@@ -1223,8 +1223,7 @@
     "locating": "Haltestellen in Ihrer Nähe werden gesucht …",
     "unavailable": "Haltestellen in Ihrer Nähe sind gerade nicht verfügbar.",
     "none": "Keine Haltestellen im Umkreis von {distance}.",
-    "stop": "{name}, {modes}, {distance}",
-    "stopNoModes": "{name}, {distance}",
+    "separator": ", ",
     "allDepartures": "Alle Abfahrten"
   },
   "nextJourney": {
