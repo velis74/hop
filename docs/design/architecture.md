@@ -236,9 +236,10 @@ Requests for permission ask for redistribution through the public API, not only 
   location ends without a position, the reason, with "Try my location again" when the device found no position or did
   not answer in time). A rider
   without saved routes and journeys gets "Start here" (`quick-start.vue`) in place of "Nearby stops": nearby stop
-  links, "Plan a journey", "Save a route you ride often" and, without a location, a stop search that opens the
-  departures of the chosen stop and "Use my location". The Overview reads the location once on opening and hands the
-  position to every section.
+  links, "Plan a journey", "Save a route you ride often" and, without a location, the reason when the location failed,
+  a stop search that opens the departures of the chosen stop and "Use my location" (while the request is open or when
+  the device found no position or did not answer in time; it moves focus to "Start here"). The Overview reads the
+  location once on opening and hands the position to every section.
 - Departures has a stop search ("Stop"), the departures board of the stop and the map. `?stop=<id>` opens the board of
   that stop (`GET /api/v1/stops/{id}`; an unknown stop says "This stop is not known. Find a stop by name."). Without
   `?stop` the stop is the nearest one by the device location, else the stop chosen last on the device

@@ -18,7 +18,7 @@
       v-if="firstStart"
       :position="position"
       :located="located"
-      :location-failed="locationFailure !== null"
+      :location-failure="locationFailure"
       class="mb-4"
       @locate="locate"
     />

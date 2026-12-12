@@ -103,7 +103,7 @@ describe('OverviewPage', () => {
 
     const quickStart = wrapper.findComponent(QuickStart);
     expect(quickStart.exists()).toBe(true);
-    expect(quickStart.props()).toEqual({ position: null, located: true, locationFailed: true });
+    expect(quickStart.props()).toEqual({ position: null, located: true, locationFailure: 'denied' });
     expect(wrapper.findComponent(NearbyStopLinks).exists()).toBe(false);
     expect(wrapper.findComponent(NextJourneyCard).exists()).toBe(true);
     expect(wrapper.findComponent(CurrentRideMap).exists()).toBe(false);
@@ -121,7 +121,7 @@ describe('OverviewPage', () => {
     expect(wrapper.findComponent(QuickStart).props()).toEqual({
       position: { lat: HERE.lat, lon: HERE.lon },
       located: true,
-      locationFailed: false,
+      locationFailure: null,
     });
   });
 

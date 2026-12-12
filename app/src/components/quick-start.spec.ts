@@ -46,7 +46,7 @@ function button(wrapper: Wrapper, text: string) {
 describe('QuickStart', () => {
   it('is a region "Start here" with the intro and links to plan a journey and to save a route', async () => {
     mockApi('get', '/stops/nearby', []);
-    const { wrapper, router } = await render({ position: POSITION, located: true, locationFailed: false });
+    const { wrapper, router } = await render({ position: POSITION, located: true, locationFailure: null });
 
     const heading = wrapper.get('h2');
     expect(heading.text()).toBe('Start here');
@@ -62,7 +62,7 @@ describe('QuickStart', () => {
     const requests = mockApi('get', '/stops/nearby', [
       { id: 'si:3', name: 'Kolodvor', lat: 46.05, lon: 14.51, modes: ['bus'], distance_m: 144 },
     ]);
-    const { wrapper } = await render({ position: POSITION, located: true, locationFailed: false });
+    const { wrapper } = await render({ position: POSITION, located: true, locationFailure: null });
 
     expect(requests).toHaveLength(1);
     expect(wrapper.get('h3').text()).toBe('Nearby stops');
@@ -72,15 +72,15 @@ describe('QuickStart', () => {
   });
 
   it('says that stops are being found while the location is read', async () => {
-    const { wrapper } = await render({ position: null, located: false, locationFailed: false });
+    const { wrapper } = await render({ position: null, located: false, locationFailure: null });
 
     expect(wrapper.text()).toContain('Finding stops near you…');
     expect(wrapper.find(TEXT_INPUT).exists()).toBe(false);
   });
 
   it.each([
-    ['the location failed', { located: false, locationFailed: true }],
-    ['the location was read without a position', { located: true, locationFailed: false }],
+    ['the device found no position', { located: true, locationFailure: 'unavailable' }],
+    ['the location was read without a position', { located: true, locationFailure: null }],
   ])('offers a stop search and the location again when %s', async (_, state) => {
     const { wrapper } = await render({ position: null, ...state });
 
@@ -91,9 +91,51 @@ describe('QuickStart', () => {
     expect(wrapper.emitted('locate')).toHaveLength(1);
   });
 
+  it.each([
+    ['unavailable', 'The device could not find your location. Find a stop by name.'],
+    ['timeout', 'Finding your location took too long. Find a stop by name.'],
+  ])('says why there is no position (%s) next to "Use my location"', async (failure, message) => {
+    const { wrapper } = await render({ position: null, located: true, locationFailure: failure });
+
+    expect(wrapper.text()).toContain(message);
+    expect(button(wrapper, 'Use my location')).toBeDefined();
+  });
+
+  it.each([
+    [
+      'denied',
+      'Location access is turned off for this page. Find a stop by name, or allow location in the browser settings.',
+    ],
+    ['insecure', 'The browser gives a location only to pages served over HTTPS. Find a stop by name.'],
+    ['unsupported', 'This device gives no location. Find a stop by name.'],
+  ])('says why there is no position (%s), without "Use my location"', async (failure, message) => {
+    const { wrapper } = await render({ position: null, located: true, locationFailure: failure });
+
+    expect(wrapper.text()).toContain(message);
+    expect(wrapper.get('.quick-start-find label').text()).toBe('Find a stop');
+    expect(button(wrapper, 'Use my location')).toBeUndefined();
+  });
+
+  it('moves focus to the heading on "Use my location" and says why the next attempt failed', async () => {
+    const { wrapper } = await render({ position: null, located: true, locationFailure: 'timeout' });
+
+    await button(wrapper, 'Use my location')!.trigger('click');
+    expect(wrapper.emitted('locate')).toHaveLength(1);
+    const heading = wrapper.get('h2').element;
+    expect(document.activeElement).toBe(heading);
+
+    await wrapper.setProps({ located: false, locationFailure: null });
+    expect(wrapper.text()).toContain('Finding stops near you…');
+    expect(document.activeElement).toBe(heading);
+
+    await wrapper.setProps({ located: true, locationFailure: 'denied' });
+    expect(wrapper.text()).toContain('Location access is turned off for this page.');
+    expect(document.activeElement).toBe(heading);
+  });
+
   it('opens the departures of the stop chosen in the search', async () => {
     mockApi('get', '/stops', [LJUBLJANA]);
-    const { wrapper, router } = await render({ position: null, located: true, locationFailed: true });
+    const { wrapper, router } = await render({ position: null, located: true, locationFailure: 'denied' });
 
     const input = wrapper.get<HTMLInputElement>(`.quick-start-find ${TEXT_INPUT}`);
     await input.trigger('focus');
