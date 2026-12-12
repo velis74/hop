@@ -29,7 +29,8 @@ html.experience-simple {
   font-size: 125%;
 }
 
-html.experience-simple .v-btn {
+/* The step buttons of a number input share the field's height and keep Vuetify's size. */
+html.experience-simple .v-btn:not(.v-number-input__control .v-btn) {
   min-height: 48px;
 }
 

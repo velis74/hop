@@ -4,7 +4,7 @@ All notable changes to this project are documented in this file. The format is b
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [0.0.1] - 2026-12-11
+## [0.0.1] - 2026-12-12
 
 ### Added
 
@@ -148,3 +148,5 @@ All notable changes to this project are documented in this file. The format is b
 - Web app, date and time fields in Firefox: a typed time replaces the selected part instead of being appended to it.
 - API: stop search and nearby stops list a station published by several timetables once, under the id of the dataset
   listed first in the feed manifest (IJPP for Slovenian stations), so stop ids do not depend on the datasets imported.
+- Web app, Simple and large experience: the step buttons of a number input keep Vuetify's size, so the field is as
+  high as the other fields.
