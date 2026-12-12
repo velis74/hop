@@ -6,6 +6,19 @@ on:
     branches: [main]
   pull_request:
 
+# A newer push to a pull request cancels its running checks; runs on main all finish.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.event.pull_request.number || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  # The MOTIS data in the Actions cache. The configurations stay out of it: they can hold the credentials of a feed, and
+  # every job that needs one writes it from the manifest.
+  MOTIS_CACHE_PATH: |
+    motis/data
+    !motis/data/config.yml
+    !motis/data/import/config.yml
+
 jobs:
   python:
     runs-on: ubuntu-latest
@@ -74,10 +87,139 @@ jobs:
           github-token: ${{ secrets.GITHUB_TOKEN }}
           pr-number: ${{ github.event.pull_request.number }}
 
+  # The timetable of region `si` and its MOTIS import, kept in the Actions cache for the day (UTC): the first run of a
+  # day fetches what changed on the servers and imports again. When the fetch fails, the run uses the previous cache.
+  motis:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    outputs:
+      key: ${{ steps.result.outputs.key }}
+    env:
+      HOP_MOTIS_REGION: si
+    steps:
+      - uses: actions/checkout@v7
+      - id: key
+        run: |
+          prefix="motis-si-${{ hashFiles('motis/feeds.json', 'scripts/motis_feeds.py', 'motis/docker-compose.yml') }}"
+          echo "prefix=$prefix" >> "$GITHUB_OUTPUT"
+          echo "key=$prefix-$(date -u +%F)" >> "$GITHUB_OUTPUT"
+      - id: cache
+        uses: actions/cache/restore@v6
+        with:
+          path: ${{ env.MOTIS_CACHE_PATH }}
+          key: ${{ steps.key.outputs.key }}
+          restore-keys: |
+            ${{ steps.key.outputs.prefix }}-
+            motis-si-
+      - if: steps.cache.outputs.cache-hit != 'true'
+        uses: astral-sh/setup-uv@v10.4.0
+        with:
+          python-version: '3.13'
+      - id: fetch
+        if: steps.cache.outputs.cache-hit != 'true'
+        continue-on-error: true
+        run: scripts/fetch-motis-data.sh
+      # The containers run as the runner's user, the owner of motis/data.
+      - if: steps.cache.outputs.cache-hit != 'true' && steps.fetch.outcome == 'success'
+        run: MOTIS_UID=$(id -u) MOTIS_GID=$(id -g) docker compose -f motis/docker-compose.yml run --rm motis-import
+      - if: steps.cache.outputs.cache-hit != 'true' && steps.fetch.outcome == 'success'
+        uses: actions/cache/save@v6
+        with:
+          path: ${{ env.MOTIS_CACHE_PATH }}
+          key: ${{ steps.key.outputs.key }}
+      # The key the e2e jobs restore: today's cache, else, after a failed fetch, the previous cache of the same
+      # manifest, fetch script and MOTIS version.
+      - id: result
+        env:
+          HIT: ${{ steps.cache.outputs.cache-hit }}
+          FETCH: ${{ steps.fetch.outcome }}
+          KEY: ${{ steps.key.outputs.key }}
+          PREFIX: ${{ steps.key.outputs.prefix }}
+          MATCHED: ${{ steps.cache.outputs.cache-matched-key }}
+        run: |
+          if [ "$HIT" = true ] || [ "$FETCH" = success ]; then
+            echo "key=$KEY" >> "$GITHUB_OUTPUT"
+          elif [[ "$MATCHED" == "$PREFIX-"* ]]; then
+            message="The feed fetch failed; the end-to-end tests use the previous MOTIS data ($MATCHED)."
+            echo "::warning title=MOTIS data::$message"
+            echo "$message" >> "$GITHUB_STEP_SUMMARY"
+            echo "key=$MATCHED" >> "$GITHUB_OUTPUT"
+          else
+            echo "::error title=MOTIS data::The feed fetch failed and there is no previous MOTIS data of this manifest."
+            exit 1
+          fi
+
+  # Playwright against the development servers and MOTIS, one job per browser project (e2e/README.md).
+  e2e:
+    name: e2e (${{ matrix.project }})
+    runs-on: ubuntu-latest
+    needs: motis
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - project: chromium
+            browser: chromium
+          - project: firefox
+            browser: firefox
+          - project: mobile
+            browser: chromium
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/cache/restore@v6
+        with:
+          path: ${{ env.MOTIS_CACHE_PATH }}
+          key: ${{ needs.motis.outputs.key }}
+          fail-on-cache-miss: true
+      - uses: astral-sh/setup-uv@v10.4.0
+        with:
+          python-version: '3.13'
+      - run: uv sync --locked
+      # The server reads the configuration of the import, which the cache leaves out.
+      - name: Write the MOTIS configuration
+        run: |
+          uv run python scripts/motis_feeds.py config --region si
+          cp motis/data/config.yml motis/data/import/config.yml
+      - name: Start MOTIS
+        run: MOTIS_UID=$(id -u) MOTIS_GID=$(id -g) docker compose -f motis/docker-compose.yml up -d motis
+      - run: npm ci
+      - uses: actions/cache/restore@v6
+        with:
+          path: app/node_modules/.cache/vue-cached-icon
+          key: vue-cached-icon-${{ hashFiles('package-lock.json', 'app/src/**', 'app/vite.config.ts') }}
+          restore-keys: vue-cached-icon-
+      - run: npx playwright install --with-deps ${{ matrix.browser }}
+      # Mesa's EGL and software renderer: headless Firefox draws the maps with them (e2e/playwright.config.ts).
+      - if: matrix.browser == 'firefox'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libegl1 libegl-mesa0 libgl1-mesa-dri
+      - name: Start the development servers
+        run: nohup scripts/dev.sh > dev-servers.log 2>&1 &
+      - name: Wait for MOTIS and the development servers
+        run: |
+          wait_for() { timeout 300 bash -c "until curl -sf -o /dev/null '$1'; do sleep 2; done" || { echo "$1 is not up"; exit 1; }; }
+          wait_for http://127.0.0.1:8180/api/v1/health
+          wait_for http://127.0.0.1:8101/api/v1/account/session
+          wait_for http://127.0.0.1:8100/admin/login/
+          wait_for http://127.0.0.1:5180/
+      - run: npm run test:e2e -- --project=${{ matrix.project }}
+      - if: failure() || cancelled()
+        run: |
+          tail -n 200 dev-servers.log
+          docker compose -f motis/docker-compose.yml logs --tail 200 motis
+      - if: failure() || cancelled()
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-report-${{ matrix.project }}
+          path: playwright-report
+          retention-days: 1
+
   # the required status check: fails when any other job of this workflow failed or was cancelled
   all-green:
     if: always()
-    needs: [python, node, coverage]
+    needs: [python, node, coverage, motis, e2e]
     runs-on: ubuntu-latest
     permissions: {}
     steps:

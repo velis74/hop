@@ -10,3 +10,9 @@ declare module '*.vue' {
   const component: DefineComponent<object, object, unknown>;
   export default component;
 }
+
+/** A message file in Serbian Latin script, transliterated at build time from the Cyrillic file. */
+declare module '*.json?latin' {
+  const messages: Record<string, unknown>;
+  export default messages;
+}

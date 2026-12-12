@@ -9,6 +9,8 @@ All notable changes to this project are documented in this file. The format is b
 ### Added
 
 - Project scaffolding: Python package, linting, CI and documentation site.
+- CI runs the end-to-end tests in Chromium, Firefox and the Pixel 7 profile against MOTIS with the Slovenian
+  timetable, imported once a day.
 - Local MOTIS instance with the open IJPP timetable and real-time feeds for Slovenia (`motis/`).
 - API: nearby stops, stop search, departures with real-time delay and a destination filter over later stops, and
   the current account.
@@ -121,6 +123,8 @@ All notable changes to this project are documented in this file. The format is b
   of the filter.
 - Web app: the icons of the search field and the other DynamicForms components are part of the app and show without
   the network.
+- Web app: every icon, Vuetify's own included, is an SVG bundled with the app; the Material Design icon font is no
+  longer loaded (about 440 KiB less to download on the first visit).
 
 ### Changed
 
@@ -136,6 +140,7 @@ All notable changes to this project are documented in this file. The format is b
 
 ### Fixed
 
+- Web app, light theme: the label of a filled field under the mouse has a contrast of at least 4.5:1.
 - Web app, stop and place search fields: opening the menu after typing lists the matches for the typed text, in the
   order the search returns them. In Firefox, Shift+Tab from a field's clear button back into the field keeps the
   focus, and Tab or Shift+Tab from an open menu moves the focus in one press. Keys pressed while the menu opens act as

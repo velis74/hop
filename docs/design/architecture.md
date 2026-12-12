@@ -152,14 +152,16 @@ Requests for permission ask for redistribution through the public API, not only 
   `resValue` app name; the `namespace` is fixed); on iOS the bundle id is the `PRODUCT_BUNDLE_IDENTIFIER` build setting.
   `HOP_API_URL` (default `http://127.0.0.1:8101`) is embedded by `vite build` as `__HOP_API_URL__`; the
   native app calls `<HOP_API_URL>/api/v1`, the web app `/api/v1` on its own origin.
-- Icons bundled at build: Vuetify's icons come from the `@mdi/font` icon font; the icons that vue-cached-icon shows by
-  name (in the DynamicForms components and the app's own) are collected from `app/src` and the `@dynamicforms/*`
-  packages by the `cachedIcons` Vite plugin (`vue-cached-icon/vite`), at the Material Design icons version of
-  `@mdi/font`, and provided at start (`provideIcons` in `app/src/main.ts`), so they show without the network. The SVGs
-  are downloaded when the build or the dev server starts and kept in `app/node_modules/.cache/vue-cached-icon`, so
-  a later build needs no network. CI keeps that directory in the Actions cache and downloads only the icons it lacks; a
-  build that has to download an icon fails while jsDelivr is unreachable. A name built at run time is not collected and
-  loads from the network.
+- Icons bundled at build: every icon is an SVG shown by vue-cached-icon; there is no icon font. Vuetify's icons
+  (`mdi-…` names and its aliases such as `$close` and `$expand`) render through the icon set of `app/src/icons.ts` as
+  `<cached-icon>` at the size of the `.v-icon` box. The `cachedIcons` Vite plugin (`vue-cached-icon/vite`) collects
+  the names from `app/src` and the `@dynamicforms/*` packages; the targets of Vuetify's aliases and the names built at
+  run time (`mdi-google`, `mdi-apple` of the social login buttons) are listed in `app/vite.config.ts`, which also pins
+  the Material Design icons version. The icons are provided at start (`provideIcons` in `app/src/main.ts`), so they
+  show without the network. The SVGs are downloaded when the build or the dev server starts and kept in
+  `app/node_modules/.cache/vue-cached-icon`, so a later build needs no network. CI keeps that directory in the
+  Actions cache and downloads only the icons it lacks; a build that has to download an icon fails while jsDelivr is
+  unreachable. A name built at run time that is not listed is not bundled and loads from the network.
 - CapacitorHttp is enabled: every `fetch` and XHR of the WebView, MapLibre's style, sprite and glyph requests included,
   goes through the native HTTP stack, so native requests need no CORS, and cookies are kept in the native cookie store.
   Android debug builds allow cleartext HTTP only to `127.0.0.1`, `localhost` and `10.0.2.2`, Android release builds
@@ -748,8 +750,9 @@ script (`sr-Latn`, derived by transliteration). The app uses vue-i18n; server te
 same message files.
 
 - The message files are `app/src/locales/<locale>.json`, one per locale except `sr-Latn`: its messages are the
-  `sr-Cyrl` messages transliterated when the app starts (`app/src/serbian-latin.ts`). Placeholders and linked
-  messages stay as written.
+  `sr-Cyrl` messages transliterated at build time (`app/src/serbian-latin.ts`, imported as
+  `sr-Cyrl.json?latin` through a plugin in `app/vite.config.ts`), so the browser runs no transliteration. Placeholders
+  and linked messages stay as written.
 - The app starts in the language chosen on the device, otherwise in the first browser language it offers, otherwise
   in English. A Serbian browser language starts in Cyrillic unless it names Latin script (`sr-Latn`).
 - The strings of the DynamicForms libraries are under `inputs`, `modal`, `grid` and `filtering` in every message

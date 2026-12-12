@@ -3,6 +3,7 @@
 Scenario tests of the app in a real browser against the real development servers and MOTIS. Answers are replayed
 from recorded fixtures or rewritten with `page.route` only where a scenario needs a state the live timetable cannot
 give on demand: failures in `refresh.e2e.ts`, delays, platforms and failures in `missed.e2e.ts` and `routes.e2e.ts`,
+the trip status that the live region scenario of `missed.e2e.ts` polls (the first live answer, repeated),
 the trip status, journeys and departures answers of the active journey in `my-journeys-*.e2e.ts`
 (`fixtures/my-journeys-*.json`), and the connections, walking time and trip status answers in `get-moving.e2e.ts`
 (with stubs of `Notification`, `AudioContext` and the position watch).
@@ -44,7 +45,37 @@ npm run test:e2e                                         # all projects: desktop
 npm run test:e2e -- --project=chromium departures        # one project, one file
 ```
 
+The map scenarios need WebGL. The Firefox project gets it through EGL (`MOZ_WEBGL_FORCE_EGL`, `webgl.force-enabled`
+in `playwright.config.ts`), so headless Firefox renders the maps also without a GPU, with Mesa's software renderer.
+
 `HOP_BASE_URL` points the tests at another address than `http://127.0.0.1:5180`.
+
+CI runs the tests on every pull request and every push to `main` (job `e2e` of `.github/workflows/ci.yml`), one job
+per project (`chromium`, `firefox`, `mobile`), each with its own MOTIS and development servers:
+
+- Job `motis` fetches region `si` and imports it, once a day (UTC): the downloaded feeds, the OSM extract and the
+  import are kept in the Actions cache under a key of the feed manifest, the fetch script, the MOTIS version and the
+  date. The first run of a day starts from the previous cache, downloads only the files that changed on the servers
+  and imports again; later runs of the day restore the cache only. A cache saved by a pull request is visible to that
+  pull request only, and one saved on `main` to every pull request.
+- When the fetch fails, the tests run on the previous cache of the same manifest, fetch script and MOTIS version, and
+  the job log and summary of `motis` say so. Job `motis` fails only when there is no such cache.
+- The MOTIS configurations (`motis/data/config.yml`, `motis/data/import/config.yml`) stay out of the cache, because a
+  feed's credentials go into them; each e2e job writes them from the manifest before it starts MOTIS.
+- The development servers run as `scripts/dev.sh` starts them, with the SQLite database in `var/` and no social
+  login providers.
+- A test runs once, without retries, locally and in CI. The Playwright report, with the trace of every failed test,
+  is uploaded only when a job fails or is cancelled, and kept for one day; the job log then ends with the last lines
+  of the development servers' and MOTIS's logs.
+- A new push to a pull request cancels the checks still running for it; runs on `main` are not cancelled. Job
+  `motis` stops after 30 minutes and every e2e job after 60.
+
+The timetable is live in CI too. A run between 21:00 and 05:30 Ljubljana time (20:00 to 04:30 UTC in winter, 19:00 to
+03:30 UTC in summer) skips the assertions on the contents of the departure list, and scenarios that need a departure
+or connection the timetable does not have at that time skip with the reason, such as "no suitable departure found";
+such a run passes with more skipped tests than one in the day. Scenarios about times later in the day skip in the last
+hours before midnight ("three hours from now is tomorrow in Ljubljana", "it is later than 23:45 today"). The job's log
+lists every skipped test.
 
 ## Fixture
 
@@ -63,8 +94,9 @@ Journey scenarios seed `localStorage['hop.journeys']` the same way and set the b
 clock: journeys of 1 and 2 December 2026 seen from 29 November 2026, so nothing is polled or started. Scenarios of the
 active journey, delays, cancellations, the paid-ride search and "Did I miss it?" use synthetic trip ids, and every
 trip status, journeys and departures request they make is answered from `fixtures/my-journeys-*.json` or a status
-built from the stored ride, whatever the real time. Saving a real connection and planning a section use live answers
-and are skipped with "no suitable connection found" when none fits.
+built from the stored ride, whatever the real time. Saving a real connection and planning a section use live answers:
+the connection departs at least 3 minutes later, so no ride departs during the scenario, and the scenario is skipped
+with "no suitable connection found" when none fits.
 
 The fixture needs the Slovenian datasets, which every MOTIS region includes (`si`, `alps`, `eu`; motis/README.md).
 Departures come from the imported timetable for the current time:

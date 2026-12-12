@@ -44,8 +44,9 @@ export const LIGHT_THEME: ThemeDefinition = {
     track: '#097352',
     'route-bus': '#5943bf',
   },
-  // Secondary text (0.87 × 0.8) keeps 4.5:1 on every background of the theme (WCAG 1.4.3).
-  variables: { 'medium-emphasis-opacity': 0.8 },
+  // Secondary text keeps 4.5:1 on every background of the theme (WCAG 1.4.3): `text-medium-emphasis` at 0.82, and the
+  // label of a field, also a hovered filled one, at 0.82 of the field's 0.87 text (0.87 × 0.82).
+  variables: { 'medium-emphasis-opacity': 0.82 },
 };
 
 /** The dark theme, with the colours of {@link LIGHT_THEME}. */

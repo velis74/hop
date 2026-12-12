@@ -18,6 +18,7 @@ import OperatorName from './components/operator-name.vue';
 import SaveJourneyButtons from './components/save-journey-buttons.vue';
 import SaveRouteButton from './components/save-route-button.vue';
 import i18n, { type SupportedLocale, VUETIFY_MESSAGES } from './i18n';
+import { ICONS } from './icons';
 import { DARK_THEME, LIGHT_THEME } from './theme';
 
 export { flushPromises, http, HttpResponse };
@@ -524,6 +525,7 @@ export async function mountApp<C extends Component>(component: C, options: Mount
   const vuetify = createVuetify({
     theme: { defaultTheme: 'light', themes: { light: LIGHT_THEME, dark: DARK_THEME } },
     locale: { locale: i18n.global.locale.value, fallback: 'en', messages: VUETIFY_MESSAGES },
+    icons: ICONS,
   });
   const pinia = createPinia();
   setActivePinia(pinia);

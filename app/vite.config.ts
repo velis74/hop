@@ -1,11 +1,25 @@
-import { readdirSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
 
 import vue from '@vitejs/plugin-vue';
-import { defineConfig } from 'vite';
+import { defineConfig, type Plugin } from 'vite';
 import vuetify from 'vite-plugin-vuetify';
 import { cachedIcons } from 'vue-cached-icon/vite';
+import { aliases } from 'vuetify/iconsets/mdi';
+
+import { serbianLatinMessages } from './src/serbian-latin';
+
+// The version of the Material Design icons the app bundles.
+const MDI_VERSION = '7.4.47';
+
+// Icons the scan of the sources does not find: the targets of Vuetify's aliases (`$close`, `$expand` …) and the names
+// built at run time (`mdi-${provider}` of the social login buttons).
+const unscannedIcons = [
+  ...Object.values(aliases).filter((icon): icon is string => typeof icon === 'string'),
+  'mdi-google',
+  'mdi-apple',
+];
 
 const djangoTarget = process.env.HOP_DJANGO_URL ?? 'http://127.0.0.1:8100';
 const fastApiTarget = process.env.HOP_API_URL ?? 'http://127.0.0.1:8101';
@@ -18,17 +32,30 @@ const vuetifyComponentEntries = readdirSync(vuetifyComponents, { withFileTypes: 
   .filter((entry) => entry.isDirectory() && /^V[A-Z]/u.test(entry.name))
   .map((entry) => `vuetify/components/${entry.name}`);
 
+/** `<messages>.json?latin`: the message file transliterated to Serbian Latin script at build time. */
+function serbianLatin(): Plugin {
+  return {
+    name: 'hop-serbian-latin',
+    enforce: 'pre',
+    load(id) {
+      const [file, query] = id.split('?', 2);
+      if (!file.endsWith('.json') || !new URLSearchParams(query).has('latin')) return null;
+      this.addWatchFile(file);
+      const messages = serbianLatinMessages(JSON.parse(readFileSync(file, 'utf8')));
+      return { code: `export default ${JSON.stringify(messages)};`, moduleType: 'js' };
+    },
+  };
+}
+
 export default defineConfig({
   root: import.meta.dirname,
   plugins: [
+    serbianLatin(),
     vue(),
     vuetify({ autoImport: true }),
-    // The SVGs of the icons that vue-cached-icon shows by name, bundled so that they show without the network; the
-    // version of the Material Design icons is that of the icon font.
-    cachedIcons({
-      packages: ['@dynamicforms/*'],
-      versions: { mdi: (require('@mdi/font/package.json') as { version: string }).version },
-    }),
+    // The SVGs of the icons that vue-cached-icon shows by name, Vuetify's icons included, bundled so that they show
+    // without the network.
+    cachedIcons({ icons: unscannedIcons, packages: ['@dynamicforms/*'], versions: { mdi: MDI_VERSION } }),
   ],
   // The API base of the native app (`app/src/native/platform.ts`); the web build uses the relative `/api/v1`.
   define: { __HOP_API_URL__: JSON.stringify(fastApiTarget) },

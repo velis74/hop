@@ -8,7 +8,8 @@
 <script setup lang="ts">
 import type { FeatureCollection } from 'geojson';
 import type { ExpressionSpecification, GeoJSONSource, Map as MapLibreMap, Marker } from 'maplibre-gl';
-import { computed, onMounted, ref, watch } from 'vue';
+import { computed, h, onBeforeUnmount, onMounted, ref, render, watch } from 'vue';
+import { CachedIcon } from 'vue-cached-icon';
 import { useI18n } from 'vue-i18n';
 
 import type { Itinerary, Stop } from '../api/hop-api';
@@ -31,6 +32,8 @@ let maplibre: MapLibrary | null = null;
 let map: MapLibreMap | null = null;
 let startMarker: Marker | null = null;
 let endMarker: Marker | null = null;
+/** The end marker's element, which holds a rendered icon. */
+let endMarkerElement: HTMLElement | null = null;
 /** The journey layers exist; `isStyleLoaded()` turns false again while tiles load, so it cannot tell. */
 let layersAdded = false;
 /** The route the view was last fitted to; a refresh of the same journey keeps the user's view. */
@@ -51,8 +54,14 @@ function markerElement(kind: 'start' | 'end'): HTMLElement {
   const element = document.createElement('div');
   element.className = `stop-map-marker stop-map-marker--${kind}`;
   element.setAttribute('aria-hidden', 'true');
-  if (kind === 'end') element.innerHTML = '<span class="mdi mdi-flag-checkered"></span>';
+  if (kind === 'end') render(h(CachedIcon, { name: 'mdi-flag-checkered' }), element);
   return element;
+}
+
+function removeEndMarker(): void {
+  if (endMarkerElement) render(null, endMarkerElement);
+  endMarker?.remove();
+  endMarker = endMarkerElement = null;
 }
 
 /** The route's lines as GeoJSON in `[lon, lat]` order. */
@@ -137,7 +146,8 @@ function show(): void {
   }
   if (route) {
     startMarker?.setLngLat([route.start.lon, route.start.lat]);
-    endMarker ??= new maplibre.Marker({ element: markerElement('end') });
+    endMarkerElement ??= markerElement('end');
+    endMarker ??= new maplibre.Marker({ element: endMarkerElement });
     endMarker.setLngLat([route.end.lon, route.end.lat]).addTo(target);
     if (route.id === fittedId) return;
     fittedId = route.id;
@@ -149,8 +159,7 @@ function show(): void {
     fitPoints(target, points);
     return;
   }
-  endMarker?.remove();
-  endMarker = null;
+  removeEndMarker();
   fittedId = null;
   if (props.stop) {
     const center: LonLat = [props.stop.lon, props.stop.lat];
@@ -158,6 +167,8 @@ function show(): void {
     moveTo(target, { center, zoom: 15 });
   }
 }
+
+onBeforeUnmount(removeEndMarker);
 
 onMounted(async () => {
   const start = props.route?.start ?? props.stop ?? props.itinerary?.legs[0]?.from;

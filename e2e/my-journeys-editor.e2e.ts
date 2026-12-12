@@ -1230,6 +1230,7 @@ test.describe('with the keyboard alone', () => {
     await tabTo(page, button(page, `Skip ${place}`), 300);
     await page.keyboard.press('Enter');
     await expect(status(page, `Alternative Skip ${place} added.`)).toBeVisible();
+    await expect(button(page, `Skip ${place}`)).toBeFocused();
 
     await tabTo(page, button(page, `Apply Skip ${place}`), 300);
     await page.keyboard.press('Enter');
