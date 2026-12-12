@@ -10,13 +10,15 @@
     <p v-if="headlineDetails.length" class="current-ride-map__details text-body-large">
       <span v-for="detail in headlineDetails" :key="detail.key" :class="detail.class">{{ `${detail.text} ` }}</span>
     </p>
-    <p v-if="exitText" class="current-ride-map__exit text-title-medium mt-2" data-exit-stop>
-      <!-- The space separates the name from the time in the text content; flex lays out the spans. -->
-      <span>{{ exitTime ? `${exitText} ` : exitText }}</span>
-      <span v-if="exitTime">{{ exitTime }}</span>
+    <p v-if="exitDetails.length" class="current-ride-map__exit text-title-medium mt-2" data-exit-stop>
+      <span v-for="detail in exitDetails" :key="detail.key" :class="detail.class">{{ `${detail.text} ` }}</span>
     </p>
 
-    <stale-notice :updated-at="updatedAt" :now="live.now" :live="false" />
+    <p v-if="lastUpdated !== null" class="text-body-medium text-medium-emphasis mt-1">
+      {{ t('activeJourney.currentRide.lastUpdated', { time: formatTime(new Date(lastUpdated)) }) }}
+    </p>
+    <p v-if="error && !trip" class="text-body-medium mt-1">{{ t('ride.stopsUnavailable') }}</p>
+    <stale-notice :updated-at="factsUpdatedAt" :now="live.now" :live="false" />
 
     <current-ride-map-canvas v-if="route" :route="route" :position="position" class="mt-2" />
 
@@ -91,7 +93,9 @@ const listHeadingId = `${useId()}-stops`;
 
 const ride = computed(() => (props.state.current?.kind === 'ride' ? props.state.current.ride : null));
 const tripId = computed(() => ride.value?.tripId ?? null);
-const { trip, updatedAt } = useCurrentRideTrip(tripId);
+const { trip, error, updatedAt } = useCurrentRideTrip(tripId);
+/** The ride's live status; its facts stand in for the trip's until the trip has loaded. */
+const status = computed(() => (ride.value ? live.statuses[ride.value.id] : undefined));
 
 const stops = computed(() => (trip.value && ride.value ? rideStops(trip.value, ride.value) : null));
 const next = computed(() => (trip.value && stops.value ? nextStop(trip.value, stops.value) : null));
@@ -102,6 +106,19 @@ const route = computed<CurrentRideRoute | null>(() =>
 const exitStop = computed<TripStop | null>(() =>
   trip.value && stops.value ? trip.value.stops[stops.value.exit] : null,
 );
+/** The exit stop of the trip, else of the live status. */
+const exitFacts = computed<TripStop | null>(() => (trip.value ? exitStop.value : (status.value?.exit ?? null)));
+
+/** When the facts shown were loaded: the trip's load, else the live status's answer. */
+const factsUpdatedAt = computed<number | null>(() => {
+  if (trip.value) return updatedAt.value;
+  return ride.value ? (live.updatedAt[ride.value.id] ?? null) : null;
+});
+/** The time of the facts shown while their latest load failed. */
+const lastUpdated = computed<number | null>(() => {
+  const failed = trip.value ? error.value : ride.value !== null && live.failed.has(ride.value.id);
+  return failed ? factsUpdatedAt.value : null;
+});
 
 const rideTitle = computed(() => (ride.value ? rideName(ride.value.mode, ride.value.line, ride.value.headsign) : ''));
 
@@ -120,45 +137,58 @@ function delayClass(minutes: number): string {
   return minutes > 0 ? 'text-error font-weight-bold' : '';
 }
 
+interface Detail {
+  key: string;
+  text: string;
+  class?: string;
+}
+
+function delayDetail(minutes: number, source: TripStop['delay_source']): Detail {
+  return { key: 'delay', text: delayText(minutes, source), class: delayClass(minutes) };
+}
+
 /** The headline stop's expected time, delay and platform. */
 const headlineDetails = computed(() => {
   const current = ride.value;
   if (!current) return [];
-  const details: { key: string; text: string; class?: string }[] = [];
+  const details: Detail[] = [];
   if (!trip.value || !next.value) {
     if (!trip.value && !props.state.current?.underWay) {
-      details.push({ key: 'time', text: formatTime(current.scheduledDeparture, legStopZone(current.from)) });
-      if (current.from.platform)
-        details.push({ key: 'platform', text: t('departures.platform', { platform: current.from.platform }) });
+      const boarding = status.value?.boarding;
+      const time = (boarding && departureTime(boarding)) ?? current.scheduledDeparture;
+      details.push({ key: 'time', text: formatTime(time, boarding?.time_zone ?? legStopZone(current.from)) });
+      if (boarding && boarding.delay_minutes !== null)
+        details.push(delayDetail(boarding.delay_minutes, boarding.delay_source));
+      const platform = boarding?.platform ?? current.from.platform;
+      if (platform) details.push({ key: 'platform', text: t('departures.platform', { platform }) });
     }
     return details;
   }
   const stop = trip.value.stops[next.value.index];
   const time = next.value.kind === 'board' ? departureTime(stop) : arrivalTime(stop);
   if (time) details.push({ key: 'time', text: formatTime(time, stop.time_zone) });
-  if (stop.delay_minutes !== null)
-    details.push({
-      key: 'delay',
-      text: delayText(stop.delay_minutes, stop.delay_source),
-      class: delayClass(stop.delay_minutes),
-    });
+  if (stop.delay_minutes !== null) details.push(delayDetail(stop.delay_minutes, stop.delay_source));
   if (stop.platform) details.push({ key: 'platform', text: t('departures.platform', { platform: stop.platform }) });
   if (stop.cancelled)
     details.push({ key: 'cancelled', text: t('ride.stopCancelled'), class: 'text-error font-weight-bold' });
   return details;
 });
 
-const exitText = computed(() => {
+/** "Get off at", the exit's expected time and its delay; from the journey's ride without trip and status. */
+const exitDetails = computed(() => {
+  const details: Detail[] = [];
+  const stop = exitFacts.value;
   const name = exitStop.value?.name ?? ride.value?.to.name;
-  return name ? t('currentRideMap.getOffAt', { stop: name }) : '';
-});
-
-const exitTime = computed(() => {
-  if (exitStop.value) {
-    const time = arrivalTime(exitStop.value);
-    return time ? formatTime(time, exitStop.value.time_zone) : '';
+  if (!name) return details;
+  details.push({ key: 'stop', text: t('currentRideMap.getOffAt', { stop: name }) });
+  if (stop) {
+    const time = arrivalTime(stop);
+    if (time) details.push({ key: 'time', text: formatTime(time, stop.time_zone) });
+    if (stop.delay_minutes !== null) details.push(delayDetail(stop.delay_minutes, stop.delay_source));
+  } else if (ride.value) {
+    details.push({ key: 'time', text: formatTime(ride.value.scheduledArrival, legStopZone(ride.value.to)) });
   }
-  return ride.value ? formatTime(ride.value.scheduledArrival, legStopZone(ride.value.to)) : '';
+  return details;
 });
 
 /** The boarding stop's departure, the arrival elsewhere; expected when known. */

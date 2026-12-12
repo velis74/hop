@@ -5,10 +5,10 @@ import type { Trip } from '../api/hop-api';
 import { useActiveJourneyLive } from '../composables/active-journey';
 import { REFRESH_INTERVAL_MS } from '../composables/use-refresh-scheduler';
 import type { CurrentState } from '../journeys/model';
-import { journey, legStop, ride, stay } from '../journeys/test-data';
+import { journey, legStop, ride, status, stay } from '../journeys/test-data';
 import type { RideLeg } from '../journeys/types';
 import { trip } from '../test-journeys';
-import { flushPromises, maplibreFake, mockApi, mountApp } from '../test-utils';
+import { apiError, flushPromises, maplibreFake, mockApi, mountApp } from '../test-utils';
 
 import CurrentRideMap from './current-ride-map.vue';
 
@@ -47,10 +47,38 @@ function tripWith(passed: number[], changes: Record<number, Partial<Trip['stops'
   };
 }
 
+/** The live status of RIDE: departure delay 4 min from platform 5, arrival delay 6 min. */
+function liveStatus() {
+  const answer = status(RIDE);
+  return {
+    ...answer,
+    boarding: {
+      ...answer.boarding,
+      expected_departure: '2026-11-27T10:04:00+01:00',
+      delay_minutes: 4,
+      platform: '5',
+    },
+    exit: { ...answer.exit, expected_arrival: '2026-11-27T11:04:00+01:00', delay_minutes: 6 },
+  };
+}
+
+/** The live status of RIDE answered at 10:00 and failed since; the clock at 10:05. */
+function failedStatus(): void {
+  const live = useActiveJourneyLive();
+  live.now = Date.parse('2026-11-27T10:05:00+01:00');
+  live.setStatuses({ r1: liveStatus() }, { r1: Date.parse('2026-11-27T10:00:00+01:00') }, new Set(['r1']));
+}
+
 async function render(
-  options: { state?: CurrentState; position?: { lat: number; lon: number } | null; answer?: Trip } = {},
+  options: {
+    state?: CurrentState;
+    position?: { lat: number; lon: number } | null;
+    answer?: Trip;
+    failTrip?: boolean;
+  } = {},
 ) {
-  mockApi('get', '/trips/:id', options.answer ?? tripWith([]));
+  if (options.failTrip) mockApi('get', '/trips/:id', apiError('hop.anything'), { status: 500 });
+  else mockApi('get', '/trips/:id', options.answer ?? tripWith([]));
   const mounted = await mountApp(CurrentRideMap, {
     props: { journey: JOURNEY, state: options.state ?? rideState(false), position: options.position ?? null },
   });
@@ -201,5 +229,52 @@ describe('CurrentRideMap', () => {
     expect(wrapper.get('[data-next-stop]').text()).toBe('Board at Ljubljana');
     expect(wrapper.get('[data-exit-stop]').text()).toBe('Get off at Jesenice 10:58');
     expect(wrapper.find('ol').exists()).toBe(false);
+  });
+  it('shows the live status, its age and staleness while the trip has not loaded', async () => {
+    mockApi('get', '/trips/:id', apiError('hop.anything'), { status: 500 });
+    const { wrapper } = await mountApp(CurrentRideMap, {
+      props: { journey: JOURNEY, state: rideState(false), position: null },
+    });
+    failedStatus();
+    await flushPromises();
+
+    const details = wrapper.get('.current-ride-map__details').text();
+    expect(details).toContain('10:04');
+    expect(details).toContain('+4 min');
+    expect(details).toContain('Platform 5');
+    expect(wrapper.text()).toContain('Last updated 10:00');
+    expect(wrapper.text()).toContain('Not updated since 10:00');
+  });
+
+  it('shows the live exit time and delay on board while the trip has not loaded', async () => {
+    mockApi('get', '/trips/:id', apiError('hop.anything'), { status: 500 });
+    const { wrapper } = await mountApp(CurrentRideMap, {
+      props: { journey: JOURNEY, state: rideState(true), position: null },
+    });
+    failedStatus();
+    await flushPromises();
+
+    expect(wrapper.get('[data-exit-stop]').text()).toBe('Get off at Jesenice 11:04 +6 min');
+  });
+
+  it('says the stops are not available when the trip fails to load', async () => {
+    const { wrapper } = await render({ failTrip: true });
+
+    expect(wrapper.text()).toContain('The stops of this ride are not available right now.');
+  });
+
+  it('shows when the trip was last loaded once a later load fails', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(Date.parse('2026-11-27T10:00:00+01:00'));
+    const { wrapper } = await render({ state: rideState(true), answer: tripWith([0]) });
+    vi.useRealTimers();
+    const live = useActiveJourneyLive();
+
+    mockApi('get', '/trips/:id', apiError('hop.anything'), { status: 500 });
+    live.now += REFRESH_INTERVAL_MS;
+    await nextTick();
+    await flushPromises();
+    expect(wrapper.text()).toContain('Last updated 10:00');
+    expect(wrapper.find('ol').exists()).toBe(true);
   });
 });

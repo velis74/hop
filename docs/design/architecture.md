@@ -732,7 +732,10 @@ Requests for permission ask for redistribution through the public API, not only 
   ride (`GET /api/v1/trips/{trip_id}`) and loads it again every 30 seconds on the ticks of the active journey's
   scheduler. Above the map: "Board at <stop>" with time, delay and platform before the boarding stop is passed, then
   "Next stop: <stop>" (the first stop not passed and not cancelled, else the exit stop) in a polite live region, and
-  "Get off at <stop>" with its expected time. The map draws the ride from the last stop passed after boarding (else the
+  "Get off at <stop>" with its expected time and delay. Until the ride has loaded, these come from the ride's stored
+  status (else the journey's ride). "Last updated <time>" while the latest load of the facts shown failed, the stale
+  notice when they are older than 2 minutes, and "The stops of this ride are not available right now." when the ride
+  fails to load. The map draws the ride from the last stop passed after boarding (else the
   boarding stop, at most the stop before the exit) to the exit stop: the path cut between them, the stops between
   them (cancelled ones faint), both ends as markers and the device position as a dot. Its text version is the ordered
   list "Stops to <exit stop>" of the stops still ahead with expected times, delays, platforms and cancellations.
