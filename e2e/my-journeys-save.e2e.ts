@@ -30,7 +30,6 @@ import {
 } from './my-journeys-support';
 import { type Itinerary, JOURNEYS, type Journeys, ljubljanaMoment, nextDay, openForm } from './routes-support';
 import {
-  changeSearch,
   chooseExperience,
   chooseOption,
   chooseStop,
@@ -59,24 +58,14 @@ function isJourneysTo(url: string, stopId: string): boolean {
   return parsed.pathname === JOURNEYS && parsed.searchParams.get('to_stop_id') === stopId;
 }
 
-/** Shows the ordinary start page: "All stops" when a journey is active. */
-async function ordinaryStartPage(page: Page): Promise<void> {
-  const allStops = region(page, 'Active journey').getByRole('button', { name: 'All stops', exact: true });
-  const to = page.getByRole('combobox', { name: 'To', exact: true });
-  // Journey mode or the ordinary start page, whichever renders.
-  await expect(allStops.or(to).or(changeSearch(page)).first()).toBeVisible();
-  if (await allStops.isVisible()) await allStops.click();
-  await openForm(page);
-}
-
 /**
- * Opens the start page at the real time, plans from the nearest stop (Ljubljana) to Kranj and returns the answer
+ * Opens the Plan page at the real time, plans from the nearest stop (Ljubljana) to Kranj and returns the answer
  * and the first connection with a ride that departs a few minutes from now or later, selected in the table.
  */
 async function planToKranj(page: Page): Promise<{ journeys: Journeys; itinerary: Itinerary } | null> {
-  await page.goto('/');
+  await page.goto('/plan');
   await chooseExperience(page);
-  await ordinaryStartPage(page);
+  await openForm(page);
   const answer = page.waitForResponse((response) => isJourneysTo(response.url(), 'ijpp_1122811'));
   await chooseStop(page, 'To', 'Kranj');
   const find = button(page, 'Find journeys');
@@ -176,7 +165,7 @@ test.describe('saving a connection as a journey', () => {
     await expectNoSeriousViolations(page);
 
     await detailsControl(first).first().click();
-    await expect(page).toHaveURL(/\/journey\b/u);
+    await expect(page).toHaveURL(/\/plan\/journey\b/u);
     const details = page.getByRole('region', { name: /^Journey( from .+)?$/u });
     await expect(button(details, 'Save as my journey')).toBeVisible();
     await expect(button(details, 'Add to existing journey')).toBeVisible();
@@ -437,7 +426,7 @@ test.describe('finding transport for a section', () => {
     await chooseExperience(page);
     const answer = page.waitForResponse((response) => isJourneysTo(response.url(), 'ijpp_1122811'));
     await button(page, 'Find a connection from Ljubljana to Kranj').click();
-    await expect(page).toHaveURL(/\/\?(?=.*\bjourney=jf\b)(?=.*\bsection=x1\b)/u);
+    await expect(page).toHaveURL(/\/plan\?(?=.*\bjourney=jf\b)(?=.*\bsection=x1\b)/u);
     const response = await answer;
     expect(new URL(response.url()).searchParams.get('from_stop_id')).toBe('ijpp_1122804');
     const journeys = (await response.json()) as Journeys;
@@ -475,7 +464,7 @@ test.describe('finding transport for a section', () => {
 
     // The planner details offer it too.
     await detailsControl(againRow).first().click();
-    await expect(page).toHaveURL(/\/journey\b/u);
+    await expect(page).toHaveURL(/\/plan\/journey\b/u);
     const details = page.getByRole('region', { name: /^Journey( from .+)?$/u });
     await expect(button(details, 'Use for Ljubljana to Kranj')).toBeVisible();
     await page.goBack();
@@ -494,7 +483,7 @@ test.describe('finding transport for a section', () => {
       page,
       stored([journey('jf', 'Commute', [stopStay('s1', 'ljubljana'), stopStay('s2', 'kranj')])]),
     );
-    await openAt(page, '/?journey=jf&section=x1');
+    await openAt(page, '/plan?journey=jf&section=x1');
     await button(region(page, 'Finding transport'), 'Back to the journey').click();
     await expect(page).toHaveURL(/\/journeys\/jf$/u);
     expect(await focusedHeading(page)).toBe('Ljubljana to Kranj');
@@ -508,7 +497,7 @@ test.describe('finding transport for a section', () => {
       stored([journey('jf', 'Tomorrow', [stopStay('s1', 'ljubljana', { departure }), stopStay('s2', 'kranj')])]),
     );
     const request = page.waitForRequest((candidate) => isJourneysTo(candidate.url(), 'ijpp_1122811'));
-    await openAt(page, '/?journey=jf&section=x1');
+    await openAt(page, '/plan?journey=jf&section=x1');
     const time = new URL((await request).url()).searchParams.get('time');
     expect(time).not.toBeNull();
     expect(Date.parse(time!)).toBe(Date.parse(departure));
@@ -525,7 +514,7 @@ test.describe('finding transport for a section', () => {
       stored([journey('jh', 'From home', [pointStay('s1', 'Home', 46.0584, 14.5127), stopStay('s2', 'kranj')])]),
     );
     const request = page.waitForRequest((candidate) => isJourneysTo(candidate.url(), 'ijpp_1122811'));
-    await openAt(page, '/?journey=jh&section=x1');
+    await openAt(page, '/plan?journey=jh&section=x1');
     const query = new URL((await request).url()).searchParams;
     expect(query.get('from_stop_id')).toBeNull();
     expect(Number(query.get('from_lat'))).toBeCloseTo(46.0584, 4);

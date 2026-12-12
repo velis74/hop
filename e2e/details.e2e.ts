@@ -204,20 +204,22 @@ async function expectRideDetails(page: Page, trip: Trip, entryId: string, exitId
 
 test.use({ geolocation: NEAR_LJUBLJANA, permissions: ['geolocation'] });
 
-test.beforeEach(async ({ page }) => {
-  await page.goto('/');
+/** Opens a page of a new context and answers the experience dialog. */
+async function openPage(page: Page, path: string): Promise<void> {
+  await page.goto(path);
   await chooseExperience(page);
-});
+}
 
 test('a departure opens its ride details with the stop timeline, entry stop and amenities', async ({ page }) => {
   test.skip(!inServiceHours(), 'no departures expected at the fixture stop at this hour');
+  await openPage(page, '/departures');
   const item = departureItems(departuresList(page)).first();
   await expect(item).toBeVisible();
 
   const answer = tripResponse(page);
   await detailsControl(item).first().click();
   const trip = await answer;
-  await expect(page).toHaveURL(/\/ride\/[^/?]+/u);
+  await expect(page).toHaveURL(/\/departures\/ride\/[^/?]+/u);
   const heading = await focusedHeading(page);
   await expectViewAnnounced(page, heading);
 
@@ -245,8 +247,9 @@ test('a ride opened with its entry and exit stop shows both, the travel time and
   test.skip(!leg, `no direct ride from ${NEAREST_STOP} to ${DESTINATION} in the journeys`);
 
   const answer = tripResponse(page);
-  await page.goto(
-    `/ride/${encodeURIComponent(leg!.trip_id!)}?from=${STOP_IDS[NEAREST_STOP]}&to=${STOP_IDS[DESTINATION]}`,
+  await openPage(
+    page,
+    `/departures/ride/${encodeURIComponent(leg!.trip_id!)}?from=${STOP_IDS[NEAREST_STOP]}&to=${STOP_IDS[DESTINATION]}`,
   );
   const trip = await answer;
   expect(trip.trip_id).toBe(leg!.trip_id);
@@ -271,7 +274,7 @@ test('a ride opened with its entry and exit stop shows both, the travel time and
 });
 
 test('an unknown ride says that it was not found', async ({ page }) => {
-  await page.goto('/ride/no-such-ride');
+  await openPage(page, '/departures/ride/no-such-ride');
   await expect(
     page
       .getByRole('main')
@@ -284,6 +287,7 @@ test('an unknown ride says that it was not found', async ({ page }) => {
 test('journey details show each ride, the transfers with their waiting time, walks and the totals', async ({
   page,
 }) => {
+  await openPage(page, '/plan');
   await openForm(page);
   const answer = journeysResponse(page, STOP_IDS[OTHER_STOP]);
   await searchStop(page, 'To', OTHER_STOP);
@@ -299,7 +303,7 @@ test('journey details show each ride, the transfers with their waiting time, wal
   await detailsControl(itineraryItem(journeysList(page), itinerary.id))
     .first()
     .click();
-  await expect(page).toHaveURL(/\/journey\b/u);
+  await expect(page).toHaveURL(/\/plan\/journey\b/u);
   const heading = await focusedHeading(page);
   await expectViewAnnounced(page, heading);
 

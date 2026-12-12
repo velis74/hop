@@ -1,4 +1,4 @@
-import { expect, type Page } from '@playwright/test';
+import { expect, type Locator, type Page } from '@playwright/test';
 
 import {
   chooseExperience,
@@ -25,14 +25,23 @@ async function openSettings(page: Page): Promise<void> {
 
 async function goHome(page: Page): Promise<void> {
   await page.goto('/');
-  await expect(page.getByRole('heading', { name: 'Departures', exact: true })).toBeVisible();
+  await expect(overviewHeading(page)).toBeVisible();
 }
 
+function overviewHeading(page: Page): Locator {
+  return page.getByRole('heading', { level: 1, name: 'Overview', exact: true });
+}
+
+/** Font size of the departures board heading and the size of the swap button of the planner. */
 async function measure(page: Page): Promise<{ font: number; target: number }> {
+  await page.goto('/departures');
   const heading = page.getByRole('heading', { level: 2, name: NEAREST_STOP, exact: true });
   await expect(heading).toBeVisible();
   const font = await heading.evaluate((element) => parseFloat(getComputedStyle(element).fontSize));
-  const box = await page.getByRole('button', { name: 'Swap from and to', exact: true }).boundingBox();
+  await page.goto('/plan');
+  const swap = page.getByRole('button', { name: 'Swap from and to', exact: true });
+  await expect(swap).toBeVisible();
+  const box = await swap.boundingBox();
   expect(box).not.toBeNull();
   return { font, target: Math.min(box!.width, box!.height) };
 }
@@ -56,10 +65,10 @@ test('first start asks for an experience and remembers the choice on the device'
   await expectNoSeriousViolations(page);
 
   await chooseExperience(page, 'Simple and large');
-  await expect(page.getByRole('heading', { name: 'Departures', exact: true })).toBeVisible();
+  await expect(overviewHeading(page)).toBeVisible();
 
   await page.reload();
-  await expect(page.getByRole('heading', { name: 'Departures', exact: true })).toBeVisible();
+  await expect(overviewHeading(page)).toBeVisible();
   await expect(page.getByRole('dialog', { name: 'Choose your experience' })).toHaveCount(0);
 
   await openSettings(page);
@@ -88,7 +97,7 @@ test('the experience dialog is operable by keyboard', async ({ page }) => {
   await expect(dialog).toBeHidden();
 
   await page.reload();
-  await expect(page.getByRole('heading', { name: 'Departures', exact: true })).toBeVisible();
+  await expect(overviewHeading(page)).toBeVisible();
   await expect(page.getByRole('dialog', { name: 'Choose your experience' })).toHaveCount(0);
 });
 
@@ -126,7 +135,7 @@ test('"Simple and large" has a larger font and touch targets than "Lively"', asy
 });
 
 test('"Simple and large" runs no decorative animation', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/departures');
   await chooseExperience(page, 'Simple and large');
   await expect(page.getByRole('heading', { level: 2, name: NEAREST_STOP, exact: true })).toBeVisible();
   if (inServiceHours()) await expect(departuresList(page)).toBeVisible();
@@ -137,7 +146,7 @@ test('"Simple and large" runs no decorative animation', async ({ page }) => {
 for (const experience of ['Lively', 'Simple and large'] as const) {
   test(`prefers-reduced-motion disables animation in "${experience}"`, async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
-    await page.goto('/');
+    await page.goto('/departures');
     await chooseExperience(page, experience);
     await expect(page.getByRole('heading', { level: 2, name: NEAREST_STOP, exact: true })).toBeVisible();
     if (inServiceHours()) await expect(departuresList(page)).toBeVisible();

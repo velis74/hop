@@ -10,7 +10,6 @@ import {
   escapeRegExp,
   expectNoSeriousViolations,
   expectStopShown,
-  inServiceHours,
   isApiRequest,
   itineraryItems,
   journeyCard,
@@ -27,6 +26,8 @@ import {
 } from './support';
 
 const JOURNEYS = '/api/v1/journeys';
+/** The prompt the planner shows while "To" is empty. */
+const CHOOSE_TO = 'Choose where the journey ends.';
 
 interface Itinerary {
   id: string;
@@ -90,9 +91,9 @@ function laterToday(hours: number): Date | null {
 test.use({ geolocation: NEAR_LJUBLJANA, permissions: ['geolocation'] });
 
 test.beforeEach(async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/plan');
   await chooseExperience(page);
-  await expect(page.getByRole('heading', { name: 'Departures', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Plan a journey', exact: true })).toBeVisible();
 });
 
 test('"From" is the nearest stop and "To" is empty, with "Leave now" chosen', async ({ page }) => {
@@ -278,18 +279,17 @@ test('selecting a journey draws it on the map and shows its legs, a second press
   await expect(journeyShown).toHaveCount(0);
 });
 
-test('clearing "To" returns to the departures board', async ({ page }) => {
+test('clearing "To" removes the journeys and asks where the journey ends, keeping "From"', async ({ page }) => {
   await planToDestination(page);
-  await expect(page.getByRole('group', { name: 'Nearby stops', exact: true })).toHaveCount(0);
 
   await clearStop(page, 'To');
   await expect(page.getByRole('heading', { name: 'Journeys', exact: true })).toHaveCount(0);
-  await expect(page.getByRole('group', { name: 'Nearby stops', exact: true })).toBeVisible();
+  await expect(page.getByText(CHOOSE_TO, { exact: true })).toBeVisible();
   await expectStopShown(page, 'From', NEAREST_STOP);
-  if (inServiceHours()) await expect(departuresBoard(page)).toBeVisible();
+  await expect(departuresBoard(page)).toHaveCount(0);
 });
 
-test('"Clear To" is reached with Tab and empties "To", returning to the departures board', async ({ page }) => {
+test('"Clear To" is reached with Tab and empties "To", removing the journeys', async ({ page }) => {
   await planToDestination(page);
   // One clear control per field.
   await expect(page.getByRole('button', { name: /^clear\b.*\bTo$/i })).toHaveCount(1);
@@ -304,9 +304,8 @@ test('"Clear To" is reached with Tab and empties "To", returning to the departur
   await expect(to).toHaveValue('');
   await expect.poll(() => stopFieldText(to)).not.toContain(DESTINATION);
   await expect(page.getByRole('heading', { name: 'Journeys', exact: true })).toHaveCount(0);
-  await expect(page.getByRole('group', { name: 'Nearby stops', exact: true })).toBeVisible();
+  await expect(page.getByText(CHOOSE_TO, { exact: true })).toBeVisible();
   await expectStopShown(page, 'From', NEAREST_STOP);
-  if (inServiceHours()) await expect(departuresBoard(page)).toBeVisible();
 });
 
 test('the stop chosen in "From" and in "To" describes its field', async ({ page }) => {

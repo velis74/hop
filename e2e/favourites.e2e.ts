@@ -23,7 +23,7 @@ function favouriteList(page: Page) {
 test('an operator marked as favourite from a departure is tagged, listed in the settings and unmarked there', async ({
   page,
 }) => {
-  await page.goto('/');
+  await page.goto('/departures');
   await chooseExperience(page);
   test.skip(!inServiceHours(), 'no departures expected at the fixture stop at this hour');
 
@@ -55,7 +55,7 @@ test('an operator marked as favourite from a departure is tagged, listed in the 
   await page.reload();
   await expect(page.getByText(NONE, { exact: true })).toBeVisible();
 
-  await page.goto('/');
+  await page.goto('/departures');
   await expect(
     departuresList(page)
       .getByRole('button', { name: `Favourite operator: ${operator}`, exact: true })
