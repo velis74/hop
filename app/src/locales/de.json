@@ -803,6 +803,13 @@
       "find": "Verbindung von {from} nach {to} suchen"
     }
   },
+  "currentRideMap": {
+    "heading": "Ihre Fahrt",
+    "nextStop": "Nächster Halt: {stop}",
+    "boardAt": "Einsteigen in {stop}",
+    "getOffAt": "Aussteigen in {stop}",
+    "stopsTo": "Halte bis {stop}"
+  },
   "journeyReport": {
     "title": "Bericht: {name}",
     "back": "Zurück zur Reise",

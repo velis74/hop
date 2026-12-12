@@ -803,6 +803,13 @@
       "find": "Pronađi vezu: {from} – {to}"
     }
   },
+  "currentRideMap": {
+    "heading": "Vaša vožnja",
+    "nextStop": "Sljedeća stanica: {stop}",
+    "boardAt": "Ulaz na stanici {stop}",
+    "getOffAt": "Izlaz na stanici {stop}",
+    "stopsTo": "Stanice do {stop}"
+  },
   "journeyReport": {
     "title": "Izvještaj: {name}",
     "back": "Natrag na putovanje",
