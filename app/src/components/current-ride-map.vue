@@ -10,7 +10,8 @@
       <span v-for="detail in headlineDetails" :key="detail.key" :class="detail.class">{{ detail.text }}</span>
     </p>
     <p v-if="exitText" class="current-ride-map__exit text-title-medium mt-2" data-exit-stop>
-      <span>{{ exitText }}</span>
+      <!-- The space separates the name from the time in the text content; flex lays out the spans. -->
+      <span>{{ exitTime ? `${exitText} ` : exitText }}</span>
       <span v-if="exitTime">{{ exitTime }}</span>
     </p>
 

@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { nextTick } from 'vue';
 
 import type { Trip } from '../api/hop-api';
 import { useActiveJourneyLive } from '../composables/active-journey';
@@ -115,16 +116,17 @@ describe('CurrentRideMap', () => {
   });
 
   it('announces the next stop in a polite live region when it changes', async () => {
-    const live = useActiveJourneyLive();
-    live.now = 1_000_000;
     const { wrapper } = await render({ state: rideState(true), answer: tripWith([0]) });
+    // The app's pinia, created by mountApp.
+    const live = useActiveJourneyLive();
 
     const region = wrapper.get('[data-next-stop]').element.parentElement!;
     expect(region.getAttribute('aria-live')).toBe('polite');
     expect(region.getAttribute('aria-atomic')).toBe('true');
 
     mockApi('get', '/trips/:id', tripWith([0, 1]));
-    live.now = 1_000_000 + REFRESH_INTERVAL_MS;
+    live.now += REFRESH_INTERVAL_MS;
+    await nextTick();
     await flushPromises();
     expect(region.textContent?.trim()).toBe('Next stop: Lesce-Bled');
   });
@@ -148,7 +150,7 @@ describe('CurrentRideMap', () => {
     const items = wrapper.get('ol').findAll('li');
     expect(items).toHaveLength(4);
     expect(items[0].text()).toContain('Ljubljana');
-    expect(items[0].text()).toContain('Board here');
+    expect(items[0].text()).toContain('Get on here');
   });
 
   it('draws the ride from the last stop passed to the exit', async () => {

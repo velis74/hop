@@ -1,6 +1,6 @@
 import { createPinia, setActivePinia } from 'pinia';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { effectScope, ref } from 'vue';
+import { effectScope, nextTick, ref } from 'vue';
 
 import type { Trip } from '../api/hop-api';
 import type { JourneyLegStop, RideLeg } from '../journeys/types';
@@ -272,10 +272,12 @@ describe('useCurrentRideTrip', () => {
     await flushPromises();
 
     live.now = 1_000_000 + REFRESH_INTERVAL_MS - 500;
+    await nextTick();
     await flushPromises();
     expect(requests).toHaveLength(1);
 
     live.now = 1_000_000 + REFRESH_INTERVAL_MS;
+    await nextTick();
     await flushPromises();
     expect(requests).toHaveLength(2);
     scope.stop();
@@ -290,6 +292,7 @@ describe('useCurrentRideTrip', () => {
     vi.spyOn(document, 'hidden', 'get').mockReturnValue(true);
 
     live.now = 1_000_000 + 2 * REFRESH_INTERVAL_MS;
+    await nextTick();
     await flushPromises();
     expect(requests).toHaveLength(1);
     scope.stop();
@@ -304,6 +307,7 @@ describe('useCurrentRideTrip', () => {
     mockApi('get', '/trips/:id', {}, { status: 502 });
 
     live.now = 1_000_000 + REFRESH_INTERVAL_MS;
+    await nextTick();
     await flushPromises();
     expect(state.error.value).toBe(true);
     expect(state.trip.value?.trip_id).toBe('trip-1');
@@ -319,6 +323,7 @@ describe('useCurrentRideTrip', () => {
     await flushPromises();
 
     tripId.value = 'trip-2';
+    await nextTick();
     expect(state.trip.value).toBeNull();
     await flushPromises();
     expect(state.trip.value?.trip_id).toBe('trip-2');
