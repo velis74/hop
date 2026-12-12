@@ -55,10 +55,10 @@ All notable changes to this project are documented in this file. The format is b
 - API: the state of one ride between a boarding and an exit stop (`/trips/{trip_id}/status`): upcoming, departed,
   arrived or cancelled, with delay and platform at both stops.
 - Web app: My routes: pairs of stops saved from the planner, a journey or its details (at most 50, kept on the
-  device), renamed and removed on the page "My routes"; route cards on the start screen with the next 3
+  device), renamed and removed on the page "My routes"; route cards on the Overview with the next 3
   connections from the stop of a route nearest to you, within 10, 30 or 100 km or the nearest route only (a
   setting), with "Swap direction", and a card for every route without a location.
-- Web app: "Did I miss it?" on the start screen and on every route card: a train, line or time searched from
+- Web app: "Did I miss it?" on every route card: a train, line or time searched from
   2 hours before now to 2 hours after it, answered with the ride's countdown, delay and platform, refreshed every
   30 seconds and announced to screen readers only when it changes.
 - API: place search (`/places`): stops, towns and other settlements, and addresses by name, optionally biased
@@ -84,11 +84,11 @@ All notable changes to this project are documented in this file. The format is b
   (from a position for a stay without a stop) with a "Use for" button per connection.
 - Web app: the active journey: started with "Start journey" or by itself while the app is open when its next ride
   departs within 3 hours or one is under way, ended with "End journey" or 30 minutes after its last ride arrives
-  (then its report opens once). Journey mode of the start screen shows the current ride with its state, delay and
-  platform, the alternatives ahead with their next departure and "Switch", the delay impact on every following
-  transfer up to the next night, and the transfers and stays coming up; "All stops" returns to the ordinary start
-  screen. When the delay makes a paid ride unreachable, it offers a catch-up connection or walk as a new
-  alternative and names the alternatives that still catch it. Actual times, cancellations, platforms and used rides
+  (then its report opens once). While a journey is active, the Overview shows the current ride with its state, delay
+  and platform, the alternatives ahead with their next departure and "Switch", the delay impact on every following
+  transfer up to the next night, and the transfers and stays coming up. When the delay makes a paid ride
+  unreachable, it offers a catch-up connection or walk as a new alternative and names the alternatives that still
+  catch it. Actual times, cancellations, platforms and used rides
   are filled from the trip status. Start, end, switch and delay changes are announced to screen readers.
 - Web app: "Did I miss it?" in journey mode answers the current ride at once, offers "Search another train", "I
   missed it" and the alternatives still reachable after a missed or cancelled ride.
@@ -125,6 +125,21 @@ All notable changes to this project are documented in this file. The format is b
   the network.
 - Web app: every icon, Vuetify's own included, is an SVG bundled with the app; the Material Design icon font is no
   longer loaded (about 440 KiB less to download on the first visit).
+- API: one stop by id (`/stops/{id}`), with the transport modes of its station; an unknown id answers 404
+  `hop.stop_not_found`.
+- Web app: three pages in place of the start screen. The Overview (`/`) shows the current ride map, the active
+  journey, the route cards, the next planned journey within 24 hours and links to the nearby stops with "All
+  departures". Departures (`/departures`) has the stop search, nearby stops, departures board and map; `?stop=<id>`
+  opens the board of that stop. Plan (`/plan`, "Plan a journey") has the "From" and "To" form, the journey results
+  and the map. Ride and journey details open under their page (`/departures/ride/:tripId`, `/plan/ride/:tripId`,
+  `/plan/journey`); the old addresses `/ride/:tripId` and `/journey` lead there. The navigation lists Overview,
+  Departures and Plan first.
+- Web app: the current ride map ("Your ride") on the Overview while the active journey is on a ride: "Board at"
+  before boarding, then the next stop and "Get off at" the exit stop, the map of the ride from the last stop passed to
+  the exit with the stops in between and your position, and the list of the stops still ahead with times, delays,
+  platforms and cancellations; reloaded every 30 seconds.
+- Web app: a quick start on the Overview for a rider without saved routes and journeys: the nearby stops, or a stop
+  search and "Use my location" without a location, and links to plan a journey and to save a route.
 
 ### Changed
 
