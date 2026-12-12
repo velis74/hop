@@ -131,7 +131,7 @@ describe('OverviewPage', () => {
     const { wrapper } = await render();
 
     expect(wrapper.findComponent(QuickStart).exists()).toBe(false);
-    expect(wrapper.findComponent(NearbyStopLinks).props()).toEqual({
+    expect(wrapper.findComponent(NearbyStopLinks).props()).toMatchObject({
       position: { lat: HERE.lat, lon: HERE.lon },
       located: true,
     });

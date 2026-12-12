@@ -510,7 +510,7 @@ describe('DeparturesPage views', () => {
     const { router } = await renderApp('/departures/ride/trip-1?from=s2&return=overview');
 
     document.querySelector<HTMLButtonElement>('.back-to-list')!.click();
-    await settle();
+    await arrive(router, '/');
 
     expect(router.currentRoute.value.fullPath).toBe('/');
   });

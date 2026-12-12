@@ -97,8 +97,11 @@ describe('QuickStart', () => {
     await flushPromises();
     const option = document.body.querySelector<HTMLElement>('.v-overlay-container .v-list-item');
     expect(option).not.toBeNull();
+    console.warn('OPTIONS', document.body.querySelectorAll('.v-overlay-container .v-list-item').length, option!.textContent);
+    router.afterEach((to, _f, fail) => console.warn('NAV', to.fullPath, String(fail)));
     option!.click();
     await flushPromises();
+    console.warn('EMITTED', JSON.stringify(wrapper.findComponent({ name: 'StopSearch' }).emitted()));
 
     expect(router.currentRoute.value.name).toBe('departures');
     expect(router.currentRoute.value.query).toEqual({ stop: 'si:1' });
