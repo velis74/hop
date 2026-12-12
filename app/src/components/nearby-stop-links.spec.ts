@@ -113,7 +113,7 @@ describe('NearbyStopLinks', () => {
     ]);
     expect(icons.every((icon) => icon.attributes('aria-hidden') === 'true')).toBe(true);
     expect(first.get('.nearby-stop-link-name > span:first-child').text()).toBe('Ljubljana');
-    expect(first.get('.nearby-stop-link-hidden').text()).toBe(', Train and Bus,');
+    expect(first.get('.visually-hidden').text()).toBe(', Train and Bus,');
     expect(first.get('.nearby-stop-link-distance').text()).toBe('21 m');
     // A stop without modes shows the generic transit icon.
     const navje = stopLinks(wrapper)[2];

@@ -232,7 +232,8 @@ export function escapeRegExp(text: string): string {
 
 /** Matches an accessible name that is the stop name, optionally followed by details after a comma or a line break. */
 export function stopNamePattern(name: string): RegExp {
-  return new RegExp(`^${escapeRegExp(name)}(?![\\p{L}\\p{N} ])`, 'u');
+  // Hidden text in a name may add a space before its separator: "Ljubljana , Train, 21 m".
+  return new RegExp(`^${escapeRegExp(name)}(?! *[\\p{L}\\p{N}])`, 'u');
 }
 
 export function stopField(page: Page, label: StopField): Locator {

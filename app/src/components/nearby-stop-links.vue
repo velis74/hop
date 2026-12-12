@@ -30,7 +30,7 @@
         <router-link :to="{ name: 'departures', query: { stop: stop.id } }" class="nearby-stop-link">
           <span class="nearby-stop-link-name">
             <span>{{ stop.name }}</span>
-            <span class="nearby-stop-link-hidden">{{ hiddenModes(stop) }}</span>
+            <span class="visually-hidden">{{ hiddenModes(stop) }}</span>
           </span>
           <span class="nearby-stop-link-modes">
             <v-icon v-for="icon in modeIcons(stop)" :key="icon" :icon="icon" size="small" aria-hidden="true" />
@@ -175,11 +175,6 @@ watch(
   flex: 1 1 auto;
   min-width: 0;
   text-decoration: underline;
-}
-
-/* Inline and without size: an absolutely positioned element would get a space before the separator in the name. */
-.nearby-stop-link-hidden {
-  font-size: 0;
 }
 
 .nearby-stop-link-modes {
