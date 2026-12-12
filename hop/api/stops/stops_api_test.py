@@ -317,3 +317,11 @@ def test_one_stop_is_documented(api):
     assert "hop.stop_not_found" in operation["responses"]["404"]["description"]
     assert "hop.timetable_unavailable" in operation["responses"]["502"]["description"]
     assert operation["responses"]["200"]["content"]["application/json"]["schema"]["$ref"].endswith("/Stop")
+
+
+def test_one_stop_documents_only_the_not_found_it_answers(api):
+    not_found = api.get("/api/openapi.json").json()["paths"]["/api/v1/stops/{pk}"]["get"]["responses"]["404"]
+
+    assert "fastapi-viewsets.not_found" not in not_found["description"]
+    examples = not_found["content"]["application/json"]["examples"]
+    assert [example["value"]["detail_code"] for example in examples.values()] == ["hop.stop_not_found"]

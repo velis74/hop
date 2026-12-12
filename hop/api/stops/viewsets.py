@@ -9,8 +9,8 @@ from fastapi_viewsets.context import Context
 from fastapi_viewsets.decorators import ViewSetRouter
 from fastapi_viewsets.endpoint_docs import endpoint_docs
 from fastapi_viewsets.list_query import ListQuery
-from fastapi_viewsets.mixins import ListMixin, RetrieveMixin
-from fastapi_viewsets.response_classes import error_entry, merge_responses
+from fastapi_viewsets.mixins import ListMixin
+from fastapi_viewsets.response_classes import error_entry
 from pydantic import BaseModel, Field
 
 from hop.api.departures.mapping import place_modes, stop_zone, TransportMode
@@ -34,6 +34,11 @@ SEARCH_CANDIDATES = 100
 LINKED_STOPS_TTL_SECONDS = 300
 LINKED_STOPS_MAX_ENTRIES = 5000
 ONE_STOP_PER_STATION = "A station published by several timetables is listed once."
+STOP_NOT_FOUND_RESPONSE = error_entry(
+    404,
+    "The timetable has no stop with the id (`detail_params.stop_id`): `hop.stop_not_found`.",
+    StopNotFoundError("ijpp_0"),
+)
 
 
 class Stop(BaseModel):
@@ -220,14 +225,7 @@ class NearbyStopsViewSet(ListMixin[NearbyStop, NearbyStopsFilter]):
             ),
             "response_description": "The stop.",
             "parameters": {"pk": "Stop id, prefixed with its dataset (`ijpp_1122804`)."},
-            "responses": merge_responses(
-                error_entry(
-                    404,
-                    "The timetable has no stop with the id (`detail_params.stop_id`): `hop.stop_not_found`.",
-                    StopNotFoundError("ijpp_0"),
-                ),
-                MOTIS_UNAVAILABLE_RESPONSE,
-            ),
+            "responses": MOTIS_UNAVAILABLE_RESPONSE,
         },
         "list_items": {
             "summary": "Search stops by name",
@@ -241,7 +239,7 @@ class NearbyStopsViewSet(ListMixin[NearbyStop, NearbyStopsFilter]):
         },
     }
 )
-class StopsViewSet(ListMixin[Stop, StopSearchFilter], RetrieveMixin[str, Stop]):
+class StopsViewSet(ListMixin[Stop, StopSearchFilter]):
     """Public transport stops: search by name, one stop by id and stops near a position."""
 
     __router = ViewSetRouter()
@@ -255,7 +253,10 @@ class StopsViewSet(ListMixin[Stop, StopSearchFilter], RetrieveMixin[str, Stop]):
         records = await self.apply_sort(context, query, records)
         return await self.apply_pagination(context, query, records)
 
-    async def perform_retrieve(self, context: Context, pk: str) -> Stop:  # noqa: ARG002 - the mixin's signature
+    # Own route instead of `RetrieveMixin`: a 404 the route declares replaces the mixin's
+    # `fastapi-viewsets.not_found`, which this endpoint never answers.
+    @__router.get("{pk}", responses=STOP_NOT_FOUND_RESPONSE)
+    async def retrieve(self, pk: str) -> Stop:
         motis = get_motis()
         try:
             found = place_stop((await motis.stop(pk))["place"])
