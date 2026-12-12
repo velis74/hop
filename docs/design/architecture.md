@@ -720,6 +720,14 @@ Requests for permission ask for redistribution through the public API, not only 
   second section with the catch-up and the paid ride's section's legs from the paid ride on, to that section's to
   stay. The offer names the main stays it skips.
 - Without a connection the active journey shows the stored status with its age and the stale notice.
+- Current ride map ("Your ride", Overview): while the current part of the active journey is a ride, the app loads the
+  ride (`GET /api/v1/trips/{trip_id}`) and loads it again every 30 seconds on the ticks of the active journey's
+  scheduler. Above the map: "Board at <stop>" with time, delay and platform before the boarding stop is passed, then
+  "Next stop: <stop>" (the first stop not passed and not cancelled, else the exit stop) in a polite live region, and
+  "Get off at <stop>" with its expected time. The map draws the ride from the last stop passed after boarding (else the
+  boarding stop, at most the stop before the exit) to the exit stop: the path cut between them, the stops between
+  them (cancelled ones faint), both ends as markers and the device position as a dot. Its text version is the ordered
+  list "Stops to <exit stop>" of the stops still ahead with expected times, delays, platforms and cancellations.
 
 ### Journey report and CSV export
 

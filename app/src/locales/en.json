@@ -813,6 +813,13 @@
       "find": "Find a connection from {from} to {to}"
     }
   },
+  "currentRideMap": {
+    "heading": "Your ride",
+    "nextStop": "Next stop: {stop}",
+    "boardAt": "Board at {stop}",
+    "getOffAt": "Get off at {stop}",
+    "stopsTo": "Stops to {stop}"
+  },
   "journeyReport": {
     "title": "Report: {name}",
     "back": "Back to the journey",

@@ -813,6 +813,13 @@
       "find": "Пронађи везу: {from} – {to}"
     }
   },
+  "currentRideMap": {
+    "heading": "Ваша вожња",
+    "nextStop": "Следећа станица: {stop}",
+    "boardAt": "Улаз на станици {stop}",
+    "getOffAt": "Излаз на станици {stop}",
+    "stopsTo": "Станице до {stop}"
+  },
   "journeyReport": {
     "title": "Извештај: {name}",
     "back": "Назад на путовање",
