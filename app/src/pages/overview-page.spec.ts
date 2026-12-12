@@ -192,9 +192,12 @@ describe('OverviewPage', () => {
     expect(map.exists()).toBe(true);
     expect(map.props('journey')).toMatchObject({ id: 'j1' });
     expect(map.props('position')).toEqual({ lat: HERE.lat, lon: HERE.lon });
-    expect(wrapper.findComponent(ActiveJourney).exists()).toBe(true);
+    expect(wrapper.findComponent(ActiveJourney).props('rideFactsOnMap')).toBe(true);
     expect(wrapper.findComponent(RouteCards).exists()).toBe(false);
     expect(wrapper.find('section.route-cards').exists()).toBe(false);
+    const headings = wrapper.findAll('h1, h2, h3').map((heading) => heading.element.tagName);
+    expect(headings.slice(0, 3)).toEqual(['H1', 'H2', 'H3']);
+    expect(wrapper.get('[data-current-ride-heading]').element.tagName).toBe('H3');
     const order = [CurrentRideMap, ActiveJourney, NextJourneyCard, NearbyStopLinks].map(
       (component) => wrapper.findComponent(component).element as Element,
     );

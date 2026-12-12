@@ -708,9 +708,12 @@ Requests for permission ask for redistribution through the public API, not only 
   ride departs within 3 hours or it has a ride under way. It ends with "End journey" or 30 minutes after the arrival
   of its last ride, and then opens its report once. An ended journey does not start by itself again.
 - The active journey follows the main route. The Overview shows it in place of the route cards (journey mode): the
-  current ride (state, delay, platform, time to
-  its exit stop), then the next transfers and sections; below the current ride it lists the alternatives that leave
-  from a stay still ahead, each with its next departure and "Switch", which applies it.
+  current ride (`current-ride.vue`, heading level 3), then the next transfers and sections; below the current ride it
+  lists the alternatives that leave from a stay still ahead, each with its next departure and "Switch", which applies
+  it. A current ride is named by its heading; its times, state, delay, platform and freshness are in the current ride
+  map above the active journey, and the current ride adds a cancelled exit stop and "Did I miss it?". A transport
+  between stays shows its times and state (starts in, ends in). For 10 minutes after a ride has arrived the current
+  ride says "Arrived at <stop>"; with no item left it says that all rides have arrived.
 - Delay impact: with a delayed current ride the app shows the margin to every following transfer and marks the ones
   that the delay misses. For the next ride marked "Paid" it searches a connection from the current position or the
   current ride's exit stop to that ride's boarding stop arriving before its departure, and offers the earliest; it also

@@ -168,8 +168,8 @@ function button(wrapper: VueWrapper, text: string) {
   return found;
 }
 
-async function render() {
-  const mounted = await mountApp(ActiveJourney, { props: { journey: journey() } });
+async function render(props: { rideFactsOnMap?: boolean } = {}) {
+  const mounted = await mountApp(ActiveJourney, { props: { journey: journey(), ...props } });
   const store = useJourneysStore();
   await mounted.wrapper.setProps({ journey: store.activeJourney as Journey });
   await settle();
@@ -233,6 +233,38 @@ describe('ActiveJourney', () => {
     const alerts = wrapper.findAll('[role="alert"]');
     expect(alerts).toHaveLength(1);
     expect(alerts[0].text()).toBe('Your stop is cancelled');
+  });
+
+  it('leaves the ride facts to the ride map and keeps "Your stop is cancelled" and "Did I miss it?"', async () => {
+    const { wrapper } = await render({ rideFactsOnMap: true });
+    useActiveJourneyLive().setStatuses(
+      {
+        r1: status(
+          {
+            scheduled_departure: '2026-12-01T08:05:00+01:00',
+            expected_departure: '2026-12-01T08:08:00+01:00',
+            delay_minutes: 3,
+            platform: '4',
+          },
+          { cancelled: true },
+        ),
+      },
+      { r1: NOW.getTime() },
+      new Set(),
+    );
+    await settle();
+
+    const region = wrapper.get('section.current-ride');
+    const heading = region.get('[data-current-ride-heading]');
+    expect(heading.element.tagName).toBe('H3');
+    expect(heading.text()).toBe('Train LPV 2418 to Jesenice');
+    expect(region.text()).not.toContain('08:05');
+    expect(region.text()).not.toContain('Departs in');
+    expect(region.text()).not.toContain('+3 min');
+    expect(region.text()).not.toContain('Platform 4');
+    expect(region.get('[role="alert"]').text()).toBe('Your stop is cancelled');
+    expect(region.text()).toContain('Did I miss it?');
+    expect(regionNames(wrapper)).toEqual(['Active journey', 'Current ride', 'Alternatives', 'Coming up']);
   });
 
   it('lists the transfer and the last stay in "Coming up"', async () => {

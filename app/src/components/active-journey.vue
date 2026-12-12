@@ -15,7 +15,7 @@
     </div>
     <div role="status" class="active-journey__status">{{ live.statusText }}</div>
 
-    <current-ride :journey="journey" :state="state" class="mb-4" />
+    <current-ride :journey="journey" :state="state" :ride-facts-on-map="rideFactsOnMap" class="mb-4" />
     <journey-alternatives-ahead :journey="journey" :state="state" class="mb-4" />
     <delay-impact :journey="journey" :state="state" class="mb-4" />
 
@@ -69,8 +69,11 @@ import CurrentRide from './current-ride.vue';
 import DelayImpact from './delay-impact.vue';
 import JourneyAlternativesAhead from './journey-alternatives-ahead.vue';
 
-/** Journey mode of the Overview (F items 69–75): the region "Active journey" of `journey`. */
-const props = defineProps<{ journey: Journey }>();
+/**
+ * Journey mode of the Overview (F items 69–75): the region "Active journey" of `journey`. `rideFactsOnMap`: the
+ * current ride map is shown beside it and holds the current ride's facts.
+ */
+const props = withDefaults(defineProps<{ journey: Journey; rideFactsOnMap?: boolean }>(), { rideFactsOnMap: false });
 
 const { t } = useI18n();
 const router = useRouter();

@@ -8,26 +8,30 @@
     </p>
 
     <template v-if="current?.kind === 'ride'">
-      <p>
-        {{
-          t('journey.legFromTo', {
-            departure: text.time(current.departure, legStopZone(current.ride.from)),
-            from: current.ride.from.name,
-            arrival: text.time(current.arrival, legStopZone(current.ride.to)),
-            to: current.ride.to.name,
-          })
-        }}
-      </p>
-      <p class="current-ride__state text-title-large">{{ stateText }}</p>
-      <p v-if="delay !== null" :class="{ 'text-error font-weight-bold': delay > 0 }">{{ delayText(delay) }}</p>
-      <p v-if="platform">{{ t('departures.platform', { platform }) }}</p>
+      <template v-if="!rideFactsOnMap">
+        <p>
+          {{
+            t('journey.legFromTo', {
+              departure: text.time(current.departure, legStopZone(current.ride.from)),
+              from: current.ride.from.name,
+              arrival: text.time(current.arrival, legStopZone(current.ride.to)),
+              to: current.ride.to.name,
+            })
+          }}
+        </p>
+        <p class="current-ride__state text-title-large">{{ stateText }}</p>
+        <p v-if="delay !== null" :class="{ 'text-error font-weight-bold': delay > 0 }">{{ delayText(delay) }}</p>
+        <p v-if="platform">{{ t('departures.platform', { platform }) }}</p>
+      </template>
       <p v-if="status?.exit.cancelled" role="alert" class="text-error font-weight-bold">
         {{ t('activeJourney.currentRide.stopCancelled') }}
       </p>
-      <p v-if="lastUpdated !== null" class="text-body-medium text-medium-emphasis">
-        {{ t('activeJourney.currentRide.lastUpdated', { time: text.time(lastUpdated, undefined) }) }}
-      </p>
-      <stale-notice :updated-at="updatedAt" :now="live.now" :live="false" />
+      <template v-if="!rideFactsOnMap">
+        <p v-if="lastUpdated !== null" class="text-body-medium text-medium-emphasis">
+          {{ t('activeJourney.currentRide.lastUpdated', { time: text.time(lastUpdated, undefined) }) }}
+        </p>
+        <stale-notice :updated-at="updatedAt" :now="live.now" :live="false" />
+      </template>
     </template>
 
     <template v-else-if="current?.kind === 'transport'">
@@ -78,8 +82,14 @@ import JourneyStillReachable from './journey-still-reachable.vue';
 import MissedIt from './missed-it.vue';
 import StaleNotice from './stale-notice.vue';
 
-/** The region "Current ride" of journey mode (F items 70–72, I items 95–98). */
-const props = defineProps<{ journey: Journey; state: CurrentState }>();
+/**
+ * The region "Current ride" of journey mode (F items 70–72, I items 95–98). `rideFactsOnMap`: the current ride map
+ * shows the ride's times, state, delay, platform and freshness, so a ride shows only a cancelled exit stop and "Did I
+ * miss it?".
+ */
+const props = withDefaults(defineProps<{ journey: Journey; state: CurrentState; rideFactsOnMap?: boolean }>(), {
+  rideFactsOnMap: false,
+});
 
 const { t } = useI18n();
 const live = useActiveJourneyLive();

@@ -4,7 +4,7 @@
 
     <template v-if="journeyActive && activeState">
       <current-ride-map :journey="journeyActive" :state="activeState" :position="position" class="mb-4" />
-      <active-journey :journey="journeyActive" class="mb-4" />
+      <active-journey :journey="journeyActive" ride-facts-on-map class="mb-4" />
     </template>
     <route-cards v-else :position="position" :located="located" class="mb-4">
       <template #missed="{ stop }">
