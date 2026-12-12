@@ -27,6 +27,11 @@ vi.mock('../composables/use-geolocation', async (importOriginal) => ({
   },
 }));
 
+/** Hours and minutes of `iso` in the device time zone, as the time of the last update is shown. */
+function deviceTime(iso: string): string {
+  return new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit' }).format(new Date(iso));
+}
+
 /** The ride Ljubljana – Jesenice of the test trip `trip-1`. */
 const RIDE: RideLeg = ride('r1', 'ljubljana', 'lesce', '2026-11-27T10:00:00+01:00', '2026-11-27T10:58:00+01:00', {
   tripId: 'trip-1',
@@ -275,8 +280,8 @@ describe('CurrentRideMap', () => {
     expect(details).toContain('10:04');
     expect(details).toContain('+4 min');
     expect(details).toContain('Platform 5');
-    expect(wrapper.text()).toContain('Last updated 10:00');
-    expect(wrapper.text()).toContain('Not updated since 10:00');
+    expect(wrapper.text()).toContain(`Last updated ${deviceTime('2026-11-27T10:00:00+01:00')}`);
+    expect(wrapper.text()).toContain(`Not updated since ${deviceTime('2026-11-27T10:00:00+01:00')}`);
   });
 
   it('shows the live exit time and delay on board while the trip has not loaded', async () => {
@@ -307,7 +312,7 @@ describe('CurrentRideMap', () => {
     live.now += REFRESH_INTERVAL_MS;
     await nextTick();
     await flushPromises();
-    expect(wrapper.text()).toContain('Last updated 10:00');
+    expect(wrapper.text()).toContain(`Last updated ${deviceTime('2026-11-27T10:00:00+01:00')}`);
     expect(wrapper.find('ol').exists()).toBe(true);
   });
 });
