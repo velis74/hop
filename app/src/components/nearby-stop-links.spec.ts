@@ -173,11 +173,28 @@ describe('NearbyStopLinks', () => {
     expect(stopLinks(wrapper)).toHaveLength(5);
   });
 
-  it('renders nothing when the location was read without a position', async () => {
+  it('says that stops are being found while the location request stays open past the wait', async () => {
     const { wrapper } = await render({ position: null, located: true });
 
-    expect(wrapper.find('section').exists()).toBe(false);
+    expect(wrapper.get('h2').text()).toBe('Nearby stops');
+    expect(wrapper.text()).toContain('Finding stops near you…');
     expect(fetchNearby).not.toHaveBeenCalled();
+  });
+
+  it('keeps the focused heading when "Try my location again" outlasts the wait', async () => {
+    fetchNearby.mockResolvedValue(AROUND);
+    const { wrapper } = await render({ position: null, located: true, locationFailure: 'timeout' });
+
+    await wrapper.get('button').trigger('click');
+    await wrapper.setProps({ located: false, locationFailure: null });
+    await wrapper.setProps({ located: true });
+    expect(document.activeElement).toBe(wrapper.get('h2').element);
+    expect(wrapper.text()).toContain('Finding stops near you…');
+
+    await wrapper.setProps({ position: POSITION });
+    await settle();
+    expect(document.activeElement).toBe(wrapper.get('h2').element);
+    expect(stopLinks(wrapper)).toHaveLength(5);
   });
 
   it.each([

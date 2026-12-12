@@ -1,5 +1,5 @@
 <template>
-  <section v-if="!located || position || locationFailure" class="nearby-stop-links" :aria-labelledby="headingId">
+  <section class="nearby-stop-links" :aria-labelledby="headingId">
     <component
       :is="`h${headingLevel}`"
       :id="headingId"
@@ -10,7 +10,7 @@
     >
       {{ t('nearbyStopLinks.heading') }}
     </component>
-    <p v-if="!located || state === 'loading'" class="text-body-medium text-medium-emphasis">
+    <p v-if="locating" class="text-body-medium text-medium-emphasis">
       {{ t('nearbyStopLinks.locating') }}
     </p>
     <div v-else-if="!position && locationFailure" class="d-flex flex-wrap align-center ga-2 mb-2">
@@ -90,6 +90,10 @@ function locateAgain(): void {
 
 const stops = ref<NearbyStop[]>([]);
 const state = ref<'idle' | 'loading' | 'loaded' | 'failed'>('idle');
+/** The location is still being read, also past the wait while its request stays open, or the stops are loading. */
+const locating = computed(
+  () => !props.located || (!props.position && !props.locationFailure) || state.value === 'loading',
+);
 /** The radius of the last search, named when it found no stop. */
 const radius = ref(RADIUS_M);
 let sequence = 0;
