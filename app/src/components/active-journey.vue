@@ -3,9 +3,6 @@
     <span :id="regionId" class="visually-hidden">{{ t('activeJourney.region') }}</span>
     <h2 data-active-journey-heading tabindex="-1" class="text-headline-small mb-2">{{ journey.name }}</h2>
     <div class="active-journey__buttons">
-      <v-btn variant="outlined" prepend-icon="mdi-map-marker-multiple-outline" @click="live.setAllStops(true)">
-        {{ t('activeJourney.allStops') }}
-      </v-btn>
       <v-btn
         ref="endButton"
         variant="outlined"
@@ -72,7 +69,7 @@ import CurrentRide from './current-ride.vue';
 import DelayImpact from './delay-impact.vue';
 import JourneyAlternativesAhead from './journey-alternatives-ahead.vue';
 
-/** Journey mode of the start page (F items 69–75): the region "Active journey" of `journey`. */
+/** Journey mode of the Overview (F items 69–75): the region "Active journey" of `journey`. */
 const props = defineProps<{ journey: Journey }>();
 
 const { t } = useI18n();

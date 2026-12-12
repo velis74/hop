@@ -2,7 +2,7 @@ import type { VueWrapper } from '@vue/test-utils';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { RideStatus, TripStop } from '../api/hop-api';
-import { ALL_STOPS_KEY, useActiveJourneyLive } from '../composables/active-journey';
+import { useActiveJourneyLive } from '../composables/active-journey';
 import type { Journey, JourneyLegStop, RideLeg, Stay, StoredJourneys } from '../journeys/types';
 import { JOURNEYS_KEY } from '../journeys/types';
 import { useJourneysStore } from '../stores/journeys';
@@ -194,7 +194,6 @@ describe('ActiveJourney', () => {
 
     expect(regionNames(wrapper)[0]).toBe('Active journey');
     expect(wrapper.get('h2').text()).toBe('Ljubljana – Lesce-Bled');
-    expect(button(wrapper, 'All stops').exists()).toBe(true);
     expect(button(wrapper, 'End journey').exists()).toBe(true);
     expect(regionNames(wrapper)).toEqual(['Active journey', 'Current ride', 'Alternatives', 'Coming up']);
   });
@@ -286,14 +285,6 @@ describe('ActiveJourney', () => {
 
     expect(searches.length).toBeGreaterThan(0);
     expect(wrapper.text()).not.toContain('Looking for a way to catch your paid ride');
-  });
-
-  it('"All stops" keeps the ordinary start page for this tab', async () => {
-    const { wrapper } = await render();
-    await button(wrapper, 'All stops').trigger('click');
-
-    expect(window.sessionStorage.getItem(ALL_STOPS_KEY)).toBe('1');
-    expect(useActiveJourneyLive().allStops).toBe(true);
   });
 
   it('"End journey" asks first, then ends the journey and opens its report', async () => {

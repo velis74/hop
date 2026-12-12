@@ -13,16 +13,39 @@ declare module 'vue-router' {
   }
 }
 
+/** The child route a list page shows in place of its details. */
+const LIST_VIEW = { render: () => null };
+
 const routes: RouteRecordRaw[] = [
   {
-    // The start page keeps the search while its list gives way to the details of a ride or a journey.
     path: '/',
-    component: () => import('../pages/home-page.vue'),
+    name: 'home',
+    component: () => import('../pages/overview-page.vue'),
+    meta: { titleKey: 'pages.home.title' },
+  },
+  {
+    // The departures page keeps the stop search while its board gives way to the details of a ride.
+    path: '/departures',
+    component: () => import('../pages/departures-page.vue'),
     children: [
-      { path: '', name: 'home', component: { render: () => null }, meta: { titleKey: 'pages.home.title' } },
+      { path: '', name: 'departures', component: LIST_VIEW, meta: { titleKey: 'pages.departures.title' } },
       {
         path: 'ride/:tripId',
         name: 'ride',
+        component: () => import('../pages/ride-page.vue'),
+        meta: { titleKey: 'pages.ride.title' },
+      },
+    ],
+  },
+  {
+    // The planner keeps the form while its results give way to the details of a ride or a journey.
+    path: '/plan',
+    component: () => import('../pages/plan-page.vue'),
+    children: [
+      { path: '', name: 'plan', component: LIST_VIEW, meta: { titleKey: 'pages.plan.title' } },
+      {
+        path: 'ride/:tripId',
+        name: 'planRide',
         component: () => import('../pages/ride-page.vue'),
         meta: { titleKey: 'pages.ride.title' },
       },
@@ -34,6 +57,8 @@ const routes: RouteRecordRaw[] = [
       },
     ],
   },
+  { path: '/ride/:tripId', redirect: (to) => ({ name: 'ride', params: to.params, query: to.query, hash: to.hash }) },
+  { path: '/journey', redirect: (to) => ({ name: 'journey', query: to.query, hash: to.hash }) },
   {
     path: '/login',
     name: 'login',
@@ -101,7 +126,7 @@ router.afterEach((to, from, failure) => {
   void nextTick(() => {
     applyDocumentTitle();
     // A page change moves focus to the main region, so screen readers announce the new page. Within a page that
-    // shows several views (the start page), the page moves focus to the heading of the view.
+    // shows several views (Departures, Plan), the page moves focus to the heading of the view.
     if (from !== START_LOCATION && to.matched[0] !== from.matched[0]) document.getElementById('main-content')?.focus();
   });
 });

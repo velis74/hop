@@ -36,27 +36,7 @@ import { currentPosition } from './use-geolocation';
 import { legStopZone, useJourneyText } from './use-journey-text';
 import { REFRESH_INTERVAL_MS, type RefreshClock, systemClock, useRefreshScheduler } from './use-refresh-scheduler';
 
-/** The tab keeps the ordinary start page ("All stops") instead of journey mode until "Back to the journey". */
-export const ALL_STOPS_KEY = 'hop.activeJourney.allStops';
-
 const MINUTE_MS = 60 * 1000;
-
-function readAllStops(): boolean {
-  try {
-    return window.sessionStorage.getItem(ALL_STOPS_KEY) === '1';
-  } catch {
-    return false;
-  }
-}
-
-function writeAllStops(value: boolean): void {
-  try {
-    if (value) window.sessionStorage.setItem(ALL_STOPS_KEY, '1');
-    else window.sessionStorage.removeItem(ALL_STOPS_KEY);
-  } catch {
-    // Session storage is unavailable; the choice lasts for the page load.
-  }
-}
 
 /**
  * Live state of the active journey shared by the app-level scheduler and journey mode: trip statuses by ride id, the
@@ -72,7 +52,6 @@ export const useActiveJourneyLive = defineStore('activeJourneyLive', () => {
   const announcement = ref('');
   const statusText = ref('');
   const endedBanner = ref<{ journeyId: string; name: string } | null>(null);
-  const allStops = ref(readAllStops());
 
   /** Text of the app-level polite live region; emptied first so that a repeated text is read again. */
   function announce(text: string): void {
@@ -90,11 +69,6 @@ export const useActiveJourneyLive = defineStore('activeJourneyLive', () => {
     });
   }
 
-  function setAllStops(value: boolean): void {
-    allStops.value = value;
-    writeAllStops(value);
-  }
-
   function setStatuses(next: Record<string, RideStatus>, answered: Record<string, number>, failures: Set<string>) {
     statuses.value = next;
     updatedAt.value = answered;
@@ -109,10 +83,8 @@ export const useActiveJourneyLive = defineStore('activeJourneyLive', () => {
     announcement,
     statusText,
     endedBanner,
-    allStops,
     announce,
     setStatus,
-    setAllStops,
     setStatuses,
   };
 });
@@ -296,7 +268,7 @@ export function announcedDelay(status: RideStatus | undefined): number | null {
 
 export interface ActiveJourneySchedulerOptions {
   clock?: RefreshClock;
-  /** Whether the start page shows journey mode now; the active journey's statuses are polled while it does. */
+  /** Whether the Overview shows the active journey now; its statuses are polled while it does. */
   journeyModeShown?: () => boolean;
 }
 
@@ -323,11 +295,10 @@ export function useActiveJourneyScheduler(options: ActiveJourneySchedulerOptions
   let previousCurrentRideId: string | null = null;
   let running = false;
 
-  /** Journey mode of the start page: not "All stops", and the planner is not finding transport for a section. */
+  /** Journey mode: the Overview, which shows the active journey. */
   function journeyModeShown(): boolean {
     if (route.name !== 'home') return false;
-    if (options.journeyModeShown) return options.journeyModeShown();
-    return !live.allStops && !route.query.journey && !route.query.section;
+    return options.journeyModeShown ? options.journeyModeShown() : true;
   }
 
   const shownJourneyId = computed<string | null>(() => {
@@ -428,7 +399,7 @@ export function useActiveJourneyScheduler(options: ActiveJourneySchedulerOptions
     const at = autoEndTime(journey, live.statuses as RideStatuses);
     const startedAt = journey.startedAt ? new Date(journey.startedAt).getTime() : Number.NEGATIVE_INFINITY;
     if (at === null || now < at || at <= startedAt) return;
-    // Decided before the end: ending the journey also leaves "All stops".
+    // Decided before the end: ending the journey changes what the Overview shows.
     const shown = isJourneyModeOrPage(journey.id);
     const result = await journeys.endJourney(journey.id, { auto: true });
     if (!result.ok) return;
@@ -456,13 +427,11 @@ export function useActiveJourneyScheduler(options: ActiveJourneySchedulerOptions
 
   const scheduler = useRefreshScheduler(tick, { intervalMs: REFRESH_INTERVAL_MS, clock });
   watch(scheduler.now, (value) => (live.now = value), { immediate: true });
-  // "All stops" ends with the active journey.
   watch(
     () => journeys.activeJourneyId,
-    (id) => {
+    () => {
       previousCurrentRideId = null;
       announced = null;
-      if (!id && live.allStops) live.setAllStops(false);
     },
   );
   // A journey opened or started polls at once.
