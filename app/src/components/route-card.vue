@@ -183,7 +183,8 @@ function announceDelay(upcoming: Itinerary[]): void {
   }
   const delay = firstRide(connection)?.delay_minutes ?? null;
   const before = listed ? tracked?.delay : undefined;
-  tracked = { key: connectionKey(connection), delay };
+  // An unknown delay keeps the last known one.
+  tracked = { key: connectionKey(connection), delay: delay ?? before ?? null };
   if (!listed || before === delay || delay === null) return;
   const params = { from: from.value.name, to: to.value.name, time: rideDepartureText(connection) };
   if (delay === 0) emit('announce', t('routes.announceOnTime', params));

@@ -356,6 +356,15 @@ describe('RouteCard', () => {
       ]);
     });
 
+    it('keeps the last known delay over an unknown one', async () => {
+      mockApi('get', '/journeys', journeysPage([a(0)]));
+      const { wrapper } = await render();
+      await refresh([a(5)]);
+      await refresh([a(null)]);
+      await refresh([a(5)]);
+      expect(wrapper.emitted('announce')).toEqual([['Ljubljana to Kranj, 09:10: delay now +5 min.']]);
+    });
+
     it('stops when the connection leaves the list and follows the new first one silently', async () => {
       mockApi('get', '/journeys', journeysPage([a(0), b(null)]));
       const { wrapper } = await render();
