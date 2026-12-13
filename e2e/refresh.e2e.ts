@@ -150,6 +150,8 @@ test('"Not updated since" appears when reloads fail for 2 minutes and goes after
   await expect(notice).toBeVisible();
   const politeRegion = await notice.evaluate((element) => !!element.closest('[aria-live="polite"]'));
   expect(politeRegion, 'the notice is inside a polite live region').toBe(true);
+  const inAlert = await notice.evaluate((element) => !!element.closest('[role="alert"]'));
+  expect(inAlert, 'the notice is not an alert and not inside one').toBe(false);
   await expectNoSeriousViolations(page);
 
   await page.unroute(departuresUrl);

@@ -1164,6 +1164,10 @@ test.describe('with location', () => {
       await expect(notice).toHaveCount(0);
       await page.clock.runFor(40_000);
       await expect(notice).toBeVisible();
+      const announced = await notice.evaluate(
+        (element) => !!element.closest('[aria-live], [role="alert"], [role="status"]'),
+      );
+      expect(announced, 'the notice in a route card is not a live region, a status or an alert').toBe(false);
       await expect(connectionsList(region)).toBeVisible();
       expect((await buttonNames(buttons))[0]).toBe(shown[0]);
       await expect(
