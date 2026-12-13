@@ -1029,9 +1029,9 @@ export function journeyModeRides(journey: Journey, now: number, statuses: RideSt
 }
 
 /**
- * Rides of the active journey whose status is requested at `now` while it is not on screen: the current ride, the
- * previous current ride `previousRideId`, whose passed boarding stop marks it used, and the last main ride while it is
- * in the polling window, whose expected arrival sets the automatic end.
+ * Rides of the active journey whose status is requested at `now` while it is not on screen, each only while it is in
+ * the polling window: the current ride, the previous current ride `previousRideId`, whose passed boarding stop marks it
+ * used, and the last main ride, whose expected arrival sets the automatic end.
  */
 export function offScreenRides(
   journey: Journey,
@@ -1041,19 +1041,11 @@ export function offScreenRides(
 ): RideLocation[] {
   const main = mainRides(journey);
   const current = currentState(journey, now, statuses).current;
-  const rides = main.filter(
-    (entry) => (current?.kind === 'ride' && entry.ride.id === current.ride.id) || entry.ride.id === previousRideId,
+  const wanted = new Set([current?.kind === 'ride' ? current.ride.id : null, previousRideId, main.at(-1)?.ride.id]);
+  return main.filter(
+    (entry) =>
+      wanted.has(entry.ride.id) && !entry.ride.realisation.notInTimetable && inPollingWindow(entry.ride, now, statuses),
   );
-  const last = main.at(-1);
-  if (
-    last &&
-    !last.ride.realisation.notInTimetable &&
-    inPollingWindow(last.ride, now, statuses) &&
-    !rides.some((entry) => entry.ride.id === last.ride.id)
-  ) {
-    rides.push(last);
-  }
-  return rides;
 }
 
 /**

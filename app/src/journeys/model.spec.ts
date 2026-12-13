@@ -415,10 +415,10 @@ describe('polling and auto start / end', () => {
     ]);
   });
 
-  it('polls the current ride and the last main ride in its window while the journey is off screen', () => {
+  it('polls the current ride and the last main ride in the polling window while the journey is off screen', () => {
     const { value } = twoRides();
     const ids = (now: string) => offScreenRides(value, ms(now), {}).map((entry) => entry.ride.id);
-    expect(ids('07:00')).toEqual(['a']);
+    expect(ids('07:00')).toEqual([]);
     expect(ids('08:20')).toEqual(['a', 'b']);
     expect(ids('09:00')).toEqual(['b']);
     expect(ids('11:16')).toEqual([]);
@@ -428,6 +428,15 @@ describe('polling and auto start / end', () => {
     const { value } = twoRides();
     const ids = (now: string) => offScreenRides(value, ms(now), {}, 'a').map((entry) => entry.ride.id);
     expect(ids('09:00')).toEqual(['a', 'b']);
+  });
+
+  it('leaves out the current ride departing after the polling window while the journey is off screen', () => {
+    const { value } = twoRides();
+    const ids = (now: string, previous: string | null = null) =>
+      offScreenRides(value, ms(now), {}, previous).map((entry) => entry.ride.id);
+    expect(ids('07:34')).toEqual([]);
+    expect(ids('07:35')).toEqual(['a']);
+    expect(ids('11:16', 'b')).toEqual([]);
   });
 
   it('starts a journey whose next main ride departs within 3 hours', () => {
