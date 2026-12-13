@@ -1,6 +1,8 @@
+import { HttpResponse } from 'msw/http';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { defineComponent } from 'vue';
 
+import type { RideStatus } from '../api/hop-api';
 import { connection, journey, ms, ride, status, stay, ZONE } from '../journeys/test-data';
 import { JOURNEYS_KEY, type Journey, type RideLeg, type StoredJourneys } from '../journeys/types';
 import { useJourneysStore } from '../stores/journeys';
@@ -14,9 +16,11 @@ const browserZone = process.env.TZ;
 let current = 0;
 const clock: RefreshClock = { now: () => current, every: () => () => undefined };
 
+let tick: () => Promise<void> = async () => undefined;
+
 const Host = defineComponent({
   setup() {
-    useActiveJourneyScheduler({ clock });
+    ({ tick } = useActiveJourneyScheduler({ clock }));
     return () => null;
   },
 });
@@ -113,6 +117,32 @@ describe('useActiveJourneyScheduler', () => {
     expect(tripsOf(requests)).toEqual(['trip-b']);
     expect(useJourneysStore().activeJourneyId).toBe('j1');
     expect(useActiveJourneyLive().endedBanner).toBeNull();
+  });
+
+  it('marks the previous current ride used when it arrived while another page was shown (D item 51a)', async () => {
+    const value = active();
+    seed(value);
+    const [a, b] = rides(value);
+    const answers: Record<string, RideStatus> = { 'trip-a': status(a), 'trip-b': status(b) };
+    mockApi('get', '/trips/:id/status', ({ params }: { params: Record<string, unknown> }) =>
+      HttpResponse.json(answers[params.id as string]),
+    );
+    current = ms('07:56');
+    const { router } = await mountApp(Host);
+    await settle();
+    await router.push('/settings');
+    current = ms('07:57');
+    await tick();
+    answers['trip-a'] = status(a, { state: 'arrived', departure: '08:06', arrival: '08:36', passed: true });
+    current = ms('08:50');
+    await tick();
+    await router.push('/');
+    current = ms('08:51');
+    await tick();
+    await settle();
+
+    const [ridden] = rides(useJourneysStore().journeyById('j1') as Journey);
+    expect(ridden.realisation.used).toBe(true);
   });
 
   it('polls the current ride of the active journey once while its journey page is shown', async () => {

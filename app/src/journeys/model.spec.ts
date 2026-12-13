@@ -424,6 +424,12 @@ describe('polling and auto start / end', () => {
     expect(ids('11:16')).toEqual([]);
   });
 
+  it('polls the previous current ride while the journey is off screen', () => {
+    const { value } = twoRides();
+    const ids = (now: string) => offScreenRides(value, ms(now), {}, 'a').map((entry) => entry.ride.id);
+    expect(ids('09:00')).toEqual(['a', 'b']);
+  });
+
   it('starts a journey whose next main ride departs within 3 hours', () => {
     const { value } = twoRides();
     expect(autoStartCandidate([value], ms('05:06'), {})).toBe(value);
