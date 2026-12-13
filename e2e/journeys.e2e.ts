@@ -32,7 +32,9 @@ const CHOOSE_TO = 'Choose where the journey ends.';
 interface Itinerary {
   id: string;
   scheduled_departure: string;
+  expected_departure: string | null;
   scheduled_arrival: string;
+  expected_arrival: string | null;
   legs: unknown[];
 }
 
@@ -200,7 +202,8 @@ test('"Arrive by" with a time lists journeys arriving no later than that time', 
   const journeys = await journeysFrom(response);
   expect(journeys.itineraries.length).toBeGreaterThan(0);
   for (const itinerary of journeys.itineraries) {
-    expect(Date.parse(itinerary.scheduled_arrival), itinerary.id).toBeLessThanOrEqual(target!.getTime() + 59_000);
+    const arrival = itinerary.expected_arrival ?? itinerary.scheduled_arrival;
+    expect(Date.parse(arrival), itinerary.id).toBeLessThanOrEqual(target!.getTime() + 59_000);
   }
   await expect(itineraryItems(journeysList(page))).toHaveCount(journeys.itineraries.length);
 });
@@ -220,7 +223,8 @@ test('"Depart at" with a time lists journeys leaving from that time', async ({ p
   const journeys = await journeysFrom(await answer);
   expect(journeys.itineraries.length).toBeGreaterThan(0);
   for (const itinerary of journeys.itineraries) {
-    expect(Date.parse(itinerary.scheduled_departure), itinerary.id).toBeGreaterThanOrEqual(target!.getTime() - 60_000);
+    const departure = itinerary.expected_departure ?? itinerary.scheduled_departure;
+    expect(Date.parse(departure), itinerary.id).toBeGreaterThanOrEqual(target!.getTime() - 60_000);
   }
 
   // "Leave now" plans from the current time again, without a time field.
