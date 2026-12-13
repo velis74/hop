@@ -288,7 +288,7 @@ describe('DeparturesBoard', () => {
     await advance(REFRESH_MS);
 
     const notice = wrapper.get('.stale-notice');
-    expect(notice.attributes('role')).toBe('status');
+    expect(notice.attributes('role')).toBeUndefined();
     expect(notice.attributes('aria-live')).toBe('polite');
     expect(notice.text()).toBe(`Not updated since ${updated}`);
 

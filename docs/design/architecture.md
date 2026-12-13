@@ -782,8 +782,9 @@ Accessibility is a primary feature:
 - Every screen works with TalkBack and VoiceOver from the first release. The departures and journey lists are
   the primary view and the text equivalent of the map.
 - Delay changes are announced through live regions.
-- The stale notice ("Not updated since <time>") is a polite status region (`role="status"`), never an alert. In route
-  cards, the current ride and the current ride map it is not a live region.
+- The stale notice ("Not updated since <time>") is a polite live region (`aria-live`, no `status` role, so a panel
+  keeps one status region), never an alert. In route cards, the current ride and the current ride map it is not a live
+  region.
 - The app follows the system font size, `prefers-reduced-motion` and contrast settings.
 - On the first start the app asks for an experience: "Simple and large" or "Lively". The choice is stored on
   the device and changes presentation only (density, font scale, animation, contrast). Both meet WCAG 2.2 AA.

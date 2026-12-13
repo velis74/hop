@@ -17,20 +17,22 @@ async function render(props: Record<string, unknown>) {
 }
 
 describe('StaleNotice', () => {
-  it('is a polite status region, never an alert', async () => {
+  it('is a polite live region without a role, never an alert', async () => {
     const wrapper = await render({});
     const region = wrapper.get('.stale-notice');
-    expect(region.attributes('role')).toBe('status');
+    expect(region.attributes('role')).toBeUndefined();
     expect(region.attributes('aria-live')).toBe('polite');
     expect(region.attributes('aria-atomic')).toBe('true');
     expect(region.text()).toMatch(/^Not updated since \d\d:\d\d$/u);
     expect(wrapper.find('[role="alert"]').exists()).toBe(false);
+    expect(wrapper.find('[role="status"]').exists()).toBe(false);
   });
 
   it('keeps the polite region while the data is fresh', async () => {
     const wrapper = await render({ updatedAt: NOW - 60 * 1000 });
     const region = wrapper.get('.stale-notice');
-    expect(region.attributes('role')).toBe('status');
+    expect(region.attributes('aria-live')).toBe('polite');
+    expect(region.attributes('role')).toBeUndefined();
     expect(region.text()).toBe('');
   });
 

@@ -1,10 +1,5 @@
 <template>
-  <div
-    :role="live ? 'status' : undefined"
-    :aria-live="live ? 'polite' : undefined"
-    :aria-atomic="live ? 'true' : undefined"
-    class="stale-notice"
-  >
+  <div :aria-live="live ? 'polite' : undefined" :aria-atomic="live ? 'true' : undefined" class="stale-notice">
     <!-- role="none" replaces the alert role VAlert sets: the notice is not urgent -->
     <v-alert v-if="stale" type="warning" variant="tonal" density="compact" role="none" class="mb-2">
       {{ t('refresh.staleSince', { time: formatTime(new Date(updatedAt as number)) }) }}
@@ -20,7 +15,8 @@ import { useTimeFormat } from '../composables/use-time-format';
 
 /**
  * `updatedAt` and `now` are milliseconds since the epoch. `live` (default true) makes the notice a polite live
- * region (`role="status"`); with `live` false it is only shown. The notice is never an alert.
+ * region (`aria-live`, no role: the notice does not add a status region to its panel); with `live` false it is only
+ * shown. The notice is never an alert.
  */
 const props = withDefaults(defineProps<{ updatedAt: number | null; now: number; live?: boolean }>(), { live: true });
 
