@@ -288,13 +288,14 @@ describe('DeparturesBoard', () => {
     await advance(REFRESH_MS);
 
     const notice = wrapper.get('.stale-notice');
+    expect(notice.attributes('role')).toBe('status');
     expect(notice.attributes('aria-live')).toBe('polite');
-    expect(notice.get('[role="alert"]').text()).toBe(`Not updated since ${updated}`);
+    expect(notice.text()).toBe(`Not updated since ${updated}`);
 
     mockApi('get', '/departures', [departure()]);
     await advance(REFRESH_MS);
 
-    expect(wrapper.find('.stale-notice [role="alert"]').exists()).toBe(false);
+    expect(wrapper.get('.stale-notice').text()).toBe('');
   });
 
   it('does not refresh while the page is hidden and refreshes on the first tick after it is shown', async () => {
