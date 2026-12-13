@@ -270,6 +270,96 @@ describe('RouteCard', () => {
     expect(wrapper.emitted('announce')).toHaveLength(3);
   });
 
+  describe('delay of the connection that was first', () => {
+    const A_DEPARTURE = '2026-11-27T08:10:00Z';
+    /** Connection `a` at 09:10 with `delay` minutes, departing that much later. */
+    const a = (delay: number | null) => {
+      const connection = direct('a', A_DEPARTURE, '2026-11-27T08:40:00Z', {
+        delay_minutes: delay,
+        from: legStop('Ljubljana', A_DEPARTURE),
+      });
+      const expected = delay === null ? null : new Date(Date.parse(A_DEPARTURE) + delay * 60000).toISOString();
+      return { ...connection, expected_departure: expected };
+    };
+    /** Connection `b` at 09:15 with `delay` minutes. */
+    const b = (delay: number | null) =>
+      direct('b', '2026-11-27T08:15:00Z', '2026-11-27T08:45:00Z', {
+        delay_minutes: delay,
+        from: legStop('Ljubljana', '2026-11-27T08:15:00Z'),
+      });
+
+    async function refresh(itineraries: Itinerary[], status = 200): Promise<void> {
+      mockApi('get', '/journeys', journeysPage(itineraries), { status });
+      vi.advanceTimersByTime(30000);
+      await settle();
+    }
+
+    it('is announced while the connection is listed behind the next one', async () => {
+      mockApi('get', '/journeys', journeysPage([a(0), b(null)]));
+      const { wrapper } = await render();
+      await refresh([a(12), b(null)]);
+      expect(connectionButtons(wrapper).map(name)[0]).toMatch(/^09:15/);
+      expect(wrapper.emitted('announce')).toEqual([['Ljubljana to Kranj, 09:10: delay now +12 min.']]);
+
+      await refresh([a(12), b(null)]);
+      expect(wrapper.emitted('announce')).toHaveLength(1);
+
+      await refresh([a(15), b(2)]);
+      expect(wrapper.emitted('announce')).toEqual([
+        ['Ljubljana to Kranj, 09:10: delay now +12 min.'],
+        ['Ljubljana to Kranj, 09:10: delay now +15 min.'],
+      ]);
+    });
+
+    it('stops when the connection leaves the list and follows the new first one silently', async () => {
+      mockApi('get', '/journeys', journeysPage([a(0), b(null)]));
+      const { wrapper } = await render();
+      await refresh([b(3)]);
+      expect(wrapper.emitted('announce')).toBeUndefined();
+
+      await refresh([b(6)]);
+      expect(wrapper.emitted('announce')).toEqual([['Ljubljana to Kranj, 09:15: delay now +6 min.']]);
+    });
+
+    it('stops after an empty answer and starts again without an announcement', async () => {
+      mockApi('get', '/journeys', journeysPage([a(0)]));
+      const { wrapper } = await render();
+      await refresh([]);
+      await refresh([a(5)]);
+      expect(wrapper.emitted('announce')).toBeUndefined();
+    });
+
+    it('keeps the connection over a failed refresh', async () => {
+      mockApi('get', '/journeys', journeysPage([a(0), b(null)]));
+      const { wrapper } = await render();
+      await refresh([], 503);
+      await refresh([b(null), a(4)]);
+      expect(wrapper.emitted('announce')).toEqual([['Ljubljana to Kranj, 09:10: delay now +4 min.']]);
+    });
+
+    it('starts again after a swap of direction', async () => {
+      mockApi('get', '/journeys', journeysPage([a(0)]));
+      const { wrapper } = await render();
+      mockApi('get', '/journeys', journeysPage([a(5)]));
+      await wrapper.get('.route-card-swap').trigger('click');
+      await settle();
+      expect(wrapper.get('h3').text()).toBe('Kranj to Ljubljana');
+      expect(wrapper.emitted('announce')).toBeUndefined();
+
+      await refresh([a(7)]);
+      expect(wrapper.emitted('announce')).toEqual([['Kranj to Ljubljana, 09:10: delay now +7 min.']]);
+    });
+
+    it('starts again when the card is mounted again', async () => {
+      mockApi('get', '/journeys', journeysPage([a(0)]));
+      const first = await render();
+      first.wrapper.unmount();
+      mockApi('get', '/journeys', journeysPage([a(5)]));
+      const { wrapper } = await render();
+      expect(wrapper.emitted('announce')).toBeUndefined();
+    });
+  });
+
   it('has no live region of its own, also for the stale notice', async () => {
     mockApi('get', '/journeys', journeysPage([direct('a', '2026-11-27T08:10:00Z', '2026-11-27T08:40:00Z')]));
     const { wrapper } = await render();

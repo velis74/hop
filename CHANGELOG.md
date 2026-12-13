@@ -151,6 +151,8 @@ All notable changes to this project are documented in this file. The format is b
 - The web app is built to `dist/` in the repository root (also the Capacitor `webDir`).
 - Licence: the logo files are not covered by the MIT licence; the use of the hop! name and the logo, also in
   forks, is set out in `TRADEMARKS.md`.
+- Web app, route cards: the delay of the connection that was first is announced while the card lists it, also when the
+  delay moves it behind the next connection.
 
 ### Fixed
 
