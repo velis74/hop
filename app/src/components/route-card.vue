@@ -164,8 +164,10 @@ async function load(): Promise<void> {
 
 const scheduler = useRefreshScheduler(load);
 
+/** The first ride's trip and scheduled departure from its stop; a leading walk moves with the ride's delay. */
 function connectionKey(itinerary: Itinerary): string {
-  return `${firstRide(itinerary)?.trip_id ?? ''}|${itinerary.scheduled_departure}`;
+  const ride = firstRide(itinerary);
+  return ride ? `${ride.trip_id ?? ''}|${ride.from.scheduled}` : `|${itinerary.scheduled_departure}`;
 }
 
 /**
@@ -183,7 +185,7 @@ function announceDelay(upcoming: Itinerary[]): void {
   const before = listed ? tracked?.delay : undefined;
   tracked = { key: connectionKey(connection), delay };
   if (!listed || before === delay || delay === null) return;
-  const params = { from: from.value.name, to: to.value.name, time: departureText(connection) };
+  const params = { from: from.value.name, to: to.value.name, time: rideDepartureText(connection) };
   if (delay === 0) emit('announce', t('routes.announceOnTime', params));
   else if (delay < 0) emit('announce', t('routes.announceEarly', { ...params, minutes: -delay }));
   else emit('announce', t('routes.announceDelay', { ...params, delay: delayText(delay) }));
@@ -253,6 +255,14 @@ function timeWithDate(value: string, zone: string | undefined, referenceDay: str
 function departureText(itinerary: Itinerary): string {
   const zone = knownZone(departureZone(itinerary));
   return timeWithDate(itinerary.scheduled_departure, zone, dayOf(new Date(), zone));
+}
+
+/** The scheduled departure of the first ride from its stop, else of the itinerary. */
+function rideDepartureText(itinerary: Itinerary): string {
+  const ride = firstRide(itinerary);
+  if (!ride) return departureText(itinerary);
+  const zone = knownZone(ride.from.time_zone);
+  return timeWithDate(ride.from.scheduled, zone, dayOf(new Date(), zone));
 }
 
 function arrivalText(itinerary: Itinerary): string {

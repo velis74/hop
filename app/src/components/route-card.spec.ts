@@ -311,6 +311,51 @@ describe('RouteCard', () => {
       ]);
     });
 
+    it('follows a connection with a leading walk whose start moves with the delay of the ride', async () => {
+      const RIDE_DEPARTURE = '2026-11-27T08:20:00Z';
+      /** A 10-minute walk to the 09:20 train, delayed by `delay` minutes; the walk starts that much later. */
+      const walkFirst = (delay: number) => {
+        const walkStart = new Date(Date.parse(RIDE_DEPARTURE) + (delay - 10) * 60000).toISOString();
+        const rideStart = new Date(Date.parse(RIDE_DEPARTURE) + delay * 60000).toISOString();
+        return itinerary({
+          id: 'walk-first',
+          scheduled_departure: walkStart,
+          expected_departure: walkStart,
+          scheduled_arrival: '2026-11-27T08:50:00Z',
+          transfers: 0,
+          legs: [
+            leg({
+              mode: 'walk',
+              line: null,
+              headsign: null,
+              operator: null,
+              trip_id: null,
+              from: legStop('Home', walkStart),
+              to: legStop('Ljubljana', rideStart),
+              intermediate_stops: [],
+              geometry: [],
+              distance_m: 800,
+            }),
+            leg({
+              line: 'LPV 2418',
+              trip_id: 'trip-walk-first',
+              delay_minutes: delay,
+              from: legStop('Ljubljana', RIDE_DEPARTURE, { expected: rideStart }),
+              to: legStop('Kranj', '2026-11-27T08:50:00Z'),
+            }),
+          ],
+        });
+      };
+      mockApi('get', '/journeys', journeysPage([walkFirst(0)]));
+      const { wrapper } = await render();
+      await refresh([walkFirst(5)]);
+      await refresh([walkFirst(8)]);
+      expect(wrapper.emitted('announce')).toEqual([
+        ['Ljubljana to Kranj, 09:20: delay now +5 min.'],
+        ['Ljubljana to Kranj, 09:20: delay now +8 min.'],
+      ]);
+    });
+
     it('stops when the connection leaves the list and follows the new first one silently', async () => {
       mockApi('get', '/journeys', journeysPage([a(0), b(null)]));
       const { wrapper } = await render();
