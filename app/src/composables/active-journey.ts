@@ -274,11 +274,12 @@ export interface ActiveJourneySchedulerOptions {
 }
 
 /**
- * The app-level scheduler of journeys, started once from `app.vue`: on start and every 30 seconds while the page is
- * visible it polls the trip statuses of the journey shown (journey mode or its journey page; for the active journey
- * also its current, next and paid rides) and, while the active journey is not shown, its current, previous current and
- * last rides; it writes the realisation, starts a journey automatically (F item 67), ends the active one (F item 68),
- * and announces delay changes of the current ride (F item 72). Nothing runs while the journeys are read-only.
+ * The app-level scheduler of journeys, started once from `app.vue`: on start, when a journey is shown and every 30
+ * seconds while the page is visible it polls the trip statuses of the journey shown (journey mode or its journey page;
+ * for the active journey also its current, next and paid rides) and, while the active journey is not shown,
+ * {@link offScreenRides}; it writes the realisation, starts a journey automatically (F item 67), ends the active one
+ * (F item 68), and announces delay changes of the current ride (F item 72). Nothing runs while the journeys are
+ * read-only.
  */
 export function useActiveJourneyScheduler(options: ActiveJourneySchedulerOptions = {}) {
   const journeys = useJourneysStore();
