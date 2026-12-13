@@ -18,6 +18,7 @@ import {
   delayImpact,
   journeyDateRange,
   journeyModeRides,
+  offScreenRides,
   lineUpProblems,
   matchConnection,
   nightsBetween,
@@ -412,6 +413,15 @@ describe('polling and auto start / end', () => {
       'r2',
       'r4',
     ]);
+  });
+
+  it('polls the current ride and the last main ride in its window while the journey is off screen', () => {
+    const { value } = twoRides();
+    const ids = (now: string) => offScreenRides(value, ms(now), {}).map((entry) => entry.ride.id);
+    expect(ids('07:00')).toEqual(['a']);
+    expect(ids('08:20')).toEqual(['a', 'b']);
+    expect(ids('09:00')).toEqual(['b']);
+    expect(ids('11:16')).toEqual([]);
   });
 
   it('starts a journey whose next main ride departs within 3 hours', () => {
