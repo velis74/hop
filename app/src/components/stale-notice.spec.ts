@@ -5,7 +5,7 @@ import { mountApp } from '../test-utils';
 
 import StaleNotice from './stale-notice.vue';
 
-// Attributes reach the alert element through VAlert's transition, which the test-utils stub would keep.
+// Attributes reach the alert element through VAlert's transition; the test-utils transition stub keeps them on itself.
 config.global.stubs = { ...config.global.stubs, transition: false };
 
 const NOW = Date.parse('2026-11-27T08:00:00Z');
