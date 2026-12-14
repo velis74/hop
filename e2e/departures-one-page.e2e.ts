@@ -54,14 +54,14 @@ async function openForm(page: Page): Promise<void> {
 }
 
 /**
- * Chooses "To" and shows the journeys: at once on wide screens, after "Show journeys" with the form collapsed to its
+ * Chooses "To" and shows the journeys: at once on wide screens, after "Find journeys" with the form collapsed to its
  * summary on narrow ones.
  */
 async function planTo(page: Page, isMobile: boolean, stop: string = DESTINATION): Promise<void> {
   await openForm(page);
   await searchStop(page, 'To', stop);
   if (isMobile) {
-    await page.getByRole('button', { name: 'Show journeys', exact: true }).click();
+    await page.getByRole('button', { name: 'Find journeys', exact: true }).click();
     await expect(page.getByText(new RegExp(`→\\s*${escapeRegExp(stop)}\\b`, 'u')).first()).toBeVisible();
     await expect(changeSearch(page)).toBeVisible();
     await expect(stopField(page, 'To')).toBeHidden();
@@ -208,7 +208,7 @@ test.describe('departures and ride details', () => {
     await focusedHeading(page);
     await expect(page.getByRole('list', { name: /^Stops\b/u })).toBeVisible();
     await expect(list).toBeHidden();
-    await expect(page.getByRole('main')).not.toContainText('Platform unknown');
+    await expect(page.getByRole('main')).not.toContainText('Platform not known');
     await expectNoSeriousViolations(page);
 
     await backToList(page).click();
@@ -227,7 +227,7 @@ test.describe('departures and ride details', () => {
     await answer;
     await expect(page).toHaveURL(/\/departures\/ride\//u);
     await focusedHeading(page);
-    await expect(page.getByRole('main')).not.toContainText('Platform unknown');
+    await expect(page.getByRole('main')).not.toContainText('Platform not known');
 
     await page.goBack();
     await expect(departureItems(departuresList(page)).first()).toBeVisible();
@@ -249,7 +249,7 @@ test.describe('departures and ride details', () => {
     test.skip(!trip.operator, 'the first departure has no operator');
     const operator = trip.operator!.name;
     await expect(page.getByRole('main')).toContainText(operator);
-    await expect(page.getByRole('main')).not.toContainText('Platform unknown');
+    await expect(page.getByRole('main')).not.toContainText('Platform not known');
 
     // The headsign of a ride may itself contain the operator's name.
     if (!trip.headsign.includes(operator))

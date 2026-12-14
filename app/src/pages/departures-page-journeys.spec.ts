@@ -125,6 +125,8 @@ describe('DeparturesPage journeys', () => {
   it('starts from the From stop chosen last on this device when there is no location', async () => {
     window.localStorage.setItem('hop.lastFrom', JSON.stringify(KOPER));
     mockGeolocation('denied');
+    // Without To the page shows the departures board of From, with its nearby stops.
+    mockNearby([KOPER], [KOPER]);
     const { wrapper } = await render();
 
     expect(stopField('From').closest('.v-autocomplete')?.textContent).toContain('Koper');

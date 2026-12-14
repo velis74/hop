@@ -30,8 +30,8 @@ All notable changes to this project are documented in this file. The format is b
   the last "From" stop when there is no location.
 - API: the operator of each departure and journey leg; transport operators as choices by words of the name
   (`/operators/lookup`).
-- Web app: favourite operators, marked from a departure or in the settings and kept on the device; their
-  departures and journey legs carry a "Favourite" tag.
+- Web app: favourite operators, marked in the ride details or in the settings and kept on the device; their
+  departures carry a "Favourite operator" tag and their journey legs a "Favourite" tag.
 
 - API: ride details (`/trips/{trip_id}`): every stop with times, delay, platform and whether it is passed, operator,
   amenities, ticket link and route line; route lines are simplified and answers compressed.
@@ -129,18 +129,28 @@ All notable changes to this project are documented in this file. The format is b
   longer loaded (about 440 KiB less to download on the first visit).
 - API: one stop by id (`/stops/{id}`), with the transport modes of its station; an unknown id answers 404
   `hop.stop_not_found`.
-- Web app: the Overview, Departures and Plan pages. The Overview (`/`) shows the current ride map, the active journey,
+- Web app: the Overview and Departures pages. The Overview (`/`) shows the current ride map, the active journey,
   the route cards, the next planned journey within 24 hours and links to the nearby stops with "All departures".
-  Departures (`/departures`) has the stop search, nearby stops, departures board and map; `?stop=<id>` opens the board
-  of that stop. Plan (`/plan`, "Plan a journey") has the "From" and "To" form, the journey results and the map. Ride and
-  journey details open under their page (`/departures/ride/:tripId`, `/plan/ride/:tripId`, `/plan/journey`). The
-  navigation lists Overview, Departures and Plan first.
+  The navigation lists Overview and Departures first.
+- Web app: departures and journey planning on one page (`/departures`) with "From", "To" and the time. Without "To" it
+  shows the departures board of "From" with nearby stops and "Did I miss it?"; with "To" the journey results, the
+  selected journey drawn on the map. `?stop=<id>` opens the board of that stop. Ride and journey details open in place
+  of the list (`/departures/ride/:tripId`, `/departures/journey`). The addresses `/plan`, `/plan/journey` and
+  `/plan/ride/:tripId` redirect to the Departures page with their query.
+- Web app: the departures list names no operator; the operator is in the ride details, and a departure of a favourite
+  operator carries a "Favourite operator" tag.
+- Web app: a platform is shown only when the timetable knows it ("Platform not known" is not shown), named by the mode
+  in the interface language: a track for trains (Slovenian "tir") and a platform for buses (Slovenian "peron"). The
+  departures list names its column by the departures listed (track, platform or both).
+- Web app: an estimated delay above zero comes with a note that it can be too high and the vehicle can make up a few
+  minutes: in the ride details under the boarding stop, for screen readers in the departures and journey lists, and on
+  the About page.
 - Web app: the current ride map ("Your ride") on the Overview while the active journey is on a ride: "Board at"
   before boarding, then the next stop and "Get off at" the exit stop, the map of the ride from the last stop passed to
   the exit with the stops in between and your position, and the list of the stops still ahead with times, delays,
   platforms and cancellations; reloaded every 30 seconds.
 - Web app: a quick start on the Overview for a rider without saved routes and journeys: the nearby stops, or a stop
-  search and "Use my location" without a location, and links to plan a journey and to save a route.
+  search and "Use my location" without a location, and a link to save a route.
 - Web app: the About page names the company that runs hop! (Velis d.o.o.) with its address and `hop@velis.si`; in a
   wide browser window at least 30em high a footer shows them on every page.
 
