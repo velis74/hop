@@ -18,6 +18,7 @@ import {
   currentState,
   journeyModeRides,
   type LatLon,
+  offScreenRides,
   ridesToPoll,
   type RideStatuses,
 } from '../journeys/model';
@@ -273,11 +274,12 @@ export interface ActiveJourneySchedulerOptions {
 }
 
 /**
- * The app-level scheduler of journeys, started once from `app.vue`: on start and every 30 seconds while the page is
- * visible it polls the trip statuses of the journey shown (journey mode or its journey page; for the active journey
- * also its current, next and paid rides) and writes the realisation, starts a journey automatically (F item 67),
- * ends the active one (F item 68), and announces delay changes of the current ride (F item 72). Nothing runs while
- * the journeys are read-only.
+ * The app-level scheduler of journeys, started once from `app.vue`: on start, when a journey is shown and every 30
+ * seconds while the page is visible it polls the trip statuses of the journey shown (journey mode or its journey page;
+ * for the active journey also its current, next and paid rides) and, while the active journey is not shown,
+ * {@link offScreenRides}; it writes the realisation, starts a journey automatically (F item 67), ends the active one
+ * (F item 68), and announces delay changes of the current ride (F item 72). Nothing runs while the journeys are
+ * read-only.
  */
 export function useActiveJourneyScheduler(options: ActiveJourneySchedulerOptions = {}) {
   const journeys = useJourneysStore();
@@ -314,7 +316,8 @@ export function useActiveJourneyScheduler(options: ActiveJourneySchedulerOptions
     return journeyModeShown();
   }
 
-  async function poll(journey: Journey, now: number): Promise<void> {
+  /** Polls the rides of `journey` on screen, or with `onScreen` false only {@link offScreenRides} of the active one. */
+  async function poll(journey: Journey, now: number, onScreen = true): Promise<void> {
     const statuses: Record<string, RideStatus> = { ...live.statuses };
     const answered: Record<string, number> = { ...live.updatedAt };
     const failures = new Set(live.failed);
@@ -327,10 +330,9 @@ export function useActiveJourneyScheduler(options: ActiveJourneySchedulerOptions
     const currentNow = current?.kind === 'ride' ? current.ride.id : null;
 
     // The active journey's current, next and paid rides are polled whatever the window (F item 72).
-    const wanted = [
-      ...ridesToPoll(journey, now, statuses),
-      ...(active ? journeyModeRides(journey, now, statuses) : []),
-    ];
+    const wanted = onScreen
+      ? [...ridesToPoll(journey, now, statuses), ...(active ? journeyModeRides(journey, now, statuses) : [])]
+      : offScreenRides(journey, now, statuses, wasCurrent);
     const rides = wanted.filter(
       (location, index) =>
         !location.ride.realisation.notInTimetable &&
@@ -417,6 +419,8 @@ export function useActiveJourneyScheduler(options: ActiveJourneySchedulerOptions
       const shown = shownJourneyId.value ? journeys.journeyById(shownJourneyId.value) : null;
       if (shown) await poll(shown, now);
       const active = journeys.activeJourney;
+      // The automatic end follows the expected arrival of a late last ride whatever the screen shows.
+      if (active && active.id !== shown?.id) await poll(active, now, false);
       if (active && active.id === shown?.id) announceDelay(active, now);
       await autoEnd(clock.now());
       await autoStart(clock.now());

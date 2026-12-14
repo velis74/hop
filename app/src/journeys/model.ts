@@ -1029,6 +1029,26 @@ export function journeyModeRides(journey: Journey, now: number, statuses: RideSt
 }
 
 /**
+ * Rides of the active journey whose status is requested at `now` while it is not on screen, each only while it is in
+ * the polling window: the current ride, the previous current ride `previousRideId`, whose passed boarding stop marks it
+ * used, and the last main ride, whose expected arrival sets the automatic end.
+ */
+export function offScreenRides(
+  journey: Journey,
+  now: number,
+  statuses: RideStatuses,
+  previousRideId: string | null = null,
+): RideLocation[] {
+  const main = mainRides(journey);
+  const current = currentState(journey, now, statuses).current;
+  const wanted = new Set([current?.kind === 'ride' ? current.ride.id : null, previousRideId, main.at(-1)?.ride.id]);
+  return main.filter(
+    (entry) =>
+      wanted.has(entry.ride.id) && !entry.ride.realisation.notInTimetable && inPollingWindow(entry.ride, now, statuses),
+  );
+}
+
+/**
  * The journey to start automatically at `now`, else null: not ended, its next main ride departs
  * (scheduled) within 3 hours or a main ride is under way, and its last main ride's arrival + 30 min has not passed.
  * Of several, the one whose next ride departs earliest. The caller checks that no journey is active.

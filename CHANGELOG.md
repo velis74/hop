@@ -4,7 +4,7 @@ All notable changes to this project are documented in this file. The format is b
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [0.0.1] - 2026-12-12
+## [0.0.1] - 2026-12-13
 
 ### Added
 
@@ -164,3 +164,5 @@ All notable changes to this project are documented in this file. The format is b
   listed first in the feed manifest (IJPP for Slovenian stations), so stop ids do not depend on the datasets imported.
 - Web app, Simple and large experience: the step buttons of a number input keep Vuetify's size, so the field is as
   high as the other fields.
+- Web app, journeys: while another page is shown, the active journey's current and last rides are still polled, so
+  a journey whose last ride runs late ends 30 minutes after that ride's expected arrival, not its scheduled one.

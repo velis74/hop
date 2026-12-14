@@ -708,6 +708,13 @@ Requests for permission ask for redistribution through the public API, not only 
 - At most one journey is active. It starts with "Start journey", or by itself while the app is open when its next
   ride departs within 3 hours or it has a ride under way. It ends with "End journey" or 30 minutes after the arrival
   of its last ride, and then opens its report once. An ended journey does not start by itself again.
+- Ride statuses (`GET /api/v1/trips/{trip_id}/status`) are requested when the app starts, when a journey is opened
+  or shown, and every 30 seconds while the page is visible. For the journey shown (journey mode or its journey page):
+  its rides departing between now − 2 h 30 min and now + 30 min or arriving within the last 2 hours or later, and for
+  the active journey also its current, next and paid rides. While the active journey is not shown, the app requests
+  its current ride, its previous current ride and its last main ride, each while it is within that window: a passed
+  boarding stop marks the previous current ride used, and the end 30 minutes after the last ride follows that ride's
+  expected arrival on any page.
 - The active journey follows the main route. The Overview shows it in place of the route cards (journey mode): the
   current ride (`current-ride.vue`, heading level 3), then the next transfers and sections; below the current ride it
   lists the alternatives that leave from a stay still ahead, each with its next departure and "Switch", which applies
