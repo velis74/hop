@@ -23,7 +23,15 @@
 
     <stale-notice :updated-at="updatedAt" :now="scheduler.now.value" :live="false" />
 
-    <v-alert v-if="loadError && !connections" type="warning" variant="tonal" density="compact" class="my-2">
+    <!-- role="none": the cards have no live region of their own (the stale notice neither) -->
+    <v-alert
+      v-if="loadError && !connections"
+      type="warning"
+      variant="tonal"
+      density="compact"
+      role="none"
+      class="my-2 route-card-error"
+    >
       {{ t('routes.connectionsUnavailable') }}
     </v-alert>
     <p v-else-if="!connections" class="my-2">{{ t('routes.connectionsLoading') }}</p>

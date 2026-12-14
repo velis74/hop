@@ -170,4 +170,6 @@ All notable changes to this project are documented in this file. The format is b
 - Web app, journeys: while another page is shown, the active journey's current and last rides are still polled, so
   a journey whose last ride runs late ends 30 minutes after that ride's expected arrival, not its scheduled one.
 - Web app: the "Not updated since" notice is not announced as an alert. It is a polite live region, and in route
-  cards, the current ride and the current ride map it is not a live region.
+  cards, the current ride and the current ride map it is not a live region. The notices that routes or journeys were
+  saved by a newer version are polite live regions, and the route card's "Connections are not available right now."
+  is not announced; neither is an alert.
