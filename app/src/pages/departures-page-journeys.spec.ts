@@ -312,6 +312,15 @@ describe('DeparturesPage journey views', () => {
     expect(shown('.departures-board')).toBe(true);
   });
 
+  it('keeps focus in the form when To is chosen at a results address on a wide screen', async () => {
+    const { router } = await renderApp('/departures?view=list');
+    await pickStop('To', 'Koper');
+
+    expect(router.currentRoute.value.fullPath).toBe('/departures');
+    expect(document.activeElement?.tagName).toBe('INPUT');
+    expect(liveText()).toBe('List: Journeys');
+  });
+
   describe('on a narrow screen', () => {
     beforeEach(() => {
       vi.stubGlobal('innerWidth', 400);
@@ -379,9 +388,19 @@ describe('DeparturesPage journey views', () => {
       mockGeolocation('pending');
       const { router } = await renderApp('/departures?view=list');
 
-      expect(router.currentRoute.value.fullPath).toBe('/departures?view=list');
+      expect(router.currentRoute.value.fullPath).toBe('/departures');
       expect(shown('.journey-form')).toBe(true);
       expect(document.querySelector('.search-summary')).toBeNull();
+    });
+
+    it('keeps the form of a reloaded results address until "Find journeys"', async () => {
+      const { router } = await renderApp('/departures?view=list');
+      await pickStop('To', 'Koper');
+
+      expect(router.currentRoute.value.fullPath).toBe('/departures');
+      expect(shown('.journey-form')).toBe(true);
+      expect(document.querySelector('.search-summary')).toBeNull();
+      expect(button('Find journeys')).toBeTruthy();
     });
 
     it('shows the details alone, and returns to the results with the browser Back', async () => {

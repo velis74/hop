@@ -137,7 +137,7 @@ const boardStopIds = computed(() => (from.value ? [from.value.id, ...nearbySelec
  */
 const step = computed<'form' | 'list' | 'details'>(() => {
   if (route.name === 'ride' || route.name === 'journey') return 'details';
-  return route.query.view === 'list' && from.value && to.value ? 'list' : 'form';
+  return !wide.value && route.query.view === 'list' && from.value && to.value ? 'list' : 'form';
 });
 const showForm = computed(() => wide.value || step.value === 'form');
 
@@ -407,6 +407,11 @@ async function focusView(): Promise<void> {
 }
 
 watch(step, () => void focusView());
+
+// Wide screens have no journeys view of their own; a narrow screen turned wide drops it from the address.
+watch(wide, (isWide) => {
+  if (isWide && route.query.view === 'list') void router.replace(withPlanningQuery(viewLocation(false), route.query));
+});
 onBeforeUnmount(() => headingObserver?.disconnect());
 
 // The list changes between the departures board and the journeys while the user edits the form; focus stays in the
@@ -437,6 +442,10 @@ onMounted(() => {
   // Narrow screens list the journeys for a journey section in their own view.
   if (findingTransport.value && from.value && to.value && !wide.value && step.value === 'form') {
     void router.replace(withPlanningQuery(viewLocation(true), route.query));
+  }
+  // A reload keeps `view=list` but not To; the address follows the form that is shown.
+  else if (route.query.view === 'list' && step.value === 'form') {
+    void router.replace(withPlanningQuery(viewLocation(false), route.query));
   }
   // Details opened directly (a link, a reload) get focus like details opened from the list.
   if (step.value === 'details') void focusView();
