@@ -11,6 +11,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from hop.api.departures.mapping import delay_source, DelaySource, stop_zone, transport_mode
 from hop.api.geometry import simplify
 from hop.api.operators.mapping import Operator, operator_from
+from hop.api.tickets import TicketLinks
 from hop.motis import JsonObject
 
 ITINERARY_ID_LENGTH = 16
@@ -69,7 +70,12 @@ class Leg(BaseModel):
     intermediate_stops: list[str] = Field(description="Names of the stops between `from` and `to`, in order.")
     geometry: list[tuple[float, float]] = Field(description="Path of the leg as `[lat, lon]` points.")
     distance_m: int | None = Field(description="Length of a walk in metres; null for a ride.")
-    ticket_url: str | None = Field(description="Web page where a ticket for the ride can be bought; null when none.")
+    ticket_url: str | None = Field(
+        description=(
+            "Web page where a ticket for the ride can be bought; the start page of the ticket service when no working "
+            "link for the ride is known; null when the timetable names no ticket service."
+        )
+    )
 
     model_config = ConfigDict(validate_by_name=True, serialize_by_alias=True)
 
@@ -258,3 +264,11 @@ def journeys_from(plan: dict[str, Any]) -> Journeys:
         earlier_cursor=plan.get("previousPageCursor") or None,
         later_cursor=plan.get("nextPageCursor") or None,
     )
+
+
+async def check_ticket_links(journeys: Journeys, links: TicketLinks) -> None:
+    """Replaces the ticket link of every leg of `journeys` by its `TicketLinks.checked` answer."""
+    legs = [leg for itinerary in journeys.itineraries for leg in itinerary.legs if leg.ticket_url]
+    checked = await links.checked_all(leg.ticket_url for leg in legs)
+    for leg in legs:
+        leg.ticket_url = checked[leg.ticket_url]

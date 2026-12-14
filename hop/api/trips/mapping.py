@@ -10,6 +10,7 @@ from hop.api.departures.mapping import delay_source, DelaySource, stop_zone, tra
 from hop.api.geometry import simplify
 from hop.api.journeys.mapping import decode_polyline
 from hop.api.operators.mapping import Operator, operator_from
+from hop.api.tickets import ticket_service_url
 from hop.motis import JsonObject
 
 
@@ -76,7 +77,12 @@ class Trip(BaseModel):
             "timetable does not tell that apart from the vehicle not being accessible)."
         )
     )
-    ticket_url: str | None = Field(description="Web page where a ticket for the ride can be bought; null when none.")
+    ticket_url: str | None = Field(
+        description=(
+            "Start page of the ticket service where a ticket for the ride can be bought; null when the timetable "
+            "names no ticket service."
+        )
+    )
     geometry: list[tuple[float, float]] = Field(description="Path of the ride as `[lat, lon]` points.")
     stops: list[TripStop] = Field(description="Every stop of the ride, in order.")
 
@@ -167,7 +173,10 @@ def trip_from(trip: JsonObject, trip_id: str, now: datetime | None = None) -> Tr
         # known.
         bikes_allowed=True if all(leg.get("bikesAllowed") is True for leg in legs) else None,
         wheelchair_accessible=True if all(leg.get("wheelchairAccessible") == "ACCESSIBLE" for leg in legs) else None,
-        ticket_url=next((url for leg in legs if (url := (leg.get("ticketUrls") or {}).get("web"))), None),
+        # The trip's ticket link is the one from its first stop, so only its ticket service is passed on.
+        ticket_url=next(
+            (url for leg in legs if (url := ticket_service_url((leg.get("ticketUrls") or {}).get("web")))), None
+        ),
         geometry=simplify(geometry),
         stops=stops,
     )
@@ -203,7 +212,12 @@ class RideStatus(BaseModel):
             "scheduled times."
         )
     )
-    ticket_url: str | None = Field(description="Web page where a ticket for the ride can be bought; null when none.")
+    ticket_url: str | None = Field(
+        description=(
+            "Start page of the ticket service where a ticket for the ride can be bought; null when the timetable "
+            "names no ticket service."
+        )
+    )
     boarding: TripStop = Field(description="The call at the boarding stop.")
     exit: TripStop = Field(description="The call at the exit stop.")
 
