@@ -1,4 +1,5 @@
 import { ModalView } from '@dynamicforms/vuetify-modal-form-kit';
+import { config } from '@vue/test-utils';
 import { describe, expect, it, vi } from 'vitest';
 import { defineComponent, h } from 'vue';
 
@@ -9,6 +10,9 @@ import { type Journey, JOURNEYS_KEY, type StoredJourneys } from '../journeys/typ
 import { flushPromises, mountApp, TEXT_INPUT } from '../test-utils';
 
 import MyJourneyPage from './my-journey-page.vue';
+
+// Attributes reach the alert element through VAlert's transition; the test-utils transition stub keeps them on itself.
+config.global.stubs = { ...config.global.stubs, transition: false };
 
 vi.mock('maplibre-gl', async () => (await import('../test-utils')).maplibreFake.module);
 
@@ -439,6 +443,8 @@ describe('MyJourneyPage', () => {
     expect(wrapper.text()).toContain(
       'These journeys were saved by a newer version of hop! and cannot be changed here.',
     );
+    expect(wrapper.get('.read-only-notice').attributes('aria-live')).toBe('polite');
+    expect(wrapper.find('.read-only-notice [role="alert"]').exists()).toBe(false);
     for (const name of [
       'Edit journey',
       'Delete journey',

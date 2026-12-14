@@ -1,4 +1,5 @@
 import { ModalView } from '@dynamicforms/vuetify-modal-form-kit';
+import { config } from '@vue/test-utils';
 import { describe, expect, it } from 'vitest';
 import { defineComponent, h } from 'vue';
 
@@ -6,6 +7,9 @@ import { ROUTES_KEY } from '../stores/routes';
 import { flushPromises, mountApp, TEXT_INPUT } from '../test-utils';
 
 import RoutesPage from './routes-page.vue';
+
+// Attributes reach the alert element through VAlert's transition; the test-utils transition stub keeps them on itself.
+config.global.stubs = { ...config.global.stubs, transition: false };
 
 const LJUBLJANA = { id: 'ijpp_1122804', name: 'Ljubljana', lat: 46.058509, lon: 14.512924, modes: ['rail', 'bus'] };
 const KRANJ = { id: 'ijpp_1122811', name: 'Kranj', lat: 46.238955, lon: 14.348073, modes: ['rail'] };
@@ -204,6 +208,8 @@ describe('RoutesPage', () => {
     seed([R6], 2);
     const wrapper = await render();
     expect(wrapper.text()).toContain('These routes were saved by a newer version of hop! and cannot be changed here.');
+    expect(wrapper.get('.read-only-notice').attributes('aria-live')).toBe('polite');
+    expect(wrapper.find('.read-only-notice [role="alert"]').exists()).toBe(false);
     expect(buttonNamed('Rename Commute')!.disabled).toBe(true);
     expect(buttonNamed('Remove Commute')!.disabled).toBe(true);
   });

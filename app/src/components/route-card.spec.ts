@@ -1,3 +1,4 @@
+import { config } from '@vue/test-utils';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { h } from 'vue';
 
@@ -9,6 +10,9 @@ import { itinerary, journeysPage, leg, legStop } from '../test-journeys';
 import { flushPromises, HttpResponse, mockApi, mountApp } from '../test-utils';
 
 import RouteCard from './route-card.vue';
+
+// Attributes reach the alert element through VAlert's transition; the test-utils transition stub keeps them on itself.
+config.global.stubs = { ...config.global.stubs, transition: false };
 
 const ZONE = 'Europe/Ljubljana';
 const LJUBLJANA = { id: 'ijpp_1122804', name: 'Ljubljana', lat: 46.058509, lon: 14.512924, modes: [], time_zone: ZONE };
@@ -215,6 +219,7 @@ describe('RouteCard', () => {
     mockApi('get', '/journeys', journeysPage([]), { status: 503 });
     const failing = await render({ route: R1 });
     expect(failing.wrapper.text()).toContain('Connections are not available right now.');
+    expect(failing.wrapper.get('.route-card-error').attributes('role')).toBe('none');
   });
 
   it('refreshes every 30 seconds and keeps the connections with a stale notice when refreshing fails', async () => {

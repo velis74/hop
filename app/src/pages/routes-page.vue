@@ -2,9 +2,12 @@
   <v-container class="routes-page">
     <h1 ref="heading" tabindex="-1" class="text-headline-large mb-4">{{ t('pages.routes.title') }}</h1>
 
-    <v-alert v-if="routes.readOnly" type="info" variant="tonal" class="mb-4">
-      {{ t('routes.newerVersion') }}
-    </v-alert>
+    <div aria-live="polite" class="read-only-notice">
+      <!-- role="none" replaces the alert role VAlert sets: the notice is not urgent -->
+      <v-alert v-if="routes.readOnly" type="info" variant="tonal" role="none" class="mb-4">
+        {{ t('routes.newerVersion') }}
+      </v-alert>
+    </div>
 
     <p v-if="!routes.routes.length" class="routes-empty">{{ t('routes.empty') }}</p>
 

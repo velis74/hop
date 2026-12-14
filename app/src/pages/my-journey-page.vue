@@ -9,9 +9,12 @@
     <template v-else>
       <h1 ref="heading" tabindex="-1" class="text-headline-large mb-2 my-journey-heading">{{ journey.name }}</h1>
 
-      <v-alert v-if="store.readOnly" type="info" variant="tonal" class="mb-4">
-        {{ t(JOURNEY_MESSAGES.readOnly) }}
-      </v-alert>
+      <div aria-live="polite" class="read-only-notice">
+        <!-- role="none" replaces the alert role VAlert sets: the notice is not urgent -->
+        <v-alert v-if="store.readOnly" type="info" variant="tonal" role="none" class="mb-4">
+          {{ t(JOURNEY_MESSAGES.readOnly) }}
+        </v-alert>
+      </div>
 
       <div class="my-journey-actions">
         <v-btn

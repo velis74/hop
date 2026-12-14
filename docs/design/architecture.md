@@ -431,7 +431,8 @@ Requests for permission ask for redistribution through the public API, not only 
   - entries after the 50th are dropped;
   - unparseable JSON, a value that is not an object, or a `version` that is not a number reads as no routes.
 - A `version` above 1 is shown and never written. "Save route", "Rename", "Remove" and "Swap direction" are disabled
-  with the notice "These routes were saved by a newer version of hop! and cannot be changed here."
+  with the notice "These routes were saved by a newer version of hop! and cannot be changed here.", in a polite live
+  region (not an alert).
 - Every change re-reads the value, applies the change and writes the result. A `storage` event reloads the value,
   so tabs do not overwrite each other's changes. Without device storage the routes last for the page load.
 
@@ -474,8 +475,8 @@ Requests for permission ask for redistribution through the public API, not only 
 - Pressing a connection opens its journey details (`/plan/journey?id=&return=overview`, the itinerary handed to the
   details store). "Back to the list" and the browser Back return to the Overview.
 - The card shows "Finding connections…" while its first load runs, "No connections found." for an empty answer, and
-  "Connections are not available right now." when a load fails while no connections are shown. A failed refresh keeps
-  the connections shown; the stale notice appears after two minutes without an update.
+  "Connections are not available right now." when a load fails while no connections are shown (not an alert). A
+  failed refresh keeps the connections shown; the stale notice appears after two minutes without an update.
 - A card loads and refreshes its connections only while it is within the viewport (IntersectionObserver). A card
   outside it keeps its last connections and loads when it scrolls in.
 - "Swap direction" reverses the card and loads its connections; focus stays on the button. With a position the swap
@@ -657,10 +658,10 @@ Requests for permission ask for redistribution through the public API, not only 
   `name`, `currency`, `startedAt`, `endedAt`, `reportOpened`, `stays`, `sections`, `alternatives` and `unclassified`;
   times are ISO 8601 with the offset of the stay's or stop's zone, prices strings with two decimals at most. Reading
   drops malformed entries one by one (a journey, stay, section, alternative or connection, never the whole value),
-  duplicate ids and entries above the limits. A value of a newer version is shown and never written: every control
-  that changes journeys is disabled. Every change re-reads, changes and writes the value inside the Web Locks lock
-  `hop.journeys`; a `storage` event reloads it in the other tabs; a write whose read-back differs is discarded
-  with "This device has no room for the change."
+  duplicate ids and entries above the limits. A value of a newer version is shown and never written: every control that
+  changes journeys is disabled, and the notice says so in a polite live region (not an alert). Every change re-reads,
+  changes and writes the value inside the Web Locks lock `hop.journeys`; a `storage` event reloads it in the other tabs;
+  a write whose read-back differs is discarded with "This device has no room for the change."
 - A stay's kind is `stop`, `place`, `address` or `point` (a map point or typed coordinates). A stay that is not a stop
   keeps the nearest stop within 1000 m, else within 5000 m, to plan from and to it. A stay's zone is the zone of the
   leg it was created from, else its stop's, else the place's, else the device's; `UTC` from `/stops` counts as

@@ -3,9 +3,12 @@
     <h1 ref="heading" tabindex="-1" class="text-headline-large mb-2">{{ t('myJourneys.title') }}</h1>
     <p role="status" class="my-journeys-status text-body-medium mb-2">{{ status.message.value }}</p>
 
-    <v-alert v-if="store.readOnly" type="info" variant="tonal" class="mb-4">
-      {{ t(JOURNEY_MESSAGES.readOnly) }}
-    </v-alert>
+    <div aria-live="polite" class="read-only-notice">
+      <!-- role="none" replaces the alert role VAlert sets: the notice is not urgent -->
+      <v-alert v-if="store.readOnly" type="info" variant="tonal" role="none" class="mb-4">
+        {{ t(JOURNEY_MESSAGES.readOnly) }}
+      </v-alert>
+    </div>
 
     <v-btn
       color="primary"
