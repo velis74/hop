@@ -311,6 +311,22 @@ describe('RouteCard', () => {
       ]);
     });
 
+    it('is announced while the connection is in the answer behind the listed ones', async () => {
+      /** Connection `id` departing `minutes` after 09:00 on time. */
+      const later = (id: string, minutes: number) => {
+        const departure = new Date(Date.parse('2026-11-27T08:00:00Z') + minutes * 60000).toISOString();
+        return direct(id, departure, '2026-11-27T09:30:00Z', { from: legStop('Ljubljana', departure) });
+      };
+      mockApi('get', '/journeys', journeysPage([a(0), b(null), later('c', 20), later('d', 25)]));
+      const { wrapper } = await render();
+      await refresh([b(null), later('c', 20), later('d', 25), a(60)]);
+      expect(connectionButtons(wrapper).map(name).join(' ')).not.toMatch(/10:10/);
+      expect(wrapper.emitted('announce')).toEqual([['Ljubljana to Kranj, 09:10: delay now +60 min.']]);
+
+      await refresh([b(null), later('c', 20), later('d', 25), a(45)]);
+      expect(wrapper.emitted('announce')?.at(-1)).toEqual(['Ljubljana to Kranj, 09:10: delay now +45 min.']);
+    });
+
     it('follows a connection with a leading walk whose start moves with the delay of the ride', async () => {
       const RIDE_DEPARTURE = '2026-11-27T08:20:00Z';
       /** A 10-minute walk to the 09:20 train, delayed by `delay` minutes; the walk starts that much later. */
