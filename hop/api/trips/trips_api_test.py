@@ -314,3 +314,17 @@ def test_status_is_documented(api):
     assert all(field.get("description") for field in properties.values())
     text = json.dumps(operation) + json.dumps(schema["components"]["schemas"]["RideStatus"])
     assert not re.search(r"motis|django|allauth", text, re.IGNORECASE)
+
+
+def test_ride_ticket_link_is_the_ticket_service(api, motis, ticket_service):
+    data = trip_with_ljubljana_in(10)
+    data["legs"][0]["ticketUrls"] = {
+        "web": "https://karte.brezavta.si/ticket-deeplink/?service_date=%5B%2220261127%22%5D&ticketing_trip_id=1"
+    }
+    motis.answer_by_param(TRIP_PATH, "tripId", {TRIP_ID: data})
+
+    ride = api.get(URL).json()
+    status = api.get(f"{URL}/status", params={"from_stop_id": ride["stops"][0]["id"]}).json()
+
+    assert ride["ticket_url"] == status["ticket_url"] == "https://karte.brezavta.si/"
+    assert ticket_service.requests == []

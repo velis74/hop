@@ -115,6 +115,28 @@ def motis(monkeypatch) -> FakeMotis:
         pytest.fail(f"MOTIS was asked for unanswered URLs: {fake.unanswered}")
 
 
+class FakeTicketService:
+    """Ticket services: answer every link with `status` (a handler of the request when callable), record requests."""
+
+    def __init__(self):
+        self.status: int | Callable[[httpx.Request], httpx.Response] = 200
+        self.requests: list[httpx.Request] = []
+
+    def handle(self, request: httpx.Request) -> httpx.Response:
+        self.requests.append(request)
+        return self.status(request) if callable(self.status) else httpx.Response(self.status)
+
+
+@pytest.fixture(autouse=True)
+def ticket_service(monkeypatch) -> FakeTicketService:
+    """Ticket links checked against a `FakeTicketService` by a checker with no results remembered."""
+    from hop.api import tickets
+
+    fake = FakeTicketService()
+    monkeypatch.setattr(tickets, "ticket_links", tickets.TicketLinks(transport=httpx.MockTransport(fake.handle)))
+    return fake
+
+
 @pytest.fixture
 def api():
     from fastapi.testclient import TestClient

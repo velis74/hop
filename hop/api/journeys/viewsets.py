@@ -10,8 +10,9 @@ from fastapi_viewsets.endpoint_docs import endpoint_docs
 from fastapi_viewsets.response_classes import error_entry, merge_responses
 from pydantic import AwareDatetime, BaseModel, Field, model_validator
 
+from hop.api import tickets
 from hop.api.departures.viewsets import StopNotFoundError
-from hop.api.journeys.mapping import Journeys, journeys_from
+from hop.api.journeys.mapping import check_ticket_links, Journeys, journeys_from
 from hop.api.operators.mapping import known_operators
 from hop.motis import (
     attribution_section,
@@ -125,5 +126,6 @@ class JourneysViewSet:
         except MotisNotFoundError as error:
             raise StopNotFoundError(unknown_stop(query, str(error))) from None
         journeys = journeys_from(answer)
+        await check_ticket_links(journeys, tickets.ticket_links)
         known_operators.remember(leg.operator for itinerary in journeys.itineraries for leg in itinerary.legs)
         return journeys

@@ -257,3 +257,32 @@ def test_ride_legs_name_their_operator(api, motis):
 
     assert itineraries[0]["legs"][0]["operator"]["name"] == "SŽ - Potniški promet, d.o.o."
     assert [leg["operator"] and leg["operator"]["id"] for leg in itineraries[1]["legs"]] == [None, "1123", None, "1123"]
+
+
+def ticket_links(journeys: dict) -> list[str]:
+    return [
+        leg["ticket_url"] for itinerary in journeys["itineraries"] for leg in itinerary["legs"] if leg["ticket_url"]
+    ]
+
+
+def test_journey_legs_keep_working_ticket_links(api, motis, ticket_service):
+    motis.answer(PLAN, sample("plan.json"))
+
+    links = ticket_links(api.get(URL, params={"from_stop_id": LJUBLJANA, "to_stop_id": LESCE_BLED}).json())
+
+    assert links
+    assert all(link.startswith("https://karte.brezavta.si/ticket-deeplink/") for link in links)
+    assert sorted(str(request.url) for request in ticket_service.requests) == sorted(set(links))
+
+
+def test_journey_legs_with_failing_ticket_links_get_the_ticket_service(api, motis, ticket_service):
+    motis.answer(PLAN, sample("plan.json"))
+    ticket_service.status = 400
+
+    first = ticket_links(api.get(URL, params={"from_stop_id": LJUBLJANA, "to_stop_id": LESCE_BLED}).json())
+    checks = len(ticket_service.requests)
+    again = ticket_links(api.get(URL, params={"from_stop_id": LJUBLJANA, "to_stop_id": LESCE_BLED}).json())
+
+    assert first
+    assert set(first) == set(again) == {"https://karte.brezavta.si/"}
+    assert len(ticket_service.requests) == checks

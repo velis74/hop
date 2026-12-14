@@ -91,7 +91,7 @@ def test_cancellations_platform_and_ticket():
     data = detailed()
     leg = data["legs"][0]
     leg["intermediateStops"][0] |= {"cancelled": True, "track": "3"}
-    leg["ticketUrls"] = {"web": "https://tickets.example/ic502"}
+    leg["ticketUrls"] = {"web": "https://tickets.example/deeplink/?trip=ic502"}
     assert trip_from(data, TRIP_ID).cancelled is False
 
     leg["cancelled"] = True
@@ -102,7 +102,7 @@ def test_cancellations_platform_and_ticket():
     assert trip.stops[1].platform == "3"
     assert trip.stops[2].cancelled is False
     assert trip.stops[2].platform is None
-    assert trip.ticket_url == "https://tickets.example/ic502"
+    assert trip.ticket_url == "https://tickets.example/"
 
 
 def test_legs_joined_at_the_shared_stop():
