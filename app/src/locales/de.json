@@ -173,7 +173,7 @@
       "riders": "Fahrgäste",
       "estimate": "Schätzung"
     },
-    "estimateCaveat": "(Schätzung: Das Fahrzeug kann einige Minuten aufholen)",
+    "estimateCaveat": "(Schätzung: Das Fahrzeug kann einige Minuten aufholen, die Verspätung kann aber plötzlich steigen)",
     "platform": "Steig {platform}",
     "track": "Gleis {platform}",
     "via": "Über {stops}",
@@ -191,7 +191,6 @@
       "time": "Zeit",
       "service": "Verbindung",
       "delay": "Verspätung",
-      "platform": "Gleis",
       "platform": "Steig",
       "track": "Gleis",
       "platformOrTrack": "Gleis/Steig",
