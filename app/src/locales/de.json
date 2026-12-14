@@ -81,7 +81,7 @@
     },
     "favouritesLegend": "Lieblingsverkehrsunternehmen",
     "favouritesHint": "Abfahrten und Verbindungen dieser Verkehrsunternehmen werden als Favoriten markiert.",
-    "favouritesNone": "Noch keine Favoriten. Fügen Sie unten ein Verkehrsunternehmen hinzu oder markieren Sie es mit dem Stern bei einer Abfahrt.",
+    "favouritesNone": "Noch keine Favoriten. Fügen Sie unten ein Verkehrsunternehmen hinzu oder markieren Sie es mit dem Stern in den Fahrtdetails.",
     "favouriteRemove": "{name} aus den Favoriten entfernen",
     "favouriteAdd": "Verkehrsunternehmen hinzufügen",
     "favouriteAddHint": "Geben Sie mindestens zwei Buchstaben des Namens ein.",
@@ -196,7 +196,6 @@
       "service": "Verbindung",
       "delay": "Verspätung",
       "platform": "Gleis",
-      "operator": "Verkehrsunternehmen",
       "stop": "Haltestelle"
     }
   },
@@ -402,7 +401,8 @@
   },
   "operators": {
     "favourite": "Favorit",
-    "favouriteToggle": "Lieblingsverkehrsunternehmen: {operator}"
+    "favouriteToggle": "Lieblingsverkehrsunternehmen: {operator}",
+    "favouriteOperator": "Lieblingsverkehrsunternehmen"
   },
   "home": {
     "showJourneys": "Verbindungen suchen",

@@ -313,10 +313,11 @@ Requests for permission ask for redistribution through the public API, not only 
 - Departures, journeys and details refresh while the page is visible, when 30 seconds have passed since the last load (checked
   every half second, so a page shown again or resumed after a freeze refreshes at once). Data older than two
   minutes carries a notice with the time of the last update.
-- Favourite operators: the user marks operators as favourites from a departure or in the settings; their ids and
+- Favourite operators: the user marks operators as favourites in the ride details or in the settings; their ids and
   names are kept on the device. The settings list only the favourites, each with a remove button, and add one found
-  by words of its name (`/api/v1/operators/lookup`, from two letters). Departures and journey legs of a favourite
-  operator carry a "Favourite" tag. MOTIS answers name the operator (`agencyId`) of each trip but
+  by words of its name (`/api/v1/operators/lookup`, from two letters). Journey legs name their operator, tagged
+  "Favourite" for a favourite one. The departures list names no operator; a departure of a favourite operator
+  carries a "Favourite operator" tag. MOTIS answers name the operator (`agencyId`) of each trip but
   have no operator list, so `/api/v1/operators/lookup` reads the `agency.txt` of the GTFS feeds MOTIS loads
   (`TIMETABLE_FEEDS`, re-read when a file changes) and adds every operator an answer named since the process started.
 - The app learns frequent stop, time and destination combinations on the device and offers them as one-tap

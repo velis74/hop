@@ -81,7 +81,7 @@
     },
     "favouritesLegend": "Priljubljeni prevozniki",
     "favouritesHint": "Odhodi in povezave teh prevoznikov so označeni kot priljubljeni.",
-    "favouritesNone": "Priljubljenih prevoznikov še ni. Dodajte jih spodaj ali z zvezdico pri odhodu.",
+    "favouritesNone": "Priljubljenih prevoznikov še ni. Dodajte jih spodaj ali z zvezdico v podrobnostih vožnje.",
     "favouriteRemove": "Odstrani {name} iz priljubljenih",
     "favouriteAdd": "Dodaj prevoznika",
     "favouriteAddHint": "Vnesite vsaj dve črki imena prevoznika.",
@@ -196,7 +196,6 @@
       "service": "Linija",
       "delay": "Zamuda",
       "platform": "Peron",
-      "operator": "Prevoznik",
       "stop": "Postaja"
     }
   },
@@ -402,7 +401,8 @@
   },
   "operators": {
     "favourite": "Priljubljen",
-    "favouriteToggle": "Priljubljen prevoznik: {operator}"
+    "favouriteToggle": "Priljubljen prevoznik: {operator}",
+    "favouriteOperator": "Priljubljen prevoznik"
   },
   "home": {
     "showJourneys": "Poišči povezave",

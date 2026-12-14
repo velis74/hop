@@ -1,8 +1,9 @@
-import type { VueWrapper } from '@vue/test-utils';
+import { flushPromises, type VueWrapper } from '@vue/test-utils';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import type { Departure } from '../api/hop-api';
 import i18n from '../i18n';
+import { usePreferencesStore } from '../stores/preferences';
 import { mountApp } from '../test-utils';
 
 import DeparturesList from './departures-list.vue';
@@ -205,50 +206,51 @@ describe('DeparturesList', () => {
     expect(text).not.toContain('Train');
   });
 
-  it('names the operator and tags a favourite one', async () => {
+  it('names no operator and tags a departure of a favourite operator', async () => {
     window.localStorage.setItem('hop.favouriteOperators', '["1161"]');
     const wrapper = await render([
-      departure({
-        operator: {
-          id: '1161',
-          name: 'SŽ - Potniški promet, d.o.o.',
-          url: null,
-        },
-      }),
-      departure({
-        trip_id: 'trip-2',
-        mode: 'bus',
-        operator: { id: '1123', name: 'Arriva d.o.o.', url: null },
-      }),
+      departure({ operator: { id: '1161', name: 'SŽ - Potniški promet, d.o.o.', url: null } }),
+      departure({ trip_id: 'trip-2', mode: 'bus', operator: { id: '1123', name: 'Arriva d.o.o.', url: null } }),
+      departure({ trip_id: 'trip-3' }),
     ]);
 
-    const [train, bus] = items(wrapper);
-    expect(train.get('.departure-operator').text()).toContain('SŽ - Potniški promet, d.o.o.');
-    expect(train.get('.favourite-tag').text()).toBe('Favourite');
-    expect(bus.get('.departure-operator').text()).toContain('Arriva d.o.o.');
+    const [train, bus, other] = items(wrapper);
+    expect(wrapper.text()).not.toContain('SŽ - Potniški promet');
+    expect(wrapper.text()).not.toContain('Arriva');
+    expect(train.get('.favourite-tag').text()).toBe('Favourite operator');
+    expect(train.get('.favourite-tag .v-icon').attributes('aria-hidden')).toBe('true');
     expect(bus.find('.favourite-tag').exists()).toBe(false);
+    expect(other.find('.favourite-tag').exists()).toBe(false);
+    expect(wrapper.find('.favourite-operator-button').exists()).toBe(false);
   });
 
-  it('marks an operator as favourite from a departure, tagging all its departures', async () => {
+  it('names the tag in the description of the details link', async () => {
+    window.localStorage.setItem('hop.favouriteOperators', '["1123"]');
+    const wrapper = await render([departure({ operator: { id: '1123', name: 'Arriva d.o.o.', url: null } })]);
+
+    const link = items(wrapper)[0].get('a.departure-link');
+    expect(wrapper.get(`#${link.attributes('aria-describedby')}`).text()).toContain('Favourite operator');
+  });
+
+  it('tags the departures of an operator once it becomes a favourite', async () => {
     const arriva = { id: '1123', name: 'Arriva d.o.o.', url: null };
     const wrapper = await render([departure({ operator: arriva }), departure({ trip_id: 'trip-2', operator: arriva })]);
+    expect(wrapper.find('.favourite-tag').exists()).toBe(false);
 
-    const first = items(wrapper)[0].get('button');
-    expect(first.attributes('aria-label')).toBe('Favourite operator: Arriva d.o.o.');
-    expect(first.attributes('aria-pressed')).toBe('false');
-    await first.trigger('click');
+    usePreferencesStore().setFavouriteOperator('1123', true, 'Arriva d.o.o.');
+    await flushPromises();
 
-    expect(items(wrapper).flatMap((item) => item.findAll('.favourite-tag'))).toHaveLength(2);
-    const buttons = items(wrapper).flatMap((item) => item.findAll('button'));
-    expect(buttons.map((button) => button.attributes('aria-pressed'))).toEqual(['true', 'true']);
-    expect(buttons[1].attributes('aria-label')).toBe('Favourite operator: Arriva d.o.o.');
+    expect(items(wrapper).map((item) => item.find('.favourite-tag').exists())).toEqual([true, true]);
   });
 
-  it('shows no operator and no favourite button when the timetable names none', async () => {
-    const wrapper = await render([departure()]);
+  it('names the favourite tag in the interface language', async () => {
+    window.localStorage.setItem('hop.favouriteOperators', '["1123"]');
+    const wrapper = await render([departure({ operator: { id: '1123', name: 'Arriva d.o.o.', url: null } })]);
 
-    expect(wrapper.find('.departure-operator').exists()).toBe(false);
-    expect(items(wrapper)[0].find('button').exists()).toBe(false);
+    i18n.global.locale.value = 'sl';
+    await wrapper.vm.$nextTick();
+
+    expect(items(wrapper)[0].get('.favourite-tag').text()).toBe('Priljubljen prevoznik');
   });
 
   it('links each departure to the details of its ride, boarding at its stop at the time of the departure', async () => {
@@ -269,7 +271,7 @@ describe('DeparturesList', () => {
     const wrapper = await render([departure()], true);
 
     const headers = () => wrapper.findAll('.df-grid.card.header [role="columnheader"]').map((header) => header.text());
-    expect(headers()).toEqual(['Time', 'Line', 'Delay', 'Platform', 'Operator', 'Stop', 'Details']);
+    expect(headers()).toEqual(['Time', 'Line', 'Delay', 'Platform', 'Stop', 'Details']);
 
     i18n.global.locale.value = 'sl';
     await wrapper.vm.$nextTick();
