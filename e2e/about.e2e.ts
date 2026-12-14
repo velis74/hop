@@ -93,6 +93,15 @@ test('a wide browser window shows the company contact in a footer on every page'
   await navigateTo(page, 'Settings');
   await expect(footer).toBeVisible();
 
+  // A link focused at the end of the About page is scrolled into view above the footer.
+  await page.goto('/about');
+  const link = page.getByRole('link', { name: 'hop! source code on GitHub', exact: true });
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await link.focus();
+  const footerBox = (await footer.boundingBox())!;
+  const linkBox = (await link.boundingBox())!;
+  expect(linkBox.y + linkBox.height, 'the focused link is above the footer').toBeLessThanOrEqual(footerBox.y + 1);
+
   await page.setViewportSize({ width: 1280, height: 470 });
   await expect(footer).toHaveCount(0);
 });

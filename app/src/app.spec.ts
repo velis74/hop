@@ -40,11 +40,38 @@ function menuButton(): HTMLButtonElement | null {
   return document.querySelector<HTMLButtonElement>('.v-app-bar button[aria-controls="app-navigation"]');
 }
 
+/** `min-height` media queries in em (16 CSS pixels each) against the window height, with their change listeners. */
+const heightQueries = new Map<string, Set<(event: MediaQueryListEvent) => void>>();
+
+function minHeightMatches(query: string): boolean {
+  const em = /\(min-height: ([\d.]+)em\)/u.exec(query);
+  return !!em && window.innerHeight >= Number(em[1]) * 16;
+}
+
+window.matchMedia = (query: string): MediaQueryList => {
+  const listeners = heightQueries.get(query) ?? new Set();
+  heightQueries.set(query, listeners);
+  return {
+    get matches() {
+      return minHeightMatches(query);
+    },
+    media: query,
+    onchange: null,
+    addListener: () => undefined,
+    removeListener: () => undefined,
+    addEventListener: (_type: string, listener: (event: MediaQueryListEvent) => void) => listeners.add(listener),
+    removeEventListener: (_type: string, listener: (event: MediaQueryListEvent) => void) => listeners.delete(listener),
+    dispatchEvent: () => false,
+  } as unknown as MediaQueryList;
+};
+
 /** Sets the window width (and height) as a resize does. */
 function resizeTo(width: number, height = 768): void {
   window.innerWidth = width;
   window.innerHeight = height;
   window.dispatchEvent(new Event('resize'));
+  for (const [query, listeners] of heightQueries)
+    for (const listener of listeners) listener({ matches: minHeightMatches(query) } as MediaQueryListEvent);
 }
 
 /** The text of the page footer; null without one. */

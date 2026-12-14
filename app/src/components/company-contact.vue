@@ -37,12 +37,12 @@ const lines = computed(() => [
 .company-contact--inline {
   display: flex;
   flex-wrap: wrap;
-  column-gap: 8px;
+  column-gap: 0.5rem;
 }
 
-/* A link in running text is a touch target of at least 24px (WCAG 2.5.8). */
+/* The link is a touch target of at least 24 CSS pixels (WCAG 2.5.8): line height plus 0.5rem. */
 .company-contact a {
   display: inline-block;
-  padding-block: 2px;
+  padding-block: 0.25rem;
 }
 </style>
