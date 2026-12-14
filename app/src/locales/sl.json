@@ -33,13 +33,8 @@
     },
     "departures": {
       "title": "Odhodi",
-      "stop": "Postaja",
       "unknownStop": "Te postaje ne poznamo. Postajo poiščite po imenu.",
       "stopUnavailable": "Postaja trenutno ni na voljo. Postajo poiščite po imenu."
-    },
-    "plan": {
-      "title": "Načrtuj potovanje",
-      "chooseTo": "Izberite, kje se pot konča."
     },
     "login": {
       "title": "Prijava"
@@ -65,8 +60,7 @@
   },
   "nav": {
     "overview": "Pregled",
-    "departures": "Odhodi",
-    "plan": "Načrtuj"
+    "departures": "Odhodi"
   },
   "settings": {
     "language": "Jezik",
@@ -81,7 +75,7 @@
     },
     "favouritesLegend": "Priljubljeni prevozniki",
     "favouritesHint": "Odhodi in povezave teh prevoznikov so označeni kot priljubljeni.",
-    "favouritesNone": "Priljubljenih prevoznikov še ni. Dodajte jih spodaj ali z zvezdico pri odhodu.",
+    "favouritesNone": "Priljubljenih prevoznikov še ni. Dodajte jih spodaj ali z zvezdico v podrobnostih vožnje.",
     "favouriteRemove": "Odstrani {name} iz priljubljenih",
     "favouriteAdd": "Dodaj prevoznika",
     "favouriteAddHint": "Vnesite vsaj dve črki imena prevoznika.",
@@ -179,7 +173,9 @@
       "riders": "potniki",
       "estimate": "ocena"
     },
+    "estimateCaveat": "(ocena: vozilo lahko nadoknadi nekaj minut, zamuda pa se lahko nenadoma poveča)",
     "platform": "Peron {platform}",
+    "track": "Tir {platform}",
     "via": "Prek {stops}",
     "modes": {
       "rail": "Vlak",
@@ -196,7 +192,8 @@
       "service": "Linija",
       "delay": "Zamuda",
       "platform": "Peron",
-      "operator": "Prevoznik",
+      "track": "Tir",
+      "platformOrTrack": "Peron/tir",
       "stop": "Postaja"
     }
   },
@@ -402,7 +399,8 @@
   },
   "operators": {
     "favourite": "Priljubljen",
-    "favouriteToggle": "Priljubljen prevoznik: {operator}"
+    "favouriteToggle": "Priljubljen prevoznik: {operator}",
+    "favouriteOperator": "Priljubljen prevoznik"
   },
   "home": {
     "showJourneys": "Poišči povezave",
@@ -429,7 +427,7 @@
     "departure": "Odhod",
     "arrival": "Prihod",
     "travelTime": "Čas vožnje",
-    "platformUnknown": "Peron ni znan",
+    "estimatedDelay": "Zamuda je ocena: vozilo lahko nadoknadi nekaj minut, zamuda pa se lahko tudi nenadoma poveča.",
     "amenities": "Na vozilu",
     "bikes": "Prevoz koles dovoljen",
     "noBikes": "Brez prevoza koles",
@@ -624,6 +622,7 @@
     "sourcesHeading": "Viri podatkov in navedbe avtorstva",
     "timetablesHeading": "Vozni redi in podatki v realnem času",
     "timetables": "Vozni redi in podatki v realnem času so iz spodnjih virov, vsak pod licenco, navedeno ob njem.",
+    "estimatedDelays": "Nekateri viri podatkov v realnem času zamude ocenijo iz položajev vozil; podrobnosti vožnje tako zamudo označijo kot oceno. Vozilo z zamudo lahko nadoknadi nekaj minut in odpelje malo pred prikazanim pričakovanim časom. Zamuda se lahko tudi nenadoma poveča, posebej na enotirnih progah.",
     "europeWide": "Po vsej Evropi",
     "source": "{name}: {attribution}, pod licenco {licence}.",
     "realTime": "{name} v realnem času",
@@ -641,7 +640,7 @@
     "duplicate": "Ta pot je že med mojimi potmi.",
     "full": "Moje poti so polne ({max} poti). Najprej odstranite eno pot.",
     "newerVersion": "Te poti je shranila novejša različica aplikacije hop!, zato jih tukaj ni mogoče spreminjati.",
-    "empty": "Shranjenih poti še ni. V iskalniku izberite Od in Do ter pritisnite Shrani pot.",
+    "empty": "Shranjenih poti še ni. Na strani Odhodi izberite Od in Do ter pritisnite Shrani pot.",
     "rename": "Preimenuj",
     "renameLabel": "Preimenuj {name}",
     "remove": "Odstrani",
@@ -990,7 +989,6 @@
     "walkMinutes": "Hoja {minutes} min",
     "ride": {
       "times": "{departure} {from} – {arrival} {to}",
-      "platform": "Peron {platform}",
       "cancelled": "Odpovedano",
       "notInTimetable": "Ni več v voznem redu",
       "plan": "Načrt in izvedba",
@@ -1187,6 +1185,7 @@
       "departure": "{ride} odpelje s postaje {stop} ob {time}",
       "departureDelayed": "{ride} odpelje s postaje {stop} ob {time} ({delay} min)",
       "platform": "peron {platform}",
+      "track": "tir {platform}",
       "walk": "{walk} min do postaje.",
       "cancelledTitle": "Vožnja odpovedana",
       "cancelledBody": "{ride}, {stop}, ob {time}: vožnja je odpovedana."
@@ -1238,7 +1237,6 @@
     "intro": "Izberite postajo in poglejte, kaj odpelje.",
     "findStop": "Poišči postajo",
     "useLocation": "Uporabi mojo lokacijo",
-    "plan": "Načrtuj potovanje",
     "saveRoute": "Shrani pot, po kateri se pogosto vozite"
   }
 }

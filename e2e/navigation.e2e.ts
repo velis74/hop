@@ -100,7 +100,7 @@ test.describe('wide screen', () => {
     await expect(menuButton(page)).toHaveCount(0);
     await expect(navigation).toBeInViewport();
     expect(await width(navigation)).toBeLessThan(100);
-    for (const name of ['Overview', 'Departures', 'Plan', 'Settings', 'Log in'])
+    for (const name of ['Overview', 'Departures', 'Settings', 'Log in'])
       await expect(navigationLink(navigation, name)).toBeVisible();
     await expect(navigationLink(navigation, 'Overview')).toHaveAttribute('aria-current', 'page');
     await expectNoSeriousViolations(page);

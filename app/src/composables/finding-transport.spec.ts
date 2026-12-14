@@ -91,18 +91,21 @@ describe('planning query', () => {
   it('keeps the planning keys over a view change and lets the location set its own', () => {
     const query = { journey: 'j1', section: 'x1', view: 'list', id: 'it-1' };
     expect(planningQuery(query)).toEqual({ journey: 'j1', section: 'x1' });
-    expect(withPlanningQuery({ name: 'plan', query: { view: 'list' } }, query)).toEqual({
-      name: 'plan',
+    expect(withPlanningQuery({ name: 'departures', query: { view: 'list' } }, query)).toEqual({
+      name: 'departures',
       query: { journey: 'j1', section: 'x1', view: 'list' },
     });
-    expect(withPlanningQuery({ name: 'plan' }, {})).toEqual({ name: 'plan' });
+    expect(withPlanningQuery({ name: 'departures' }, {})).toEqual({ name: 'departures' });
     expect(withPlanningQuery('/about', query)).toBe('/about');
   });
 
-  it('builds the Plan page address that finds transport for a section', () => {
-    expect(findingTransportLocation('j1', 'x1')).toEqual({ name: 'plan', query: { journey: 'j1', section: 'x1' } });
+  it('builds the Departures page address that finds transport for a section', () => {
+    expect(findingTransportLocation('j1', 'x1')).toEqual({
+      name: 'departures',
+      query: { journey: 'j1', section: 'x1' },
+    });
     expect(findingTransportLocation('j1', 'x1', 'r1')).toEqual({
-      name: 'plan',
+      name: 'departures',
       query: { journey: 'j1', section: 'x1', ride: 'r1' },
     });
   });

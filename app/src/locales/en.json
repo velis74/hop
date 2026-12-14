@@ -33,13 +33,8 @@
     },
     "departures": {
       "title": "Departures",
-      "stop": "Stop",
       "unknownStop": "This stop is not known. Find a stop by name.",
       "stopUnavailable": "The stop is not available right now. Find a stop by name."
-    },
-    "plan": {
-      "title": "Plan a journey",
-      "chooseTo": "Choose where the journey ends."
     },
     "login": {
       "title": "Log in"
@@ -65,8 +60,7 @@
   },
   "nav": {
     "overview": "Overview",
-    "departures": "Departures",
-    "plan": "Plan"
+    "departures": "Departures"
   },
   "settings": {
     "language": "Language",
@@ -81,7 +75,7 @@
     },
     "favouritesLegend": "Favourite operators",
     "favouritesHint": "Departures and journeys of these operators are tagged as favourites.",
-    "favouritesNone": "No favourite operators yet. Add one below or with the star of a departure.",
+    "favouritesNone": "No favourite operators yet. Add one below or with the star in the details of a ride.",
     "favouriteRemove": "Remove {name} from favourites",
     "favouriteAdd": "Add an operator",
     "favouriteAddHint": "Type at least two letters of the operator's name.",
@@ -179,7 +173,9 @@
       "riders": "riders",
       "estimate": "estimate"
     },
+    "estimateCaveat": "(estimate: the vehicle can make up a few minutes, and the delay can grow suddenly)",
     "platform": "Platform {platform}",
+    "track": "Platform {platform}",
     "via": "Via {stops}",
     "modes": {
       "rail": "Train",
@@ -196,7 +192,8 @@
       "service": "Line",
       "delay": "Delay",
       "platform": "Platform",
-      "operator": "Operator",
+      "track": "Platform",
+      "platformOrTrack": "Platform",
       "stop": "Stop"
     }
   },
@@ -402,7 +399,8 @@
   },
   "operators": {
     "favourite": "Favourite",
-    "favouriteToggle": "Favourite operator: {operator}"
+    "favouriteToggle": "Favourite operator: {operator}",
+    "favouriteOperator": "Favourite operator"
   },
   "home": {
     "showJourneys": "Find journeys",
@@ -429,7 +427,7 @@
     "departure": "Departure",
     "arrival": "Arrival",
     "travelTime": "Travel time",
-    "platformUnknown": "Platform not known",
+    "estimatedDelay": "Estimated delay: the vehicle can make up a few minutes, and the delay can also grow suddenly.",
     "amenities": "On board",
     "bikes": "Bicycles allowed",
     "noBikes": "No bicycles",
@@ -624,6 +622,7 @@
     "sourcesHeading": "Data sources and attributions",
     "timetablesHeading": "Timetables and real-time data",
     "timetables": "Timetables and real-time data come from the following sources, each under the licence named with it.",
+    "estimatedDelays": "Some real-time sources estimate delays from vehicle positions; ride details mark such a delay as an estimate. A late vehicle can make up a few minutes and leave a little earlier than the expected time shown. The delay can also grow suddenly, especially on single-track lines.",
     "europeWide": "Europe-wide",
     "source": "{name}: {attribution}, licensed under {licence}.",
     "realTime": "{name} real time",
@@ -641,7 +640,7 @@
     "duplicate": "This route is already in My routes.",
     "full": "My routes is full ({max} routes). Remove a route first.",
     "newerVersion": "These routes were saved by a newer version of hop! and cannot be changed here.",
-    "empty": "No saved routes yet. Choose From and To in the planner and press Save route.",
+    "empty": "No saved routes yet. Choose From and To on Departures and press Save route.",
     "rename": "Rename",
     "renameLabel": "Rename {name}",
     "remove": "Remove",
@@ -990,7 +989,6 @@
     "walkMinutes": "Walk {minutes} min",
     "ride": {
       "times": "{departure} {from} – {arrival} {to}",
-      "platform": "Platform {platform}",
       "cancelled": "Cancelled",
       "notInTimetable": "No longer in the timetable",
       "plan": "Plan and realisation",
@@ -1187,6 +1185,7 @@
       "departure": "{ride} leaves {stop} at {time}",
       "departureDelayed": "{ride} leaves {stop} at {time} ({delay} min)",
       "platform": "platform {platform}",
+      "track": "platform {platform}",
       "walk": "{walk} min to the stop.",
       "cancelledTitle": "Ride cancelled",
       "cancelledBody": "{ride} from {stop} at {time} is cancelled."
@@ -1238,7 +1237,6 @@
     "intro": "Pick a stop and see what leaves.",
     "findStop": "Find a stop",
     "useLocation": "Use my location",
-    "plan": "Plan a journey",
     "saveRoute": "Save a route you ride often"
   }
 }

@@ -31,17 +31,17 @@ import { useI18n } from 'vue-i18n';
 import { type RouteLocationRaw } from 'vue-router';
 
 import type { Departure, TransportMode } from '../api/hop-api';
+import { useRideText } from '../composables/use-ride-text';
 import { useTimeFormat } from '../composables/use-time-format';
+import { usePreferencesStore } from '../stores/preferences';
 
 const props = defineProps<{ departures: Departure[]; label: string; showStop?: boolean }>();
 
 const { t } = useI18n();
 const formatTime = useTimeFormat();
+const preferences = usePreferencesStore();
+const { delaySourceText, platformText } = useRideText();
 const idPrefix = useId();
-
-// Cell content names its components; the application registers them globally.
-const OPERATOR_NAME = 'OperatorName';
-const FAVOURITE_OPERATOR_BUTTON = 'FavouriteOperatorButton';
 
 const MODE_ICONS: Record<TransportMode, string> = {
   rail: 'mdi-train',
@@ -57,7 +57,11 @@ const ROW_STATE_MS = 1500;
 const departureKey = (departure: Departure) => `${departure.stop_id}:${departure.trip_id}`;
 
 const rows = computed<RowValue[]>(() =>
-  props.departures.map((departure) => ({ ...departure, key: departureKey(departure) })),
+  props.departures.map((departure) => ({
+    ...departure,
+    key: departureKey(departure),
+    favourite: preferences.isFavouriteOperator(departure.operator?.id),
+  })),
 );
 const recentlyAdded = useRecentlyAdded(rows, 'key');
 
@@ -129,6 +133,13 @@ function renderService(_value: unknown, row: RowValue): RenderableValue {
       ),
       element('strong', { class: 'departure-line' }, row.line),
       element('span', { class: 'departure-headsign' }, t('departures.toHeadsign', { headsign: row.headsign })),
+      row.favourite &&
+        element(
+          'span',
+          { class: 'favourite-tag text-body-medium' },
+          icon('mdi-star', { size: 'x-small' }),
+          t('operators.favouriteOperator'),
+        ),
     ),
     row.next_stops.length > 0 &&
       element(
@@ -142,11 +153,9 @@ function renderService(_value: unknown, row: RowValue): RenderableValue {
 function renderDelay(_value: unknown, row: RowValue): RenderableValue {
   const minutes: number | null = row.delay_minutes;
   if (minutes === null) return cell();
-  const source = row.delay_source
-    ? ` ${t('departures.delaySource', { source: t(`departures.sources.${row.delay_source}`) })}`
-    : '';
   // An estimate is the usual source: its label is for screen readers only.
   const estimate = row.delay_source === 'estimate';
+  const source = row.delay_source ? ` ${delaySourceText(row.delay_source, minutes)}` : '';
   return cell(
     element(
       'span',
@@ -158,17 +167,20 @@ function renderDelay(_value: unknown, row: RowValue): RenderableValue {
   );
 }
 
-function renderOperator(_value: unknown, row: RowValue): RenderableValue {
-  if (!row.operator) return cell();
-  return cell(
-    element(
-      'span',
-      { class: 'departure-operator' },
-      element(OPERATOR_NAME, { operator: row.operator }),
-      element(FAVOURITE_OPERATOR_BUTTON, { operator: row.operator, onClick: stopPropagation }),
-    ),
-  );
+function renderPlatform(_value: unknown, row: RowValue): RenderableValue {
+  return cell(row.platform && platformText(row.mode, row.platform));
 }
+
+/**
+ * The platform column's header by the modes of the departures with a platform (of all departures when none has one):
+ * "Track" for trains only, "Platform" without trains, both for a mix.
+ */
+const platformHeader = computed(() => {
+  const withPlatform = props.departures.filter((departure) => departure.platform);
+  const rail = new Set((withPlatform.length ? withPlatform : props.departures).map((d) => d.mode === 'rail'));
+  if (rail.size > 1) return 'departures.columns.platformOrTrack';
+  return rail.has(true) ? 'departures.columns.track' : 'departures.columns.platform';
+});
 
 function renderDetails(_value: unknown, row: RowValue): RenderableValue {
   return cell(
@@ -198,14 +210,7 @@ const columns = computed<ResponsiveColumnDefinitions>(() => {
     createColumn('time', () => t('departures.columns.time'), renderTime, { ...unsorted, rendererOptions: {} }),
     createColumn('service', () => t('departures.columns.service'), renderService, { ...unsorted, rendererOptions: {} }),
     createColumn('delay', () => t('departures.columns.delay'), renderDelay, { ...secondary, rendererOptions: {} }),
-    createColumn('platform', () => t('departures.columns.platform'), 'plain', {
-      ...secondary,
-      rendererOptions: {
-        nullHandler: 'null-empty',
-        transform: (platform: string) => (platform ? t('departures.platform', { platform }) : ''),
-      },
-    }),
-    createColumn('operator', () => t('departures.columns.operator'), renderOperator, {
+    createColumn('platform', () => t(platformHeader.value), renderPlatform, {
       ...secondary,
       rendererOptions: {},
     }),
@@ -222,7 +227,7 @@ const columns = computed<ResponsiveColumnDefinitions>(() => {
   ];
   return [
     { name: 'wide', cssClass: 'departures-wide', columns: list },
-    { name: 'narrow', cssClass: 'departures-narrow', rows: props.showStop ? 5 : 4, columns: list },
+    { name: 'narrow', cssClass: 'departures-narrow', rows: 4, columns: list },
   ];
 });
 
@@ -269,13 +274,11 @@ function delayClass(minutes: number): string {
 }
 
 .departures-list :deep(.df-record-grid.departures-wide) {
-  grid-template-columns: max-content minmax(12em, 2fr) max-content max-content minmax(8em, 1fr) max-content;
+  grid-template-columns: max-content minmax(12em, 2fr) max-content max-content max-content;
 }
 
 .departures-list--stops :deep(.df-record-grid.departures-wide) {
-  grid-template-columns:
-    max-content minmax(12em, 2fr) max-content max-content minmax(8em, 1fr) minmax(7em, 1fr)
-    max-content;
+  grid-template-columns: max-content minmax(12em, 2fr) max-content max-content minmax(7em, 1fr) max-content;
 }
 
 .departures-list :deep(.df-record-grid.departures-narrow) {
@@ -327,7 +330,6 @@ function delayClass(minutes: number): string {
   padding: 0;
 }
 
-/* Visual order of focusable cells follows the DOM: the operator's favourite button before Details. */
 .departures-list :deep(.body-grid.departures-narrow .df-grid.cell.service) {
   grid-column: 1 / -1;
   grid-row: calc(var(--row-base) + 1);
@@ -354,24 +356,15 @@ function delayClass(minutes: number): string {
   text-align: end;
 }
 
-.departures-list :deep(.body-grid.departures-narrow .df-grid.cell.operator) {
-  grid-column: 1;
-  grid-row: calc(var(--row-base) + 4);
-}
-
 .departures-list :deep(.body-grid.departures-narrow .df-grid.cell.departure-stop) {
   grid-column: 1;
-  grid-row: calc(var(--row-base) + 5);
+  grid-row: calc(var(--row-base) + 4);
 }
 
 .departures-list :deep(.body-grid.departures-narrow .df-grid.cell.actions) {
   grid-column: 2;
-  grid-row: calc(var(--row-base) + 4) / span 2;
-  align-self: center;
-}
-
-.departures-list:not(.departures-list--stops) :deep(.body-grid.departures-narrow .df-grid.cell.actions) {
   grid-row: calc(var(--row-base) + 4);
+  align-self: center;
 }
 
 .departures-list :deep(.df-grid.cell.time),
@@ -388,11 +381,16 @@ function delayClass(minutes: number): string {
   gap: 4px 8px;
 }
 
-.departures-list :deep(.departure-operator) {
+.departures-list :deep(.favourite-tag) {
   display: inline-flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: 0 4px;
+  gap: 2px;
+  padding: 0 8px;
+  border: 1px solid rgb(var(--v-theme-primary));
+  border-radius: 12px;
+  background: color-mix(in srgb, rgb(var(--v-theme-primary)) 12%, transparent);
+  color: rgb(var(--v-theme-on-surface));
+  font-weight: 500;
 }
 </style>
 

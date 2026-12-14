@@ -10,7 +10,6 @@ const Blank = defineComponent({ render: () => null });
 const ROUTES: RouteRecordRaw[] = [
   { path: '/', name: 'home', component: Blank },
   { path: '/departures', name: 'departures', component: Blank },
-  { path: '/plan', name: 'plan', component: Blank },
   { path: '/routes', name: 'routes', component: Blank },
 ];
 
@@ -44,7 +43,7 @@ function button(wrapper: Wrapper, text: string) {
 }
 
 describe('QuickStart', () => {
-  it('is a region "Start here" with the intro and links to plan a journey and to save a route', async () => {
+  it('is a region "Start here" with the intro and a link to save a route', async () => {
     mockApi('get', '/stops/nearby', []);
     const { wrapper, router } = await render({ position: POSITION, located: true, locationFailure: null });
 
@@ -52,7 +51,7 @@ describe('QuickStart', () => {
     expect(heading.text()).toBe('Start here');
     expect(wrapper.get('section').attributes('aria-labelledby')).toBe(heading.attributes('id'));
     expect(wrapper.text()).toContain('Pick a stop and see what leaves.');
-    expect(link(wrapper, 'Plan a journey').attributes('href')).toBe(router.resolve({ name: 'plan' }).href);
+    expect(link(wrapper, 'Plan a journey')).toBeUndefined();
     expect(link(wrapper, 'Save a route you ride often').attributes('href')).toBe(
       router.resolve({ name: 'routes' }).href,
     );

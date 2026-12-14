@@ -33,13 +33,8 @@
     },
     "departures": {
       "title": "Abfahrten",
-      "stop": "Haltestelle",
       "unknownStop": "Diese Haltestelle ist nicht bekannt. Suchen Sie eine Haltestelle nach ihrem Namen.",
       "stopUnavailable": "Die Haltestelle ist gerade nicht verfügbar. Suchen Sie eine Haltestelle nach ihrem Namen."
-    },
-    "plan": {
-      "title": "Reise planen",
-      "chooseTo": "Wählen Sie, wo die Reise endet."
     },
     "login": {
       "title": "Anmelden"
@@ -65,8 +60,7 @@
   },
   "nav": {
     "overview": "Übersicht",
-    "departures": "Abfahrten",
-    "plan": "Planen"
+    "departures": "Abfahrten"
   },
   "settings": {
     "language": "Sprache",
@@ -81,7 +75,7 @@
     },
     "favouritesLegend": "Lieblingsverkehrsunternehmen",
     "favouritesHint": "Abfahrten und Verbindungen dieser Verkehrsunternehmen werden als Favoriten markiert.",
-    "favouritesNone": "Noch keine Favoriten. Fügen Sie unten ein Verkehrsunternehmen hinzu oder markieren Sie es mit dem Stern bei einer Abfahrt.",
+    "favouritesNone": "Noch keine Favoriten. Fügen Sie unten ein Verkehrsunternehmen hinzu oder markieren Sie es mit dem Stern in den Fahrtdetails.",
     "favouriteRemove": "{name} aus den Favoriten entfernen",
     "favouriteAdd": "Verkehrsunternehmen hinzufügen",
     "favouriteAddHint": "Geben Sie mindestens zwei Buchstaben des Namens ein.",
@@ -179,7 +173,9 @@
       "riders": "Fahrgäste",
       "estimate": "Schätzung"
     },
-    "platform": "Gleis {platform}",
+    "estimateCaveat": "(Schätzung: Das Fahrzeug kann einige Minuten aufholen, die Verspätung kann aber plötzlich steigen)",
+    "platform": "Steig {platform}",
+    "track": "Gleis {platform}",
     "via": "Über {stops}",
     "modes": {
       "rail": "Zug",
@@ -195,8 +191,9 @@
       "time": "Zeit",
       "service": "Verbindung",
       "delay": "Verspätung",
-      "platform": "Gleis",
-      "operator": "Verkehrsunternehmen",
+      "platform": "Steig",
+      "track": "Gleis",
+      "platformOrTrack": "Gleis/Steig",
       "stop": "Haltestelle"
     }
   },
@@ -402,7 +399,8 @@
   },
   "operators": {
     "favourite": "Favorit",
-    "favouriteToggle": "Lieblingsverkehrsunternehmen: {operator}"
+    "favouriteToggle": "Lieblingsverkehrsunternehmen: {operator}",
+    "favouriteOperator": "Lieblingsverkehrsunternehmen"
   },
   "home": {
     "showJourneys": "Verbindungen suchen",
@@ -429,7 +427,7 @@
     "departure": "Abfahrt",
     "arrival": "Ankunft",
     "travelTime": "Fahrzeit",
-    "platformUnknown": "Gleis unbekannt",
+    "estimatedDelay": "Geschätzte Verspätung: Das Fahrzeug kann einige Minuten aufholen, die Verspätung kann aber auch plötzlich steigen.",
     "amenities": "An Bord",
     "bikes": "Fahrradmitnahme möglich",
     "noBikes": "Keine Fahrradmitnahme",
@@ -624,6 +622,7 @@
     "sourcesHeading": "Datenquellen und Quellenangaben",
     "timetablesHeading": "Fahrpläne und Echtzeitdaten",
     "timetables": "Fahrpläne und Echtzeitdaten stammen aus den folgenden Quellen, jeweils unter der dort genannten Lizenz.",
+    "estimatedDelays": "Einige Echtzeitquellen schätzen Verspätungen aus den Fahrzeugpositionen; die Fahrtdetails kennzeichnen eine solche Verspätung als Schätzung. Ein verspätetes Fahrzeug kann einige Minuten aufholen und etwas früher als zur angezeigten erwarteten Zeit abfahren. Die Verspätung kann auch plötzlich steigen, besonders auf eingleisigen Strecken.",
     "europeWide": "Europaweit",
     "source": "{name}: {attribution}, lizenziert unter {licence}.",
     "realTime": "{name} Echtzeit",
@@ -641,7 +640,7 @@
     "duplicate": "Diese Strecke ist bereits in Meine Strecken.",
     "full": "Meine Strecken ist voll ({max} Strecken). Entfernen Sie zuerst eine Strecke.",
     "newerVersion": "Diese Strecken wurden von einer neueren Version von hop! gespeichert und können hier nicht geändert werden.",
-    "empty": "Noch keine gespeicherten Strecken. Wählen Sie im Planer Von und Nach und drücken Sie Strecke speichern.",
+    "empty": "Noch keine gespeicherten Strecken. Wählen Sie unter Abfahrten Von und Nach und drücken Sie Strecke speichern.",
     "rename": "Umbenennen",
     "renameLabel": "Umbenennen: {name}",
     "remove": "Entfernen",
@@ -990,7 +989,6 @@
     "walkMinutes": "Fußweg {minutes} Min.",
     "ride": {
       "times": "{departure} {from} – {arrival} {to}",
-      "platform": "Gleis {platform}",
       "cancelled": "Fällt aus",
       "notInTimetable": "Nicht mehr im Fahrplan",
       "plan": "Plan und Ablauf",
@@ -1186,7 +1184,8 @@
       "getMovingTitle": "Zeit zum Losgehen",
       "departure": "{ride} fährt in {stop} um {time} ab",
       "departureDelayed": "{ride} fährt in {stop} um {time} ({delay} min) ab",
-      "platform": "Gleis {platform}",
+      "platform": "Steig {platform}",
+      "track": "Gleis {platform}",
       "walk": "{walk} min bis zur Haltestelle.",
       "cancelledTitle": "Fahrt fällt aus",
       "cancelledBody": "{ride} ab {stop} um {time} fällt aus."
@@ -1238,7 +1237,6 @@
     "intro": "Wählen Sie eine Haltestelle und sehen Sie, was abfährt.",
     "findStop": "Haltestelle suchen",
     "useLocation": "Meinen Standort verwenden",
-    "plan": "Reise planen",
     "saveRoute": "Eine oft gefahrene Strecke speichern"
   }
 }

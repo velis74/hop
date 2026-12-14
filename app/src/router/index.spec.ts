@@ -34,7 +34,6 @@ describe('router', () => {
   it.each([
     ['/', 'Overview – hop!'],
     ['/departures', 'Departures – hop!'],
-    ['/plan', 'Plan a journey – hop!'],
     ['/login', 'Log in – hop!'],
     ['/signup', 'Create an account – hop!'],
     ['/settings', 'Settings – hop!'],
@@ -103,8 +102,7 @@ describe('router', () => {
 
   it.each([
     ['/departures/ride/trip-1', 'Ride details – hop!'],
-    ['/plan/ride/trip-1', 'Ride details – hop!'],
-    ['/plan/journey', 'Journey details – hop!'],
+    ['/departures/journey', 'Journey details – hop!'],
   ])('titles the details at %s', async (path, title) => {
     await go(path);
 
@@ -113,8 +111,11 @@ describe('router', () => {
 
   it.each([
     ['/ride/trip-1?from=s2#map', '/departures/ride/trip-1?from=s2#map', 'ride'],
-    ['/journey?id=it-1', '/plan/journey?id=it-1', 'journey'],
-  ])('redirects the old details address %s with its query', async (path, target, name) => {
+    ['/journey?id=it-1', '/departures/journey?id=it-1', 'journey'],
+    ['/plan/ride/trip-1?from=s2#map', '/departures/ride/trip-1?from=s2#map', 'ride'],
+    ['/plan/journey?id=it-1&journey=j1&section=x1', '/departures/journey?id=it-1&journey=j1&section=x1', 'journey'],
+    ['/plan?journey=j1&section=x1#top', '/departures?journey=j1&section=x1#top', 'departures'],
+  ])('redirects the old address %s with its query and hash', async (path, target, name) => {
     await go(path);
 
     expect(router.currentRoute.value.fullPath).toBe(target);
@@ -123,8 +124,7 @@ describe('router', () => {
 
   it.each([
     ['/departures', '/departures/ride/trip-1'],
-    ['/plan', '/plan/ride/trip-1'],
-    ['/plan', '/plan/journey'],
+    ['/departures', '/departures/journey'],
   ])('leaves focus to the page %s when it changes between its list and its details %s', async (list, details) => {
     await go('/settings');
     await go(list);
@@ -137,7 +137,7 @@ describe('router', () => {
     expect(document.activeElement).not.toBe(main);
   });
 
-  it('moves focus to the main region between Overview, Departures and Plan', async () => {
+  it('moves focus to the main region between Overview and Departures', async () => {
     await go('/settings');
     await go('/');
     main.blur();
@@ -146,7 +146,7 @@ describe('router', () => {
     expect(document.activeElement).toBe(main);
 
     main.blur();
-    await go('/plan');
+    await go('/');
     expect(document.activeElement).toBe(main);
   });
 

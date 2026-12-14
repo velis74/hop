@@ -75,6 +75,7 @@ import { computed, nextTick, ref, useId, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 
 import type { Itinerary, Journeys, Leg } from '../api/hop-api';
+import { useRideText } from '../composables/use-ride-text';
 import { arrivalZone, departureZone, useTimeFormat } from '../composables/use-time-format';
 import { LOCALE_TAGS, type SupportedLocale } from '../i18n';
 import {
@@ -107,6 +108,7 @@ const LEG_ICONS: Record<Leg['mode'], string> = {
 const HIGHLIGHT_MS = 1500;
 
 const { t, locale } = useI18n();
+const { delaySourceText, platformText } = useRideText();
 const formatTime = useTimeFormat();
 const preferences = usePreferencesStore();
 const headingId = `${useId()}-heading`;
@@ -364,8 +366,7 @@ function legItem(leg: Leg): SimpleComponentDef {
     arrival: formatTime(leg.to.scheduled, leg.to.time_zone),
     to: leg.to.name,
   });
-  const source =
-    leg.delay_source && t('departures.delaySource', { source: t(`departures.sources.${leg.delay_source}`) });
+  const source = leg.delay_source && delaySourceText(leg.delay_source, leg.delay_minutes ?? 0);
   // An estimate is the usual source: its label is for screen readers only.
   const estimate = leg.delay_source === 'estimate';
   const delay =
@@ -377,7 +378,7 @@ function legItem(leg: Leg): SimpleComponentDef {
     el('span', { class: 'journey-leg-name' }, legName(leg)),
     leg.operator && el('OperatorName', { operator: leg.operator, class: 'journey-leg-operator' }),
     el('span', { class: 'journey-leg-times text-medium-emphasis' }, times),
-    leg.from.platform && el('span', {}, t('departures.platform', { platform: leg.from.platform })),
+    leg.from.platform && el('span', {}, platformText(leg.mode, leg.from.platform)),
     delay !== null &&
       el(
         'span',

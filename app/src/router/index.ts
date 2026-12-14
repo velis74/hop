@@ -24,7 +24,7 @@ const routes: RouteRecordRaw[] = [
     meta: { titleKey: 'pages.home.title' },
   },
   {
-    // The departures page keeps the stop search while its board gives way to the details of a ride.
+    // The departures page keeps its form while the list gives way to the details of a ride or a journey.
     path: '/departures',
     component: () => import('../pages/departures-page.vue'),
     children: [
@@ -35,20 +35,6 @@ const routes: RouteRecordRaw[] = [
         component: () => import('../pages/ride-page.vue'),
         meta: { titleKey: 'pages.ride.title' },
       },
-    ],
-  },
-  {
-    // The planner keeps the form while its results give way to the details of a ride or a journey.
-    path: '/plan',
-    component: () => import('../pages/plan-page.vue'),
-    children: [
-      { path: '', name: 'plan', component: LIST_VIEW, meta: { titleKey: 'pages.plan.title' } },
-      {
-        path: 'ride/:tripId',
-        name: 'planRide',
-        component: () => import('../pages/ride-page.vue'),
-        meta: { titleKey: 'pages.ride.title' },
-      },
       {
         path: 'journey',
         name: 'journey',
@@ -56,6 +42,12 @@ const routes: RouteRecordRaw[] = [
         meta: { titleKey: 'pages.journey.title' },
       },
     ],
+  },
+  { path: '/plan', redirect: (to) => ({ name: 'departures', query: to.query, hash: to.hash }) },
+  { path: '/plan/journey', redirect: (to) => ({ name: 'journey', query: to.query, hash: to.hash }) },
+  {
+    path: '/plan/ride/:tripId',
+    redirect: (to) => ({ name: 'ride', params: to.params, query: to.query, hash: to.hash }),
   },
   { path: '/ride/:tripId', redirect: (to) => ({ name: 'ride', params: to.params, query: to.query, hash: to.hash }) },
   { path: '/journey', redirect: (to) => ({ name: 'journey', query: to.query, hash: to.hash }) },
@@ -126,7 +118,7 @@ router.afterEach((to, from, failure) => {
   void nextTick(() => {
     applyDocumentTitle();
     // A page change moves focus to the main region, so screen readers announce the new page. Within a page that
-    // shows several views (Departures, Plan), the page moves focus to the heading of the view.
+    // shows several views (Departures), the page moves focus to the heading of its view.
     if (from !== START_LOCATION && to.matched[0] !== from.matched[0]) document.getElementById('main-content')?.focus();
   });
 });

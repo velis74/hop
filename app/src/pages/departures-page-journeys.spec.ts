@@ -16,7 +16,7 @@ import {
   TEXT_INPUT,
 } from '../test-utils';
 
-import PlanPage from './plan-page.vue';
+import DeparturesPage from './departures-page.vue';
 
 vi.mock('maplibre-gl', async () => (await import('../test-utils')).maplibreFake.module);
 
@@ -59,8 +59,8 @@ function mockNearby(closest: unknown[] = [LJUBLJANA], around: unknown[] = [LJUBL
   );
 }
 
-async function render(route = '/plan') {
-  const mounted = await mountApp(PlanPage, { route });
+async function render(route = '/departures') {
+  const mounted = await mountApp(DeparturesPage, { route });
   await settle();
   return mounted;
 }
@@ -100,37 +100,40 @@ function button(text: string): HTMLButtonElement {
   return found;
 }
 
-describe('PlanPage', () => {
+describe('DeparturesPage journeys', () => {
   beforeEach(() => {
     vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval', 'Date'] });
+    mockApi('get', '/departures', []);
   });
   afterEach(() => {
     vi.useRealTimers();
   });
 
-  it('fills From with the nearest stop and asks where the journey ends', async () => {
+  it('fills From with the nearest stop and shows its departures until To is chosen', async () => {
     mockGeolocation(HERE);
     mockNearby();
     const { wrapper } = await render();
 
-    expect(wrapper.get('h1').text()).toBe('Plan a journey');
+    expect(wrapper.get('h1').text()).toBe('Departures');
     expect(stopField('From').closest('.v-autocomplete')?.textContent).toContain('Ljubljana');
     expect(stopField('To').value).toBe('');
-    expect(wrapper.text()).toContain('Choose where the journey ends.');
-    expect(wrapper.find('[role="table"][aria-label^="Departures"]').exists()).toBe(false);
+    expect(wrapper.get('h2').text()).toBe('Ljubljana');
+    expect(wrapper.find('.journey-results').exists()).toBe(false);
     expect(maplibreFake.maps[0].options.center).toEqual([14.5058, 46.0569]);
   });
 
   it('starts from the From stop chosen last on this device when there is no location', async () => {
     window.localStorage.setItem('hop.lastFrom', JSON.stringify(KOPER));
     mockGeolocation('denied');
+    // Without To the page shows the departures board of From, with its nearby stops.
+    mockNearby([KOPER], [KOPER]);
     const { wrapper } = await render();
 
     expect(stopField('From').closest('.v-autocomplete')?.textContent).toContain('Koper');
     expect(wrapper.text()).toContain('Location access is turned off for this page.');
   });
 
-  it('plans journeys for To, draws the selected one on the map and asks for To again without it', async () => {
+  it('plans journeys for To, maps the selected one and shows the departures again without To', async () => {
     mockGeolocation(HERE);
     mockNearby();
     mockApi('get', '/stops', [KOPER]);
@@ -143,6 +146,7 @@ describe('PlanPage', () => {
       { from_stop_id: 'si:1', to_stop_id: 'si:2' },
     ]);
     expect(wrapper.get('h2').text()).toBe('Journeys');
+    expect(wrapper.find('.departures-board').exists()).toBe(false);
     expect(wrapper.findAll('[role="row"].df-anchored')).toHaveLength(2);
     // The map stays on the stop until a journey is selected.
     expect(wrapper.get('section[aria-label="Map"]').text()).not.toContain('Map of the selected journey.');
@@ -156,7 +160,9 @@ describe('PlanPage', () => {
     await wrapper.get('button[aria-label="Clear To"]').trigger('click');
     await settle();
 
-    expect(wrapper.text()).toContain('Choose where the journey ends.');
+    expect(wrapper.get('h2').text()).toBe('Ljubljana');
+    expect(wrapper.find('.departures-board').exists()).toBe(true);
+    expect(wrapper.find('.journey-results').exists()).toBe(false);
     expect(wrapper.get('section[aria-label="Map"]').text()).toContain('Map of the stop Ljubljana.');
   });
 
@@ -202,7 +208,7 @@ describe('PlanPage', () => {
 /** The app's routes rendered as the app does, so that the page shows its details views. */
 const Root = defineComponent(() => () => h(RouterView));
 
-async function renderApp(route = '/plan') {
+async function renderApp(route = '/departures') {
   const mounted = await mountApp(Root, { routes: APP_ROUTES, route });
   await settle();
   return mounted;
@@ -215,7 +221,7 @@ async function arrive(router: { currentRoute: { value: { fullPath: string } } },
 }
 
 function liveText(): string {
-  return document.querySelector('.plan-page > [aria-live="polite"]')?.textContent ?? '';
+  return document.querySelector('.departures-page > [aria-live="polite"]')?.textContent ?? '';
 }
 
 function shown(selector: string): boolean {
@@ -227,11 +233,12 @@ function shown(selector: string): boolean {
   return true;
 }
 
-describe('PlanPage views', () => {
+describe('DeparturesPage journey views', () => {
   beforeEach(() => {
     vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval', 'Date'] });
     mockGeolocation(HERE);
     mockNearby();
+    mockApi('get', '/departures', []);
     mockApi('get', '/stops', [KOPER]);
     mockApi('get', '/journeys', journeysPage([itinerary()]));
     mockApi('get', '/trips/:id', trip());
@@ -244,9 +251,9 @@ describe('PlanPage views', () => {
     await renderApp();
     await pickStop('To', 'Koper');
 
-    expect(document.querySelector('.plan-page--wide')).not.toBeNull();
-    expect(document.querySelector('.plan-list-column .journey-results')).not.toBeNull();
-    expect(document.querySelector('.plan-map-column section[aria-label="Map"]')).not.toBeNull();
+    expect(document.querySelector('.departures-page--wide')).not.toBeNull();
+    expect(document.querySelector('.departures-list-column .journey-results')).not.toBeNull();
+    expect(document.querySelector('.departures-map-column section[aria-label="Map"]')).not.toBeNull();
     expect(document.querySelector('button[type="submit"]')).toBeNull();
   });
 
@@ -255,9 +262,9 @@ describe('PlanPage views', () => {
     await pickStop('To', 'Koper');
 
     document.querySelector<HTMLButtonElement>('.journey-card-content button[aria-label="Details"]')!.click();
-    await arrive(router, '/plan/journey?id=it-1');
+    await arrive(router, '/departures/journey?id=it-1');
 
-    expect(router.currentRoute.value.fullPath).toBe('/plan/journey?id=it-1');
+    expect(router.currentRoute.value.fullPath).toBe('/departures/journey?id=it-1');
     expect(document.activeElement?.textContent?.trim()).toBe('Journey from Ljubljana to Koper');
     expect(useTripDetailsStore().mapRoute?.id).toBe('journey:it-1');
     expect(shown('.journey-form')).toBe(true);
@@ -265,20 +272,53 @@ describe('PlanPage views', () => {
     document.querySelector<HTMLButtonElement>('.back-to-list')!.click();
     await settle();
 
-    expect(router.currentRoute.value.fullPath).toBe('/plan');
+    expect(router.currentRoute.value.fullPath).toBe('/departures');
     expect(liveText()).toBe('List: Journeys');
   });
 
   it('closes the details when the search changes', async () => {
     window.sessionStorage.setItem('hop.detailsItinerary', JSON.stringify(itinerary()));
-    const { router } = await renderApp('/plan/journey?id=it-1');
+    const { router } = await renderApp('/departures/journey?id=it-1');
     expect(document.querySelector('.journey-page')).not.toBeNull();
 
     await pickStop('To', 'Koper');
 
-    expect(router.currentRoute.value.name).toBe('plan');
+    expect(router.currentRoute.value.name).toBe('departures');
     expect(document.querySelector('.journey-page')).toBeNull();
     window.sessionStorage.clear();
+  });
+
+  it('announces the journeys when To is chosen and the departures when To is cleared', async () => {
+    await renderApp();
+
+    await pickStop('To', 'Koper');
+    expect(liveText()).toBe('List: Journeys');
+
+    document.querySelector<HTMLButtonElement>('button[aria-label="Clear To"]')!.click();
+    await settle();
+
+    expect(liveText()).toBe('List: Ljubljana');
+    expect(shown('.departures-board')).toBe(true);
+  });
+
+  it('leaves the journeys view for the departures when To is cleared', async () => {
+    const { router } = await renderApp('/departures?view=list');
+    await pickStop('To', 'Koper');
+
+    document.querySelector<HTMLButtonElement>('button[aria-label="Clear To"]')!.click();
+    await settle();
+
+    expect(router.currentRoute.value.fullPath).toBe('/departures');
+    expect(shown('.departures-board')).toBe(true);
+  });
+
+  it('keeps focus in the form when To is chosen at a results address on a wide screen', async () => {
+    const { router } = await renderApp('/departures?view=list');
+    await pickStop('To', 'Koper');
+
+    expect(router.currentRoute.value.fullPath).toBe('/departures');
+    expect(document.activeElement?.tagName).toBe('INPUT');
+    expect(liveText()).toBe('List: Journeys');
   });
 
   describe('on a narrow screen', () => {
@@ -288,13 +328,13 @@ describe('PlanPage views', () => {
 
     it('goes from the form to the results with a summary of the search, and back', async () => {
       const { router } = await renderApp();
-      expect(document.querySelector('.plan-page--wide')).toBeNull();
+      expect(document.querySelector('.departures-page--wide')).toBeNull();
       await pickStop('To', 'Koper');
 
       button('Find journeys').click();
       await settle();
 
-      expect(router.currentRoute.value.fullPath).toBe('/plan?view=list');
+      expect(router.currentRoute.value.fullPath).toBe('/departures?view=list');
       expect(shown('.journey-form')).toBe(false);
       expect(document.querySelector('.search-summary-text')?.textContent).toBe('Ljubljana → Koper, leave now');
       expect(document.activeElement?.textContent?.trim()).toBe('Journeys');
@@ -303,10 +343,11 @@ describe('PlanPage views', () => {
       button('Change').click();
       await settle();
 
-      expect(router.currentRoute.value.fullPath).toBe('/plan');
+      expect(router.currentRoute.value.fullPath).toBe('/departures');
       expect(shown('.journey-form')).toBe(true);
       expect(document.querySelector('.search-summary')).toBeNull();
-      expect(document.activeElement?.textContent?.trim()).toBe('Plan a journey');
+      expect(document.activeElement?.textContent?.trim()).toBe('Departures');
+      expect(liveText()).toBe('Search');
     });
 
     it('summarises a journey at a chosen time in the zone of From', async () => {
@@ -329,23 +370,37 @@ describe('PlanPage views', () => {
       }
     });
 
-    it('stays on the form without To', async () => {
+    it('shows the departures under the form without To, and "Find journeys" once To is chosen', async () => {
       const { router } = await renderApp();
 
-      button('Find journeys').click();
-      await settle();
+      expect(shown('.departures-board')).toBe(true);
+      expect(document.querySelector('button[type="submit"]')).toBeNull();
 
-      expect(router.currentRoute.value.fullPath).toBe('/plan');
+      await pickStop('To', 'Koper');
+
+      expect(router.currentRoute.value.fullPath).toBe('/departures');
       expect(shown('.journey-form')).toBe(true);
+      expect(shown('.journey-results')).toBe(true);
+      expect(button('Find journeys')).toBeTruthy();
     });
 
     it('shows the form for a results address while From is not known', async () => {
       mockGeolocation('pending');
-      const { router } = await renderApp('/plan?view=list');
+      const { router } = await renderApp('/departures?view=list');
 
-      expect(router.currentRoute.value.fullPath).toBe('/plan?view=list');
+      expect(router.currentRoute.value.fullPath).toBe('/departures');
       expect(shown('.journey-form')).toBe(true);
       expect(document.querySelector('.search-summary')).toBeNull();
+    });
+
+    it('keeps the form of a reloaded results address until "Find journeys"', async () => {
+      const { router } = await renderApp('/departures?view=list');
+      await pickStop('To', 'Koper');
+
+      expect(router.currentRoute.value.fullPath).toBe('/departures');
+      expect(shown('.journey-form')).toBe(true);
+      expect(document.querySelector('.search-summary')).toBeNull();
+      expect(button('Find journeys')).toBeTruthy();
     });
 
     it('shows the details alone, and returns to the results with the browser Back', async () => {
@@ -355,7 +410,7 @@ describe('PlanPage views', () => {
       await settle();
 
       document.querySelector<HTMLButtonElement>('.journey-card-content button[aria-label="Details"]')!.click();
-      await arrive(router, '/plan/journey?id=it-1');
+      await arrive(router, '/departures/journey?id=it-1');
 
       expect(shown('.journey-form')).toBe(false);
       expect(document.querySelector('.search-summary')).toBeNull();
@@ -364,7 +419,7 @@ describe('PlanPage views', () => {
       router.back();
       await settle();
 
-      expect(router.currentRoute.value.fullPath).toBe('/plan?view=list');
+      expect(router.currentRoute.value.fullPath).toBe('/departures?view=list');
       expect(document.querySelector('.search-summary')).not.toBeNull();
     });
   });

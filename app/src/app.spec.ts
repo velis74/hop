@@ -112,7 +112,6 @@ describe('app', () => {
     expect(items.map((item) => [item.textContent?.trim(), item.getAttribute('href')])).toEqual([
       ['Overview', '/'],
       ['Departures', '/departures'],
-      ['Plan', '/plan'],
       ['My routes', '/routes'],
       ['My journeys', '/journeys'],
       ['Settings', '/settings'],
@@ -331,21 +330,13 @@ describe('app', () => {
     expect(document.querySelector('.vuetify-string')?.textContent).toBe('Close');
   });
 
-  it('links My routes after Plan in the navigation', async () => {
+  it('links My routes after Departures in the navigation', async () => {
     mockAnonymousSession();
     await mountApp(App, { route: '/routes' });
     const names = [...navigation().querySelectorAll<HTMLElement>('ul:first-of-type a')].map((link) =>
       link.textContent?.trim(),
     );
-    expect(names.slice(0, 7)).toEqual([
-      'Overview',
-      'Departures',
-      'Plan',
-      'My routes',
-      'My journeys',
-      'Settings',
-      'About',
-    ]);
+    expect(names.slice(0, 6)).toEqual(['Overview', 'Departures', 'My routes', 'My journeys', 'Settings', 'About']);
     expect(navigationControl('My routes')?.getAttribute('href')).toBe('/routes');
     expect(navigationControl('My routes')?.getAttribute('aria-current')).toBe('page');
   });
@@ -356,9 +347,9 @@ describe('app', () => {
 
     const links = navigation().querySelector('ul')!.querySelectorAll<HTMLElement>('a');
     const names = [...links].map((link) => link.textContent?.trim());
-    expect(names).toEqual(['Overview', 'Departures', 'Plan', 'My routes', 'My journeys', 'Settings', 'About']);
+    expect(names).toEqual(['Overview', 'Departures', 'My routes', 'My journeys', 'Settings', 'About']);
     expect(navigationControl('Overview')?.querySelector('.mdi-view-dashboard-outline')).not.toBeNull();
-    expect(navigationControl('Plan')?.querySelector('.mdi-map-search-outline')).not.toBeNull();
+    expect(navigationControl('Departures')?.querySelector('.mdi-train-bus')).not.toBeNull();
     const journeys = navigationControl('My journeys')!;
     expect(journeys.getAttribute('href')).toBe('/journeys');
     expect(journeys.getAttribute('aria-current')).toBe('page');

@@ -23,7 +23,7 @@
       <p class="current-ride__state text-title-large">{{ stateText }}</p>
       <template v-if="!rideFactsOnMap">
         <p v-if="delay !== null" :class="{ 'text-error font-weight-bold': delay > 0 }">{{ delayText(delay) }}</p>
-        <p v-if="platform">{{ t('departures.platform', { platform }) }}</p>
+        <p v-if="platform && ride">{{ platformText(ride.mode, platform) }}</p>
       </template>
       <p v-if="status?.exit.cancelled" role="alert" class="text-error font-weight-bold">
         {{ t('activeJourney.currentRide.stopCancelled') }}
@@ -97,7 +97,7 @@ const { t } = useI18n();
 const live = useActiveJourneyLive();
 const journeys = useJourneysStore();
 const text = useActiveJourneyText();
-const { delayText } = useRideText();
+const { delayText, platformText } = useRideText();
 const regionId = `${useId()}-region`;
 /** The answer panel stays while its ride is no longer current (after "I missed it"). */
 const missedOpen = ref(false);

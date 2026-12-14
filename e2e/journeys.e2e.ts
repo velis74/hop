@@ -5,6 +5,7 @@ import {
   chooseStop,
   clearStop,
   departuresBoard,
+  departuresOrNone,
   DESTINATION,
   detailsControl,
   escapeRegExp,
@@ -26,8 +27,6 @@ import {
 } from './support';
 
 const JOURNEYS = '/api/v1/journeys';
-/** The prompt the planner shows while "To" is empty. */
-const CHOOSE_TO = 'Choose where the journey ends.';
 
 interface Itinerary {
   id: string;
@@ -93,9 +92,9 @@ function laterToday(hours: number): Date | null {
 test.use({ geolocation: NEAR_LJUBLJANA, permissions: ['geolocation'] });
 
 test.beforeEach(async ({ page }) => {
-  await page.goto('/plan');
+  await page.goto('/departures');
   await chooseExperience(page);
-  await expect(page.getByRole('heading', { name: 'Plan a journey', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Departures', exact: true })).toBeVisible();
 });
 
 test('"From" is the nearest stop and "To" is empty, with "Leave now" chosen', async ({ page }) => {
@@ -283,14 +282,14 @@ test('selecting a journey draws it on the map and shows its legs, a second press
   await expect(journeyShown).toHaveCount(0);
 });
 
-test('clearing "To" removes the journeys and asks where the journey ends, keeping "From"', async ({ page }) => {
+test('clearing "To" replaces the journeys with the departures of "From", keeping "From"', async ({ page }) => {
   await planToDestination(page);
+  await expect(departuresBoard(page)).toHaveCount(0);
 
   await clearStop(page, 'To');
   await expect(page.getByRole('heading', { name: 'Journeys', exact: true })).toHaveCount(0);
-  await expect(page.getByText(CHOOSE_TO, { exact: true })).toBeVisible();
+  await expect(departuresOrNone(page)).toBeVisible();
   await expectStopShown(page, 'From', NEAREST_STOP);
-  await expect(departuresBoard(page)).toHaveCount(0);
 });
 
 test('"Clear To" is reached with Tab and empties "To", removing the journeys', async ({ page }) => {
@@ -308,7 +307,7 @@ test('"Clear To" is reached with Tab and empties "To", removing the journeys', a
   await expect(to).toHaveValue('');
   await expect.poll(() => stopFieldText(to)).not.toContain(DESTINATION);
   await expect(page.getByRole('heading', { name: 'Journeys', exact: true })).toHaveCount(0);
-  await expect(page.getByText(CHOOSE_TO, { exact: true })).toBeVisible();
+  await expect(departuresOrNone(page)).toBeVisible();
   await expectStopShown(page, 'From', NEAREST_STOP);
 });
 

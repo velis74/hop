@@ -11,7 +11,7 @@ import JourneyStillReachable from './journey-still-reachable.vue';
 const Blank = defineComponent({ render: () => null });
 const ROUTES: RouteRecordRaw[] = [
   { path: '/', name: 'home', component: Blank },
-  { path: '/plan', name: 'plan', component: Blank },
+  { path: '/departures', name: 'departures', component: Blank },
 ];
 
 const JOURNEY = journey(
@@ -47,7 +47,7 @@ describe('JourneyStillReachable', () => {
     vi.useRealTimers();
   });
 
-  it('"Find a connection" opens the Plan page finding transport for the missed ride', async () => {
+  it('"Find a connection" opens the Departures page finding transport for the missed ride', async () => {
     const { wrapper, router } = await mountApp(JourneyStillReachable, {
       routes: ROUTES,
       props: { journey: JOURNEY, departure: DEPARTED },
@@ -59,7 +59,7 @@ describe('JourneyStillReachable', () => {
     await find!.trigger('click');
     await flushPromises();
 
-    expect(router.currentRoute.value.name).toBe('plan');
+    expect(router.currentRoute.value.name).toBe('departures');
     expect(router.currentRoute.value.query).toEqual({ journey: 'jd', section: 'ljubljana-kranj', ride: 'r1' });
   });
 });

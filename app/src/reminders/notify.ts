@@ -148,7 +148,10 @@ export function reminderTexts(reminder: Reminder, state: ReminderState, kind: Re
         delay: signedMinutes(state.delayMinutes!),
       })
     : t('reminders.notification.departure', { ride, stop, time });
-  if (state.platform) body += `, ${t('reminders.notification.platform', { platform: state.platform })}`;
+  if (state.platform) {
+    const key = reminder.mode === 'rail' ? 'reminders.notification.track' : 'reminders.notification.platform';
+    body += `, ${t(key, { platform: state.platform })}`;
+  }
   body += '.';
   if ((state.walkReason === 'planned' || state.walkReason === 'estimated') && state.walkMinutes !== null)
     body += ` ${t('reminders.notification.walk', { walk: state.walkMinutes })}`;

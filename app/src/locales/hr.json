@@ -33,13 +33,8 @@
     },
     "departures": {
       "title": "Polasci",
-      "stop": "Stanica",
       "unknownStop": "Ova stanica nije poznata. Potražite stanicu po nazivu.",
       "stopUnavailable": "Stanica trenutačno nije dostupna. Potražite stanicu po nazivu."
-    },
-    "plan": {
-      "title": "Planiraj putovanje",
-      "chooseTo": "Odaberite gdje putovanje završava."
     },
     "login": {
       "title": "Prijava"
@@ -65,8 +60,7 @@
   },
   "nav": {
     "overview": "Pregled",
-    "departures": "Polasci",
-    "plan": "Planiraj"
+    "departures": "Polasci"
   },
   "settings": {
     "language": "Jezik",
@@ -81,7 +75,7 @@
     },
     "favouritesLegend": "Omiljeni prijevoznici",
     "favouritesHint": "Polasci i putovanja ovih prijevoznika označeni su kao omiljeni.",
-    "favouritesNone": "Još nema omiljenih prijevoznika. Dodajte ih ispod ili zvjezdicom kod polaska.",
+    "favouritesNone": "Još nema omiljenih prijevoznika. Dodajte ih ispod ili zvjezdicom u pojedinostima vožnje.",
     "favouriteRemove": "Ukloni {name} iz omiljenih",
     "favouriteAdd": "Dodaj prijevoznika",
     "favouriteAddHint": "Upišite barem dva slova naziva prijevoznika.",
@@ -179,7 +173,9 @@
       "riders": "putnici",
       "estimate": "procjena"
     },
+    "estimateCaveat": "(procjena: vozilo može nadoknaditi nekoliko minuta, a kašnjenje se može naglo povećati)",
     "platform": "Peron {platform}",
+    "track": "Kolosijek {platform}",
     "via": "Preko {stops}",
     "modes": {
       "rail": "Vlak",
@@ -196,7 +192,8 @@
       "service": "Linija",
       "delay": "Kašnjenje",
       "platform": "Peron",
-      "operator": "Prijevoznik",
+      "track": "Kolosijek",
+      "platformOrTrack": "Peron/kolosijek",
       "stop": "Stanica"
     }
   },
@@ -402,7 +399,8 @@
   },
   "operators": {
     "favourite": "Omiljeni",
-    "favouriteToggle": "Omiljeni prijevoznik: {operator}"
+    "favouriteToggle": "Omiljeni prijevoznik: {operator}",
+    "favouriteOperator": "Omiljeni prijevoznik"
   },
   "home": {
     "showJourneys": "Pronađi veze",
@@ -429,7 +427,7 @@
     "departure": "Polazak",
     "arrival": "Dolazak",
     "travelTime": "Vrijeme vožnje",
-    "platformUnknown": "Peron nije poznat",
+    "estimatedDelay": "Kašnjenje je procjena: vozilo može nadoknaditi nekoliko minuta, a kašnjenje se može i naglo povećati.",
     "amenities": "U vozilu",
     "bikes": "Prijevoz bicikala dopušten",
     "noBikes": "Bez prijevoza bicikala",
@@ -624,6 +622,7 @@
     "sourcesHeading": "Izvori podataka i navođenje autorstva",
     "timetablesHeading": "Vozni redovi i podaci u stvarnom vremenu",
     "timetables": "Vozni redovi i podaci u stvarnom vremenu potječu iz sljedećih izvora, svaki pod licencom navedenom uz njega.",
+    "estimatedDelays": "Neki izvori podataka u stvarnom vremenu procjenjuju kašnjenja iz položaja vozila; pojedinosti vožnje takvo kašnjenje označavaju kao procjenu. Vozilo koje kasni može nadoknaditi nekoliko minuta i krenuti malo prije prikazanog očekivanog vremena. Kašnjenje se može i naglo povećati, osobito na jednokolosiječnim prugama.",
     "europeWide": "Diljem Europe",
     "source": "{name}: {attribution}, pod licencom {licence}.",
     "realTime": "{name} u stvarnom vremenu",
@@ -641,7 +640,7 @@
     "duplicate": "Ova je ruta već u Mojim rutama.",
     "full": "Moje rute su pune ({max} ruta). Najprije uklonite jednu rutu.",
     "newerVersion": "Ove je rute spremila novija verzija aplikacije hop! i ovdje se ne mogu mijenjati.",
-    "empty": "Još nema spremljenih ruta. U planeru odaberite Od i Do te pritisnite Spremi rutu.",
+    "empty": "Još nema spremljenih ruta. Na stranici Polasci odaberite Od i Do te pritisnite Spremi rutu.",
     "rename": "Preimenuj",
     "renameLabel": "Preimenuj {name}",
     "remove": "Ukloni",
@@ -990,7 +989,6 @@
     "walkMinutes": "Pješačenje {minutes} min",
     "ride": {
       "times": "{departure} {from} – {arrival} {to}",
-      "platform": "Peron {platform}",
       "cancelled": "Otkazano",
       "notInTimetable": "Više nije u voznom redu",
       "plan": "Plan i ostvarenje",
@@ -1187,6 +1185,7 @@
       "departure": "{ride} polazi sa stajališta {stop} u {time}",
       "departureDelayed": "{ride} polazi sa stajališta {stop} u {time} ({delay} min)",
       "platform": "peron {platform}",
+      "track": "kolosijek {platform}",
       "walk": "{walk} min do stajališta.",
       "cancelledTitle": "Vožnja otkazana",
       "cancelledBody": "{ride} sa stajališta {stop} u {time}: vožnja je otkazana."
@@ -1238,7 +1237,6 @@
     "intro": "Odaberite stanicu i pogledajte što polazi.",
     "findStop": "Pronađi stanicu",
     "useLocation": "Koristi moju lokaciju",
-    "plan": "Isplaniraj putovanje",
     "saveRoute": "Spremi rutu kojom često putujete"
   }
 }

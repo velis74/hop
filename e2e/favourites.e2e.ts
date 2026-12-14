@@ -4,6 +4,7 @@ import {
   chooseExperience,
   departureItems,
   departuresList,
+  detailsControl,
   expectNoSeriousViolations,
   inServiceHours,
   navigateTo,
@@ -14,13 +15,14 @@ import {
 test.use({ geolocation: NEAR_LJUBLJANA, permissions: ['geolocation'] });
 
 const TOGGLE = /^Favourite operator: (.+)$/u;
-const NONE = 'No favourite operators yet. Add one below or with the star of a departure.';
+const TAG = 'Favourite operator';
+const NONE = 'No favourite operators yet. Add one below or with the star in the details of a ride.';
 
 function favouriteList(page: Page) {
   return page.getByRole('group', { name: 'Favourite operators', exact: true }).getByRole('list');
 }
 
-test('an operator marked as favourite from a departure is tagged, listed in the settings and unmarked there', async ({
+test('an operator marked as favourite in the ride details tags its departures and is listed in the settings', async ({
   page,
 }) => {
   await page.goto('/departures');
@@ -28,21 +30,25 @@ test('an operator marked as favourite from a departure is tagged, listed in the 
   test.skip(!inServiceHours(), 'no departures expected at the fixture stop at this hour');
 
   const list = departuresList(page);
-  const mark = list.getByRole('button', { name: TOGGLE, pressed: false }).first();
-  await expect(mark).toBeVisible();
+  const item = departureItems(list).first();
+  await expect(item).toBeVisible();
+  await expect(departureItems(list).filter({ hasText: TAG })).toHaveCount(0);
+  await detailsControl(item).first().click();
+  const back = page.getByRole('button', { name: 'Back to the list', exact: true });
+  await expect(back).toBeVisible();
+  const mark = page.getByRole('main').getByRole('button', { name: TOGGLE });
+  await expect(page.getByRole('list', { name: /^Stops\b/u })).toBeVisible();
+  test.skip((await mark.count()) === 0, 'the timetable names no operator of the first departure');
   await expect(mark).toHaveAttribute('aria-pressed', 'false');
   const operator = TOGGLE.exec((await mark.getAttribute('aria-label')) ?? '')![1];
-  const ofOperator = departureItems(list).filter({ hasText: operator });
-  await expect(ofOperator.filter({ hasText: 'Favourite' })).toHaveCount(0);
 
   await mark.click();
 
-  const remove = list.getByRole('button', { name: `Favourite operator: ${operator}`, exact: true });
-  await expect(remove.first()).toHaveAttribute('aria-pressed', 'true');
-  const count = await ofOperator.count();
-  expect(count).toBeGreaterThan(0);
-  await expect(ofOperator.filter({ has: page.getByText('Favourite', { exact: true }) })).toHaveCount(count);
-  await expect(remove).toHaveCount(count);
+  await expect(mark).toHaveAttribute('aria-pressed', 'true');
+  await expectNoSeriousViolations(page);
+  await back.click();
+  await expect(list).toBeVisible();
+  await expect(departureItems(list).first().getByText(TAG, { exact: true })).toBeVisible();
   await expectNoSeriousViolations(page);
 
   await navigateTo(page, 'Settings');
@@ -56,14 +62,8 @@ test('an operator marked as favourite from a departure is tagged, listed in the 
   await expect(page.getByText(NONE, { exact: true })).toBeVisible();
 
   await page.goto('/departures');
-  await expect(
-    departuresList(page)
-      .getByRole('button', { name: `Favourite operator: ${operator}`, exact: true })
-      .first(),
-  ).toHaveAttribute('aria-pressed', 'false');
-  await expect(
-    departureItems(departuresList(page)).filter({ has: page.getByText('Favourite', { exact: true }) }),
-  ).toHaveCount(0);
+  await expect(departureItems(departuresList(page)).first()).toBeVisible();
+  await expect(departureItems(departuresList(page)).filter({ hasText: TAG })).toHaveCount(0);
 });
 
 test('the settings list only the favourite operators and add one found by name', async ({ page }) => {

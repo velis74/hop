@@ -28,6 +28,20 @@ export function useRideText() {
     return source ? `${text} ${t('departures.delaySource', { source: t(`departures.sources.${source}`) })}` : text;
   }
 
+  /**
+   * "(official)", "(estimate)" …; a positive estimated delay adds that the vehicle can make up a few minutes and the
+   * delay can grow suddenly.
+   */
+  function delaySourceText(source: DelaySource, minutes: number): string {
+    if (source === 'estimate' && minutes > 0) return t('departures.estimateCaveat');
+    return t('departures.delaySource', { source: t(`departures.sources.${source}`) });
+  }
+
+  /** "Track 3" for a train, "Platform 3" for other modes. */
+  function platformText(mode: Leg['mode'], platform: string): string {
+    return t(mode === 'rail' ? 'departures.track' : 'departures.platform', { platform });
+  }
+
   /** E.g. "Train IC 502 to Koper". */
   function rideName(mode: TransportMode, line: string | null, headsign: string | null): string {
     const params = { mode: t(`departures.modes.${mode}`), line: line ?? '', headsign };
@@ -39,5 +53,5 @@ export function useRideText() {
     return Math.max(0, Math.round((new Date(end).getTime() - new Date(start).getTime()) / 60000));
   }
 
-  return { duration, delayText, rideName, minutesBetween };
+  return { duration, delayText, delaySourceText, platformText, rideName, minutesBetween };
 }
