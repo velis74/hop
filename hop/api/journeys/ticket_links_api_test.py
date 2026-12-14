@@ -2,10 +2,8 @@
 Ticket links of rides: a journey leg keeps a link that works, otherwise it gets the start page of the ticket service;
 a ride from the trips endpoint always gets the start page.
 
-The ticket service is faked by `FakeTicketService`, which takes over the default httpx transport
-(`httpx.AsyncHTTPTransport.handle_async_request`); MOTIS keeps its own `MockTransport` from the `motis` fixture.
-Assumption: the check goes through an httpx client with the default transport. Every test uses its own ticket
-host, so links and hosts remembered by the in-memory caches of one test never answer another.
+The ticket service is faked by `FakeTicketService`, served to the link checker of the API process through a
+`MockTransport`. Every test uses its own ticket host, so links and hosts remembered by one test never answer another.
 """
 
 import uuid
@@ -64,12 +62,12 @@ class FakeTicketService:
 
 @pytest.fixture
 def tickets(monkeypatch) -> FakeTicketService:
+    from hop.api import tickets as ticket_module
+
     fake = FakeTicketService()
-
-    async def handle_async_request(_transport, request: httpx.Request) -> httpx.Response:
-        return await fake.handle(request)
-
-    monkeypatch.setattr(httpx.AsyncHTTPTransport, "handle_async_request", handle_async_request)
+    monkeypatch.setattr(
+        ticket_module, "ticket_links", ticket_module.TicketLinks(transport=httpx.MockTransport(fake.handle))
+    )
     yield fake
     if fake.unexpected:
         pytest.fail(f"Requests outside the ticket service: {fake.unexpected}")
