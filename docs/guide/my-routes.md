@@ -89,8 +89,8 @@ The bell after the first connection sets a "Get moving" reminder for it: see
 The cards refresh every 30 seconds while the screen is visible. A card outside the visible part of the screen is not
 refreshed until you scroll to it. When a card has not been updated for two minutes, it says "Not updated since" and the
 time of the last update, and keeps the connections it showed. A change in the delay of a card's first connection is
-announced once to screen readers, also when the delay moves it behind the next connection, for as long as the card
-lists it.
+announced once to screen readers, also when the delay moves it behind the connections the card lists, until its
+departure time (or the start of the walk to its stop) has passed or the timetable no longer finds it.
 
 ## Did I miss it?
 

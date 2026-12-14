@@ -148,12 +148,11 @@ async function load(): Promise<void> {
       time: toZonedIso(new Date(now), knownZone(from.value.time_zone)),
     });
     if (current !== sequence || key !== queryKey.value) return;
-    const upcoming = answer.itineraries
+    const future = answer.itineraries
       .filter((itinerary) => departureInstant(itinerary) >= now)
-      .sort((a, b) => departureInstant(a) - departureInstant(b))
-      .slice(0, MAX_CARD_CONNECTIONS);
-    announceDelay(upcoming);
-    itineraries.value = upcoming;
+      .sort((a, b) => departureInstant(a) - departureInstant(b));
+    announceDelay(future);
+    itineraries.value = future.slice(0, MAX_CARD_CONNECTIONS);
     loadError.value = false;
     updatedAt.value = scheduler.now.value;
     details.refreshItinerary(answer.itineraries);
@@ -172,11 +171,12 @@ function connectionKey(itinerary: Itinerary): string {
 
 /**
  * Announces a changed departure delay of the tracked connection: the first one when tracking starts, kept while it is
- * listed. A connection that becomes first is tracked without an announcement.
+ * in the answer, also when it is not among the cards' connections. A connection that becomes first is tracked without
+ * an announcement.
  */
-function announceDelay(upcoming: Itinerary[]): void {
-  const listed = tracked && upcoming.find((itinerary) => connectionKey(itinerary) === tracked?.key);
-  const connection = listed || upcoming[0];
+function announceDelay(future: Itinerary[]): void {
+  const listed = tracked && future.find((itinerary) => connectionKey(itinerary) === tracked?.key);
+  const connection = listed || future[0];
   if (!connection) {
     tracked = null;
     return;
