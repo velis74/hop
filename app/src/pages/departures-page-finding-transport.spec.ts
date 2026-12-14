@@ -150,9 +150,9 @@ describe('DeparturesPage finding transport for a journey section', () => {
     const { router } = await renderApp('/departures/journey?id=it-1&return=overview');
 
     document.querySelector<HTMLButtonElement>('.back-to-list')!.click();
-    await settle();
 
-    expect(router.currentRoute.value.fullPath).toBe('/');
+    // The Overview page loads lazily; the navigation ends once it has loaded.
+    await vi.waitFor(() => expect(router.currentRoute.value.fullPath).toBe('/'), { timeout: 5000 });
     window.sessionStorage.clear();
   });
 });
