@@ -142,9 +142,9 @@ All notable changes to this project are documented in this file. The format is b
 - Web app: a platform is shown only when the timetable knows it ("Platform not known" is not shown), named by the mode
   in the interface language: a track for trains (Slovenian "tir") and a platform for buses (Slovenian "peron"). The
   departures list names its column by the departures listed (track, platform or both).
-- Web app: an estimated delay above zero comes with a note that it can be too high and the vehicle can make up a few
-  minutes: in the ride details under the boarding stop, for screen readers in the departures and journey lists, and on
-  the About page.
+- Web app: an estimated delay above zero comes with a note that the vehicle can make up a few minutes and the delay
+  can also grow suddenly: in the ride details under the boarding stop, for screen readers in the departures and
+  journey lists, and on the About page.
 - Web app: the current ride map ("Your ride") on the Overview while the active journey is on a ride: "Board at"
   before boarding, then the next stop and "Get off at" the exit stop, the map of the ride from the last stop passed to
   the exit with the stops in between and your position, and the list of the stops still ahead with times, delays,

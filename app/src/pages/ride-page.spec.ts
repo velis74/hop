@@ -89,7 +89,7 @@ describe('RidePage', () => {
     const departure = wrapper.findAll('.ride-fact')[0].text();
     expect(departure).toContain(`Expected ${time('10:31')}`);
     expect(departure).toContain('+4 min (estimate)');
-    expect(departure).toContain('Estimated delay: the vehicle can make up a few minutes.');
+    expect(departure).toContain('Estimated delay: the vehicle can make up a few minutes, and the delay can also grow suddenly.');
     expect(departure).toContain('Platform 2');
   });
 

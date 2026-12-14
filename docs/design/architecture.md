@@ -104,9 +104,10 @@ Requests for permission ask for redistribution through the public API, not only 
 - Delays in the departures list, the rides of the journey list and ride details name their source: official, riders
   or estimate. The two lists name an estimate only to screen readers. Route cards, the departures board and the current
   ride show the delay without its source.
-- An estimated delay can be too high: a late vehicle can make up a few minutes. The shown expected time has no safety
-  margin. A positive estimated delay at the boarding stop of ride details has a note saying so, the two lists add it
-  to the screen reader text of a positive estimated delay, and the About page states it once.
+- An estimated delay can be too high: a late vehicle can make up a few minutes. It can also grow suddenly, e.g. on a
+  single-track line. The shown expected time has no safety margin. A positive estimated delay at the boarding stop of
+  ride details has a note saying so, the two lists add it to the screen reader text of a positive estimated delay, and
+  the About page states it once.
 - A platform is shown only when the timetable or real-time data names one: as a track for a train and a platform for
   other modes. The departures list heads its platform column by the modes of the departures with a platform (track,
   platform, or both for a mix).

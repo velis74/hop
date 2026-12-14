@@ -131,7 +131,7 @@ const sectionStops = computed(() => props.trip.stops.slice(props.entry, props.ex
 const entryStop = computed(() => sectionStops.value[0]);
 const exitStop = computed(() => sectionStops.value[sectionStops.value.length - 1]);
 const name = computed(() => rideName(props.trip.mode, props.trip.line, props.trip.headsign));
-/** The departure is late by an estimate, which can be too high: the vehicle can make up a few minutes. */
+/** The departure is late by an estimate: the vehicle can make up a few minutes, and the delay can grow suddenly. */
 const estimatedDelay = computed(
   () => entryStop.value.delay_source === 'estimate' && (entryStop.value.delay_minutes ?? 0) > 0,
 );
