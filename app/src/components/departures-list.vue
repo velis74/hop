@@ -38,7 +38,7 @@ const props = defineProps<{ departures: Departure[]; label: string; showStop?: b
 
 const { t } = useI18n();
 const formatTime = useTimeFormat();
-const { platformText } = useRideText();
+const { delaySourceText, platformText } = useRideText();
 const idPrefix = useId();
 
 // Cell content names its components; the application registers them globally.
@@ -144,11 +144,9 @@ function renderService(_value: unknown, row: RowValue): RenderableValue {
 function renderDelay(_value: unknown, row: RowValue): RenderableValue {
   const minutes: number | null = row.delay_minutes;
   if (minutes === null) return cell();
-  const source = row.delay_source
-    ? ` ${t('departures.delaySource', { source: t(`departures.sources.${row.delay_source}`) })}`
-    : '';
   // An estimate is the usual source: its label is for screen readers only.
   const estimate = row.delay_source === 'estimate';
+  const source = row.delay_source ? ` ${delaySourceText(row.delay_source, minutes)}` : '';
   return cell(
     element(
       'span',

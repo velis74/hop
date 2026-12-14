@@ -188,6 +188,17 @@ describe('JourneyList', () => {
     expect(legs[1]).toContain('Peron 4');
   });
 
+  it('tells screen readers that a vehicle late by an estimate can make up a few minutes', async () => {
+    const wrapper = await render({
+      selectedId: 'it-1',
+      journeys: journeysPage([itinerary({ legs: [leg({ delay_minutes: 4, delay_source: 'estimate' })] })]),
+    });
+
+    const ride = wrapper.get('.journey-leg');
+    expect(ride.get('.d-sr-only').text()).toBe('(estimate: the vehicle can make up a few minutes)');
+    expect(ride.text()).toContain('+4 min (estimate: the vehicle can make up a few minutes)');
+  });
+
   it('does not repeat an expected time equal to the timetable', async () => {
     const wrapper = await render({
       journeys: journeysPage([

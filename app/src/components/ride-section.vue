@@ -25,6 +25,9 @@
           <span v-if="entryStop.delay_minutes !== null" :class="delayClass(entryStop.delay_minutes)">
             {{ delayText(entryStop.delay_minutes, entryStop.delay_source) }}
           </span>
+          <span v-if="estimatedDelay" class="ride-estimate-note text-body-medium text-medium-emphasis">
+            {{ t('ride.estimatedDelay') }}
+          </span>
           <span v-if="entryStop.platform">{{ platformText(trip.mode, entryStop.platform) }}</span>
         </dd>
       </div>
@@ -128,6 +131,10 @@ const sectionStops = computed(() => props.trip.stops.slice(props.entry, props.ex
 const entryStop = computed(() => sectionStops.value[0]);
 const exitStop = computed(() => sectionStops.value[sectionStops.value.length - 1]);
 const name = computed(() => rideName(props.trip.mode, props.trip.line, props.trip.headsign));
+/** The departure is late by an estimate, which can be too high: the vehicle can make up a few minutes. */
+const estimatedDelay = computed(
+  () => entryStop.value.delay_source === 'estimate' && (entryStop.value.delay_minutes ?? 0) > 0,
+);
 
 const amenities = computed(() => {
   const list: { key: string; icon: string; text: string }[] = [];
@@ -211,6 +218,10 @@ function delayClass(minutes: number): string {
   flex-wrap: wrap;
   gap: 2px 12px;
   margin: 0;
+}
+
+.ride-estimate-note {
+  flex-basis: 100%;
 }
 
 .ride-amenities {

@@ -77,6 +77,15 @@ describe('about page', () => {
     ]);
   });
 
+  it('says that an estimated delay can be too high', async () => {
+    const wrapper = await render();
+
+    const timetables = wrapper.findAll('h3').find((h3) => h3.text() === 'Timetables and real-time data');
+    const note = timetables?.element.nextElementSibling?.nextElementSibling;
+    expect(note?.textContent).toContain('estimate delays from vehicle positions');
+    expect(note?.textContent).toContain('A late vehicle can make up a few minutes');
+  });
+
   it('lists the timetable sources by country, Europe-wide operators first', async () => {
     const wrapper = await render();
 

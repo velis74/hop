@@ -179,6 +179,7 @@
       "riders": "Fahrgäste",
       "estimate": "Schätzung"
     },
+    "estimateCaveat": "(Schätzung: Das Fahrzeug kann einige Minuten aufholen)",
     "platform": "Steig {platform}",
     "track": "Gleis {platform}",
     "via": "Über {stops}",
@@ -432,6 +433,7 @@
     "departure": "Abfahrt",
     "arrival": "Ankunft",
     "travelTime": "Fahrzeit",
+    "estimatedDelay": "Geschätzte Verspätung: Das Fahrzeug kann einige Minuten aufholen.",
     "amenities": "An Bord",
     "bikes": "Fahrradmitnahme möglich",
     "noBikes": "Keine Fahrradmitnahme",
@@ -626,6 +628,7 @@
     "sourcesHeading": "Datenquellen und Quellenangaben",
     "timetablesHeading": "Fahrpläne und Echtzeitdaten",
     "timetables": "Fahrpläne und Echtzeitdaten stammen aus den folgenden Quellen, jeweils unter der dort genannten Lizenz.",
+    "estimatedDelays": "Einige Echtzeitquellen schätzen Verspätungen aus den Fahrzeugpositionen; die Fahrtdetails kennzeichnen eine solche Verspätung als Schätzung. Ein verspätetes Fahrzeug kann einige Minuten aufholen und etwas früher als zur angezeigten erwarteten Zeit abfahren.",
     "europeWide": "Europaweit",
     "source": "{name}: {attribution}, lizenziert unter {licence}.",
     "realTime": "{name} Echtzeit",

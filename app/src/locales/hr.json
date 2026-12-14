@@ -179,6 +179,7 @@
       "riders": "putnici",
       "estimate": "procjena"
     },
+    "estimateCaveat": "(procjena: vozilo može nadoknaditi nekoliko minuta)",
     "platform": "Peron {platform}",
     "track": "Kolosijek {platform}",
     "via": "Preko {stops}",
@@ -432,6 +433,7 @@
     "departure": "Polazak",
     "arrival": "Dolazak",
     "travelTime": "Vrijeme vožnje",
+    "estimatedDelay": "Kašnjenje je procjena: vozilo može nadoknaditi nekoliko minuta.",
     "amenities": "U vozilu",
     "bikes": "Prijevoz bicikala dopušten",
     "noBikes": "Bez prijevoza bicikala",
@@ -626,6 +628,7 @@
     "sourcesHeading": "Izvori podataka i navođenje autorstva",
     "timetablesHeading": "Vozni redovi i podaci u stvarnom vremenu",
     "timetables": "Vozni redovi i podaci u stvarnom vremenu potječu iz sljedećih izvora, svaki pod licencom navedenom uz njega.",
+    "estimatedDelays": "Neki izvori podataka u stvarnom vremenu procjenjuju kašnjenja iz položaja vozila; detalji vožnje takvo kašnjenje označavaju kao procjenu. Vozilo koje kasni može nadoknaditi nekoliko minuta i krenuti malo prije prikazanog očekivanog vremena.",
     "europeWide": "Diljem Europe",
     "source": "{name}: {attribution}, pod licencom {licence}.",
     "realTime": "{name} u stvarnom vremenu",

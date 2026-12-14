@@ -89,7 +89,28 @@ describe('RidePage', () => {
     const departure = wrapper.findAll('.ride-fact')[0].text();
     expect(departure).toContain(`Expected ${time('10:31')}`);
     expect(departure).toContain('+4 min (estimate)');
+    expect(departure).toContain('Estimated delay: the vehicle can make up a few minutes.');
     expect(departure).toContain('Platform 2');
+  });
+
+  it('adds no note to an official delay', async () => {
+    const ride = trip();
+    ride.stops[1] = { ...ride.stops[1], delay_minutes: 4, delay_source: 'official' };
+    mockApi('get', '/trips/:id', ride);
+    const { wrapper } = await render();
+
+    expect(wrapper.findAll('.ride-fact')[0].text()).not.toContain('make up');
+    expect(wrapper.find('.ride-estimate-note').exists()).toBe(false);
+  });
+
+  it('shows no note for an estimated delay of 0 minutes', async () => {
+    const ride = trip();
+    ride.stops[1] = { ...ride.stops[1], delay_minutes: 0, delay_source: 'estimate' };
+    mockApi('get', '/trips/:id', ride);
+    const { wrapper } = await render();
+
+    expect(wrapper.findAll('.ride-fact')[0].text()).toContain('On time (estimate)');
+    expect(wrapper.find('.ride-estimate-note').exists()).toBe(false);
   });
 
   it('names a known platform of a train as a track', async () => {

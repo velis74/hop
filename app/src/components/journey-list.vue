@@ -108,7 +108,7 @@ const LEG_ICONS: Record<Leg['mode'], string> = {
 const HIGHLIGHT_MS = 1500;
 
 const { t, locale } = useI18n();
-const { platformText } = useRideText();
+const { delaySourceText, platformText } = useRideText();
 const formatTime = useTimeFormat();
 const preferences = usePreferencesStore();
 const headingId = `${useId()}-heading`;
@@ -366,8 +366,7 @@ function legItem(leg: Leg): SimpleComponentDef {
     arrival: formatTime(leg.to.scheduled, leg.to.time_zone),
     to: leg.to.name,
   });
-  const source =
-    leg.delay_source && t('departures.delaySource', { source: t(`departures.sources.${leg.delay_source}`) });
+  const source = leg.delay_source && delaySourceText(leg.delay_source, leg.delay_minutes ?? 0);
   // An estimate is the usual source: its label is for screen readers only.
   const estimate = leg.delay_source === 'estimate';
   const delay =
