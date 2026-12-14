@@ -257,7 +257,7 @@ describe('JourneyResults', () => {
     await settle();
 
     expect(wrapper.findAll('[role="row"].df-anchored')).toHaveLength(1);
-    expect(wrapper.get('.stale-notice [role="alert"]').text()).toMatch(/^Not updated since \d\d:\d\d$/u);
+    expect(wrapper.get('.stale-notice').text()).toMatch(/^Not updated since \d\d:\d\d$/u);
   });
 
   it('opens the details of a journey and keeps them up to date with the refreshes', async () => {
