@@ -75,7 +75,7 @@
     },
     "favouritesLegend": "Омиљени превозници",
     "favouritesHint": "Поласци и путовања ових превозника означени су као омиљени.",
-    "favouritesNone": "Још нема омиљених превозника. Додајте их испод или звездицом код поласка.",
+    "favouritesNone": "Још нема омиљених превозника. Додајте их испод или звездицом у детаљима вожње.",
     "favouriteRemove": "Уклони {name} из омиљених",
     "favouriteAdd": "Додај превозника",
     "favouriteAddHint": "Унесите бар два слова назива превозника.",
@@ -190,7 +190,6 @@
       "service": "Линија",
       "delay": "Кашњење",
       "platform": "Перон",
-      "operator": "Превозник",
       "stop": "Станица"
     }
   },
@@ -396,7 +395,8 @@
   },
   "operators": {
     "favourite": "Омиљени",
-    "favouriteToggle": "Омиљени превозник: {operator}"
+    "favouriteToggle": "Омиљени превозник: {operator}",
+    "favouriteOperator": "Омиљени превозник"
   },
   "home": {
     "showJourneys": "Пронађи везе",

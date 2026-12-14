@@ -75,7 +75,7 @@
     },
     "favouritesLegend": "Favourite operators",
     "favouritesHint": "Departures and journeys of these operators are tagged as favourites.",
-    "favouritesNone": "No favourite operators yet. Add one below or with the star of a departure.",
+    "favouritesNone": "No favourite operators yet. Add one below or with the star in the details of a ride.",
     "favouriteRemove": "Remove {name} from favourites",
     "favouriteAdd": "Add an operator",
     "favouriteAddHint": "Type at least two letters of the operator's name.",
@@ -190,7 +190,6 @@
       "service": "Line",
       "delay": "Delay",
       "platform": "Platform",
-      "operator": "Operator",
       "stop": "Stop"
     }
   },
@@ -396,7 +395,8 @@
   },
   "operators": {
     "favourite": "Favourite",
-    "favouriteToggle": "Favourite operator: {operator}"
+    "favouriteToggle": "Favourite operator: {operator}",
+    "favouriteOperator": "Favourite operator"
   },
   "home": {
     "showJourneys": "Find journeys",

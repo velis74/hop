@@ -13,7 +13,6 @@ import type { Component } from 'vue';
 import { createMemoryHistory, createRouter, type Router, type RouteRecordRaw } from 'vue-router';
 import { createVuetify } from 'vuetify';
 
-import FavouriteOperatorButton from './components/favourite-operator-button.vue';
 import OperatorName from './components/operator-name.vue';
 import SaveJourneyButtons from './components/save-journey-buttons.vue';
 import SaveRouteButton from './components/save-route-button.vue';
@@ -573,7 +572,7 @@ export async function mountApp<C extends Component>(component: C, options: Mount
         [DynamicFormsModalFormKit, { registerComponents: true, registerVuetifyComponents: true }],
         [DynamicFormsVueGrid, { registerComponents: true }],
       ] as never,
-      components: { OperatorName, FavouriteOperatorButton, SaveRouteButton, SaveJourneyButtons },
+      components: { OperatorName, SaveRouteButton, SaveJourneyButtons },
     },
   });
   mounted.wrapper = wrapper as never;

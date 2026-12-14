@@ -75,7 +75,7 @@
     },
     "favouritesLegend": "Omiljeni prijevoznici",
     "favouritesHint": "Polasci i putovanja ovih prijevoznika označeni su kao omiljeni.",
-    "favouritesNone": "Još nema omiljenih prijevoznika. Dodajte ih ispod ili zvjezdicom kod polaska.",
+    "favouritesNone": "Još nema omiljenih prijevoznika. Dodajte ih ispod ili zvjezdicom u pojedinostima vožnje.",
     "favouriteRemove": "Ukloni {name} iz omiljenih",
     "favouriteAdd": "Dodaj prijevoznika",
     "favouriteAddHint": "Upišite barem dva slova naziva prijevoznika.",
@@ -190,7 +190,6 @@
       "service": "Linija",
       "delay": "Kašnjenje",
       "platform": "Peron",
-      "operator": "Prijevoznik",
       "stop": "Stanica"
     }
   },
@@ -396,7 +395,8 @@
   },
   "operators": {
     "favourite": "Omiljeni",
-    "favouriteToggle": "Omiljeni prijevoznik: {operator}"
+    "favouriteToggle": "Omiljeni prijevoznik: {operator}",
+    "favouriteOperator": "Omiljeni prijevoznik"
   },
   "home": {
     "showJourneys": "Pronađi veze",

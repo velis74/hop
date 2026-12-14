@@ -232,7 +232,7 @@ describe('settings-page', () => {
     await mountApp(SettingsPage, { route: '/settings' });
 
     expect(fieldset('Favourite operators').textContent).toContain(
-      'No favourite operators yet. Add one below or with the star of a departure.',
+      'No favourite operators yet. Add one below or with the star in the details of a ride.',
     );
     expect(document.querySelector('ul.favourite-operators')).toBeNull();
   });
