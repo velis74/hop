@@ -145,12 +145,15 @@ function renderDelay(_value: unknown, row: RowValue): RenderableValue {
   const source = row.delay_source
     ? ` ${t('departures.delaySource', { source: t(`departures.sources.${row.delay_source}`) })}`
     : '';
+  // An estimate is the usual source: its label is for screen readers only.
+  const estimate = row.delay_source === 'estimate';
   return cell(
     element(
       'span',
       { class: delayClass(minutes) },
       row.delay_source && icon('mdi-access-point', { size: 'small', class: 'decorative-pulse' }),
-      `${delayText(minutes)}${source}`,
+      estimate ? delayText(minutes) : `${delayText(minutes)}${source}`,
+      estimate && element('span', { class: 'd-sr-only' }, source),
     ),
   );
 }

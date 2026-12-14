@@ -150,7 +150,7 @@ describe('JourneyList', () => {
           legs: [
             leg({ delay_minutes: 2, delay_source: 'official', ticket_url: 'https://tickets.example/ic502' }),
             leg({ mode: 'bus', line: '6', headsign: null, delay_minutes: -1 }),
-            leg({ mode: 'tram', line: '2', delay_minutes: 0 }),
+            leg({ mode: 'tram', line: '2', delay_minutes: 0, delay_source: 'estimate' }),
             leg({ mode: 'walk', line: null, headsign: null, distance_m: null }),
           ],
         }),
@@ -168,6 +168,9 @@ describe('JourneyList', () => {
     expect(legs[1].text()).toContain('Bus 6');
     expect(legs[1].text()).not.toContain(' to ');
     expect(legs[1].text()).toContain('1 min early');
+    expect(legs[0].find('.d-sr-only').exists()).toBe(false);
+    expect(legs[2].get('.d-sr-only').text()).toBe('(estimate)');
+    expect(legs[2].text()).toContain('On time (estimate)');
     expect(legs[2].text()).toContain('Tram 2 to Koper');
     expect(legs[2].text()).toContain('On time');
     expect(legs[3].get('.journey-leg-name').text()).toBe('Walk');

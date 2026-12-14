@@ -126,6 +126,22 @@ describe('DeparturesList', () => {
     expect(text).not.toContain('Expected');
   });
 
+  it('names an estimate as the source for screen readers only', async () => {
+    const wrapper = await render([departure({ delay_minutes: 3, delay_source: 'estimate' })]);
+
+    const label = items(wrapper)[0].get('.d-sr-only');
+    expect(label.text()).toBe('(estimate)');
+    expect(label.element.previousSibling?.textContent).toBe('+3 min');
+    expect(items(wrapper)[0].text()).toContain('+3 min (estimate)');
+  });
+
+  it('shows an official source', async () => {
+    const wrapper = await render([departure({ delay_minutes: 3, delay_source: 'official' })]);
+
+    expect(items(wrapper)[0].text()).toContain('+3 min (official)');
+    expect(items(wrapper)[0].find('.d-sr-only').exists()).toBe(false);
+  });
+
   it('shows a delay without a source', async () => {
     const wrapper = await render([departure({ delay_minutes: 4 })]);
 

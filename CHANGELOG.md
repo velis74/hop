@@ -4,7 +4,7 @@ All notable changes to this project are documented in this file. The format is b
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [0.0.1] - 2026-12-13
+## [0.0.1] - 2026-12-14
 
 ### Added
 
@@ -149,7 +149,8 @@ All notable changes to this project are documented in this file. The format is b
   widths by the new thresholds). DynamicForms inputs, grid and dialogs, fastapi-viewsets and vue-cached-icon are
   updated with it. Dialogs opened from code, such as the filter help, are named by their title.
 - Delays are labelled by the dataset of the trip: estimates for IJPP, whose real-time feed predicts them from vehicle
-  positions, official for the other real-time feeds.
+  positions, official for the other real-time feeds. The departures and journey lists show the official and riders
+  labels; an estimate is named only to screen readers.
 - The web app is built to `dist/` in the repository root (also the Capacitor `webDir`).
 - Licence: the logo files are not covered by the MIT licence; the use of the hop! name and the logo, also in
   forks, is set out in `TRADEMARKS.md`.
