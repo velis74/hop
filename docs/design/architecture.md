@@ -62,7 +62,8 @@ keys come from environment variables.
   replaced by the start page of its ticket service (scheme, host and `/`), and its host is marked failing for
   10 minutes, during which its links get the start page without a check. A ride of `/trips/{trip_id}` (and its
   `/status`) carries the link of the whole trip from its first stop, so it gets the start page without a check. Only
-  URLs from timetable answers are requested, never a URL from a request.
+  URLs from timetable answers are requested, never a URL from a request; a malformed link and a link to a host that is
+  not public (single-label name, non-global IP address) are dropped.
 
 ### Repositories and distribution
 

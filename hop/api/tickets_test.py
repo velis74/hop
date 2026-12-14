@@ -153,3 +153,32 @@ def test_non_http_link_is_dropped_without_a_check():
 
     assert asyncio.run(links_for(service).checked("javascript:alert(1)")) is None
     assert service.requested == []
+
+
+@pytest.mark.parametrize(
+    "url",
+    [
+        "https://[tickets.example/x",
+        "http://tickets.example:abc/x",
+        "http://localhost/x",
+        "http://motis:8080/x",
+        "http://127.0.0.1/x",
+        "http://169.254.169.254/latest",
+        "http://10.0.0.5/x",
+        "http://[::1]/x",
+    ],
+)
+def test_malformed_or_internal_link_is_dropped_without_a_check(url):
+    service = Service(200)
+
+    assert ticket_service_url(url) is None
+    assert asyncio.run(links_for(service).checked(url)) is None
+    assert asyncio.run(links_for(service).checked_all([url, LINK])) == {url: None, LINK: LINK}
+    assert service.requested == [LINK]
+
+
+def test_start_page_leaves_out_user_info():
+    service = Service(400)
+
+    assert ticket_service_url("https://user:secret@tickets.example:8443/x") == "https://tickets.example:8443/"
+    assert asyncio.run(links_for(service).checked("https://user:secret@tickets.example/x")) == SERVICE

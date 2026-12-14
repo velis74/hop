@@ -1,10 +1,12 @@
 """
 Ticket links of rides. A link of a journey leg is passed on when its ticket service answers it; otherwise, and for a
 ride without a known boarding and exit stop, the start page of the ticket service is passed on. Only links from
-timetable answers are requested, never a URL from a request.
+timetable answers are requested, never a URL from a request. A malformed link and a link to a host that is not public
+(single-label name, non-global IP address) are dropped.
 """
 
 import asyncio
+import ipaddress
 import time
 import weakref
 
@@ -28,14 +30,33 @@ FAILING_HOST_SECONDS = 600
 """How long links of a host whose link failed are answered with its start page without a check."""
 
 
-def ticket_service_url(url: str | None) -> str | None:
-    """The start page of the ticket service of `url` (`https://host/`); None for an empty or non-HTTP(S) URL."""
+def _service_host(url: str | None) -> tuple[str, str] | None:
+    """
+    Scheme and host (with port) of an HTTP(S) `url` on a public host; None for an empty or malformed URL, another
+    scheme, a single-label host or an IP address that is not global.
+    """
     if not url:
         return None
-    parts = urlsplit(url)
-    if parts.scheme not in ("http", "https") or not parts.hostname:
+    try:
+        parts = urlsplit(url)
+        host, port = parts.hostname, parts.port
+    except ValueError:
         return None
-    return f"{parts.scheme}://{parts.netloc}/"
+    if parts.scheme not in ("http", "https") or not host or "." not in host:
+        return None
+    try:
+        if not ipaddress.ip_address(host).is_global:
+            return None
+    except ValueError:
+        pass
+    netloc = f"[{host}]" if ":" in host else host
+    return parts.scheme, f"{netloc}:{port}" if port is not None else netloc
+
+
+def ticket_service_url(url: str | None) -> str | None:
+    """The start page of the ticket service of `url` (`https://host/`); None when `_service_host` refuses `url`."""
+    service = _service_host(url)
+    return f"{service[0]}://{service[1]}/" if service else None
 
 
 class TicketLinks:
@@ -77,7 +98,7 @@ class TicketLinks:
         try:
             async with asyncio.timeout(self._timeout), self._client().stream("GET", url) as response:
                 works = response.status_code < 400
-        except (httpx.HTTPError, TimeoutError):
+        except (httpx.HTTPError, httpx.InvalidURL, TimeoutError):
             works = False
         if not works:
             now = self._clock()
@@ -86,11 +107,11 @@ class TicketLinks:
         return works
 
     async def checked(self, url: str | None) -> str | None:
-        """`url` when it works, else the start page of its ticket service; None for an empty or non-HTTP(S) URL."""
-        service = ticket_service_url(url)
-        if service is None:
+        """`url` when it works, else the start page of its ticket service; None when `_service_host` refuses `url`."""
+        parts = _service_host(url)
+        if parts is None or url is None:
             return None
-        host = urlsplit(url).netloc
+        service, host = f"{parts[0]}://{parts[1]}/", parts[1]
         if self._host_failing(host):
             return service
         works = await self._results.get_or_load(url, lambda: self._works(url, host))
