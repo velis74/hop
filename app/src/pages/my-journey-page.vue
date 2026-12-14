@@ -812,7 +812,7 @@ onMounted(async () => {
     grid-row: 1;
     position: sticky;
     top: var(--v-layout-top, 64px);
-    height: calc(100dvh - var(--v-layout-top, 64px));
+    height: calc(100dvh - var(--v-layout-top, 64px) - var(--v-layout-bottom, 0px));
   }
 
   .my-journey-map {

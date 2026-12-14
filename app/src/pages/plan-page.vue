@@ -402,9 +402,9 @@ onMounted(() => {
   height: 260px;
 }
 
-/* The journeys fill the viewport below the app bar; their table scrolls its rows inside itself. */
+/* The journeys fill the viewport between the app bar and the footer; their rows scroll inside the table. */
 .plan-list-column > :first-child > .journey-results {
-  height: calc(100dvh - var(--v-layout-top, 64px));
+  height: calc(100dvh - var(--v-layout-top, 64px) - var(--v-layout-bottom, 0px));
 }
 
 .plan-page--wide .plan-columns {
@@ -412,11 +412,11 @@ onMounted(() => {
   align-items: start;
 }
 
-/* The map stays in view beside the results, as high as the viewport below the app bar. */
+/* The map stays in view beside the results, as high as the viewport between the app bar and the footer. */
 .plan-page--wide .plan-map-column {
   position: sticky;
   top: var(--v-layout-top, 64px);
-  height: calc(100dvh - var(--v-layout-top, 64px));
+  height: calc(100dvh - var(--v-layout-top, 64px) - var(--v-layout-bottom, 0px));
 }
 
 .plan-page--wide .plan-map {

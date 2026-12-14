@@ -309,11 +309,11 @@ onMounted(() => {
   height: 260px;
 }
 
-/* Wide: the departures table fills the list column below the app bar and scrolls its rows inside itself. */
+/* Wide: the departures table fills the list column between the app bar and the footer; its rows scroll inside it. */
 .departures-page--wide .departures-list-column > :first-child:has(> .departures-board > .departures-list) {
   display: flex;
   flex-direction: column;
-  height: calc(100dvh - var(--v-layout-top, 64px));
+  height: calc(100dvh - var(--v-layout-top, 64px) - var(--v-layout-bottom, 0px));
   overflow-y: auto;
 }
 
@@ -337,13 +337,16 @@ onMounted(() => {
   min-height: 15em;
 }
 
-/* Narrow: the departures table is as high as its rows, at most the viewport below the app bar. */
+/* Narrow: the departures table is as high as its rows, at most the viewport between the app bar and the footer. */
 .departures-page:not(.departures-page--wide)
   .departures-list-column
   > :first-child
   > .departures-board
   > :deep(.departures-list) {
-  height: min(var(--departures-list-content-height), calc(100dvh - var(--v-layout-top, 64px)));
+  height: min(
+    var(--departures-list-content-height),
+    calc(100dvh - var(--v-layout-top, 64px) - var(--v-layout-bottom, 0px))
+  );
   min-height: 15em;
 }
 
@@ -352,11 +355,11 @@ onMounted(() => {
   align-items: start;
 }
 
-/* The map stays in view beside the list, as high as the viewport below the app bar. */
+/* The map stays in view beside the list, as high as the viewport between the app bar and the footer. */
 .departures-page--wide .departures-map-column {
   position: sticky;
   top: var(--v-layout-top, 64px);
-  height: calc(100dvh - var(--v-layout-top, 64px));
+  height: calc(100dvh - var(--v-layout-top, 64px) - var(--v-layout-bottom, 0px));
 }
 
 .departures-page--wide .departures-map {

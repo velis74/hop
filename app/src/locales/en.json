@@ -619,6 +619,8 @@
   },
   "about": {
     "summary": "hop! shows the next departures of buses and trains at the stops near you, the stops of each ride and connections between two places, with real-time delays where the operators publish them.",
+    "contactHeading": "Contact",
+    "operator": "hop! is run by {company}.",
     "sourcesHeading": "Data sources and attributions",
     "timetablesHeading": "Timetables and real-time data",
     "timetables": "Timetables and real-time data come from the following sources, each under the licence named with it.",

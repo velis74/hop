@@ -22,10 +22,28 @@ describe('about page', () => {
     expect(wrapper.get('h1 + p').text()).toContain('hop!');
   });
 
-  it('groups the attributions in a section named by its heading', async () => {
+  it('names the company that runs hop! with its address and e-mail', async () => {
     const wrapper = await render();
 
     const section = wrapper.get('section');
+    const heading = section.get('h2');
+    expect(heading.text()).toBe('Contact');
+    expect(section.attributes('aria-labelledby')).toBe(heading.attributes('id'));
+    expect(section.text()).toContain('hop! is run by Velis d.o.o.');
+    expect(
+      section
+        .get('address')
+        .findAll('span')
+        .map((line) => line.text()),
+    ).toEqual(['Velis d.o.o.', 'Jelovška ulica 20', '4240 Radovljica', 'Slovenia']);
+    expect(section.get('address a').attributes('href')).toBe('mailto:hop@velis.si');
+    expect(section.get('address a').text()).toBe('hop@velis.si');
+  });
+
+  it('groups the attributions in a section named by its heading', async () => {
+    const wrapper = await render();
+
+    const section = wrapper.get('section[aria-labelledby="about-sources-heading"]');
     const heading = section.get('h2');
     expect(heading.text()).toBe('Data sources and attributions');
     expect(section.attributes('aria-labelledby')).toBe(heading.attributes('id'));
@@ -91,7 +109,9 @@ describe('about page', () => {
     const { wrapper } = await mountApp(AboutPage, { locale: 'sl' });
 
     expect(wrapper.get('h1').text()).toBe('O aplikaciji hop!');
-    expect(wrapper.get('h2').text()).toBe('Viri podatkov in navedbe avtorstva');
+    expect(wrapper.findAll('h2').map((h2) => h2.text())).toEqual(['Kontakt', 'Viri podatkov in navedbe avtorstva']);
+    expect(wrapper.text()).toContain('hop! upravlja Velis d.o.o.');
+    expect(wrapper.get('address').text()).toContain('Slovenija');
     expect(wrapper.findAll('h4').map((h4) => h4.text())).toEqual(
       expect.arrayContaining(['Po vsej Evropi', 'Avstrija']),
     );

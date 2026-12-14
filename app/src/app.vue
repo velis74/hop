@@ -165,6 +165,9 @@
         <!-- ---- End of "Journey ended" banner ---- -->
         <router-view />
       </v-main>
+      <v-footer v-if="footer" app class="app-footer text-body-small">
+        <company-contact inline />
+      </v-footer>
       <experience-dialog />
     </v-defaults-provider>
     <v-snackbar v-model="logoutFailed" color="error" role="alert">
@@ -185,6 +188,7 @@ import { useRoute, useRouter } from 'vue-router';
 import { useDisplay, useLocale, useTheme } from 'vuetify';
 
 import logo from './assets/logo.svg';
+import CompanyContact from './components/company-contact.vue';
 import ExperienceDialog from './components/experience-dialog.vue';
 import ReminderBanners from './components/reminder-banners.vue';
 import { useActiveJourneyLive, useActiveJourneyScheduler } from './composables/active-journey';
@@ -207,7 +211,9 @@ const native = isNative();
 
 const simple = computed(() => preferences.effectiveExperience === 'simple');
 /** Below Vuetify `md` the navigation is a temporary drawer opened from the app bar; from `md` up a rail. */
-const { mobile: narrow } = useDisplay({ mobileBreakpoint: 'md' });
+const { mobile: narrow, height } = useDisplay({ mobileBreakpoint: 'md' });
+/** The company's contact stays in view in a footer in a wide and at least 30em (480 px) high browser window. */
+const footer = computed(() => !native && !narrow.value && height.value >= 480);
 const itemDensity = computed(() => (simple.value ? 'default' : 'compact'));
 const itemMinHeight = computed(() => (simple.value ? '48px' : '40px'));
 const expandedWidth = computed(() => (simple.value ? 304 : 256));

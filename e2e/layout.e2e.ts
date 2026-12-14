@@ -44,6 +44,13 @@ async function appBarBottom(page: Page): Promise<number> {
   return box ? box.y + box.height : 0;
 }
 
+/** Top edge of the page footer in the viewport, the viewport height without one. */
+async function footerTop(page: Page): Promise<number> {
+  const footer = page.getByRole('contentinfo');
+  const box = (await footer.count()) > 0 ? await footer.boundingBox() : null;
+  return box ? box.y : page.viewportSize()!.height;
+}
+
 /** Asserts that the list and the map are side by side: the map right of the list, their heights overlapping. */
 async function expectSideBySide(list: Locator, map: Locator): Promise<void> {
   const listBox = await boxOf(list);
@@ -111,9 +118,10 @@ test.describe('wide screen', () => {
     const overflow = await rows.evaluate((element) => element.scrollHeight - element.clientHeight);
     test.skip(overflow < 200, 'the list is too short to scroll');
 
-    // The page scrolls the list column up to the app bar: the list and the map fill the viewport below it.
-    const viewport = page.viewportSize()!;
+    // The page scrolls the list column up to the app bar: the list and the map fill the viewport between it and the
+    // footer.
     const top = await appBarBottom(page);
+    const bottom = await footerTop(page);
     const distance = Math.round((await boxOf(map)).y - top);
     await page.evaluate((by) => window.scrollBy(0, by), distance);
     await expect
@@ -123,11 +131,10 @@ test.describe('wide screen', () => {
       .toBeLessThanOrEqual(Math.round(top) + 2);
     const mapBox = await boxOf(map);
     expect(mapBox.y, 'the map is not under the app bar').toBeGreaterThanOrEqual(top - 2);
-    expect(mapBox.y + mapBox.height, 'the map reaches the bottom of the viewport').toBeGreaterThanOrEqual(
-      viewport.height - 2,
-    );
+    expect(mapBox.y + mapBox.height, 'the map reaches the footer').toBeGreaterThanOrEqual(bottom - 2);
+    expect(mapBox.y + mapBox.height, 'the map is not under the footer').toBeLessThanOrEqual(bottom + 2);
     const listBox = await boxOf(list);
-    expect(listBox.y + listBox.height, 'the whole table is in the viewport').toBeLessThanOrEqual(viewport.height + 2);
+    expect(listBox.y + listBox.height, 'the whole table is above the footer').toBeLessThanOrEqual(bottom + 2);
 
     // The wheel over the rows scrolls the rows; the page and the map stay where they are.
     const scrollY = await page.evaluate(() => window.scrollY);
