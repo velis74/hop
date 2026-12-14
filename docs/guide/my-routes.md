@@ -6,7 +6,7 @@ Overview.
 
 ## Saving a route
 
-- In the journey form on **Plan**, choose **From** and **To** (two different stops) and press **Save route**.
+- In the form on **Departures**, choose **From** and **To** (two different stops) and press **Save route**.
 - In the journey results, a selected journey has **Save route**; so do the journey details. It saves the journey's
   first and last stop.
 

@@ -1,7 +1,8 @@
 # Journeys
 
-On **Plan**, choose **From** and **To** in the journey form and hop! lists the journeys between them, a page at a
-time. **Earlier** and **Later** load the journeys before and after the page.
+On **Departures**, choose **From** and **To** in the form and hop! lists the journeys between them in place of the
+departures of **From**, a page at a time. Clearing **To** shows the departures again. **Earlier** and **Later** load
+the journeys before and after the page.
 
 Each journey is a card of two lines: the departure and arrival time with the stop of the first and the last ride, then
 the time per mode (train, bus, tram, walk), the transfers and the arrival delay. Pressing a card shows the journey on

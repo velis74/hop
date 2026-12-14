@@ -150,12 +150,13 @@ describe('DeparturesPage', () => {
       lon: '14.5058',
       radius_m: '1000',
     });
-    expect(stopField('Stop').closest('.v-autocomplete')?.textContent).toContain('Ljubljana');
+    expect(stopField('From').closest('.v-autocomplete')?.textContent).toContain('Ljubljana');
     expect(wrapper.get('h2').text()).toBe('Ljubljana');
     expect(departures[0].url.searchParams.getAll('stop_id')).toEqual(['si:1']);
     expect(wrapper.get('[role="table"]').attributes('aria-label')).toBe('Departures from Ljubljana');
     expect(departureItems()[0]).toContain('IC 502');
-    expect(wrapper.find('form.journey-form').exists()).toBe(false);
+    expect(stopField('To').value).toBe('');
+    expect(wrapper.find('.journey-results').exists()).toBe(false);
     expect(maplibreFake.maps[0].options.center).toEqual([14.5058, 46.0569]);
   });
 
@@ -238,7 +239,7 @@ describe('DeparturesPage', () => {
     mockApi('get', '/stops/nearby', []);
     const departures = mockApi('get', '/departures', [departure({ stop_id: 'si:2', headsign: 'Ljubljana' })]);
     const first = await render();
-    await pickStop('Stop', 'Koper');
+    await pickStop('From', 'Koper');
     first.wrapper.unmount();
 
     const { wrapper } = await render();
@@ -265,7 +266,7 @@ describe('DeparturesPage', () => {
     const { wrapper, router } = await render();
     expect(wrapper.text()).toContain('Location access is turned off for this page.');
 
-    await pickStop('Stop', 'Koper');
+    await pickStop('From', 'Koper');
 
     expect(wrapper.get('h2').text()).toBe('Koper');
     expect(wrapper.text()).not.toContain('Location access is turned off');
@@ -294,7 +295,7 @@ describe('DeparturesPage', () => {
 
     expect(wrapper.text()).toContain('This stop is not known. Find a stop by name.');
     expect(wrapper.find('h2').exists()).toBe(false);
-    expect(stopField('Stop')).toBeTruthy();
+    expect(stopField('From')).toBeTruthy();
   });
 
   it('says that the stop in the address is not available when the request fails', async () => {
@@ -466,7 +467,7 @@ describe('DeparturesPage views', () => {
     expect(document.activeElement).toBe(heading);
     expect(liveText()).toBe('Train RG 2100 to Jesenice');
     expect(shown('.departures-board')).toBe(false);
-    expect(shown('.departures-stop-search')).toBe(true);
+    expect(shown('.journey-form')).toBe(true);
     expect(useTripDetailsStore().mapRoute?.kind).toBe('ride');
     expect(document.querySelector('.departures-map-column')?.textContent).toContain('Map of the selected ride.');
 
@@ -485,7 +486,7 @@ describe('DeparturesPage views', () => {
     const { router } = await renderApp('/departures/ride/trip-1?from=s2');
     expect(document.querySelector('.ride-page')).not.toBeNull();
 
-    await pickStop('Stop', 'Koper');
+    await pickStop('From', 'Koper');
 
     expect(router.currentRoute.value.fullPath).toBe('/departures?stop=si:2');
     expect(document.querySelector('.ride-page')).toBeNull();
@@ -495,7 +496,7 @@ describe('DeparturesPage views', () => {
     const { router } = await renderApp('/departures/ride/trip-1');
 
     expect(router.currentRoute.value.name).toBe('ride');
-    expect(stopField('Stop').closest('.v-autocomplete')?.textContent).toContain('Ljubljana');
+    expect(stopField('From').closest('.v-autocomplete')?.textContent).toContain('Ljubljana');
   });
 
   it('focuses the heading of details opened from an address and announces the ride once it has loaded', async () => {
@@ -524,7 +525,7 @@ describe('DeparturesPage views', () => {
       await renderApp();
 
       expect(document.querySelector('.departures-page--wide')).toBeNull();
-      expect(shown('.departures-stop-search')).toBe(true);
+      expect(shown('.journey-form')).toBe(true);
       expect(shown('.departures-board')).toBe(true);
       expect(document.querySelector('button[type="submit"]')).toBeNull();
     });
@@ -535,7 +536,7 @@ describe('DeparturesPage views', () => {
       document.querySelector<HTMLAnchorElement>('a.departure-link')!.click();
       await arrive(router, ridePath(router));
 
-      expect(shown('.departures-stop-search')).toBe(false);
+      expect(shown('.journey-form')).toBe(false);
       expect(shown('.departures-board')).toBe(false);
       expect(document.querySelector('.ride-page')).not.toBeNull();
 
@@ -544,7 +545,7 @@ describe('DeparturesPage views', () => {
 
       expect(router.currentRoute.value.fullPath).toBe('/departures');
       expect(shown('.departures-board')).toBe(true);
-      expect(shown('.departures-stop-search')).toBe(true);
+      expect(shown('.journey-form')).toBe(true);
     });
 
     it('goes back in the history from details opened by a link on the board', async () => {

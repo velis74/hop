@@ -45,7 +45,7 @@ const NEARBY_STOP = 'Ljubljana AP';
 /** A point in the Mediterranean, far from any stop. */
 const AT_SEA = { latitude: 40.0, longitude: 7.0 };
 
-const NAV_ORDER = ['Overview', 'Departures', 'Plan', 'My routes', 'My journeys', 'Settings', 'About'];
+const NAV_ORDER = ['Overview', 'Departures', 'My routes', 'My journeys', 'Settings', 'About'];
 
 function pathOf(page: Page): string {
   return new URL(page.url()).pathname;
@@ -188,11 +188,9 @@ test.describe('first run with location', () => {
     await expect(page).toHaveTitle('Departures – hop!');
   });
 
-  test('"Plan a journey" opens the Plan page', async ({ page }) => {
-    await startHere(page).getByRole('link', { name: 'Plan a journey', exact: true }).click();
-    await expect.poll(() => pathOf(page)).toBe('/plan');
-    await expect(heading(page, 1, 'Plan a journey')).toBeVisible();
-    await expect(page).toHaveTitle('Plan a journey – hop!');
+  test('"All departures" opens the form with "To" for planning a journey', async ({ page }) => {
+    await expect(startHere(page).getByRole('link', { name: 'Plan a journey', exact: true })).toHaveCount(0);
+    await nearbyStops(page).getByRole('link', { name: 'All departures', exact: true }).click();
     await expect(page.getByRole('combobox', { name: 'To', exact: true })).toBeVisible();
   });
 
@@ -442,7 +440,7 @@ test.describe('on a ride of the active journey', () => {
 test.describe('navigation', () => {
   test.use({ geolocation: NEAR_LJUBLJANA, permissions: ['geolocation'] });
 
-  test('the navigation lists Overview, Departures and Plan first, and each opens its page', async ({ page }) => {
+  test('the navigation lists Overview and Departures first, and each opens its page', async ({ page }) => {
     await openOverview(page);
     let navigation = await openNavigation(page);
     const links = NAV_ORDER.map((name) => navigation.getByRole('link', { name, exact: true }));
@@ -454,7 +452,6 @@ test.describe('navigation', () => {
 
     const pages = [
       { link: 'Departures', path: '/departures', title: 'Departures', h1: 'Departures' },
-      { link: 'Plan', path: '/plan', title: 'Plan a journey', h1: 'Plan a journey' },
       { link: 'Overview', path: '/', title: 'Overview', h1: 'Overview' },
     ];
     for (const target of pages) {
@@ -478,13 +475,24 @@ test.describe('old addresses', () => {
     await expect(page).toHaveURL(new RegExp(`/departures/ride/no-such-ride\\?${escapeRegExp(query)}$`, 'u'));
   });
 
-  test('/journey opens /plan/journey with the same query', async ({ page }) => {
+  test('/journey opens /departures/journey with the same query', async ({ page }) => {
     const visited: string[] = [];
     page.on('framenavigated', (frame) => {
       if (frame === page.mainFrame()) visited.push(new URL(frame.url()).pathname + new URL(frame.url()).search);
     });
     await page.goto('/journey?e2e=1');
-    await expect.poll(() => visited).toContain('/plan/journey?e2e=1');
+    await expect.poll(() => visited).toContain('/departures/journey?e2e=1');
     expect(pathOf(page)).not.toBe('/journey');
+  });
+
+  test('/plan opens /departures with the same query and hash', async ({ page }) => {
+    await page.goto('/plan?journey=no-such-journey&section=x1#top');
+    await expect(page).toHaveURL(/\/departures\?journey=no-such-journey&section=x1#top$/u);
+    await expect(heading(page, 1, 'Departures')).toBeVisible();
+  });
+
+  test('/plan/ride/<trip id> opens /departures/ride/<trip id> with the same query', async ({ page }) => {
+    await page.goto('/plan/ride/no-such-ride?from=s1');
+    await expect(page).toHaveURL(/\/departures\/ride\/no-such-ride\?from=s1$/u);
   });
 });

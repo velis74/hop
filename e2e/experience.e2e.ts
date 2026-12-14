@@ -32,13 +32,12 @@ function overviewHeading(page: Page): Locator {
   return page.getByRole('heading', { level: 1, name: 'Overview', exact: true });
 }
 
-/** Font size of the departures board heading and the size of the swap button of the planner. */
+/** Font size of the departures board heading and the size of the swap button of the form. */
 async function measure(page: Page): Promise<{ font: number; target: number }> {
   await page.goto('/departures');
   const heading = page.getByRole('heading', { level: 2, name: NEAREST_STOP, exact: true });
   await expect(heading).toBeVisible();
   const font = await heading.evaluate((element) => parseFloat(getComputedStyle(element).fontSize));
-  await page.goto('/plan');
   const swap = page.getByRole('button', { name: 'Swap from and to', exact: true });
   await expect(swap).toBeVisible();
   const box = await swap.boundingBox();

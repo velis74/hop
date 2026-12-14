@@ -82,27 +82,23 @@ async function openDepartures(page: Page): Promise<void> {
   await page.goto('/departures');
 }
 
-async function openPlan(page: Page): Promise<void> {
-  await page.goto('/plan');
-}
-
 test.describe('wide screen', () => {
   test.beforeEach(({ isMobile }) => {
     test.skip(isMobile, 'two columns only on wide screens');
   });
 
-  test('the stop search is on top, the departures board and the map below it side by side', async ({ page }) => {
+  test('the form is on top, the departures board and the map below it side by side', async ({ page }) => {
     test.skip(!inServiceHours(), 'the departures list is empty at this hour');
     await openDepartures(page);
     const list = departuresList(page);
     const map = mapRegion(page);
     await expectSideBySide(list, map);
 
-    const stop = await boxOf(stopField(page, 'Stop'));
+    const stop = await boxOf(stopField(page, 'From'));
     const listBox = await boxOf(list);
     const mapBox = await boxOf(map);
-    expect(listBox.y, 'the list is below the stop search').toBeGreaterThanOrEqual(stop.y + stop.height);
-    expect(mapBox.y, 'the map is below the stop search').toBeGreaterThanOrEqual(stop.y + stop.height);
+    expect(listBox.y, 'the list is below the form').toBeGreaterThanOrEqual(stop.y + stop.height);
+    expect(mapBox.y, 'the map is below the form').toBeGreaterThanOrEqual(stop.y + stop.height);
     await expectNoHorizontalScroll(page);
     await expectNoSeriousViolations(page);
   });
@@ -147,7 +143,7 @@ test.describe('wide screen', () => {
   });
 
   test('journeys and the map are side by side', async ({ page }) => {
-    await openPlan(page);
+    await openDepartures(page);
     await chooseStop(page, 'To', DESTINATION);
     const list = journeysList(page);
     await expect(itineraryItems(list).first()).toBeVisible();
@@ -195,12 +191,12 @@ test.describe('wide screen', () => {
   });
 
   test('journey details open in the list column with "Back to the list"', async ({ page }) => {
-    await openPlan(page);
+    await openDepartures(page);
     await chooseStop(page, 'To', DESTINATION);
     const items = itineraryItems(journeysList(page));
     await expect(items.first()).toBeVisible();
     await detailsControl(items.first()).first().click();
-    await expect(page).toHaveURL(/\/plan\/journey\b/u);
+    await expect(page).toHaveURL(/\/departures\/journey\b/u);
     await focusedHeading(page);
     await expect(
       mapRegion(page).getByText('Map of the selected journey.', {
@@ -234,17 +230,17 @@ test.describe('narrow screen', () => {
     await expectNoSeriousViolations(page);
   });
 
-  test('stop search, departures, ride details and back: the browser Back returns to the board', async ({ page }) => {
+  test('form, departures, ride details and back: the browser Back returns to the board', async ({ page }) => {
     test.skip(!inServiceHours(), 'no departures expected at this hour');
     await openDepartures(page);
 
-    // Choosing a stop shows its board below the stop search, kept in the address.
-    await searchStop(page, 'Stop', BUSY_STOP);
+    // Choosing a From stop shows its board below the form, kept in the address.
+    await searchStop(page, 'From', BUSY_STOP);
     await expect(page).toHaveURL(new RegExp(`[?&]stop=${STOP_IDS[BUSY_STOP]}\\b`, 'u'));
     const list = departuresList(page, BUSY_STOP);
     const item = departureItems(list).first();
     await expect(item).toBeVisible();
-    await expect(stopField(page, 'Stop')).toBeVisible();
+    await expect(stopField(page, 'From')).toBeVisible();
     await expectNoHorizontalScroll(page);
     await expectNoSeriousViolations(page);
 
@@ -257,22 +253,22 @@ test.describe('narrow screen', () => {
     await expectViewAnnounced(page, rideHeading);
     await expect(page.getByRole('list', { name: /^Stops\b/u })).toBeVisible();
     await expect(list).toBeHidden();
-    await expect(stopField(page, 'Stop')).toBeHidden();
+    await expect(stopField(page, 'From')).toBeHidden();
     await expectNoHorizontalScroll(page);
     await expectNoSeriousViolations(page);
 
-    // Back → the board of the chosen stop with the stop search above it.
+    // Back → the board of the chosen stop with the form above it.
     await page.goBack();
     await expect(departuresList(page, BUSY_STOP)).toBeVisible();
-    await expect(stopField(page, 'Stop')).toBeVisible();
+    await expect(stopField(page, 'From')).toBeVisible();
     const listHeading = await focusedHeading(page);
     expect(listHeading).toContain(BUSY_STOP);
     await expectViewAnnounced(page, listHeading);
     await expectNoSeriousViolations(page);
   });
 
-  test('filter, journeys, journey details and back', async ({ page }) => {
-    await openPlan(page);
+  test('form, journeys, journey details and back', async ({ page }) => {
+    await openDepartures(page);
     if (await changeSearch(page).isVisible()) await changeSearch(page).click();
     await searchStop(page, 'To', DESTINATION);
     await submitSearch(page, 'Find journeys');
@@ -289,7 +285,7 @@ test.describe('narrow screen', () => {
     await expectNoSeriousViolations(page);
 
     await detailsControl(items.first()).first().click();
-    await expect(page).toHaveURL(/\/plan\/journey\b/u);
+    await expect(page).toHaveURL(/\/departures\/journey\b/u);
     const heading = await focusedHeading(page);
     await expectViewAnnounced(page, heading);
     await expect(journeysList(page)).toBeHidden();
@@ -306,7 +302,7 @@ test.describe('narrow screen', () => {
   });
 
   test('"Change" opens the form again with the chosen stops', async ({ page }) => {
-    await openPlan(page);
+    await openDepartures(page);
     if (await changeSearch(page).isVisible()) await changeSearch(page).click();
     await searchStop(page, 'To', DESTINATION);
     await submitSearch(page, 'Find journeys');

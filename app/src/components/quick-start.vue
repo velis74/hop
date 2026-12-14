@@ -20,9 +20,6 @@
     />
     <ul class="quick-start-links">
       <li>
-        <router-link :to="{ name: 'plan' }">{{ t('quickStart.plan') }}</router-link>
-      </li>
-      <li>
         <router-link :to="{ name: 'routes' }">{{ t('quickStart.saveRoute') }}</router-link>
       </li>
     </ul>

@@ -42,24 +42,16 @@ async function setVisibility(page: Page, hidden: boolean): Promise<void> {
 test.use({ geolocation: NEAR_LJUBLJANA, permissions: ['geolocation'] });
 
 /**
- * Opens the Departures page with the board of the nearest stop, or for `JOURNEYS` the Plan page with the nearest
- * stop in "From", and counts the requests to `pathname`.
+ * Opens the Departures page with the nearest stop in "From" (and its board), and counts the requests to `pathname`.
  */
 async function openBoard(page: Page, pathname = DEPARTURES): Promise<() => number> {
   const requests = countRequests(page, pathname);
   await page.clock.install();
-  if (pathname === DEPARTURES) {
-    await page.goto('/departures');
-    await chooseExperience(page);
-    await expect(page.getByRole('heading', { name: 'Departures', exact: true })).toBeVisible();
-    await expectStopShown(page, 'Stop', NEAREST_STOP);
-    await expect.poll(requests).toBeGreaterThan(0);
-  } else {
-    await page.goto('/plan');
-    await chooseExperience(page);
-    await expect(page.getByRole('heading', { name: 'Plan a journey', exact: true })).toBeVisible();
-    await expectStopShown(page, 'From', NEAREST_STOP);
-  }
+  await page.goto('/departures');
+  await chooseExperience(page);
+  await expect(page.getByRole('heading', { level: 1, name: 'Departures', exact: true })).toBeVisible();
+  await expectStopShown(page, 'From', NEAREST_STOP);
+  if (pathname === DEPARTURES) await expect.poll(requests).toBeGreaterThan(0);
   // Lets the first loads settle.
   await page.clock.runFor(1000);
   return requests;

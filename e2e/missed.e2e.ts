@@ -27,7 +27,6 @@ import {
   isApiRequest,
   NEAR_LJUBLJANA,
   NEAREST_STOP,
-  navigateTo,
   tabTo,
   test,
 } from './support';
@@ -119,10 +118,8 @@ test.describe('on the Departures page', () => {
     await openDepartures(page);
   });
 
-  test('"Did I miss it?" is offered on the Departures page, not on the Plan page', async ({ page }) => {
+  test('"Did I miss it?" is offered with the departures board, not with the journeys', async ({ page }) => {
     await expect(missedButton(page)).toBeVisible();
-    await navigateTo(page, 'Plan');
-    await expect(page.getByRole('heading', { name: 'Plan a journey', exact: true })).toBeVisible();
     await expectStopShown(page, 'From', NEAREST_STOP);
     await chooseStop(page, 'To', 'Kranj');
     await expect(missedButton(page)).toHaveCount(0);

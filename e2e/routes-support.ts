@@ -130,11 +130,11 @@ export async function openStart(page: Page): Promise<void> {
   await expect(page.getByRole('heading', { level: 1, name: 'Overview', exact: true })).toBeVisible();
 }
 
-/** Opens the Plan page of a new context, answers the experience dialog and shows the journey form. */
-export async function openPlan(page: Page): Promise<void> {
-  await page.goto('/plan');
+/** Opens the Departures page of a new context, answers the experience dialog and shows the journey form. */
+export async function openJourneyForm(page: Page): Promise<void> {
+  await page.goto('/departures');
   await chooseExperience(page);
-  await expect(page.getByRole('heading', { level: 1, name: 'Plan a journey', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Departures', exact: true })).toBeVisible();
   await openForm(page);
 }
 
@@ -231,7 +231,7 @@ export async function listedNames(page: Page): Promise<string[]> {
   return names;
 }
 
-export const EMPTY_ROUTES = 'No saved routes yet. Choose From and To in the planner and press Save route.';
+export const EMPTY_ROUTES = 'No saved routes yet. Choose From and To on Departures and press Save route.';
 
 /** The "Save route" button of the journey form. */
 export function saveRoute(page: Page): Locator {

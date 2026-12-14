@@ -401,14 +401,6 @@ export const STUB_ROUTES: RouteRecordRaw[] = [
     children: [
       { path: '', name: 'departures', component: Blank, meta: { titleKey: 'pages.departures.title' } },
       { path: 'ride/:tripId', name: 'ride', component: Blank, meta: { titleKey: 'pages.ride.title' } },
-    ],
-  },
-  {
-    path: '/plan',
-    component: Blank,
-    children: [
-      { path: '', name: 'plan', component: Blank, meta: { titleKey: 'pages.plan.title' } },
-      { path: 'ride/:tripId', name: 'planRide', component: Blank, meta: { titleKey: 'pages.ride.title' } },
       { path: 'journey', name: 'journey', component: Blank, meta: { titleKey: 'pages.journey.title' } },
     ],
   },
@@ -438,19 +430,6 @@ export const APP_ROUTES: RouteRecordRaw[] = [
       {
         path: 'ride/:tripId',
         name: 'ride',
-        component: () => import('./pages/ride-page.vue'),
-        meta: { titleKey: 'pages.ride.title' },
-      },
-    ],
-  },
-  {
-    path: '/plan',
-    component: () => import('./pages/plan-page.vue'),
-    children: [
-      { path: '', name: 'plan', component: Blank, meta: { titleKey: 'pages.plan.title' } },
-      {
-        path: 'ride/:tripId',
-        name: 'planRide',
         component: () => import('./pages/ride-page.vue'),
         meta: { titleKey: 'pages.ride.title' },
       },

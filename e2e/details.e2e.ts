@@ -288,7 +288,7 @@ test('an unknown ride says that it was not found', async ({ page }) => {
 test('journey details show each ride, the transfers with their waiting time, walks and the totals', async ({
   page,
 }) => {
-  await openPage(page, '/plan');
+  await openPage(page, '/departures');
   await openForm(page);
   const answer = journeysResponse(page, STOP_IDS[OTHER_STOP]);
   await searchStop(page, 'To', OTHER_STOP);
@@ -304,7 +304,7 @@ test('journey details show each ride, the transfers with their waiting time, wal
   await detailsControl(itineraryItem(journeysList(page), itinerary.id))
     .first()
     .click();
-  await expect(page).toHaveURL(/\/plan\/journey\b/u);
+  await expect(page).toHaveURL(/\/departures\/journey\b/u);
   const heading = await focusedHeading(page);
   await expectViewAnnounced(page, heading);
 

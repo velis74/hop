@@ -52,7 +52,7 @@ test.describe('with location', () => {
 
   test('choosing another stop shows its departures', async ({ page }) => {
     await expect(page.getByRole('heading', { level: 2, name: NEAREST_STOP, exact: true })).toBeVisible();
-    await chooseStop(page, 'Stop', OTHER_STOP);
+    await chooseStop(page, 'From', OTHER_STOP);
     await expect(page.getByRole('heading', { level: 2, name: OTHER_STOP, exact: true })).toBeVisible();
     if (inServiceHours()) await expect(departuresOrNone(page, OTHER_STOP)).toBeVisible();
     await expectNoSeriousViolations(page);
@@ -115,7 +115,7 @@ test.describe('without location', () => {
     await expect(page.getByRole('heading', { name: 'Departures', exact: true })).toBeVisible();
     await expectNoSeriousViolations(page);
 
-    await chooseStop(page, 'Stop', NEAREST_STOP);
+    await chooseStop(page, 'From', NEAREST_STOP);
     await expect(page.getByRole('heading', { level: 2, name: NEAREST_STOP, exact: true })).toBeVisible();
     if (inServiceHours()) await expect(departureItems(departuresList(page)).first()).toBeVisible();
   });
@@ -128,7 +128,7 @@ test.describe('without location', () => {
     await chooseExperience(page);
     expect((await answer).status(), 'GET /api/v1/stops/{id} answers 404 for a stop MOTIS does not know').toBe(404);
     await expect(page.getByText('This stop is not known. Find a stop by name.', { exact: true })).toBeVisible();
-    await expect(page.getByRole('combobox', { name: 'Stop', exact: true })).toBeVisible();
+    await expect(page.getByRole('combobox', { name: 'From', exact: true })).toBeVisible();
     await expectNoSeriousViolations(page);
 
     // An unknown stop of a known timetable.

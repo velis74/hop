@@ -42,7 +42,7 @@ import {
   test,
 } from './support';
 
-const NAV = ['Overview', 'Departures', 'Plan', 'My routes', 'My journeys', 'Settings', 'About'];
+const NAV = ['Overview', 'Departures', 'My routes', 'My journeys', 'Settings', 'About'];
 
 async function openJourneys(page: Page): Promise<void> {
   await openAt(page, '/journeys', BEFORE_TRIP);

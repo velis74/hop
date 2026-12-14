@@ -349,7 +349,7 @@ test.describe('journey mode', () => {
 
     await navigateTo(page, 'Departures');
     await expect(heading(page, 1, 'Departures')).toBeVisible();
-    await expect(page.getByRole('combobox', { name: 'Stop', exact: true })).toBeVisible();
+    await expect(page.getByRole('combobox', { name: 'From', exact: true })).toBeVisible();
     await expect(activeJourney(page)).toHaveCount(0);
     await expect(currentRide(page)).toHaveCount(0);
 
@@ -839,7 +839,7 @@ test.describe('delay impact', () => {
   }) => {
     await openFixture(page, context, delayFixture('missed-catch-up'));
     await button(activeJourney(page), 'Details').click();
-    await expect(page).toHaveURL(/\/plan\/journey\b.*[?&]return=overview\b/u);
+    await expect(page).toHaveURL(/\/departures\/journey\b.*[?&]return=overview\b/u);
     await button(page, 'Back to the list').click();
     await expect.poll(() => pathOf(page)).toBe('/');
     await expect(currentRide(page)).toBeVisible();
@@ -987,7 +987,7 @@ test.describe('"Did I miss it?" in journey mode', () => {
     const panel = region(page, MISSED);
     await expect(panel).toContainText('No alternative route is reachable.');
     await button(panel, 'Find a connection from Ljubljana to Kranj').click();
-    await expect(page).toHaveURL(/\/plan\?(?=.*\bjourney=jd\b)(?=.*\bsection=x1\b)/u);
+    await expect(page).toHaveURL(/\/departures\?(?=.*\bjourney=jd\b)(?=.*\bsection=x1\b)/u);
     await expect(region(page, 'Finding transport')).toBeVisible();
   });
 

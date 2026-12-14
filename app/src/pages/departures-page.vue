@@ -1,10 +1,13 @@
 <template>
   <v-container class="departures-page" :class="{ 'departures-page--wide': wide }">
-    <h1 ref="pageHeading" tabindex="-1" class="text-headline-large mb-4" :class="{ 'visually-hidden': !showSearch }">
+    <h1 ref="pageHeading" tabindex="-1" class="text-headline-large mb-4" :class="{ 'visually-hidden': !showForm }">
       {{ t('pages.departures.title') }}
     </h1>
 
-    <div v-show="showSearch">
+    <!-- Finding transport for a journey section (D item 46). -->
+    <finding-transport-banner class="mb-4" />
+
+    <template v-if="showForm">
       <p v-if="locating" class="mb-4">
         <v-progress-circular indeterminate size="20" width="2" class="mr-2" aria-hidden="true" />
         {{ t('departures.locating') }}
@@ -15,19 +18,38 @@
           {{ t('departures.locateAgain') }}
         </v-btn>
       </div>
+    </template>
 
-      <stop-search
-        :model-value="from"
-        :label="t('pages.departures.stop')"
-        class="departures-stop-search mb-4"
-        @update:model-value="chooseStop"
-      />
+    <journey-form
+      v-show="showForm"
+      v-model:to="to"
+      v-model:time-mode="timeMode"
+      v-model:time="time"
+      :from="from"
+      :submit-label="!wide && to ? t('home.showJourneys') : undefined"
+      class="mb-4"
+      @update:from="chooseFrom"
+      @submit="showList"
+    />
+
+    <div v-if="step === 'list' && !wide" class="search-summary mb-4">
+      <p class="search-summary-text">{{ summary }}</p>
+      <v-btn variant="outlined" prepend-icon="mdi-pencil" @click="showFormStep">{{ t('home.change') }}</v-btn>
     </div>
 
     <div class="departures-columns">
       <div ref="listColumn" class="departures-list-column">
-        <div v-show="step === 'list'">
-          <template v-if="from">
+        <div v-show="step !== 'details'">
+          <journey-results
+            v-if="from && to"
+            v-model:itinerary="itinerary"
+            :from="from"
+            :to="to"
+            :time-mode="timeMode"
+            :time="time"
+          />
+          <p v-else-if="to" class="mb-4">{{ t('journey.chooseFrom') }}</p>
+          <template v-else-if="from">
             <missed-it :stops="[from, ...nearbyChecked]" class="mb-4" />
             <nearby-stops v-model="nearbySelected" :stop="from" class="mb-4" @checked-stops="nearbyChecked = $event" />
             <departures-board :stop="from" :stop-ids="boardStopIds" />
@@ -41,7 +63,7 @@
       </div>
 
       <div v-if="from || details.mapRoute" class="departures-map-column">
-        <stop-map :stop="from" :route="details.mapRoute" class="departures-map" />
+        <stop-map :stop="from" :itinerary="to ? itinerary : null" :route="details.mapRoute" class="departures-map" />
       </div>
     </div>
 
@@ -61,35 +83,36 @@ import { useI18n } from 'vue-i18n';
 import { type RouteLocationRaw, useRoute, useRouter } from 'vue-router';
 import { useDisplay } from 'vuetify';
 
-import { nearbyStops as fetchNearbyStops, stop as fetchStop, type Stop } from '../api/hop-api';
+import { type Itinerary, nearbyStops as fetchNearbyStops, stop as fetchStop, type Stop } from '../api/hop-api';
 import DeparturesBoard from '../components/departures-board.vue';
+import FindingTransportBanner from '../components/finding-transport-banner.vue';
+import JourneyForm, { type TimeMode } from '../components/journey-form.vue';
+import JourneyResults from '../components/journey-results.vue';
 import MissedIt from '../components/missed-it.vue';
 import NearbyStops from '../components/nearby-stops.vue';
 import StopMap from '../components/stop-map.vue';
-import StopSearch from '../components/stop-search.vue';
 import { RETURN_TO_OVERVIEW } from '../composables/detail-locations';
+import {
+  plannerPrefill,
+  planningQuery,
+  useFindingTransport,
+  withPlanningQuery,
+} from '../composables/finding-transport';
+import { timeZoneStop } from '../composables/time-zone';
 import { currentPosition } from '../composables/use-geolocation';
+import { formatTime } from '../composables/use-time-format';
 import { readDeviceValue, writeDeviceValue } from '../device-storage';
+import { LOCALE_TAGS, type SupportedLocale } from '../i18n';
 import { useTripDetailsStore } from '../stores/trip-details';
 
-const { t } = useI18n();
+const { t, locale } = useI18n();
 const route = useRoute();
 const router = useRouter();
 const display = useDisplay();
 const details = useTripDetailsStore();
 
-/** Wide screens show the stop search, the board (or the details) and the map at once. */
+/** Wide screens show the form, the list (or the details) and the map at once. */
 const wide = computed(() => display.mdAndUp.value);
-
-/** The board, or the details of a ride in its place. */
-const step = computed<'list' | 'details'>(() => (route.name === 'ride' ? 'details' : 'list'));
-/** Narrow screens show the details alone. */
-const showSearch = computed(() => wide.value || step.value === 'list');
-
-const pageHeading = ref<HTMLElement | null>(null);
-const listColumn = ref<HTMLElement | null>(null);
-const detailsContainer = ref<HTMLElement | null>(null);
-const viewAnnouncement = ref('');
 
 const locating = ref(false);
 const locationMessage = ref('');
@@ -98,11 +121,32 @@ const locationRetry = ref(false);
 const LAST_FROM_KEY = 'hop.lastFrom';
 
 const from = ref<Stop | null>(null);
+const to = ref<Stop | null>(null);
+const timeMode = ref<TimeMode>('now');
+const time = ref('');
+const itinerary = ref<Itinerary | null>(null);
+
 const nearbySelected = ref<string[]>([]);
 const nearbyChecked = ref<Stop[]>([]);
 const boardStopIds = computed(() => (from.value ? [from.value.id, ...nearbySelected.value] : []));
 
-/** The stop last chosen on this device. */
+/**
+ * The view on narrow screens: the form (with the departures board of From when To is empty), the journeys with the
+ * form collapsed to a summary, or the details. Wide screens show the form in every view and the details in place of
+ * the list.
+ */
+const step = computed<'form' | 'list' | 'details'>(() => {
+  if (route.name === 'ride' || route.name === 'journey') return 'details';
+  return route.query.view === 'list' && from.value && to.value ? 'list' : 'form';
+});
+const showForm = computed(() => wide.value || step.value === 'form');
+
+const pageHeading = ref<HTMLElement | null>(null);
+const listColumn = ref<HTMLElement | null>(null);
+const detailsContainer = ref<HTMLElement | null>(null);
+const viewAnnouncement = ref('');
+
+/** The stop last chosen as From on this device. */
 function lastFrom(): Stop | null {
   try {
     const stop = JSON.parse(readDeviceValue(LAST_FROM_KEY) ?? 'null');
@@ -113,7 +157,7 @@ function lastFrom(): Stop | null {
   }
 }
 
-// The location message stays while the stop is the one restored from the last visit.
+// The location message stays while From is the stop restored from the last visit.
 let restoredFromId: string | null = null;
 
 function useLastFrom(): void {
@@ -122,13 +166,35 @@ function useLastFrom(): void {
   restoredFromId = from.value?.id ?? null;
 }
 
+/* ---- Finding transport for a journey section (D item 46) ------------------------------------------------------ */
+// `?journey=<id>&section=<sectionId>` (optional `&ride=<rideId>`) fills From, To and the time and lists the results.
+// The fields are filled before the watchers below exist, so that opening or reloading the page keeps its view.
+const findingTransport = useFindingTransport();
+
+function prefillPlanner(): void {
+  const context = findingTransport.value;
+  if (!context) return;
+  const prefill = plannerPrefill(context);
+  from.value = prefill.from;
+  to.value = prefill.to;
+  timeMode.value = prefill.timeMode;
+  time.value = prefill.time;
+}
+
+prefillPlanner();
+watch(
+  () => JSON.stringify(planningQuery(route.query)),
+  () => prefillPlanner(),
+);
+/* ---- End of finding transport ---------------------------------------------------------------------------------- */
+
 /** The stop of `?stop=`; the list keeps it when the details close. */
 const queryStopId = computed(() =>
   typeof route.query.stop === 'string' && route.query.stop ? route.query.stop : null,
 );
 let listStopId: string | null = queryStopId.value;
 
-/** Opens the board of the stop `id` (`?stop=`); an unknown or unavailable stop is said in the location message. */
+/** Opens the stop `id` (`?stop=`) as From; an unknown or unavailable stop is said in the location message. */
 async function openStop(id: string): Promise<void> {
   locationRetry.value = false;
   try {
@@ -148,7 +214,7 @@ watch(queryStopId, (id) => {
   if (id && id !== from.value?.id) void openStop(id);
 });
 
-/** The nearest stop by the device location, else the stop chosen last on this device. */
+/** Fills an empty From with the stop nearest to the device, else with the From stop chosen last on this device. */
 async function locate(): Promise<void> {
   locating.value = true;
   locationMessage.value = '';
@@ -178,20 +244,31 @@ async function locate(): Promise<void> {
   }
 }
 
-/** A stop chosen in the search: its board in the list view, kept in the address. */
-function chooseStop(stop: Stop | null): void {
-  if (!stop) return;
+/** The view without details: the journeys on their own (narrow screens) or the form. */
+function viewLocation(list: boolean): RouteLocationRaw {
+  return {
+    name: 'departures',
+    query: { ...(listStopId ? { stop: listStopId } : {}), ...(list ? { view: 'list' } : {}) },
+  };
+}
+
+/** A From chosen in the form, kept in the address (`?stop=`) unless the page finds transport for a journey. */
+function chooseFrom(stop: Stop | null): void {
   from.value = stop;
-  listStopId = stop.id;
-  if (step.value === 'list' && queryStopId.value === stop.id) return;
-  void router.replace(listLocation());
+  if (findingTransport.value) return;
+  listStopId = stop?.id ?? null;
+  // Details close on a changed search (below).
+  if (step.value === 'details') return;
+  const location = viewLocation(step.value === 'list');
+  if (router.resolve(location).fullPath !== route.fullPath) void router.replace(location);
 }
 
 watch(
   () => from.value?.id,
   () => {
     nearbySelected.value = [];
-    if (!from.value) return;
+    // A From filled for a journey section is not kept as the last From.
+    if (!from.value || findingTransport.value) return;
     writeDeviceValue(
       LAST_FROM_KEY,
       JSON.stringify({
@@ -208,28 +285,76 @@ watch(
   },
 );
 
-function listLocation(): RouteLocationRaw {
-  return { name: 'departures', query: listStopId ? { stop: listStopId } : {} };
+watch(to, (value) => {
+  if (!value) itinerary.value = null;
+});
+
+/** Route names of this page's views. */
+const PAGE_VIEWS = new Set(['departures', 'ride', 'journey']);
+
+/** The location each location this page pushed was pushed from, for histories that do not keep it. */
+const pushedFrom = new Map<string, string>();
+
+function push(raw: RouteLocationRaw): void {
+  const location = withPlanningQuery(raw, route.query);
+  const target = router.resolve(location).fullPath;
+  if (target === route.fullPath) return;
+  pushedFrom.set(target, route.fullPath);
+  void router.push(location);
 }
 
 /** The location the current one was opened from, when it is in this tab's history. */
 function previousLocation(): string | null {
   const back = router.options.history.state.back;
-  return typeof back === 'string' ? back : null;
+  return typeof back === 'string' ? back : (pushedFrom.get(route.fullPath) ?? null);
 }
 
-/** Goes back in the history when the details were opened from `location`'s page, else replaces them with it. */
-function returnTo(location: RouteLocationRaw, pageName: string): void {
+/**
+ * Goes back in the history when the current view was opened from `raw` (or, with `anyPageView`, from any view of this
+ * page), else replaces the view with `raw`.
+ */
+function returnTo(raw: RouteLocationRaw, anyPageView = false): void {
+  const location = withPlanningQuery(raw, route.query);
+  const target = router.resolve(location).fullPath;
   const previous = previousLocation();
-  if (previous !== null && router.resolve(previous).name === pageName) router.back();
+  const isPageView = previous !== null && anyPageView && PAGE_VIEWS.has(String(router.resolve(previous).name));
+  if (previous === target || isPageView) router.back();
   else void router.replace(location);
+}
+
+function showList(): void {
+  if (!from.value || !to.value) return;
+  push(viewLocation(true));
+}
+
+function showFormStep(): void {
+  returnTo(viewLocation(false));
 }
 
 function backToList(): void {
   // Details opened from the Overview return to it.
-  if (route.query.return === RETURN_TO_OVERVIEW) returnTo({ name: 'home' }, 'home');
-  else returnTo(listLocation(), 'departures');
+  if (route.query.return === RETURN_TO_OVERVIEW) {
+    const previous = previousLocation();
+    if (previous !== null && router.resolve(previous).name === 'home') router.back();
+    else void router.replace({ name: 'home' });
+    return;
+  }
+  returnTo(viewLocation(!wide.value && Boolean(from.value && to.value)), true);
 }
+
+const whenText = computed(() => {
+  if (timeMode.value === 'now' || !time.value) return t('home.whenNow');
+  const zone = timeZoneStop(timeMode.value, from.value, to.value)?.time_zone;
+  const formatted = formatTime(LOCALE_TAGS[locale.value as SupportedLocale], new Date(time.value), zone, {
+    weekday: true,
+  });
+  return t(timeMode.value === 'arrive' ? 'home.whenArrive' : 'home.whenDepart', { time: formatted });
+});
+
+const summary = computed(() => {
+  if (!from.value || !to.value) return '';
+  return t('home.summaryJourney', { from: from.value.name, to: to.value.name, when: whenText.value });
+});
 
 /** Pushed into an announcement so that the same text is read again. */
 function announce(text: string): void {
@@ -245,6 +370,11 @@ function headingText(heading: HTMLElement): string {
   return heading.textContent?.replace(/\s+/gu, ' ').trim() ?? '';
 }
 
+/** The heading of the list shown under or beside the form: the departures board or the journeys. */
+function listHeading(): HTMLElement | null {
+  return listColumn.value?.querySelector<HTMLElement>('h2') ?? null;
+}
+
 /** Moves focus to the heading of the view that is now shown and announces the view. */
 async function focusView(): Promise<void> {
   await nextTick();
@@ -255,9 +385,11 @@ async function focusView(): Promise<void> {
       heading = detailsContainer.value?.querySelector<HTMLElement>('h2');
       if (!heading) await new Promise((resolve) => setTimeout(resolve, 25));
     }
-  } else {
-    heading = listColumn.value?.querySelector<HTMLElement>('h2');
+  } else if (step.value === 'list' || wide.value || !to.value) {
+    // The departures board shows under the form on every screen; the journeys beside it on wide screens.
+    heading = listHeading();
   }
+  const inList = Boolean(heading);
   heading ??= pageHeading.value;
   if (!heading) return;
   heading.focus();
@@ -266,21 +398,47 @@ async function focusView(): Promise<void> {
   if (step.value === 'details') {
     const detailsHeading = heading;
     announce(headingText(detailsHeading));
-    // The heading names the ride once it has loaded; the new name is announced.
+    // The heading names the ride or journey once it has loaded; the new name is announced.
     headingObserver = new MutationObserver(() => announce(headingText(detailsHeading)));
     headingObserver.observe(detailsHeading, { characterData: true, childList: true, subtree: true });
   } else {
-    announce(t('home.views.list', { heading: headingText(heading) }));
+    announce(t(inList ? 'home.views.list' : 'home.views.filter', { heading: headingText(heading) }));
   }
 }
 
 watch(step, () => void focusView());
 onBeforeUnmount(() => headingObserver?.disconnect());
 
+// The list changes between the departures board and the journeys while the user edits the form; focus stays in the
+// form and the new list is announced.
+watch(
+  () => Boolean(from.value && to.value),
+  async () => {
+    if (step.value !== 'form') return;
+    await nextTick();
+    const heading = listHeading();
+    if (heading) announce(t('home.views.list', { heading: headingText(heading) }));
+  },
+);
+
+// A changed search closes the details shown beside it, and an empty To closes the journeys; From filled in
+// automatically (location, last visit) does neither.
+watch([() => from.value?.id, () => to.value?.id, timeMode, time], (next, previous) => {
+  const filledFrom = previous[0] === undefined && next.slice(1).every((value, index) => value === previous[index + 1]);
+  if (filledFrom) return;
+  if (step.value === 'details' || (route.query.view === 'list' && !to.value)) {
+    void router.replace(withPlanningQuery(viewLocation(false), route.query));
+  }
+});
+
 onMounted(() => {
   if (queryStopId.value) void openStop(queryStopId.value);
-  else void locate();
-  // Details opened directly (a link, a reload) get focus like details opened from the board.
+  else if (!from.value) void locate();
+  // Narrow screens list the journeys for a journey section in their own view.
+  if (findingTransport.value && from.value && to.value && !wide.value && step.value === 'form') {
+    void router.replace(withPlanningQuery(viewLocation(true), route.query));
+  }
+  // Details opened directly (a link, a reload) get focus like details opened from the list.
   if (step.value === 'details') void focusView();
 });
 </script>
@@ -300,6 +458,19 @@ onMounted(() => {
   padding-block: 4px;
 }
 
+.search-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.search-summary-text {
+  font-size: 1.125rem;
+  font-weight: 500;
+}
+
 .departures-columns {
   display: grid;
   gap: 24px;
@@ -307,6 +478,11 @@ onMounted(() => {
 
 .departures-map :deep(.stop-map-canvas) {
   height: 260px;
+}
+
+/* The journeys fill the viewport between the app bar and the footer; their rows scroll inside the table. */
+.departures-list-column > :first-child > .journey-results {
+  height: calc(100dvh - var(--v-layout-top, 64px) - var(--v-layout-bottom, 0px));
 }
 
 /* Wide: the departures table fills the list column between the app bar and the footer; its rows scroll inside it. */

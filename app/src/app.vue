@@ -59,15 +59,6 @@
           </li>
           <li>
             <v-list-item
-              :to="{ name: 'plan' }"
-              prepend-icon="mdi-map-search-outline"
-              :title="t('nav.plan')"
-              :density="itemDensity"
-              rounded="lg"
-            />
-          </li>
-          <li>
-            <v-list-item
               :to="{ name: 'routes' }"
               prepend-icon="mdi-map-marker-path"
               :title="t('pages.routes.title')"

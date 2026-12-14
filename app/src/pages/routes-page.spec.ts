@@ -71,7 +71,7 @@ describe('RoutesPage', () => {
   it('says how to save a route when there is none', async () => {
     const wrapper = await render();
     expect(wrapper.get('h1').text()).toBe('My routes');
-    expect(wrapper.text()).toContain('No saved routes yet. Choose From and To in the planner and press Save route.');
+    expect(wrapper.text()).toContain('No saved routes yet. Choose From and To on Departures and press Save route.');
     expect(wrapper.find('ul').exists()).toBe(false);
   });
 

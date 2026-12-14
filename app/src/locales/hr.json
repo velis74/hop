@@ -33,13 +33,8 @@
     },
     "departures": {
       "title": "Polasci",
-      "stop": "Stanica",
       "unknownStop": "Ova stanica nije poznata. Potražite stanicu po nazivu.",
       "stopUnavailable": "Stanica trenutačno nije dostupna. Potražite stanicu po nazivu."
-    },
-    "plan": {
-      "title": "Planiraj putovanje",
-      "chooseTo": "Odaberite gdje putovanje završava."
     },
     "login": {
       "title": "Prijava"
@@ -65,8 +60,7 @@
   },
   "nav": {
     "overview": "Pregled",
-    "departures": "Polasci",
-    "plan": "Planiraj"
+    "departures": "Polasci"
   },
   "settings": {
     "language": "Jezik",
@@ -641,7 +635,7 @@
     "duplicate": "Ova je ruta već u Mojim rutama.",
     "full": "Moje rute su pune ({max} ruta). Najprije uklonite jednu rutu.",
     "newerVersion": "Ove je rute spremila novija verzija aplikacije hop! i ovdje se ne mogu mijenjati.",
-    "empty": "Još nema spremljenih ruta. U planeru odaberite Od i Do te pritisnite Spremi rutu.",
+    "empty": "Još nema spremljenih ruta. Na stranici Polasci odaberite Od i Do te pritisnite Spremi rutu.",
     "rename": "Preimenuj",
     "renameLabel": "Preimenuj {name}",
     "remove": "Ukloni",
@@ -1238,7 +1232,6 @@
     "intro": "Odaberite stanicu i pogledajte što polazi.",
     "findStop": "Pronađi stanicu",
     "useLocation": "Koristi moju lokaciju",
-    "plan": "Isplaniraj putovanje",
     "saveRoute": "Spremi rutu kojom često putujete"
   }
 }

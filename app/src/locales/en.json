@@ -33,13 +33,8 @@
     },
     "departures": {
       "title": "Departures",
-      "stop": "Stop",
       "unknownStop": "This stop is not known. Find a stop by name.",
       "stopUnavailable": "The stop is not available right now. Find a stop by name."
-    },
-    "plan": {
-      "title": "Plan a journey",
-      "chooseTo": "Choose where the journey ends."
     },
     "login": {
       "title": "Log in"
@@ -65,8 +60,7 @@
   },
   "nav": {
     "overview": "Overview",
-    "departures": "Departures",
-    "plan": "Plan"
+    "departures": "Departures"
   },
   "settings": {
     "language": "Language",
@@ -641,7 +635,7 @@
     "duplicate": "This route is already in My routes.",
     "full": "My routes is full ({max} routes). Remove a route first.",
     "newerVersion": "These routes were saved by a newer version of hop! and cannot be changed here.",
-    "empty": "No saved routes yet. Choose From and To in the planner and press Save route.",
+    "empty": "No saved routes yet. Choose From and To on Departures and press Save route.",
     "rename": "Rename",
     "renameLabel": "Rename {name}",
     "remove": "Remove",
@@ -1238,7 +1232,6 @@
     "intro": "Pick a stop and see what leaves.",
     "findStop": "Find a stop",
     "useLocation": "Use my location",
-    "plan": "Plan a journey",
     "saveRoute": "Save a route you ride often"
   }
 }

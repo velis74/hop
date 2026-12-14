@@ -52,7 +52,7 @@ async function nearbyLabels(page: Page): Promise<{ label: string; checked: boole
 /** Waits for the Departures page to show the board of the nearest stop with its nearby stops. */
 async function openDepartures(page: Page): Promise<void> {
   await expect(page.getByRole('heading', { name: 'Departures', exact: true })).toBeVisible();
-  await expectStopShown(page, 'Stop', NEAREST_STOP);
+  await expectStopShown(page, 'From', NEAREST_STOP);
   await expect(nearbyStops(page)).toBeVisible();
 }
 

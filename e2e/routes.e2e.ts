@@ -22,7 +22,7 @@ import {
   ljubljanaMoment,
   nextDay,
   openForm,
-  openPlan,
+  openJourneyForm,
   openStart,
   R1,
   R2,
@@ -136,12 +136,12 @@ test.describe('with location', () => {
   test.use({ geolocation: NEAR_LJUBLJANA, permissions: ['geolocation'] });
 
   test.describe('My routes page', () => {
-    test('the main navigation links "My routes" between "Plan" and "Settings" and marks it current', async ({
+    test('the main navigation links "My routes" between "Departures" and "Settings" and marks it current', async ({
       page,
     }) => {
       await openStart(page);
       const navigation = await openNavigation(page);
-      const links = ['Overview', 'Departures', 'Plan', 'My routes', 'Settings', 'About'].map((name) =>
+      const links = ['Overview', 'Departures', 'My routes', 'Settings', 'About'].map((name) =>
         navigation.getByRole('link', { name, exact: true }),
       );
       for (const link of links) await expect(link).toBeVisible();
@@ -463,7 +463,7 @@ test.describe('with location', () => {
           }),
         ).toBeDisabled();
       }
-      await navigateTo(page, 'Plan');
+      await navigateTo(page, 'Departures');
       await openForm(page);
       await chooseStop(page, 'To', 'Celje');
       await expect(saveRoute(page)).toBeDisabled();
@@ -473,7 +473,7 @@ test.describe('with location', () => {
 
   test.describe('saving a route', () => {
     test('"Save route" is offered once "To" is another stop than "From"', async ({ page }) => {
-      await openPlan(page);
+      await openJourneyForm(page);
       await expectStopShown(page, 'From', 'Ljubljana');
       await expect(stopField(page, 'To')).toHaveValue('');
       await expect(saveRoute(page)).toHaveCount(0);
@@ -488,7 +488,7 @@ test.describe('with location', () => {
     test('"Save route" stores the route once, also in the other direction, and it survives a reload', async ({
       page,
     }) => {
-      await openPlan(page);
+      await openJourneyForm(page);
       await chooseTo(page, 'Kranj');
       await saveRoute(page).click();
       await expect(statusMessage(page, SAVED)).toBeVisible();
@@ -526,7 +526,7 @@ test.describe('with location', () => {
     });
 
     test('a new route is listed first', async ({ page }) => {
-      await openPlan(page);
+      await openJourneyForm(page);
       await chooseTo(page, 'Kranj');
       await saveRoute(page).click();
       await expect(statusMessage(page, SAVED)).toBeVisible();
@@ -539,7 +539,7 @@ test.describe('with location', () => {
     });
 
     test("a journey and its details save the journey's first and last stop", async ({ page }) => {
-      await openPlan(page);
+      await openJourneyForm(page);
       const answer = page.waitForResponse(
         (response) =>
           isJourneysFrom(response.url(), STOPS.ljubljana.id) &&
@@ -566,7 +566,7 @@ test.describe('with location', () => {
       await detailsControl(itineraryItem(journeysList(page), journeys.itineraries[0].id))
         .first()
         .click();
-      await expect(page).toHaveURL(/\/plan\/journey\b/u);
+      await expect(page).toHaveURL(/\/departures\/journey\b/u);
       await focusedHeading(page);
       await detailsSaveRoute(page).click();
       await expect(statusMessage(page, `Route saved: ${first.name}${DASH}${last.name}.`)).toBeVisible();
@@ -615,7 +615,7 @@ test.describe('with location', () => {
       await openStart(page);
       await expectCards(page, ['Ljubljana to Lesce-Bled']);
 
-      await navigateTo(page, 'Plan');
+      await navigateTo(page, 'Departures');
       await chooseTo(page, 'Kranj');
       await saveRoute(page).click();
       await expect(statusMessage(page, FULL)).toBeVisible();
@@ -634,7 +634,7 @@ test.describe('with location', () => {
         .click();
       await expect(routesList(page).getByRole('listitem')).toHaveCount(49);
 
-      await navigateTo(page, 'Plan');
+      await navigateTo(page, 'Departures');
       await chooseTo(page, 'Kranj');
       await saveRoute(page).click();
       await expect(statusMessage(page, SAVED)).toBeVisible();
@@ -646,7 +646,7 @@ test.describe('with location', () => {
       page,
       context,
     }) => {
-      await openPlan(page);
+      await openJourneyForm(page);
       const other = await context.newPage();
       await other.goto('/routes');
       await expect(other.getByText(EMPTY_ROUTES, { exact: true })).toBeVisible();
@@ -674,9 +674,9 @@ test.describe('with location', () => {
     });
 
     test('two tabs saving different routes one after the other keep both', async ({ page, context }) => {
-      await openPlan(page);
+      await openJourneyForm(page);
       const other = await context.newPage();
-      await other.goto('/plan');
+      await other.goto('/departures');
       await openForm(other);
       await expectStopShown(other, 'From', 'Ljubljana');
 
@@ -710,20 +710,17 @@ test.describe('with location', () => {
       await expectNoSeriousViolations(page);
     });
 
-    test('the cards are on the Overview, not on Departures or Plan', async ({ page }) => {
+    test('the cards are on the Overview, not on Departures', async ({ page }) => {
       await seedRoutes(page, [R1]);
       await openStart(page);
       await expectCards(page, ['Ljubljana to Kranj']);
-      for (const [link, heading] of [
-        ['Departures', 'Departures'],
-        ['Plan', 'Plan a journey'],
-      ] as const) {
-        await navigateTo(page, link);
-        await expect(page.getByRole('heading', { level: 1, name: heading, exact: true })).toBeAttached();
-        await expectStopShown(page, link === 'Plan' ? 'From' : 'Stop', 'Ljubljana');
-        await expect(cardsHeading(page)).toHaveCount(0);
-        await expect(card(page, 'Ljubljana to Kranj')).toHaveCount(0);
-      }
+      await navigateTo(page, 'Departures');
+      await expect(page.getByRole('heading', { level: 1, name: 'Departures', exact: true })).toBeAttached();
+      await expectStopShown(page, 'From', 'Ljubljana');
+      await expect(cardsHeading(page)).toHaveCount(0);
+      await expect(card(page, 'Ljubljana to Kranj')).toHaveCount(0);
+      await chooseTo(page, 'Kranj');
+      await expect(cardsHeading(page)).toHaveCount(0);
     });
 
     for (const [radius, names] of [
@@ -918,7 +915,7 @@ test.describe('with location', () => {
       const departure = CONNECTION.exec(name)![1];
 
       await buttons.first().click();
-      await expect(page).toHaveURL(/\/plan\/journey\?id=.*\breturn=overview\b/u);
+      await expect(page).toHaveURL(/\/departures\/journey\?id=.*\breturn=overview\b/u);
       await expect(
         page.getByRole('heading', {
           name: 'Journey from Ljubljana to Kranj',
@@ -1049,7 +1046,7 @@ test.describe('with location', () => {
       test.skip(!hasConnections, 'no suitable departure found');
       await tabTo(page, buttons.first());
       await page.keyboard.press('Enter');
-      await expect(page).toHaveURL(/\/plan\/journey\?id=.*\breturn=overview\b/u);
+      await expect(page).toHaveURL(/\/departures\/journey\?id=.*\breturn=overview\b/u);
       await expect(
         page.getByRole('heading', {
           name: 'Journey from Ljubljana to Kranj',
@@ -1059,7 +1056,7 @@ test.describe('with location', () => {
     });
 
     test('"Save route" of the form, a journey and the journey details work with the keyboard', async ({ page }) => {
-      await openPlan(page);
+      await openJourneyForm(page);
       await chooseTo(page, 'Kranj');
       await tabTo(page, saveRoute(page));
       await page.keyboard.press('Space');
@@ -1081,7 +1078,7 @@ test.describe('with location', () => {
       await expect(items.first().locator('.save-route-status')).toHaveText(/\S/u);
 
       await detailsControl(items.first()).first().click();
-      await expect(page).toHaveURL(/\/plan\/journey\b/u);
+      await expect(page).toHaveURL(/\/departures\/journey\b/u);
       await tabTo(page, detailsSaveRoute(page));
       await page.keyboard.press('Enter');
       await expect(

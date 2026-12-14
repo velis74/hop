@@ -229,8 +229,8 @@ export async function pickStop(page: Page, name: string): Promise<void> {
   await chooseStop(page, 'From', name);
 }
 
-/** Labels of the stop search fields: From and To of the planner, Stop of the departures page. */
-export type StopField = 'From' | 'To' | 'Stop';
+/** Labels of the stop search fields of the Departures page form. */
+export type StopField = 'From' | 'To';
 
 export const STOP_IDS: Record<string, string> = {
   [NEAREST_STOP]: 'ijpp_1122804',
