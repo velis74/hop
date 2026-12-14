@@ -173,7 +173,9 @@
       "riders": "riders",
       "estimate": "estimate"
     },
+    "estimateCaveat": "(estimate: the vehicle can make up a few minutes)",
     "platform": "Platform {platform}",
+    "track": "Platform {platform}",
     "via": "Via {stops}",
     "modes": {
       "rail": "Train",
@@ -190,6 +192,8 @@
       "service": "Line",
       "delay": "Delay",
       "platform": "Platform",
+      "track": "Platform",
+      "platformOrTrack": "Platform",
       "stop": "Stop"
     }
   },
@@ -423,7 +427,7 @@
     "departure": "Departure",
     "arrival": "Arrival",
     "travelTime": "Travel time",
-    "platformUnknown": "Platform not known",
+    "estimatedDelay": "Estimated delay: the vehicle can make up a few minutes.",
     "amenities": "On board",
     "bikes": "Bicycles allowed",
     "noBikes": "No bicycles",
@@ -618,6 +622,7 @@
     "sourcesHeading": "Data sources and attributions",
     "timetablesHeading": "Timetables and real-time data",
     "timetables": "Timetables and real-time data come from the following sources, each under the licence named with it.",
+    "estimatedDelays": "Some real-time sources estimate delays from vehicle positions; ride details mark such a delay as an estimate. A late vehicle can make up a few minutes and leave a little earlier than the expected time shown.",
     "europeWide": "Europe-wide",
     "source": "{name}: {attribution}, licensed under {licence}.",
     "realTime": "{name} real time",
@@ -984,7 +989,6 @@
     "walkMinutes": "Walk {minutes} min",
     "ride": {
       "times": "{departure} {from} – {arrival} {to}",
-      "platform": "Platform {platform}",
       "cancelled": "Cancelled",
       "notInTimetable": "No longer in the timetable",
       "plan": "Plan and realisation",
@@ -1181,6 +1185,7 @@
       "departure": "{ride} leaves {stop} at {time}",
       "departureDelayed": "{ride} leaves {stop} at {time} ({delay} min)",
       "platform": "platform {platform}",
+      "track": "platform {platform}",
       "walk": "{walk} min to the stop.",
       "cancelledTitle": "Ride cancelled",
       "cancelledBody": "{ride} from {stop} at {time} is cancelled."

@@ -12,7 +12,7 @@
             to: leg.to.name,
           })
         }}
-        <template v-if="leg.from.platform">· {{ t('departures.platform', { platform: leg.from.platform }) }}</template>
+        <template v-if="leg.from.platform">· {{ platformText(leg.mode, leg.from.platform) }}</template>
       </p>
       <p v-if="error" class="text-body-medium text-medium-emphasis">
         {{ t('ride.stopsUnavailable') }}
@@ -41,6 +41,7 @@ import { useI18n } from 'vue-i18n';
 
 import type { Leg, Trip } from '../api/hop-api';
 import { stopIndex } from '../composables/map-route';
+import { useRideText } from '../composables/use-ride-text';
 import { useTimeFormat } from '../composables/use-time-format';
 import { useTrip } from '../composables/use-trip';
 
@@ -51,6 +52,7 @@ import StaleNotice from './stale-notice.vue';
 const props = defineProps<{ leg: Leg }>();
 
 const { t } = useI18n();
+const { platformText } = useRideText();
 const ticketHintId = `${useId()}-ticket`;
 const formatTime = useTimeFormat();
 const { trip, error, updatedAt, scheduler } = useTrip(toRef(() => props.leg.trip_id));

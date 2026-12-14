@@ -238,6 +238,15 @@ describe('notify', () => {
       expect(texts.body).toContain('Ljubljana');
       expect(texts.body).toContain('08:34');
     });
+
+    it("names a train's platform as a track and a bus's as a platform", async () => {
+      const { notify } = await load();
+      const i18n = (await import('../i18n')).default;
+      i18n.global.locale.value = 'sl';
+      expect(notify.reminderTexts(REMINDER, STATE, 'getMoving').body).toContain(', tir 2.');
+      const bus = { ...REMINDER, mode: 'bus' as const, line: '6' };
+      expect(notify.reminderTexts(bus, STATE, 'getMoving').body).toContain(', peron 2.');
+    });
   });
 
   describe('channel', () => {

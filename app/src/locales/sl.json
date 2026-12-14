@@ -173,7 +173,9 @@
       "riders": "potniki",
       "estimate": "ocena"
     },
+    "estimateCaveat": "(ocena: vozilo lahko nadoknadi nekaj minut)",
     "platform": "Peron {platform}",
+    "track": "Tir {platform}",
     "via": "Prek {stops}",
     "modes": {
       "rail": "Vlak",
@@ -190,6 +192,8 @@
       "service": "Linija",
       "delay": "Zamuda",
       "platform": "Peron",
+      "track": "Tir",
+      "platformOrTrack": "Peron/tir",
       "stop": "Postaja"
     }
   },
@@ -423,7 +427,7 @@
     "departure": "Odhod",
     "arrival": "Prihod",
     "travelTime": "Čas vožnje",
-    "platformUnknown": "Peron ni znan",
+    "estimatedDelay": "Zamuda je ocena: vozilo lahko nadoknadi nekaj minut.",
     "amenities": "Na vozilu",
     "bikes": "Prevoz koles dovoljen",
     "noBikes": "Brez prevoza koles",
@@ -618,6 +622,7 @@
     "sourcesHeading": "Viri podatkov in navedbe avtorstva",
     "timetablesHeading": "Vozni redi in podatki v realnem času",
     "timetables": "Vozni redi in podatki v realnem času so iz spodnjih virov, vsak pod licenco, navedeno ob njem.",
+    "estimatedDelays": "Nekateri viri podatkov v realnem času zamude ocenijo iz položajev vozil; podrobnosti vožnje tako zamudo označijo kot oceno. Vozilo z zamudo lahko nadoknadi nekaj minut in odpelje malo pred prikazanim pričakovanim časom.",
     "europeWide": "Po vsej Evropi",
     "source": "{name}: {attribution}, pod licenco {licence}.",
     "realTime": "{name} v realnem času",
@@ -984,7 +989,6 @@
     "walkMinutes": "Hoja {minutes} min",
     "ride": {
       "times": "{departure} {from} – {arrival} {to}",
-      "platform": "Peron {platform}",
       "cancelled": "Odpovedano",
       "notInTimetable": "Ni več v voznem redu",
       "plan": "Načrt in izvedba",
@@ -1181,6 +1185,7 @@
       "departure": "{ride} odpelje s postaje {stop} ob {time}",
       "departureDelayed": "{ride} odpelje s postaje {stop} ob {time} ({delay} min)",
       "platform": "peron {platform}",
+      "track": "tir {platform}",
       "walk": "{walk} min do postaje.",
       "cancelledTitle": "Vožnja odpovedana",
       "cancelledBody": "{ride}, {stop}, ob {time}: vožnja je odpovedana."

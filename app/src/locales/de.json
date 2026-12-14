@@ -173,7 +173,9 @@
       "riders": "Fahrgäste",
       "estimate": "Schätzung"
     },
-    "platform": "Gleis {platform}",
+    "estimateCaveat": "(Schätzung: Das Fahrzeug kann einige Minuten aufholen)",
+    "platform": "Steig {platform}",
+    "track": "Gleis {platform}",
     "via": "Über {stops}",
     "modes": {
       "rail": "Zug",
@@ -190,6 +192,9 @@
       "service": "Verbindung",
       "delay": "Verspätung",
       "platform": "Gleis",
+      "platform": "Steig",
+      "track": "Gleis",
+      "platformOrTrack": "Gleis/Steig",
       "stop": "Haltestelle"
     }
   },
@@ -423,7 +428,7 @@
     "departure": "Abfahrt",
     "arrival": "Ankunft",
     "travelTime": "Fahrzeit",
-    "platformUnknown": "Gleis unbekannt",
+    "estimatedDelay": "Geschätzte Verspätung: Das Fahrzeug kann einige Minuten aufholen.",
     "amenities": "An Bord",
     "bikes": "Fahrradmitnahme möglich",
     "noBikes": "Keine Fahrradmitnahme",
@@ -618,6 +623,7 @@
     "sourcesHeading": "Datenquellen und Quellenangaben",
     "timetablesHeading": "Fahrpläne und Echtzeitdaten",
     "timetables": "Fahrpläne und Echtzeitdaten stammen aus den folgenden Quellen, jeweils unter der dort genannten Lizenz.",
+    "estimatedDelays": "Einige Echtzeitquellen schätzen Verspätungen aus den Fahrzeugpositionen; die Fahrtdetails kennzeichnen eine solche Verspätung als Schätzung. Ein verspätetes Fahrzeug kann einige Minuten aufholen und etwas früher als zur angezeigten erwarteten Zeit abfahren.",
     "europeWide": "Europaweit",
     "source": "{name}: {attribution}, lizenziert unter {licence}.",
     "realTime": "{name} Echtzeit",
@@ -984,7 +990,6 @@
     "walkMinutes": "Fußweg {minutes} Min.",
     "ride": {
       "times": "{departure} {from} – {arrival} {to}",
-      "platform": "Gleis {platform}",
       "cancelled": "Fällt aus",
       "notInTimetable": "Nicht mehr im Fahrplan",
       "plan": "Plan und Ablauf",
@@ -1180,7 +1185,8 @@
       "getMovingTitle": "Zeit zum Losgehen",
       "departure": "{ride} fährt in {stop} um {time} ab",
       "departureDelayed": "{ride} fährt in {stop} um {time} ({delay} min) ab",
-      "platform": "Gleis {platform}",
+      "platform": "Steig {platform}",
+      "track": "Gleis {platform}",
       "walk": "{walk} min bis zur Haltestelle.",
       "cancelledTitle": "Fahrt fällt aus",
       "cancelledBody": "{ride} ab {stop} um {time} fällt aus."

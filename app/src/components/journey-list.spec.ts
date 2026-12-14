@@ -176,6 +176,29 @@ describe('JourneyList', () => {
     expect(legs[3].get('.journey-leg-name').text()).toBe('Walk');
   });
 
+  it('names the platform of a train as a track and of a bus as a platform', async () => {
+    const bus = leg({ mode: 'bus', line: '6', from: legStop('Kranj AP', '2026-11-27T10:30:00Z', { platform: '4' }) });
+    const { wrapper } = await mountApp(JourneyList, {
+      props: { selectedId: 'it-1', journeys: journeysPage([itinerary({ legs: [leg(), bus] })]) },
+      locale: 'sl',
+    });
+
+    const legs = wrapper.findAll('.journey-leg').map((entry) => entry.text());
+    expect(legs[0]).toContain('Tir 3');
+    expect(legs[1]).toContain('Peron 4');
+  });
+
+  it('tells screen readers that a vehicle late by an estimate can make up a few minutes', async () => {
+    const wrapper = await render({
+      selectedId: 'it-1',
+      journeys: journeysPage([itinerary({ legs: [leg({ delay_minutes: 4, delay_source: 'estimate' })] })]),
+    });
+
+    const ride = wrapper.get('.journey-leg');
+    expect(ride.get('.d-sr-only').text()).toBe('(estimate: the vehicle can make up a few minutes)');
+    expect(ride.text()).toContain('+4 min (estimate: the vehicle can make up a few minutes)');
+  });
+
   it('does not repeat an expected time equal to the timetable', async () => {
     const wrapper = await render({
       journeys: journeysPage([
