@@ -320,7 +320,7 @@ describe('RouteCard', () => {
       mockApi('get', '/journeys', journeysPage([a(0), b(null), later('c', 20), later('d', 25)]));
       const { wrapper } = await render();
       await refresh([b(null), later('c', 20), later('d', 25), a(60)]);
-      expect(connectionButtons(wrapper).map(name).join(' ')).not.toMatch(/10:10/);
+      expect(connectionButtons(wrapper).map((button) => name(button).slice(0, 5))).toEqual(['09:15', '09:20', '09:25']);
       expect(wrapper.emitted('announce')).toEqual([['Ljubljana to Kranj, 09:10: delay now +60 min.']]);
 
       await refresh([b(null), later('c', 20), later('d', 25), a(45)]);
