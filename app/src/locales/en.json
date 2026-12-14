@@ -173,7 +173,7 @@
       "riders": "riders",
       "estimate": "estimate"
     },
-    "estimateCaveat": "(estimate: the vehicle can make up a few minutes)",
+    "estimateCaveat": "(estimate: the vehicle can make up a few minutes, and the delay can grow suddenly)",
     "platform": "Platform {platform}",
     "track": "Platform {platform}",
     "via": "Via {stops}",

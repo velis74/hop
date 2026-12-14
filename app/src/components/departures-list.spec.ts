@@ -131,9 +131,11 @@ describe('DeparturesList', () => {
     const wrapper = await render([departure({ delay_minutes: 3, delay_source: 'estimate' })]);
 
     const label = items(wrapper)[0].get('.d-sr-only');
-    expect(label.text()).toBe('(estimate: the vehicle can make up a few minutes)');
+    expect(label.text()).toBe('(estimate: the vehicle can make up a few minutes, and the delay can grow suddenly)');
     expect(label.element.previousSibling?.textContent).toBe('+3 min');
-    expect(items(wrapper)[0].text()).toContain('+3 min (estimate: the vehicle can make up a few minutes)');
+    expect(items(wrapper)[0].text()).toContain(
+      '+3 min (estimate: the vehicle can make up a few minutes, and the delay can grow suddenly)',
+    );
   });
 
   it("names a train's platform as a track and a bus's as a platform", async () => {

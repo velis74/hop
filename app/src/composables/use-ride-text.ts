@@ -28,7 +28,10 @@ export function useRideText() {
     return source ? `${text} ${t('departures.delaySource', { source: t(`departures.sources.${source}`) })}` : text;
   }
 
-  /** "(official)", "(estimate)" …; a positive estimated delay adds that the vehicle can make up a few minutes. */
+  /**
+   * "(official)", "(estimate)" …; a positive estimated delay adds that the vehicle can make up a few minutes and the
+   * delay can grow suddenly.
+   */
   function delaySourceText(source: DelaySource, minutes: number): string {
     if (source === 'estimate' && minutes > 0) return t('departures.estimateCaveat');
     return t('departures.delaySource', { source: t(`departures.sources.${source}`) });

@@ -173,7 +173,7 @@
       "riders": "potniki",
       "estimate": "ocena"
     },
-    "estimateCaveat": "(ocena: vozilo lahko nadoknadi nekaj minut)",
+    "estimateCaveat": "(ocena: vozilo lahko nadoknadi nekaj minut, zamuda pa se lahko nenadoma poveča)",
     "platform": "Peron {platform}",
     "track": "Tir {platform}",
     "via": "Prek {stops}",

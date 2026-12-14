@@ -195,8 +195,12 @@ describe('JourneyList', () => {
     });
 
     const ride = wrapper.get('.journey-leg');
-    expect(ride.get('.d-sr-only').text()).toBe('(estimate: the vehicle can make up a few minutes)');
-    expect(ride.text()).toContain('+4 min (estimate: the vehicle can make up a few minutes)');
+    expect(ride.get('.d-sr-only').text()).toBe(
+      '(estimate: the vehicle can make up a few minutes, and the delay can grow suddenly)',
+    );
+    expect(ride.text()).toContain(
+      '+4 min (estimate: the vehicle can make up a few minutes, and the delay can grow suddenly)',
+    );
   });
 
   it('does not repeat an expected time equal to the timetable', async () => {
