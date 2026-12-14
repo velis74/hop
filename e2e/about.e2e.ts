@@ -62,3 +62,46 @@ test('the menu opens the About page', async ({ page }) => {
   await navigateTo(page, 'About');
   await expect(page.getByRole('heading', { name: 'About hop!', exact: true })).toBeVisible();
 });
+
+test('the About page names the company with its address and e-mail', async ({ page }) => {
+  await page.goto('/about');
+  await chooseExperience(page);
+
+  const contact = page.getByRole('region', { name: 'Contact', exact: true });
+  await expect(contact).toContainText('hop! is run by Velis d.o.o.');
+  await expect(contact.locator('address')).toContainText('Jelovška ulica 20');
+  await expect(contact.locator('address')).toContainText('4240 Radovljica');
+  await expect(contact.getByRole('link', { name: 'hop@velis.si', exact: true })).toHaveAttribute(
+    'href',
+    'mailto:hop@velis.si',
+  );
+});
+
+test('a wide browser window shows the company contact in a footer on every page', async ({ page }, testInfo) => {
+  await page.goto('/');
+  await chooseExperience(page);
+  const footer = page.getByRole('contentinfo');
+  if (testInfo.project.name === 'mobile') {
+    await expect(footer).toHaveCount(0);
+    return;
+  }
+  await expect(footer).toContainText('Velis d.o.o., Jelovška ulica 20, 4240 Radovljica, Slovenia');
+  await expect(footer.getByRole('link', { name: 'hop@velis.si', exact: true })).toHaveAttribute(
+    'href',
+    'mailto:hop@velis.si',
+  );
+  await navigateTo(page, 'Settings');
+  await expect(footer).toBeVisible();
+
+  // A link focused at the end of the About page is scrolled into view above the footer.
+  await page.goto('/about');
+  const link = page.getByRole('link', { name: 'hop! source code on GitHub', exact: true });
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await link.focus();
+  const footerBox = (await footer.boundingBox())!;
+  const linkBox = (await link.boundingBox())!;
+  expect(linkBox.y + linkBox.height, 'the focused link is above the footer').toBeLessThanOrEqual(footerBox.y + 1);
+
+  await page.setViewportSize({ width: 1280, height: 470 });
+  await expect(footer).toHaveCount(0);
+});

@@ -40,10 +40,43 @@ function menuButton(): HTMLButtonElement | null {
   return document.querySelector<HTMLButtonElement>('.v-app-bar button[aria-controls="app-navigation"]');
 }
 
-/** Sets the window width as a resize does. */
-function resizeTo(width: number): void {
+/** `min-height` media queries in em (16 CSS pixels each) against the window height, with their change listeners. */
+const heightQueries = new Map<string, Set<(event: MediaQueryListEvent) => void>>();
+
+function minHeightMatches(query: string): boolean {
+  const em = /\(min-height: ([\d.]+)em\)/u.exec(query);
+  return !!em && window.innerHeight >= Number(em[1]) * 16;
+}
+
+window.matchMedia = (query: string): MediaQueryList => {
+  const listeners = heightQueries.get(query) ?? new Set();
+  heightQueries.set(query, listeners);
+  return {
+    get matches() {
+      return minHeightMatches(query);
+    },
+    media: query,
+    onchange: null,
+    addListener: () => undefined,
+    removeListener: () => undefined,
+    addEventListener: (_type: string, listener: (event: MediaQueryListEvent) => void) => listeners.add(listener),
+    removeEventListener: (_type: string, listener: (event: MediaQueryListEvent) => void) => listeners.delete(listener),
+    dispatchEvent: () => false,
+  } as unknown as MediaQueryList;
+};
+
+/** Sets the window width (and height) as a resize does. */
+function resizeTo(width: number, height = 768): void {
   window.innerWidth = width;
+  window.innerHeight = height;
   window.dispatchEvent(new Event('resize'));
+  for (const [query, listeners] of heightQueries)
+    for (const listener of listeners) listener({ matches: minHeightMatches(query) } as MediaQueryListEvent);
+}
+
+/** The text of the page footer; null without one. */
+function footerText(): string | null {
+  return document.querySelector('footer')?.textContent?.replace(/\s+/g, ' ').trim() ?? null;
 }
 
 /** Mounts the app and waits until it has loaded the session. */
@@ -332,6 +365,32 @@ describe('app', () => {
     expect(journeys.querySelector('.mdi-bag-suitcase-outline')).not.toBeNull();
   });
 
+  it('shows the company contact in a footer in a wide window at least 30em high', async () => {
+    mockAnonymousSession();
+    await mountApp(App);
+    expect(document.querySelector('footer address span')!.textContent).toBe(
+      'Velis d.o.o., Jelovška ulica 20, 4240 Radovljica, Slovenia',
+    );
+    expect(document.querySelector('footer a')!.getAttribute('href')).toBe('mailto:hop@velis.si');
+    expect(document.querySelector('footer a')!.textContent).toBe('hop@velis.si');
+    expect(document.querySelector('footer address')).not.toBeNull();
+  });
+
+  it('shows no footer in a narrow or a low window', async () => {
+    mockAnonymousSession();
+    await mountApp(App);
+    try {
+      resizeTo(360);
+      await vi.waitFor(() => expect(footerText()).toBeNull());
+      resizeTo(1024, 479);
+      await vi.waitFor(() => expect(footerText()).toBeNull());
+      resizeTo(1024, 480);
+      await vi.waitFor(() => expect(footerText()).not.toBeNull());
+    } finally {
+      resizeTo(1024);
+    }
+  });
+
   describe('in the native app', () => {
     function stubNative(): void {
       vi.stubGlobal('Capacitor', { isNativePlatform: () => true, getPlatform: () => 'android' });
@@ -347,6 +406,14 @@ describe('app', () => {
       expect(navigationControl('Log in')).toBeUndefined();
       expect(navigationControl('Log out')).toBeUndefined();
       expect(navigation().querySelector('.user-email')).toBeNull();
+    });
+
+    it('shows no footer', async () => {
+      stubNative();
+      mockAnonymousSession();
+      await mountApp(App, { route: '/settings' });
+      await flushPromises();
+      expect(footerText()).toBeNull();
     });
 
     it("opens the tapped notification's page and stops its alarm", async () => {

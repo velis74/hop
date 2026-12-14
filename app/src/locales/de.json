@@ -619,6 +619,8 @@
   },
   "about": {
     "summary": "hop! zeigt die nächsten Abfahrten von Bussen und Zügen an den Haltestellen in Ihrer Nähe, die Halte jeder Fahrt und Verbindungen zwischen zwei Orten, mit Echtzeit-Verspätungen, wo die Verkehrsunternehmen sie veröffentlichen.",
+    "contactHeading": "Kontakt",
+    "operator": "hop! wird von {company} betrieben.",
     "sourcesHeading": "Datenquellen und Quellenangaben",
     "timetablesHeading": "Fahrpläne und Echtzeitdaten",
     "timetables": "Fahrpläne und Echtzeitdaten stammen aus den folgenden Quellen, jeweils unter der dort genannten Lizenz.",

@@ -3,6 +3,12 @@
     <h1 class="text-headline-large mb-6">{{ t('pages.about.title') }}</h1>
     <p class="text-body-large mb-6">{{ t('about.summary') }}</p>
 
+    <section aria-labelledby="about-contact-heading" class="mb-6">
+      <h2 id="about-contact-heading" class="text-headline-small mb-4">{{ t('about.contactHeading') }}</h2>
+      <p class="text-body-large mb-2">{{ t('about.operator', { company: COMPANY.name }) }}</p>
+      <company-contact class="text-body-large" />
+    </section>
+
     <section aria-labelledby="about-sources-heading">
       <h2 id="about-sources-heading" class="text-headline-small mb-4">{{ t('about.sourcesHeading') }}</h2>
 
@@ -59,6 +65,8 @@
 import { computed } from 'vue';
 import { I18nT, useI18n } from 'vue-i18n';
 
+import { COMPANY } from '../company';
+import CompanyContact from '../components/company-contact.vue';
 import sourceFile from '../data-sources.json';
 
 interface DataSource {

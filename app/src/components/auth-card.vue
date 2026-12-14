@@ -25,8 +25,8 @@ const { t } = useI18n();
 
 <style scoped>
 .auth-page {
-  min-height: calc(100vh - 64px);
-  min-height: calc(100dvh - 64px);
+  min-height: calc(100vh - var(--v-layout-top, 64px) - var(--v-layout-bottom, 0px));
+  min-height: calc(100dvh - var(--v-layout-top, 64px) - var(--v-layout-bottom, 0px));
 }
 
 .auth-card-title h1 {

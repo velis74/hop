@@ -165,6 +165,9 @@
         <!-- ---- End of "Journey ended" banner ---- -->
         <router-view />
       </v-main>
+      <v-footer v-if="footer" app height="auto" class="app-footer text-body-small">
+        <company-contact inline />
+      </v-footer>
       <experience-dialog />
     </v-defaults-provider>
     <v-snackbar v-model="logoutFailed" color="error" role="alert">
@@ -185,10 +188,12 @@ import { useRoute, useRouter } from 'vue-router';
 import { useDisplay, useLocale, useTheme } from 'vuetify';
 
 import logo from './assets/logo.svg';
+import CompanyContact from './components/company-contact.vue';
 import ExperienceDialog from './components/experience-dialog.vue';
 import ReminderBanners from './components/reminder-banners.vue';
 import { useActiveJourneyLive, useActiveJourneyScheduler } from './composables/active-journey';
 import { useReminderEngine } from './composables/reminder-engine';
+import { useMediaQuery } from './composables/use-media-query';
 import { addNativeTapListener } from './native/notifications';
 import { isNative } from './native/platform';
 import { usePreferencesStore } from './stores/preferences';
@@ -208,6 +213,9 @@ const native = isNative();
 const simple = computed(() => preferences.effectiveExperience === 'simple');
 /** Below Vuetify `md` the navigation is a temporary drawer opened from the app bar; from `md` up a rail. */
 const { mobile: narrow } = useDisplay({ mobileBreakpoint: 'md' });
+const tall = useMediaQuery('(min-height: 30em)');
+/** The company's contact stays in view in a footer in a wide browser window at least 30em high. */
+const footer = computed(() => !native && !narrow.value && tall.value);
 const itemDensity = computed(() => (simple.value ? 'default' : 'compact'));
 const itemMinHeight = computed(() => (simple.value ? '48px' : '40px'));
 const expandedWidth = computed(() => (simple.value ? 304 : 256));
@@ -388,5 +396,25 @@ if (native) {
   box-shadow:
     0 8px 10px -5px rgba(0, 0, 0, 0.2),
     0 16px 24px 2px rgba(0, 0, 0, 0.14);
+}
+</style>
+
+<style>
+/* The footer is as high as its content, at least --app-footer-height; Vuetify measures it for the layout. */
+:root {
+  --app-footer-height: 2.5rem;
+}
+
+:root.experience-simple {
+  --app-footer-height: 3rem;
+}
+
+.app-footer {
+  min-height: var(--app-footer-height);
+}
+
+/* A focused element scrolled into view stops above the fixed footer, not under it (WCAG 2.4.11). */
+:root:has(.app-footer) {
+  scroll-padding-bottom: var(--app-footer-height);
 }
 </style>

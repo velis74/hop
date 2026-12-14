@@ -619,6 +619,8 @@
   },
   "about": {
     "summary": "hop! prikazuje sljedeće polaske autobusa i vlakova sa stajališta u vašoj blizini, stajališta pojedine vožnje i veze između dvaju mjesta, s kašnjenjima u stvarnom vremenu gdje ih prijevoznici objavljuju.",
+    "contactHeading": "Kontakt",
+    "operator": "hop! vodi {company}.",
     "sourcesHeading": "Izvori podataka i navođenje autorstva",
     "timetablesHeading": "Vozni redovi i podaci u stvarnom vremenu",
     "timetables": "Vozni redovi i podaci u stvarnom vremenu potječu iz sljedećih izvora, svaki pod licencom navedenom uz njega.",

@@ -269,7 +269,14 @@ Requests for permission ask for redistribution through the public API, not only 
   ends."
 - Layout of Departures and Plan: on wide screens (Vuetify `md` and up) the stop search or the form is on top and
   below it the list (departures or journeys) is on the left and the map on the right, sticky and as high as the
-  viewport below the app bar. Narrow screens have one column with the map below the list or the details.
+  viewport between the app bar and the footer. Narrow screens have one column with the map below the list or the
+  details.
+- Contact of the company that runs hop! (Velis d.o.o., its registered address and `hop@velis.si`, `app/src/company.ts`):
+  the About page has it in the section "Contact". In the browser, from `md` up and in a window at least 30em high (media
+  query `min-height: 30em`), a fixed footer (`footer` landmark, Vuetify `v-footer app`, at least 2.5rem high, 3rem in
+  the Simple experience) shows it on every page on one line. The native app, narrow windows and lower windows have no
+  footer. Pages that fill the viewport, and the login and signup pages, subtract its height (`--v-layout-bottom`); the
+  root's `scroll-padding-bottom` keeps a focused element scrolled into view above it.
 - Navigation: the app bar holds the logo and the title, a link to the Overview. The main navigation (`nav` landmark
   "Main navigation") is a Vuetify navigation drawer with Overview, Departures, Plan, My routes, My journeys, Settings
   and About and, at the bottom,

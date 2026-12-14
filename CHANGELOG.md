@@ -141,6 +141,8 @@ All notable changes to this project are documented in this file. The format is b
   platforms and cancellations; reloaded every 30 seconds.
 - Web app: a quick start on the Overview for a rider without saved routes and journeys: the nearby stops, or a stop
   search and "Use my location" without a location, and links to plan a journey and to save a route.
+- Web app: the About page names the company that runs hop! (Velis d.o.o.) with its address and `hop@velis.si`; in a
+  wide browser window at least 30em high a footer shows them on every page.
 
 ### Changed
 
