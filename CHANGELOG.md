@@ -57,7 +57,9 @@ All notable changes to this project are documented in this file. The format is b
 - Web app: My routes: pairs of stops saved from the planner, a journey or its details (at most 50, kept on the
   device), renamed and removed on the page "My routes"; route cards on the Overview with the next 3
   connections from the stop of a route nearest to you, within 10, 30 or 100 km or the nearest route only (a
-  setting), with "Swap direction", and a card for every route without a location.
+  setting), with "Swap direction", and a card for every route without a location; a change in the delay of the
+  connection that was first is announced to screen readers while the card lists it, also when the delay moves it
+  behind the next connection.
 - Web app: "Did I miss it?" on Departures and on every route card: a train, line or time searched from
   2 hours before now to 2 hours after it, answered with the ride's countdown, delay and platform, refreshed every
   30 seconds and announced to screen readers only when it changes.

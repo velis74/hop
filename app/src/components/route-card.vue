@@ -122,8 +122,8 @@ const inView = ref(typeof IntersectionObserver === 'undefined');
 /** When the last request of the card was sent, in ms since the epoch. */
 let requestedAt: number | null = null;
 let sequence = 0;
-/** The first connection of the previous load and its delay, for the delay announcement. */
-let previousFirst: { key: string; delay: number | null } | null = null;
+/** The connection whose delay is announced and its delay at the previous load. */
+let tracked: { key: string; delay: number | null } | null = null;
 
 const queryKey = computed(() => `${from.value.id}|${to.value.id}`);
 
@@ -152,7 +152,7 @@ async function load(): Promise<void> {
       .filter((itinerary) => departureInstant(itinerary) >= now)
       .sort((a, b) => departureInstant(a) - departureInstant(b))
       .slice(0, MAX_CARD_CONNECTIONS);
-    announceDelay(upcoming[0]);
+    announceDelay(upcoming);
     itineraries.value = upcoming;
     loadError.value = false;
     updatedAt.value = scheduler.now.value;
@@ -164,21 +164,32 @@ async function load(): Promise<void> {
 
 const scheduler = useRefreshScheduler(load);
 
-/** Announces a changed departure delay of the same first connection; a new first connection is not announced. */
-function announceDelay(first: Itinerary | undefined): void {
-  const ride = first && firstRide(first);
-  const next = first
-    ? { key: `${ride?.trip_id ?? ''}|${first.scheduled_departure}`, delay: ride?.delay_minutes ?? null }
-    : null;
-  const before = previousFirst;
-  previousFirst = next;
-  if (!first || !next || !before || before.key !== next.key || before.delay === next.delay || next.delay === null) {
+/** The first ride's trip and scheduled departure from its stop; a leading walk moves with the ride's delay. */
+function connectionKey(itinerary: Itinerary): string {
+  const ride = firstRide(itinerary);
+  return ride ? `${ride.trip_id ?? ''}|${ride.from.scheduled}` : `|${itinerary.scheduled_departure}`;
+}
+
+/**
+ * Announces a changed departure delay of the tracked connection: the first one when tracking starts, kept while it is
+ * listed. A connection that becomes first is tracked without an announcement.
+ */
+function announceDelay(upcoming: Itinerary[]): void {
+  const listed = tracked && upcoming.find((itinerary) => connectionKey(itinerary) === tracked?.key);
+  const connection = listed || upcoming[0];
+  if (!connection) {
+    tracked = null;
     return;
   }
-  const params = { from: from.value.name, to: to.value.name, time: departureText(first) };
-  if (next.delay === 0) emit('announce', t('routes.announceOnTime', params));
-  else if (next.delay < 0) emit('announce', t('routes.announceEarly', { ...params, minutes: -next.delay }));
-  else emit('announce', t('routes.announceDelay', { ...params, delay: delayText(next.delay) }));
+  const delay = firstRide(connection)?.delay_minutes ?? null;
+  const before = listed ? tracked?.delay : undefined;
+  // An unknown delay keeps the last known one.
+  tracked = { key: connectionKey(connection), delay: delay ?? before ?? null };
+  if (!listed || before === delay || delay === null) return;
+  const params = { from: from.value.name, to: to.value.name, time: rideDepartureText(connection) };
+  if (delay === 0) emit('announce', t('routes.announceOnTime', params));
+  else if (delay < 0) emit('announce', t('routes.announceEarly', { ...params, minutes: -delay }));
+  else emit('announce', t('routes.announceDelay', { ...params, delay: delayText(delay) }));
 }
 
 watch(
@@ -188,7 +199,7 @@ watch(
     itineraries.value = null;
     loadError.value = false;
     updatedAt.value = null;
-    previousFirst = null;
+    tracked = null;
     requestedAt = null;
     scheduler.loadNow();
   },
@@ -245,6 +256,14 @@ function timeWithDate(value: string, zone: string | undefined, referenceDay: str
 function departureText(itinerary: Itinerary): string {
   const zone = knownZone(departureZone(itinerary));
   return timeWithDate(itinerary.scheduled_departure, zone, dayOf(new Date(), zone));
+}
+
+/** The scheduled departure of the first ride from its stop, else of the itinerary. */
+function rideDepartureText(itinerary: Itinerary): string {
+  const ride = firstRide(itinerary);
+  if (!ride) return departureText(itinerary);
+  const zone = knownZone(ride.from.time_zone);
+  return timeWithDate(ride.from.scheduled, zone, dayOf(new Date(), zone));
 }
 
 function arrivalText(itinerary: Itinerary): string {

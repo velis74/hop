@@ -482,11 +482,16 @@ Requests for permission ask for redistribution through the public API, not only 
   default.
 - "Did I miss it?" on the card searches the card's "from" stop (below).
 - Cards refresh like the lists (every 30 seconds while the page is visible, the stale notice after two minutes). The
-  cards' list has no live region of its own. A changed departure delay of a card's first connection is announced once
-  through the polite live region: "<from> to <to>, <time>: delay now +N min.", "<from> to <to>, <time>: now N min
-  early." or "<from> to <to>, <time>: now on time." The cards' stale notices are not live regions. The delay is
-  compared with the previous load of the same connection (same first trip and scheduled departure); a new first
-  connection is not announced.
+  cards' list has no live region of its own. A card tracks the delay of one connection (same trip and scheduled
+  departure of its first ride; a leading walk is not part of it): its first connection when tracking starts, kept while
+  that connection is listed, also when a delay moves it behind the next one. A changed departure delay of the tracked
+  connection is announced once through the polite live region: "<from> to <to>, <time>: delay now +N min.", "<from>
+  to <to>, <time>: now N min early." or "<from> to <to>, <time>: now on time.", with the scheduled departure of the
+  first ride as `<time>`. The delay is compared with the last known delay of the connection; an unknown delay is not
+  announced and does not replace it. When the tracked connection is no longer listed (departed, or not in the
+  answer), the card tracks its first connection without an announcement. A swap of direction and a new card start
+  tracking with the first load; a failed refresh keeps the tracked connection. A connection that becomes first is not
+  announced. The cards' stale notices are not live regions.
 - A route card's next connection has a "Get moving" reminder (below).
 
 ### Did I miss it?
