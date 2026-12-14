@@ -23,7 +23,7 @@
           }}
         </div>
         <div v-if="leg.from.platform" class="text-body-medium">
-          {{ t('journeyEditor.ride.platform', { platform: leg.from.platform }) }}
+          {{ platformText(leg.mode, leg.from.platform) }}
         </div>
         <div v-if="leg.operator" class="text-body-medium text-medium-emphasis">
           {{ leg.operator.name }}
@@ -69,7 +69,7 @@ import { useI18n } from 'vue-i18n';
 import { useActiveJourneyLive } from '../composables/active-journey';
 import { legStopZone, useJourneyText } from '../composables/use-journey-text';
 import type { ReminderRide } from '../composables/use-reminder-text';
-import { MODE_ICONS } from '../composables/use-ride-text';
+import { MODE_ICONS, useRideText } from '../composables/use-ride-text';
 import type { ConnectionLeg, RideLeg } from '../journeys/types';
 import { journeyReminderInput, useRemindersStore } from '../stores/reminders';
 
@@ -91,6 +91,7 @@ const MINUTE_MS = 60 * 1000;
 
 const { t } = useI18n();
 const text = useJourneyText();
+const { platformText } = useRideText();
 const editor = useJourneyEditor();
 const reminders = useRemindersStore();
 const live = useActiveJourneyLive();

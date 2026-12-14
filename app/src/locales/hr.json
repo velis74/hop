@@ -180,6 +180,7 @@
       "estimate": "procjena"
     },
     "platform": "Peron {platform}",
+    "track": "Kolosijek {platform}",
     "via": "Preko {stops}",
     "modes": {
       "rail": "Vlak",
@@ -196,6 +197,8 @@
       "service": "Linija",
       "delay": "Kašnjenje",
       "platform": "Peron",
+      "track": "Kolosijek",
+      "platformOrTrack": "Peron/kolosijek",
       "operator": "Prijevoznik",
       "stop": "Stanica"
     }
@@ -429,7 +432,6 @@
     "departure": "Polazak",
     "arrival": "Dolazak",
     "travelTime": "Vrijeme vožnje",
-    "platformUnknown": "Peron nije poznat",
     "amenities": "U vozilu",
     "bikes": "Prijevoz bicikala dopušten",
     "noBikes": "Bez prijevoza bicikala",
@@ -990,7 +992,6 @@
     "walkMinutes": "Pješačenje {minutes} min",
     "ride": {
       "times": "{departure} {from} – {arrival} {to}",
-      "platform": "Peron {platform}",
       "cancelled": "Otkazano",
       "notInTimetable": "Više nije u voznom redu",
       "plan": "Plan i ostvarenje",
@@ -1187,6 +1188,7 @@
       "departure": "{ride} polazi sa stajališta {stop} u {time}",
       "departureDelayed": "{ride} polazi sa stajališta {stop} u {time} ({delay} min)",
       "platform": "peron {platform}",
+      "track": "kolosijek {platform}",
       "walk": "{walk} min do stajališta.",
       "cancelledTitle": "Vožnja otkazana",
       "cancelledBody": "{ride} sa stajališta {stop} u {time}: vožnja je otkazana."

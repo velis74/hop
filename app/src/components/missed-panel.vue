@@ -122,7 +122,7 @@ const emit = defineEmits<{
 
 const { t } = useI18n();
 const formatTime = useTimeFormat();
-const { rideName } = useRideText();
+const { platformText, rideName } = useRideText();
 const router = useRouter();
 
 const headingId = `${useId()}-heading`;
@@ -165,7 +165,7 @@ const rideFactsText = computed(() => {
     t('departures.atStop', { stop: ride.value.stop_name }),
     t('departures.scheduled', { time: formatTime(facts.value.scheduled, ride.value.time_zone) }),
   ];
-  if (facts.value.platform) parts.push(t('departures.platform', { platform: facts.value.platform }));
+  if (facts.value.platform) parts.push(platformText(ride.value.mode, facts.value.platform));
   return parts.join(' · ');
 });
 

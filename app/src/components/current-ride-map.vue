@@ -44,7 +44,7 @@
             <span v-if="stop.delay_minutes" :class="delayClass(stop.delay_minutes)">
               {{ `${delayText(stop.delay_minutes)} ` }}
             </span>
-            <span v-if="stop.platform">{{ `${t('departures.platform', { platform: stop.platform })} ` }}</span>
+            <span v-if="stop.platform">{{ `${platformText(trip.mode, stop.platform)} ` }}</span>
             <span v-if="stop.cancelled" class="text-error font-weight-bold">{{ `${t('ride.stopCancelled')} ` }}</span>
             <span v-if="index === stops.entry" class="current-ride-map__tag">{{ `${t('ride.boardHere')} ` }}</span>
             <span v-else-if="index === stops.exit" class="current-ride-map__tag">{{ `${t('ride.getOffHere')} ` }}</span>
@@ -90,7 +90,7 @@ const props = defineProps<{ journey: Journey; state: CurrentState; position: Coo
 const { t } = useI18n();
 const live = useActiveJourneyLive();
 const formatTime = useTimeFormat();
-const { delayText, rideName } = useRideText();
+const { delayText, platformText, rideName } = useRideText();
 const headingId = `${useId()}-heading`;
 const listHeadingId = `${useId()}-stops`;
 
@@ -182,7 +182,7 @@ const headlineDetails = computed(() => {
       if (boarding && boarding.delay_minutes !== null)
         details.push(delayDetail(boarding.delay_minutes, boarding.delay_source));
       const platform = boarding?.platform ?? current.from.platform;
-      if (platform) details.push({ key: 'platform', text: t('departures.platform', { platform }) });
+      if (platform) details.push({ key: 'platform', text: platformText(current.mode, platform) });
     }
     return details;
   }
@@ -190,7 +190,7 @@ const headlineDetails = computed(() => {
   const time = next.value.kind === 'board' ? departureTime(stop) : arrivalTime(stop);
   if (time) details.push({ key: 'time', text: formatTime(time, stop.time_zone) });
   if (stop.delay_minutes !== null) details.push(delayDetail(stop.delay_minutes, stop.delay_source));
-  if (stop.platform) details.push({ key: 'platform', text: t('departures.platform', { platform: stop.platform }) });
+  if (stop.platform) details.push({ key: 'platform', text: platformText(trip.value.mode, stop.platform) });
   if (stop.cancelled)
     details.push({ key: 'cancelled', text: t('ride.stopCancelled'), class: 'text-error font-weight-bold' });
   return details;

@@ -180,6 +180,7 @@
       "estimate": "estimate"
     },
     "platform": "Platform {platform}",
+    "track": "Platform {platform}",
     "via": "Via {stops}",
     "modes": {
       "rail": "Train",
@@ -196,6 +197,8 @@
       "service": "Line",
       "delay": "Delay",
       "platform": "Platform",
+      "track": "Platform",
+      "platformOrTrack": "Platform",
       "operator": "Operator",
       "stop": "Stop"
     }
@@ -429,7 +432,6 @@
     "departure": "Departure",
     "arrival": "Arrival",
     "travelTime": "Travel time",
-    "platformUnknown": "Platform not known",
     "amenities": "On board",
     "bikes": "Bicycles allowed",
     "noBikes": "No bicycles",
@@ -990,7 +992,6 @@
     "walkMinutes": "Walk {minutes} min",
     "ride": {
       "times": "{departure} {from} – {arrival} {to}",
-      "platform": "Platform {platform}",
       "cancelled": "Cancelled",
       "notInTimetable": "No longer in the timetable",
       "plan": "Plan and realisation",
@@ -1187,6 +1188,7 @@
       "departure": "{ride} leaves {stop} at {time}",
       "departureDelayed": "{ride} leaves {stop} at {time} ({delay} min)",
       "platform": "platform {platform}",
+      "track": "platform {platform}",
       "walk": "{walk} min to the stop.",
       "cancelledTitle": "Ride cancelled",
       "cancelledBody": "{ride} from {stop} at {time} is cancelled."

@@ -180,6 +180,7 @@
       "estimate": "ocena"
     },
     "platform": "Peron {platform}",
+    "track": "Tir {platform}",
     "via": "Prek {stops}",
     "modes": {
       "rail": "Vlak",
@@ -196,6 +197,8 @@
       "service": "Linija",
       "delay": "Zamuda",
       "platform": "Peron",
+      "track": "Tir",
+      "platformOrTrack": "Peron/tir",
       "operator": "Prevoznik",
       "stop": "Postaja"
     }
@@ -429,7 +432,6 @@
     "departure": "Odhod",
     "arrival": "Prihod",
     "travelTime": "Čas vožnje",
-    "platformUnknown": "Peron ni znan",
     "amenities": "Na vozilu",
     "bikes": "Prevoz koles dovoljen",
     "noBikes": "Brez prevoza koles",
@@ -990,7 +992,6 @@
     "walkMinutes": "Hoja {minutes} min",
     "ride": {
       "times": "{departure} {from} – {arrival} {to}",
-      "platform": "Peron {platform}",
       "cancelled": "Odpovedano",
       "notInTimetable": "Ni več v voznem redu",
       "plan": "Načrt in izvedba",
@@ -1187,6 +1188,7 @@
       "departure": "{ride} odpelje s postaje {stop} ob {time}",
       "departureDelayed": "{ride} odpelje s postaje {stop} ob {time} ({delay} min)",
       "platform": "peron {platform}",
+      "track": "tir {platform}",
       "walk": "{walk} min do postaje.",
       "cancelledTitle": "Vožnja odpovedana",
       "cancelledBody": "{ride}, {stop}, ob {time}: vožnja je odpovedana."

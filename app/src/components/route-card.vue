@@ -76,6 +76,7 @@ import { MAX_CARD_CONNECTIONS } from '../composables/route-cards';
 import { knownZone, toZonedIso } from '../composables/time-zone';
 import { REFRESH_INTERVAL_MS, useRefreshScheduler } from '../composables/use-refresh-scheduler';
 import type { ReminderRide } from '../composables/use-reminder-text';
+import { useRideText } from '../composables/use-ride-text';
 import { arrivalZone, departureZone, useTimeFormat } from '../composables/use-time-format';
 import { LOCALE_TAGS, type SupportedLocale } from '../i18n';
 import { usePreferencesStore } from '../stores/preferences';
@@ -108,6 +109,7 @@ interface Connection {
 }
 
 const { t, locale } = useI18n();
+const { platformText } = useRideText();
 const formatTime = useTimeFormat();
 const router = useRouter();
 const routes = useRoutesStore();
@@ -300,7 +302,7 @@ function parts(itinerary: Itinerary): Part[] {
       cssClass: { 'route-connection-delay': true, 'text-error font-weight-bold': ride.delay_minutes > 0 },
     });
   }
-  if (ride?.from.platform) list.push({ text: t('departures.platform', { platform: ride.from.platform }) });
+  if (ride?.from.platform) list.push({ text: platformText(ride.mode, ride.from.platform) });
   for (const leg of itinerary.legs) {
     if (leg.mode === 'walk') continue;
     list.push({ text: rideName(leg), cssClass: 'route-connection-ride' });

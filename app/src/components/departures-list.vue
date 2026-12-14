@@ -31,12 +31,14 @@ import { useI18n } from 'vue-i18n';
 import { type RouteLocationRaw } from 'vue-router';
 
 import type { Departure, TransportMode } from '../api/hop-api';
+import { useRideText } from '../composables/use-ride-text';
 import { useTimeFormat } from '../composables/use-time-format';
 
 const props = defineProps<{ departures: Departure[]; label: string; showStop?: boolean }>();
 
 const { t } = useI18n();
 const formatTime = useTimeFormat();
+const { platformText } = useRideText();
 const idPrefix = useId();
 
 // Cell content names its components; the application registers them globally.
@@ -158,6 +160,21 @@ function renderDelay(_value: unknown, row: RowValue): RenderableValue {
   );
 }
 
+function renderPlatform(_value: unknown, row: RowValue): RenderableValue {
+  return cell(row.platform && platformText(row.mode, row.platform));
+}
+
+/**
+ * The platform column's header by the modes of the departures with a platform (of all departures when none has one):
+ * "Track" for trains only, "Platform" without trains, both for a mix.
+ */
+const platformHeader = computed(() => {
+  const withPlatform = props.departures.filter((departure) => departure.platform);
+  const rail = new Set((withPlatform.length ? withPlatform : props.departures).map((d) => d.mode === 'rail'));
+  if (rail.size > 1) return 'departures.columns.platformOrTrack';
+  return rail.has(true) ? 'departures.columns.track' : 'departures.columns.platform';
+});
+
 function renderOperator(_value: unknown, row: RowValue): RenderableValue {
   if (!row.operator) return cell();
   return cell(
@@ -198,13 +215,7 @@ const columns = computed<ResponsiveColumnDefinitions>(() => {
     createColumn('time', () => t('departures.columns.time'), renderTime, { ...unsorted, rendererOptions: {} }),
     createColumn('service', () => t('departures.columns.service'), renderService, { ...unsorted, rendererOptions: {} }),
     createColumn('delay', () => t('departures.columns.delay'), renderDelay, { ...secondary, rendererOptions: {} }),
-    createColumn('platform', () => t('departures.columns.platform'), 'plain', {
-      ...secondary,
-      rendererOptions: {
-        nullHandler: 'null-empty',
-        transform: (platform: string) => (platform ? t('departures.platform', { platform }) : ''),
-      },
-    }),
+    createColumn('platform', () => t(platformHeader.value), renderPlatform, { ...secondary, rendererOptions: {} }),
     createColumn('operator', () => t('departures.columns.operator'), renderOperator, {
       ...secondary,
       rendererOptions: {},

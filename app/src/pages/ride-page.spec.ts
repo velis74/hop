@@ -52,7 +52,7 @@ describe('RidePage', () => {
     const facts = wrapper.findAll('.ride-fact').map((fact) => fact.text());
     expect(facts[0]).toContain('Departure');
     expect(facts[0]).toContain(`Kranj${time('10:27')}`);
-    expect(facts[0]).toContain('Platform not known');
+    expect(facts[0]).not.toContain('Platform');
     expect(facts[1]).toContain(`Jesenice${time('10:58')}`);
     expect(facts[2]).toBe('Travel time31 min');
     const stops = timeline(wrapper);
@@ -90,6 +90,32 @@ describe('RidePage', () => {
     expect(departure).toContain(`Expected ${time('10:31')}`);
     expect(departure).toContain('+4 min (estimate)');
     expect(departure).toContain('Platform 2');
+  });
+
+  it('names a known platform of a train as a track', async () => {
+    const ride = trip();
+    ride.stops = ride.stops.map((stop) => ({ ...stop, platform: '2' }));
+    mockApi('get', '/trips/:id', ride);
+    const { wrapper } = await mountApp(RidePage, { route: '/departures/ride/trip-1?from=s2', locale: 'sl' });
+    await settle();
+
+    const facts = wrapper.findAll('.ride-fact').map((fact) => fact.text());
+    expect(facts[0]).toContain('Tir 2');
+    expect(facts[1]).toContain('Tir 2');
+    expect(timeline(wrapper)[1]).toContain('Tir 2');
+    expect(wrapper.text()).not.toContain('Peron');
+  });
+
+  it('names a known platform of a bus as a platform', async () => {
+    const ride = trip({ mode: 'bus' });
+    ride.stops = ride.stops.map((stop) => ({ ...stop, platform: '2' }));
+    mockApi('get', '/trips/:id', ride);
+    const { wrapper } = await mountApp(RidePage, { route: '/departures/ride/trip-1?from=s2', locale: 'sl' });
+    await settle();
+
+    expect(wrapper.findAll('.ride-fact')[0].text()).toContain('Peron 2');
+    expect(timeline(wrapper)[1]).toContain('Peron 2');
+    expect(wrapper.text()).not.toContain('Tir ');
   });
 
   it('shows the times of a stop as local time of its time zone, not of the device', async () => {

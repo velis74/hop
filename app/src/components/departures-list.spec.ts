@@ -135,6 +135,21 @@ describe('DeparturesList', () => {
     expect(items(wrapper)[0].text()).toContain('+3 min (estimate)');
   });
 
+  it("names a train's platform as a track and a bus's as a platform", async () => {
+    const wrapper = await render([
+      departure({ platform: '3' }),
+      departure({ trip_id: 'trip-2', mode: 'bus', line: '6', platform: '12' }),
+      departure({ trip_id: 'trip-3', mode: 'bus', line: '7' }),
+    ]);
+    i18n.global.locale.value = 'sl';
+    await wrapper.vm.$nextTick();
+
+    const texts = items(wrapper).map((item) => item.text());
+    expect(texts[0]).toContain('Tir 3');
+    expect(texts[1]).toContain('Peron 12');
+    expect(texts[2]).not.toMatch(/Tir|Peron/u);
+  });
+
   it('shows an official source', async () => {
     const wrapper = await render([departure({ delay_minutes: 3, delay_source: 'official' })]);
 
@@ -275,6 +290,24 @@ describe('DeparturesList', () => {
     await wrapper.vm.$nextTick();
 
     expect(headers()).toContain('Zamuda');
+  });
+
+  it.each([
+    ['trains', [departure({ platform: '3' }), departure({ trip_id: 'trip-2', mode: 'bus', line: '6' })], 'Tir'],
+    ['buses', [departure({ mode: 'bus', line: '6', platform: '12' })], 'Peron'],
+    [
+      'trains and buses',
+      [departure({ platform: '3' }), departure({ trip_id: 'trip-2', mode: 'bus', line: '6', platform: '12' })],
+      'Peron/tir',
+    ],
+    ['trains without platforms', [departure()], 'Tir'],
+  ] as const)('heads the platform column by the modes of the platforms listed: %s', async (_name, list, header) => {
+    const wrapper = await render([...list]);
+    i18n.global.locale.value = 'sl';
+    await wrapper.vm.$nextTick();
+
+    const headers = wrapper.findAll('.df-grid.card.header [role="columnheader"]').map((cell) => cell.text());
+    expect(headers[3]).toBe(header);
   });
 
   it('renders no table without departures', async () => {

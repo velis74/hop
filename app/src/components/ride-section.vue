@@ -25,8 +25,7 @@
           <span v-if="entryStop.delay_minutes !== null" :class="delayClass(entryStop.delay_minutes)">
             {{ delayText(entryStop.delay_minutes, entryStop.delay_source) }}
           </span>
-          <span v-if="entryStop.platform">{{ t('departures.platform', { platform: entryStop.platform }) }}</span>
-          <span v-else class="text-medium-emphasis">{{ t('ride.platformUnknown') }}</span>
+          <span v-if="entryStop.platform">{{ platformText(trip.mode, entryStop.platform) }}</span>
         </dd>
       </div>
       <div class="ride-fact">
@@ -41,7 +40,7 @@
               })
             }}
           </span>
-          <span v-if="exitStop.platform">{{ t('departures.platform', { platform: exitStop.platform }) }}</span>
+          <span v-if="exitStop.platform">{{ platformText(trip.mode, exitStop.platform) }}</span>
         </dd>
       </div>
       <div class="ride-fact">
@@ -96,7 +95,7 @@
             <span v-if="stop.delay_minutes" :class="delayClass(stop.delay_minutes)">
               {{ delayText(stop.delay_minutes) }}
             </span>
-            <span v-if="stop.platform">{{ t('departures.platform', { platform: stop.platform }) }}</span>
+            <span v-if="stop.platform">{{ platformText(trip.mode, stop.platform) }}</span>
             <span v-if="stop.cancelled" class="text-error font-weight-bold">{{ t('ride.stopCancelled') }}</span>
             <span v-if="stop.passed" class="ride-stop-passed">{{ t('ride.passed') }}</span>
           </span>
@@ -123,7 +122,7 @@ const props = defineProps<{ trip: Trip; entry: number; exit: number }>();
 const { t } = useI18n();
 const ticketHintId = `${useId()}-ticket`;
 const formatTime = useTimeFormat();
-const { duration, delayText, rideName, minutesBetween } = useRideText();
+const { duration, delayText, platformText, rideName, minutesBetween } = useRideText();
 
 const sectionStops = computed(() => props.trip.stops.slice(props.entry, props.exit + 1));
 const entryStop = computed(() => sectionStops.value[0]);

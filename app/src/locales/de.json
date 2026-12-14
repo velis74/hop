@@ -179,7 +179,8 @@
       "riders": "Fahrgäste",
       "estimate": "Schätzung"
     },
-    "platform": "Gleis {platform}",
+    "platform": "Steig {platform}",
+    "track": "Gleis {platform}",
     "via": "Über {stops}",
     "modes": {
       "rail": "Zug",
@@ -195,7 +196,9 @@
       "time": "Zeit",
       "service": "Verbindung",
       "delay": "Verspätung",
-      "platform": "Gleis",
+      "platform": "Steig",
+      "track": "Gleis",
+      "platformOrTrack": "Gleis/Steig",
       "operator": "Verkehrsunternehmen",
       "stop": "Haltestelle"
     }
@@ -429,7 +432,6 @@
     "departure": "Abfahrt",
     "arrival": "Ankunft",
     "travelTime": "Fahrzeit",
-    "platformUnknown": "Gleis unbekannt",
     "amenities": "An Bord",
     "bikes": "Fahrradmitnahme möglich",
     "noBikes": "Keine Fahrradmitnahme",
@@ -990,7 +992,6 @@
     "walkMinutes": "Fußweg {minutes} Min.",
     "ride": {
       "times": "{departure} {from} – {arrival} {to}",
-      "platform": "Gleis {platform}",
       "cancelled": "Fällt aus",
       "notInTimetable": "Nicht mehr im Fahrplan",
       "plan": "Plan und Ablauf",
@@ -1186,7 +1187,8 @@
       "getMovingTitle": "Zeit zum Losgehen",
       "departure": "{ride} fährt in {stop} um {time} ab",
       "departureDelayed": "{ride} fährt in {stop} um {time} ({delay} min) ab",
-      "platform": "Gleis {platform}",
+      "platform": "Steig {platform}",
+      "track": "Gleis {platform}",
       "walk": "{walk} min bis zur Haltestelle.",
       "cancelledTitle": "Fahrt fällt aus",
       "cancelledBody": "{ride} ab {stop} um {time} fällt aus."
