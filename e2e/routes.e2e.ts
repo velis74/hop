@@ -152,7 +152,7 @@ test.describe('with location', () => {
         );
         expect(follows, `link ${i + 1} follows link ${i}`).toBe(true);
       }
-      await links[3].click();
+      await links[2].click();
       await expect(page).toHaveURL(/\/routes$/u);
       await expect(page.getByRole('heading', { level: 1, name: 'My routes', exact: true })).toBeVisible();
       await expect(page).toHaveTitle(/My routes/u);
