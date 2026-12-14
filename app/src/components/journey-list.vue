@@ -364,15 +364,12 @@ function legItem(leg: Leg): SimpleComponentDef {
     arrival: formatTime(leg.to.scheduled, leg.to.time_zone),
     to: leg.to.name,
   });
+  const source =
+    leg.delay_source && t('departures.delaySource', { source: t(`departures.sources.${leg.delay_source}`) });
+  // An estimate is the usual source: its label is for screen readers only.
+  const estimate = leg.delay_source === 'estimate';
   const delay =
-    leg.delay_minutes === null
-      ? null
-      : [
-          delayText(leg.delay_minutes),
-          leg.delay_source && t('departures.delaySource', { source: t(`departures.sources.${leg.delay_source}`) }),
-        ]
-          .filter(Boolean)
-          .join(' ');
+    leg.delay_minutes === null ? null : [delayText(leg.delay_minutes), !estimate && source].filter(Boolean).join(' ');
   return el(
     'li',
     { class: 'journey-leg text-body-medium' },
@@ -381,7 +378,13 @@ function legItem(leg: Leg): SimpleComponentDef {
     leg.operator && el('OperatorName', { operator: leg.operator, class: 'journey-leg-operator' }),
     el('span', { class: 'journey-leg-times text-medium-emphasis' }, times),
     leg.from.platform && el('span', {}, t('departures.platform', { platform: leg.from.platform })),
-    delay !== null && el('span', { class: { 'text-error font-weight-bold': (leg.delay_minutes ?? 0) > 0 } }, delay),
+    delay !== null &&
+      el(
+        'span',
+        { class: { 'text-error font-weight-bold': (leg.delay_minutes ?? 0) > 0 } },
+        delay,
+        estimate && el('span', { class: 'd-sr-only' }, ` ${source}`),
+      ),
     leg.ticket_url && el('a', { href: leg.ticket_url, target: '_blank', rel: 'noopener' }, t('journey.tickets')),
   );
 }

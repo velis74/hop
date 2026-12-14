@@ -101,7 +101,8 @@ Requests for permission ask for redistribution through the public API, not only 
 - While sharing, the app shows which vehicle the position is shared for.
 - A position off the vehicle's route or implying an impossible speed is rejected; a vehicle position is
   published when it is consistent across devices.
-- Every delay shown names its source: official, riders or estimate.
+- Every delay shown names its source: official, riders or estimate. The departures and journey lists show the
+  estimate label only to screen readers; ride details show every label.
 
 ## Accounts
 
