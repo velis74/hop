@@ -63,6 +63,7 @@ describe('about page', () => {
     expect(text).toContain('MIT');
     const all = links(wrapper);
     expect(all).toContainEqual(['DUJPP, nap.si', 'https://nap.si']);
+    expect(all).toContainEqual(['DERP, o.brezavta.si', 'https://o.brezavta.si']);
     expect(all).toContainEqual(['CC BY-SA 4.0', 'https://creativecommons.org/licenses/by-sa/4.0/']);
     expect(all).toContainEqual([
       'Data source: Mobilitätsverbünde Österreich OG - data.mobilitaetsverbuende.at',

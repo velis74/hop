@@ -11,6 +11,7 @@ import {
 
 const LINKS: [string, string][] = [
   ['DUJPP, nap.si', 'https://nap.si'],
+  ['DERP, o.brezavta.si', 'https://o.brezavta.si'],
   ['CC BY-SA 4.0', 'https://creativecommons.org/licenses/by-sa/4.0/'],
   [
     'Data source: Mobilitätsverbünde Österreich OG - data.mobilitaetsverbuende.at',

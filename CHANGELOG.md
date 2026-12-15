@@ -4,7 +4,7 @@ All notable changes to this project are documented in this file. The format is b
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [0.0.1] - 2026-12-14
+## [0.0.1] - 2026-12-15
 
 ### Added
 
@@ -164,6 +164,9 @@ All notable changes to this project are documented in this file. The format is b
   positions, official for the other real-time feeds. The departures and journey lists show the official and riders
   labels; an estimate is named only to screen readers.
 - The web app is built to `dist/` in the repository root (also the Capacitor `webDir`).
+- Data sources: DERP (o.brezavta.si) is credited next to DUJPP for the IJPP timetable and as the source of the
+  Slovenian real-time data, under DERP's terms of use (free use with credit), on the About page and in the API
+  documentation.
 - Licence: the logo files are not covered by the MIT licence; the use of the hop! name and the logo, also in
   forks, is set out in `TRADEMARKS.md`.
 
