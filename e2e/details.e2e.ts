@@ -329,6 +329,11 @@ test('journey details show each ride, the transfers with their waiting time, wal
     const walkEnd = itinerary.legs.find((leg) => leg.mode === 'walk' && leg.from.id === arrived.id)?.to.scheduled;
     const waits = new Set([minutesBetween(arrived.scheduled, departs.scheduled)]);
     if (walkEnd) waits.add(minutesBetween(walkEnd, departs.scheduled));
+    // A real-time delay can make the timetable wait negative: the wait is then shown from 0 or by expected times.
+    const expectedDeparture = departs.expected ?? departs.scheduled;
+    for (const wait of [...waits]) waits.add(Math.max(0, wait));
+    waits.add(Math.max(0, minutesBetween(arrived.expected ?? arrived.scheduled, expectedDeparture)));
+    if (walkEnd) waits.add(Math.max(0, minutesBetween(walkEnd, expectedDeparture)));
     await expect(main).toContainText(
       new RegExp(`Transfer at ${escapeRegExp(arrived.name)}, (${[...waits].join('|')}) min`, 'u'),
     );

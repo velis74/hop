@@ -179,15 +179,22 @@ test('nearby stop chips show no distance', async ({ page }) => {
   }
 });
 
-test('the two Lesce ŽP chips name their different directions', async ({ page }) => {
+test('the Lesce ŽP chips name the directions the API gives, different ones', async ({ page }) => {
+  const nearby = page.waitForResponse(
+    (response) => response.request().method() === 'GET' && isApiRequest(response.url(), '/api/v1/stops/nearby'),
+  );
   await openLesce(page, LESCE_BLED_SIDE);
+  const answer = (await (await nearby).json()) as { id: string; name: string; direction: string | null }[];
+  // A direction needs enough departures in the next hours, so the API may leave it out at some times of the day.
+  const directions = answer.filter((stop) => stop.name === LESCE_NAME).map((stop) => stop.direction);
+  expect(directions).toHaveLength(2);
+
   const lesce = lesceChips(page);
   await expect(lesce).toHaveCount(2);
   const names = [await chipName(lesce.nth(0)), await chipName(lesce.nth(1))];
-  for (const name of names) expect(name).toMatch(/\btowards \p{Lu}/u);
-  expect(names[0]).not.toBe(names[1]);
-  const towards = names.map((name) => /\btowards (.+?)(?:,|$)/u.exec(name)?.[1]);
-  expect(towards[0], names.join(' / ')).not.toBe(towards[1]);
+  const shown = names.map((name) => /\btowards (.+?)(?:,|$)/u.exec(name)?.[1] ?? null);
+  expect([...shown].sort(), names.join(' / ')).toEqual([...directions].sort());
+  if (shown[0] && shown[1]) expect(shown[0], names.join(' / ')).not.toBe(shown[1]);
 });
 
 test('a chip toggles with Space and with Enter', async ({ page }) => {
