@@ -15,6 +15,10 @@
         },
         {
           "text": "SŽ – Potniški promet"
+        },
+        {
+          "text": "DERP, o.brezavta.si",
+          "url": "https://o.brezavta.si"
         }
       ],
       "licence": {
@@ -22,6 +26,26 @@
         "name": "CC BY-SA 4.0",
         "url": "https://creativecommons.org/licenses/by-sa/4.0/",
         "share_alike": true
+      }
+    },
+    {
+      "country": "SI",
+      "names": [
+        {
+          "name": "IJPP",
+          "real_time": true
+        }
+      ],
+      "attribution": [
+        {
+          "text": "DERP, o.brezavta.si",
+          "url": "https://o.brezavta.si"
+        }
+      ],
+      "licence": {
+        "id": "DERP",
+        "name": "DERP terms of use",
+        "url": "https://o.brezavta.si"
       }
     },
     {

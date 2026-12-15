@@ -29,17 +29,23 @@ def _link(text: str, url: str | None) -> str:
 
 
 def _data_attribution(sources: list[JsonObject]) -> str:
-    """One Markdown list item per licence, naming the attribution of every source under it."""
-    by_licence: dict[str, tuple[JsonObject, list[str]]] = {}
+    """
+    One Markdown list item per licence, naming the attribution of every source under it and the kind of data the
+    licence covers (timetable, real-time or both).
+    """
+    by_licence: dict[str, tuple[JsonObject, list[str], set[bool]]] = {}
     for source in sources:
-        _, names = by_licence.setdefault(source["licence"]["id"], (source["licence"], []))
+        _, names, kinds = by_licence.setdefault(source["licence"]["id"], (source["licence"], [], set()))
+        kinds.update(label["real_time"] for label in source["names"])
         for item in source["attribution"]:
             text = _link(item["text"], item.get("url"))
             if text not in names:
                 names.append(text)
+    data = {frozenset({False}): "Timetable data", frozenset({True}): "Real-time data"}
     return "\n".join(
-        f"- Timetable and real-time data under {_link(licence['name'], licence['url'])}: {'; '.join(names)}"
-        for licence, names in by_licence.values()
+        f"- {data.get(frozenset(kinds), 'Timetable and real-time data')} under "
+        f"{_link(licence['name'], licence['url'])}: {'; '.join(names)}"
+        for licence, names, kinds in by_licence.values()
     )
 
 
