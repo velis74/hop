@@ -63,7 +63,6 @@ describe('about page', () => {
     expect(text).toContain('MIT');
     const all = links(wrapper);
     expect(all).toContainEqual(['DUJPP, nap.si', 'https://nap.si']);
-    expect(all).toContainEqual(['DERP, o.brezavta.si', 'https://o.brezavta.si']);
     expect(all).toContainEqual(['CC BY-SA 4.0', 'https://creativecommons.org/licenses/by-sa/4.0/']);
     expect(all).toContainEqual([
       'Data source: Mobilitätsverbünde Österreich OG - data.mobilitaetsverbuende.at',
@@ -100,6 +99,17 @@ describe('about page', () => {
     );
     const germany = wrapper.findAll('h4').find((h4) => h4.text() === 'Germany');
     expect(germany?.element.nextElementSibling?.textContent).toContain('DELFI real time: ');
+  });
+
+  it('credits DERP next to DUJPP for the IJPP timetable and alone for the IJPP real-time data', async () => {
+    const wrapper = await render();
+
+    const slovenia = wrapper.findAll('h4').find((h4) => h4.text() === 'Slovenia');
+    const items = [...(slovenia?.element.nextElementSibling?.querySelectorAll('li') ?? [])].map((li) => li.textContent);
+    expect(items).toContain(
+      'IJPP: DUJPP, nap.si; SŽ – Potniški promet; DERP, o.brezavta.si, licensed under CC BY-SA 4.0.',
+    );
+    expect(items).toContain('IJPP real time: DERP, o.brezavta.si, licensed under DERP terms of use.');
   });
 
   it('names the real-time feeds in the interface language', async () => {

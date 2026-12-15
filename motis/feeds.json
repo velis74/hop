@@ -55,7 +55,7 @@
       "name": "opentransportdata.swiss terms of use",
       "url": "https://opentransportdata.swiss/en/terms-of-use/"
     },
-    "DERP": {"name": "DERP terms of use: free use with credit", "url": "https://o.brezavta.si"}
+    "DERP": {"name": "DERP terms of use", "url": "https://o.brezavta.si"}
   },
   "credentials": {
     "mvo": {

@@ -9,7 +9,7 @@ from hop.api.main import app
 from hop.api.openapi_docs import ERROR_CODES
 
 URL = re.compile(r"https?://[^\s)\"]+")
-INFRASTRUCTURE = re.compile(r"motis|gtfs|transitous|transitclock|allauth|headless|django", re.IGNORECASE)
+INFRASTRUCTURE = re.compile(r"motis|gtfs|derp|transitous|transitclock|allauth|headless|django", re.IGNORECASE)
 # The error body schemas of fastapi-viewsets describe the library's own error vocabulary.
 LIBRARY_SCHEMAS = {"ApiErrorBody", "ApiFieldError"}
 
@@ -55,7 +55,7 @@ def test_descriptions_do_not_name_the_infrastructure(schema):
         name: value for name, value in schema["components"]["schemas"].items() if name not in LIBRARY_SCHEMAS
     }
 
-    text = URL.sub("", json.dumps(public))
+    text = URL.sub("", json.dumps(public)).replace("DERP, o.brezavta.si", "").replace("DERP terms of use", "")
 
     assert INFRASTRUCTURE.findall(text) == []
 
@@ -66,13 +66,12 @@ def test_the_description_lists_each_attribution_on_its_own_line(schema):
     share_alike = [line for line in lines if line.startswith("- Timetable and real-time data under [CC BY-SA 4.0]")]
     assert len(share_alike) == 1
     assert "[DUJPP, nap.si](https://nap.si); SŽ – Potniški promet" in share_alike[0]
-    assert any(line.startswith("- Timetable and real-time data under [ODbL 1.0]") for line in lines)
+    assert any(line.startswith("- Timetable data under [ODbL 1.0]") for line in lines)
     assert "[DERP, o.brezavta.si](https://o.brezavta.si)" in share_alike[0]
-    derp = [line for line in lines if line.startswith("- Timetable and real-time data under [DERP terms of use")]
-    assert derp == [
-        "- Timetable and real-time data under [DERP terms of use: free use with credit](https://o.brezavta.si): "
-        "[DERP, o.brezavta.si](https://o.brezavta.si)"
-    ]
+    assert (
+        "- Real-time data under [DERP terms of use](https://o.brezavta.si): [DERP, o.brezavta.si](https://o.brezavta.si)"
+        in lines
+    )
     assert any(line.startswith("- Streets and walking routes: © OpenStreetMap contributors") for line in lines)
 
 

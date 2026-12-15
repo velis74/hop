@@ -12,6 +12,7 @@ import {
 const LINKS: [string, string][] = [
   ['DUJPP, nap.si', 'https://nap.si'],
   ['DERP, o.brezavta.si', 'https://o.brezavta.si'],
+  ['DERP terms of use', 'https://o.brezavta.si'],
   ['CC BY-SA 4.0', 'https://creativecommons.org/licenses/by-sa/4.0/'],
   [
     'Data source: Mobilitätsverbünde Österreich OG - data.mobilitaetsverbuende.at',
@@ -46,6 +47,7 @@ test('the About page names every data source and licence with a link', async ({ 
   for (const heading of ['Timetables and real-time data', 'Map', 'Licence of hop!'])
     await expect(sources.getByRole('heading', { level: 3, name: heading, exact: true })).toBeVisible();
   await expect(sources).toContainText('SŽ – Potniški promet');
+  await expect(sources).toContainText('IJPP real time: DERP, o.brezavta.si, licensed under DERP terms of use.');
   await expect(sources).toContainText('© OpenStreetMap contributors');
   await expect(sources).toContainText('MIT');
   for (const [name, href] of LINKS)

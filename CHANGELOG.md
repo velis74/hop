@@ -166,7 +166,7 @@ All notable changes to this project are documented in this file. The format is b
 - The web app is built to `dist/` in the repository root (also the Capacitor `webDir`).
 - Data sources: DERP (o.brezavta.si) is credited next to DUJPP for the IJPP timetable and as the source of the
   Slovenian real-time data, under DERP's terms of use (free use with credit), on the About page and in the API
-  documentation.
+  documentation. The API documentation names the kind of data under each licence (timetable, real-time or both).
 - Licence: the logo files are not covered by the MIT licence; the use of the hop! name and the logo, also in
   forks, is set out in `TRADEMARKS.md`.
 
