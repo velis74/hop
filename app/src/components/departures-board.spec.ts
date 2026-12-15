@@ -59,7 +59,7 @@ async function settle(): Promise<void> {
   }
 }
 
-async function render(props: { stop?: typeof LJUBLJANA; stopIds?: string[] } = {}) {
+async function render(props: { stop?: typeof LJUBLJANA; stopIds?: string[]; showStop?: boolean } = {}) {
   const mounted = await mountApp(DeparturesBoard, { props: { stop: LJUBLJANA, stopIds: ['si:1'], ...props } });
   await settle();
   return mounted;
@@ -116,6 +116,29 @@ describe('DeparturesBoard', () => {
     expect(wrapper.get('[role="table"]').attributes('aria-label')).toBe('Departures from Ljubljana and nearby stops');
     expect(departureItems()[0]).toContain('From Ljubljana');
     expect(departureItems()[1]).toContain('From Ljubljana AP');
+  });
+
+  it('names the stop of each departure when asked to, also for one stop', async () => {
+    mockApi('get', '/departures', [departure({ stop_id: 'si:3', stop_name: 'Ljubljana AP' })]);
+    const { wrapper } = await render({ stopIds: ['si:3'], showStop: true });
+
+    expect(wrapper.get('[role="table"]').attributes('aria-label')).toBe('Departures from Ljubljana');
+    expect(departureItems()[0]).toContain('From Ljubljana AP');
+  });
+
+  it('starts over and loads for another stop with the same stops', async () => {
+    const departures = mockApi('get', '/departures', [departure()]);
+    const { wrapper } = await render({ stopIds: ['si:1', 'si:2'] });
+
+    await wrapper.setProps({ stop: KOPER });
+
+    expect(wrapper.get('h2').text()).toBe('Koper');
+    expect(wrapper.text()).toContain('Loading departures…');
+    await settle();
+
+    expect(departures).toHaveLength(2);
+    expect(wrapper.text()).not.toContain('Loading departures…');
+    expect(departureItems()).toHaveLength(1);
   });
 
   it('loads again when the stops change, keeping the list shown meanwhile', async () => {
@@ -247,6 +270,20 @@ describe('DeparturesBoard', () => {
         'Train LP 3 to Koper: delay now 1 min early.',
       ].join(' '),
     );
+  });
+
+  it('tells apart the departures of a trip that leaves the stop twice', async () => {
+    const loop = [
+      departure({ trip_id: 'loop', delay_minutes: 0 }),
+      departure({ trip_id: 'loop', scheduled_departure: '2026-11-27T10:35:00+01:00', delay_minutes: 5 }),
+    ];
+    mockApi('get', '/departures', loop);
+    await render();
+
+    await advance(REFRESH_MS);
+
+    expect(departureItems()).toHaveLength(2);
+    expect(announcements()).toBe('');
   });
 
   it('does not announce anything when no delay changed', async () => {

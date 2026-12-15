@@ -202,7 +202,9 @@
     "textEquivalent": "Map of the stop {stop}. The list of departures is the text version of this map.",
     "journeyTextEquivalent": "Map of the selected journey. The list of journeys is the text version of this map.",
     "rideTextEquivalent": "Map of the selected ride. The ride details are the text version of this map.",
-    "journeyDetailsTextEquivalent": "Map of the selected journey. The journey details are the text version of this map."
+    "journeyDetailsTextEquivalent": "Map of the selected journey. The journey details are the text version of this map.",
+    "youAreHere": "You are here",
+    "stopsTextEquivalent": "Map of the stop {stop} and the nearby stops. The list of departures is the text version of this map."
   },
   "refresh": {
     "staleSince": "Not updated since {time}"
@@ -307,13 +309,13 @@
   },
   "nearby": {
     "legend": "Nearby stops",
-    "option": "{name}, {modes}, {distance} m",
-    "optionNoModes": "{name}, {distance} m",
+    "option": "{name}, {modes}",
+    "towards": "{name}, towards {direction}",
     "none": "No other stops within {radius} m.",
-    "addedOption": "{name}, {modes}",
     "add": "Add a stop",
     "remove": "Remove {name}",
     "limit": "The departures board shows at most {max} stops. Uncheck a stop to choose another.",
+    "lastChecked": "The departures board shows at least one stop. Check another stop to uncheck this one.",
     "added": "{name} added.",
     "addedChecked": "{name} added and checked.",
     "removed": "{name} removed."

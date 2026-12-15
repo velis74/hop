@@ -202,7 +202,9 @@
     "textEquivalent": "Karte der Haltestelle {stop}. Die Liste der Abfahrten ist die Textfassung dieser Karte.",
     "journeyTextEquivalent": "Karte der ausgewählten Verbindung. Die Liste der Verbindungen ist die Textfassung dieser Karte.",
     "rideTextEquivalent": "Karte der ausgewählten Fahrt. Die Fahrtdetails sind die Textfassung dieser Karte.",
-    "journeyDetailsTextEquivalent": "Karte der ausgewählten Reise. Die Reisedetails sind die Textfassung dieser Karte."
+    "journeyDetailsTextEquivalent": "Karte der ausgewählten Reise. Die Reisedetails sind die Textfassung dieser Karte.",
+    "youAreHere": "Sie sind hier",
+    "stopsTextEquivalent": "Karte der Haltestelle {stop} und der Haltestellen in der Nähe. Die Liste der Abfahrten ist die Textfassung dieser Karte."
   },
   "refresh": {
     "staleSince": "Nicht aktualisiert seit {time}"
@@ -307,13 +309,13 @@
   },
   "nearby": {
     "legend": "Haltestellen in der Nähe",
-    "option": "{name}, {modes}, {distance} m",
-    "optionNoModes": "{name}, {distance} m",
+    "option": "{name}, {modes}",
+    "towards": "{name}, Richtung {direction}",
     "none": "Keine anderen Haltestellen im Umkreis von {radius} m.",
-    "addedOption": "{name}, {modes}",
     "add": "Haltestelle hinzufügen",
     "remove": "{name} entfernen",
     "limit": "Die Abfahrtstafel zeigt höchstens {max} Haltestellen. Wählen Sie eine Haltestelle ab, um eine andere zu wählen.",
+    "lastChecked": "Die Abfahrtstafel zeigt mindestens eine Haltestelle. Wählen Sie eine andere Haltestelle aus, um diese abzuwählen.",
     "added": "{name} hinzugefügt.",
     "addedChecked": "{name} hinzugefügt und ausgewählt.",
     "removed": "{name} entfernt."

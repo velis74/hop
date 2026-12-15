@@ -92,10 +92,12 @@ START_WITHOUT_OFFSET = RequestValidationError(
             "description": (
                 "Departures from the stops whose expected departure (the scheduled one where there is no real-time "
                 "data) lies from `start` (now when omitted) to `window_minutes` later, merged in order of that "
-                "departure. Each departure names the stop it leaves from. Cancelled departures are left out unless "
-                "`include_cancelled` is true; a cancelled departure counts by its scheduled departure. A departure "
-                "of a ride that has already arrived carries its scheduled times without real-time data. Public: no "
-                "login needed.\n\n"
+                "departure. A stop's departures are those from it, from its child stops (platforms) and from the "
+                "stops of the same station in other datasets; each departure names the stop it departs from and is "
+                "listed once, also when two of the requested stops include it. "
+                "Cancelled departures are left out unless `include_cancelled` is true; a cancelled departure counts "
+                "by its scheduled departure. A departure of a ride that has already arrived carries its scheduled "
+                "times without real-time data. Public: no login needed.\n\n"
                 f"{attribution_section(DATA_ATTRIBUTION)}"
             ),
             "response_description": "The departures, in order of departure.",

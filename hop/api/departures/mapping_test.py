@@ -11,6 +11,7 @@ from hop.api.departures.mapping import (
     calls_at,
     delay_source,
     DelaySource,
+    departs_from,
     departure_from,
     departures,
     departures_from_stops,
@@ -24,7 +25,7 @@ from hop.api.departures.mapping import (
     TripStops,
     UnknownStopError,
 )
-from hop.motis import motis_time, MotisNotFoundError, TtlCache
+from hop.motis import motis_time, MotisNotFoundError, stop_dataset, TtlCache
 
 SAMPLES = Path(__file__).parents[3] / "motis" / "samples"
 LJUBLJANA = "ijpp_1122804"
@@ -274,19 +275,171 @@ def test_later_stops_from_the_trip_when_motis_leaves_them_out():
     assert motis.trip_calls == ["20261127_08:56_ijpp_465929"]
 
 
-def test_departure_names_the_requested_stop():
+def test_departure_names_the_stop_it_departs_from():
     stop_time = sample("stoptimes.json")["stopTimes"][0]
-    departure = departure_from(stop_time, [], stop_id="ijpp_1", stop_name="Ljubljana potniška")
-    assert (departure.stop_id, departure.stop_name) == ("ijpp_1", "Ljubljana potniška")
+    stop_time["place"].update(stopId="ijpp_1", name="Ljubljana peron 1", parentId=LJUBLJANA)
+    departure = departure_from(stop_time, [])
+    assert (departure.stop_id, departure.stop_name) == ("ijpp_1", "Ljubljana peron 1")
 
 
-def test_departures_name_the_stop_of_the_answer():
+def test_departures_name_the_stop_of_each_stop_time():
     response = sample("stoptimes.json")
     response["place"]["name"] = "Ljubljana železniška postaja"
     found = run_departures(FakeMotis(response))
-    assert {(departure.stop_id, departure.stop_name) for departure in found} == {
-        (LJUBLJANA, "Ljubljana železniška postaja")
+    assert {(departure.stop_id, departure.stop_name) for departure in found} == {(LJUBLJANA, "Ljubljana")}
+
+
+LESCE_NORTH = "ijpp_1126805"
+LESCE_SOUTH = "ijpp_1126806"
+
+
+def lesce_stop_time(stop_id: str, trip_id: str, line: str, departure: str) -> dict:
+    """A bus stop time at one of the two "Lesce ŽP" stops on opposite sides of the road."""
+    return {
+        "place": {
+            "name": "Lesce ŽP",
+            "stopId": stop_id,
+            "tz": "Europe/Ljubljana",
+            "departure": departure,
+            "scheduledDeparture": departure,
+        },
+        "mode": "BUS",
+        "realTime": False,
+        "headsign": "Bled" if stop_id == LESCE_NORTH else "Radovljica",
+        "tripId": trip_id,
+        "routeType": 3,
+        "displayName": line,
+        "nextStops": [],
     }
+
+
+def lesce_answer(requested: str) -> dict:
+    """MOTIS's answer for either "Lesce ŽP" stop: the stop times of both, as MOTIS matches stops by name."""
+    return {
+        "place": {"name": "Lesce ŽP", "stopId": requested, "tz": "Europe/Ljubljana"},
+        "stopTimes": [
+            lesce_stop_time(LESCE_NORTH, "20261127_09:50_ijpp_1", "RG 1", "2026-11-27T10:05:00Z"),
+            lesce_stop_time(LESCE_SOUTH, "20261127_09:55_ijpp_2", "RG 2", "2026-11-27T10:10:00Z"),
+            # The same line calls at the other side of the road later on its way back.
+            lesce_stop_time(LESCE_SOUTH, "20261127_09:50_ijpp_1", "RG 1", "2026-11-27T10:40:00Z"),
+        ],
+    }
+
+
+def lesce_motis() -> FakeMotis:
+    return FakeMotis(other_stops={stop_id: lesce_answer(stop_id) for stop_id in (LESCE_NORTH, LESCE_SOUTH)})
+
+
+def test_departures_of_a_stop_leave_out_the_stops_of_the_same_name():
+    north = asyncio.run(
+        departures(lesce_motis(), LESCE_NORTH, destination=None, window_minutes=60, start=NOW, trips=TripStops())
+    )
+    south = asyncio.run(
+        departures(lesce_motis(), LESCE_SOUTH, destination=None, window_minutes=60, start=NOW, trips=TripStops())
+    )
+
+    assert [(d.stop_id, d.line, d.scheduled_departure.isoformat()) for d in north] == [
+        (LESCE_NORTH, "RG 1", "2026-11-27T11:05:00+01:00")
+    ]
+    assert [(d.stop_id, d.line, d.scheduled_departure.isoformat()) for d in south] == [
+        (LESCE_SOUTH, "RG 2", "2026-11-27T11:10:00+01:00"),
+        (LESCE_SOUTH, "RG 1", "2026-11-27T11:40:00+01:00"),
+    ]
+
+
+def test_departures_of_a_station_include_its_child_stops():
+    response = sample("stoptimes.json")
+    first, second, third = response["stopTimes"]
+    first["place"].update(stopId="ijpp_11", name="Ljubljana 1", parentId=LJUBLJANA)
+    second["place"].update(stopId="ijpp_12", name="Ljubljana 2", parentId=LJUBLJANA)
+    third["place"].update(stopId="ijpp_13", name="Ljubljana AP", parentId="ijpp_14")
+
+    found = run_departures(FakeMotis(response))
+
+    assert [(d.stop_id, d.stop_name, d.line) for d in found] == [
+        ("ijpp_11", "Ljubljana 1", "EC 214"),
+        ("ijpp_12", "Ljubljana 2", "MV 431"),
+    ]
+
+
+MUENCHEN = "ijpp_INTL-8000261"
+
+
+def muenchen_stop_time(stop_id: str, name: str, line: str, departure: str, parent_id: str | None = None) -> dict:
+    stop_time = lesce_stop_time(stop_id, f"20261127_{line}_{stop_dataset(stop_id)}", line, departure)
+    stop_time["place"].update(name=name, tz="Europe/Berlin", parentId=parent_id)
+    return stop_time
+
+
+def muenchen_answer() -> dict:
+    """MOTIS's answer for München Hbf of the ijpp dataset: stop times only at the de-delfi stops of the station."""
+    return {
+        "place": {"name": "München Hbf", "stopId": MUENCHEN, "tz": "Europe/Berlin"},
+        "stopTimes": [
+            muenchen_stop_time(
+                "de-delfi_de:09162:100:40:81",
+                "München Hbf Gl.26",
+                "RE 1",
+                "2026-11-27T10:05:00Z",
+                parent_id="de-delfi_de:09162:100",
+            ),
+            muenchen_stop_time("de-delfi_de:09162:6:40", "Hauptbahnhof", "S 2", "2026-11-27T10:10:00Z"),
+            # A stop of the requested dataset with a similar name, not part of the station.
+            muenchen_stop_time("ijpp_INTL-8000262", "München Hbf Nord", "IC 3", "2026-11-27T10:15:00Z"),
+        ],
+    }
+
+
+def test_departures_of_a_stop_include_the_stops_of_the_station_in_other_datasets():
+    motis = FakeMotis(other_stops={MUENCHEN: muenchen_answer()})
+
+    found = asyncio.run(departures(motis, MUENCHEN, destination=None, window_minutes=60, start=NOW, trips=TripStops()))
+
+    assert [(d.stop_id, d.stop_name, d.line) for d in found] == [
+        ("de-delfi_de:09162:100:40:81", "München Hbf Gl.26", "RE 1"),
+        ("de-delfi_de:09162:6:40", "Hauptbahnhof", "S 2"),
+    ]
+
+
+@pytest.mark.parametrize(
+    ("place", "expected"),
+    [
+        ({"stopId": LESCE_NORTH}, True),
+        ({"stopId": "ijpp_1", "parentId": LESCE_NORTH}, True),
+        ({"stopId": "de-delfi_de:09162:6:40"}, True),
+        ({"stopId": "de-delfi_de:09162:100:40:81", "parentId": "de-delfi_de:09162:100"}, True),
+        ({"stopId": LESCE_SOUTH}, False),
+        ({"stopId": "ijpp_1", "parentId": LESCE_SOUTH}, False),
+    ],
+)
+def test_departs_from(place, expected):
+    assert departs_from({"place": place}, LESCE_NORTH) is expected
+
+
+def test_departures_from_stops_list_a_departure_once():
+    found = run_departures_from_stops(lesce_motis(), [LESCE_NORTH, LESCE_SOUTH])
+
+    assert [(d.stop_id, d.trip_id, d.scheduled_departure.isoformat()) for d in found] == [
+        (LESCE_NORTH, "20261127_09:50_ijpp_1", "2026-11-27T11:05:00+01:00"),
+        (LESCE_SOUTH, "20261127_09:55_ijpp_2", "2026-11-27T11:10:00+01:00"),
+        (LESCE_SOUTH, "20261127_09:50_ijpp_1", "2026-11-27T11:40:00+01:00"),
+    ]
+
+
+def test_departures_of_a_station_and_its_platform_list_each_departure_once():
+    station = sample("stoptimes.json")
+    for stop_time in station["stopTimes"]:
+        stop_time["place"].update(stopId="ijpp_11", name="Ljubljana 1", parentId=LJUBLJANA)
+    platform = copy.deepcopy(station)
+    platform["place"].update(stopId="ijpp_11", name="Ljubljana 1")
+
+    found = run_departures_from_stops(FakeMotis(station, other_stops={"ijpp_11": platform}), [LJUBLJANA, "ijpp_11"])
+
+    assert [(d.stop_id, d.line) for d in found] == [
+        ("ijpp_11", "EC 214"),
+        ("ijpp_11", "MV 431"),
+        ("ijpp_11", "LP 3211"),
+    ]
 
 
 @pytest.mark.parametrize(

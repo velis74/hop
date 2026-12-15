@@ -53,3 +53,83 @@ export function watchPosition(
   );
   return () => navigator.geolocation.clearWatch(id);
 }
+
+interface NativePermissions {
+  location: string;
+  coarseLocation: string;
+}
+
+interface AppStateApi {
+  addListener(
+    event: 'appStateChange',
+    listener: (state: { isActive: boolean }) => void,
+  ): Promise<{ remove(): Promise<void> }>;
+}
+
+/** Whether the location permission is granted (approximate is enough), without asking for it. */
+export async function locationPermissionGranted(): Promise<boolean> {
+  try {
+    if (isNative()) {
+      const { Geolocation } = await import('@capacitor/geolocation');
+      const status: NativePermissions = await Geolocation.checkPermissions();
+      return status.location === 'granted' || status.coarseLocation === 'granted';
+    }
+    const status = await navigator.permissions?.query({ name: 'geolocation' });
+    return status?.state === 'granted';
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Follows the device position while the location permission is granted and never asks for it: `onPosition` with
+ * every new position, null while there is none. The permission is checked again when it changes (web) or when the
+ * native app resumes. Returns the function that stops following.
+ */
+export function watchGrantedPosition(onPosition: (coords: Coordinates | null) => void): () => void {
+  let stopped = false;
+  let check = 0;
+  let stopWatch: (() => void) | null = null;
+  const cleanups: (() => void)[] = [];
+
+  async function recheck(): Promise<void> {
+    const current = ++check;
+    const granted = await locationPermissionGranted();
+    if (stopped || current !== check || (granted && stopWatch)) return;
+    stopWatch?.();
+    stopWatch = null;
+    onPosition(null);
+    if (granted) stopWatch = watchPosition(onPosition, () => onPosition(null));
+  }
+  const onChange = () => void recheck();
+
+  void (async () => {
+    try {
+      if (isNative()) {
+        // Capacitor's App plugin is a proxy that answers every property, `then` included: not awaited as a value.
+        const app = (await import('@capacitor/app')).App as unknown as AppStateApi;
+        const handle = await app.addListener('appStateChange', ({ isActive }) => {
+          if (isActive) onChange();
+        });
+        if (stopped) void handle.remove();
+        else cleanups.push(() => void handle.remove());
+      } else {
+        const status = await navigator.permissions?.query({ name: 'geolocation' });
+        if (status && !stopped) {
+          status.addEventListener('change', onChange);
+          cleanups.push(() => status.removeEventListener('change', onChange));
+        }
+      }
+    } catch {
+      // Without the Permissions API or the App plugin the permission is checked once.
+    }
+    if (!stopped) await recheck();
+  })();
+
+  return () => {
+    stopped = true;
+    stopWatch?.();
+    stopWatch = null;
+    cleanups.forEach((cleanup) => cleanup());
+  };
+}

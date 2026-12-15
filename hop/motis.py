@@ -7,7 +7,7 @@ import weakref
 
 from collections import OrderedDict
 from collections.abc import Awaitable, Callable
-from datetime import datetime, UTC
+from datetime import datetime, timedelta, UTC
 from pathlib import Path
 from typing import Any
 
@@ -109,6 +109,51 @@ def motis_time(moment: datetime) -> str:
 MAX_DIRECT_WALK_SECONDS = 3600
 """Longest walking-only connection a plan answers (`maxDirectTime`)."""
 
+MIN_STOP_TIMES_WINDOW_SECONDS = 15 * 60
+"""Shortest piece `stop_times` splits a window into when MOTIS refuses it for too many datapoints."""
+
+STOP_TIMES_PIECE_CONCURRENCY = 2
+"""Most pieces of one split stop times window requested from MOTIS at a time."""
+
+
+def _stop_time_moment(stop_time: JsonObject) -> datetime:
+    place = stop_time.get("place") or {}
+    for key in ("departure", "scheduledDeparture", "arrival", "scheduledArrival"):
+        if place.get(key):
+            return datetime.fromisoformat(place[key])
+    return datetime.min.replace(tzinfo=UTC)
+
+
+def _stop_time_identity(stop_time: JsonObject) -> tuple[Any, ...]:
+    place = stop_time.get("place") or {}
+    return stop_time.get("tripId"), place.get("stopId"), place.get("scheduledDeparture"), place.get("scheduledArrival")
+
+
+def merge_stop_times(*answers: JsonObject) -> JsonObject:
+    """
+    The first MOTIS stop times answer with the stop times of all `answers` in time order; a stop time of the same trip
+    at the same stop and time is kept once (adjacent windows may both answer it).
+    """
+    merged: dict[tuple[Any, ...], JsonObject] = {}
+    for answer in answers:
+        for stop_time in answer.get("stopTimes", []):
+            merged.setdefault(_stop_time_identity(stop_time), stop_time)
+    return {**answers[0], "stopTimes": sorted(merged.values(), key=_stop_time_moment)}
+
+
+class MotisTooManyDatapointsError(Exception):
+    """MOTIS refused the request because its answer would hold more datapoints than MOTIS allows (422)."""
+
+
+def _is_too_many_datapoints(response: httpx.Response) -> bool:
+    if response.status_code != 422:
+        return False
+    try:
+        error = response.json().get("error")
+    except (ValueError, AttributeError):
+        return False
+    return isinstance(error, str) and "datapoints is not allowed" in error
+
 
 class MotisClient:
     """Reads the MOTIS API at `base_url`; every failure to get an answer raises `MotisUnavailableError`."""
@@ -119,14 +164,21 @@ class MotisClient:
     async def aclose(self) -> None:
         await self._http.aclose()
 
-    async def _get(self, path: str, params: dict[str, Any], *, not_found: tuple[int, ...] = ()) -> Any:
-        """GET `path`; a status in `not_found` raises `MotisNotFoundError`, any other error `MotisUnavailableError`."""
+    async def _get(
+        self, path: str, params: dict[str, Any], *, not_found: tuple[int, ...] = (), too_many_datapoints: bool = False
+    ) -> Any:
+        """
+        GET `path`; a status in `not_found` raises `MotisNotFoundError`, MOTIS's 422 for more than its datapoint
+        limit `MotisTooManyDatapointsError` when `too_many_datapoints`, any other error `MotisUnavailableError`.
+        """
         try:
             response = await self._http.get(path, params=params)
         except httpx.HTTPError as error:
             raise MotisUnavailableError(type(error).__name__) from error
         if response.status_code in not_found:
             raise MotisNotFoundError(response.text)
+        if too_many_datapoints and _is_too_many_datapoints(response):
+            raise MotisTooManyDatapointsError(response.text)
         if response.is_error:
             raise MotisUnavailableError(f"http_{response.status_code}")
         try:
@@ -177,21 +229,42 @@ class MotisClient:
 
     async def stop_times(self, stop_id: str, start: datetime, window_seconds: int) -> JsonObject:
         """
-        Departures from `stop_id` from `start` on, with each trip's later stops (`nextStops`). MOTIS returns at least
-        one departure, which may lie beyond the window. Raises `MotisNotFoundError` for an unknown stop.
+        Departures from `start` on, with each trip's later stops (`nextStops`). MOTIS answers the stop times of
+        `stop_id`, of its child stops and of its equivalents: stops with a similar name and the stops of the same
+        station in other datasets; `place.stopId` of each stop time is the stop the vehicle departs from. MOTIS
+        returns at least one departure, which may lie beyond the window. When the window holds more stop times than
+        MOTIS answers (422), its two halves are read instead, each split again down to `MIN_STOP_TIMES_WINDOW_SECONDS`,
+        and merged by `merge_stop_times`; a refused shortest piece raises `MotisUnavailableError`. Raises
+        `MotisNotFoundError` for an unknown stop.
         """
-        return await self._get(
-            "/api/v6/stoptimes",
-            {
-                "stopId": stop_id,
-                "time": motis_time(start),
-                "window": window_seconds,
-                "n": 1,
-                "fetchStops": "true",
-                "withAlerts": "false",
-            },
-            not_found=(404,),
-        )
+        semaphore = asyncio.Semaphore(STOP_TIMES_PIECE_CONCURRENCY)
+
+        async def piece(piece_start: datetime, seconds: int) -> JsonObject:
+            try:
+                async with semaphore:
+                    return await self._get(
+                        "/api/v6/stoptimes",
+                        {
+                            "stopId": stop_id,
+                            "time": motis_time(piece_start),
+                            "window": seconds,
+                            "n": 1,
+                            "fetchStops": "true",
+                            "withAlerts": "false",
+                        },
+                        not_found=(404,),
+                        too_many_datapoints=True,
+                    )
+            except MotisTooManyDatapointsError:
+                if seconds <= MIN_STOP_TIMES_WINDOW_SECONDS:
+                    raise MotisUnavailableError("http_422") from None
+            first = max(seconds // 2, MIN_STOP_TIMES_WINDOW_SECONDS)
+            halves = await asyncio.gather(
+                piece(piece_start, first), piece(piece_start + timedelta(seconds=first), seconds - first)
+            )
+            return merge_stop_times(*halves)
+
+        return await piece(start, window_seconds)
 
     async def trip(self, trip_id: str) -> JsonObject:
         """

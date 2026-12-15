@@ -3,11 +3,38 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { nativeCurrentPosition, nativeWatchPosition } from '../native/geolocation';
 import { mockGeolocation } from '../test-utils';
 
-import { currentPosition, watchPosition } from './use-geolocation';
+import { currentPosition, locationPermissionGranted, watchGrantedPosition, watchPosition } from './use-geolocation';
+
+const capacitor = vi.hoisted(() => ({
+  permissions: { location: 'prompt', coarseLocation: 'prompt' },
+  appStateListeners: [] as ((state: { isActive: boolean }) => void)[],
+  removed: 0,
+}));
 
 vi.mock('../native/geolocation', () => ({
   nativeCurrentPosition: vi.fn(async () => ({ coords: { lat: 46.1, lon: 14.6 } })),
   nativeWatchPosition: vi.fn(() => () => undefined),
+}));
+
+vi.mock('@capacitor/geolocation', () => ({
+  Geolocation: {
+    checkPermissions: vi.fn(async () => ({ ...capacitor.permissions })),
+    requestPermissions: vi.fn(async () => ({ location: 'granted', coarseLocation: 'granted' })),
+  },
+}));
+
+vi.mock('@capacitor/app', () => ({
+  App: {
+    addListener: vi.fn(async (_event: string, listener: (state: { isActive: boolean }) => void) => {
+      capacitor.appStateListeners.push(listener);
+      return {
+        remove: async () => {
+          capacitor.removed += 1;
+          capacitor.appStateListeners.splice(capacitor.appStateListeners.indexOf(listener), 1);
+        },
+      };
+    }),
+  },
 }));
 
 describe('currentPosition', () => {
@@ -177,5 +204,166 @@ describe('in the native app', () => {
     watchPosition(vi.fn(), vi.fn())();
     expect(nativeCurrentPosition).not.toHaveBeenCalled();
     expect(nativeWatchPosition).not.toHaveBeenCalled();
+  });
+});
+
+/** A geolocation permission of the browser whose state the test changes. */
+function stubPermission(initial: PermissionState) {
+  const listeners = new Set<() => void>();
+  const status = {
+    state: initial,
+    addEventListener: (_type: string, listener: () => void) => void listeners.add(listener),
+    removeEventListener: (_type: string, listener: () => void) => void listeners.delete(listener),
+  };
+  Object.defineProperty(navigator, 'permissions', {
+    configurable: true,
+    value: { query: async () => status },
+  });
+  return {
+    listeners,
+    change(state: PermissionState) {
+      status.state = state;
+      listeners.forEach((listener) => listener());
+    },
+  };
+}
+
+/** A browser watch the test moves; counts the watches started and cleared. */
+function stubBrowserWatch() {
+  const watch: { started: number; cleared: number; move: (coords: { lat: number; lon: number }) => void } = {
+    started: 0,
+    cleared: 0,
+    move: () => undefined,
+  };
+  Object.defineProperty(navigator, 'geolocation', {
+    configurable: true,
+    value: {
+      getCurrentPosition: () => undefined,
+      watchPosition(success: PositionCallback) {
+        watch.started += 1;
+        watch.move = ({ lat, lon }) => success({ coords: { latitude: lat, longitude: lon } } as GeolocationPosition);
+        return watch.started;
+      },
+      clearWatch: () => void (watch.cleared += 1),
+    },
+  });
+  return watch;
+}
+
+/** Lets dynamic imports and pending checks finish. */
+function settle(): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, 0));
+}
+
+describe('locationPermissionGranted', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    delete (navigator as { permissions?: Permissions }).permissions;
+    capacitor.permissions = { location: 'prompt', coarseLocation: 'prompt' };
+  });
+
+  it.each([
+    ['granted', true],
+    ['prompt', false],
+    ['denied', false],
+  ] as const)('reads a %s permission of the browser', async (state, granted) => {
+    stubPermission(state);
+    await expect(locationPermissionGranted()).resolves.toBe(granted);
+  });
+
+  it('is false without the Permissions API', async () => {
+    await expect(locationPermissionGranted()).resolves.toBe(false);
+  });
+
+  it('reads the plugin permission in the native app, approximate being enough, without asking', async () => {
+    vi.stubGlobal('Capacitor', { isNativePlatform: () => true, getPlatform: () => 'android' });
+    stubPermission('denied');
+    const { Geolocation } = await import('@capacitor/geolocation');
+
+    await expect(locationPermissionGranted()).resolves.toBe(false);
+    capacitor.permissions = { location: 'denied', coarseLocation: 'granted' };
+    await expect(locationPermissionGranted()).resolves.toBe(true);
+    capacitor.permissions = { location: 'granted', coarseLocation: 'denied' };
+    await expect(locationPermissionGranted()).resolves.toBe(true);
+    expect(Geolocation.requestPermissions).not.toHaveBeenCalled();
+  });
+});
+
+describe('watchGrantedPosition', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    delete (navigator as { permissions?: Permissions }).permissions;
+    capacitor.permissions = { location: 'prompt', coarseLocation: 'prompt' };
+    vi.mocked(nativeWatchPosition).mockClear();
+  });
+
+  it('follows the position while the browser permission is granted, following its changes', async () => {
+    const permission = stubPermission('granted');
+    const watch = stubBrowserWatch();
+    const positions: unknown[] = [];
+
+    const stop = watchGrantedPosition((coords) => positions.push(coords));
+    await settle();
+    watch.move({ lat: 46.05, lon: 14.5 });
+    permission.change('denied');
+    await settle();
+    permission.change('granted');
+    await settle();
+    watch.move({ lat: 46.06, lon: 14.51 });
+    stop();
+
+    expect(positions).toEqual([null, { lat: 46.05, lon: 14.5 }, null, null, { lat: 46.06, lon: 14.51 }]);
+    expect(watch.started).toBe(2);
+    expect(watch.cleared).toBe(2);
+    expect(permission.listeners.size).toBe(0);
+  });
+
+  it('neither watches nor asks while the permission is not granted', async () => {
+    stubPermission('prompt');
+    const watch = stubBrowserWatch();
+    const positions: unknown[] = [];
+
+    watchGrantedPosition((coords) => positions.push(coords))();
+    await settle();
+    watchGrantedPosition((coords) => positions.push(coords));
+    await settle();
+
+    expect(watch.started).toBe(0);
+    expect(positions).toEqual([null]);
+  });
+
+  it('in the native app, watches only with the plugin permission, checked again when the app resumes', async () => {
+    vi.stubGlobal('Capacitor', { isNativePlatform: () => true, getPlatform: () => 'android' });
+    const { Geolocation } = await import('@capacitor/geolocation');
+    const stopNative = vi.fn();
+    vi.mocked(nativeWatchPosition).mockImplementation((onPosition) => {
+      onPosition({ lat: 46, lon: 14 });
+      return stopNative;
+    });
+    const positions: unknown[] = [];
+
+    const stop = watchGrantedPosition((coords) => positions.push(coords));
+    await settle();
+    expect(nativeWatchPosition).not.toHaveBeenCalled();
+
+    capacitor.permissions = { location: 'prompt', coarseLocation: 'granted' };
+    capacitor.appStateListeners.forEach((listener) => listener({ isActive: false }));
+    await settle();
+    expect(nativeWatchPosition).not.toHaveBeenCalled();
+
+    capacitor.appStateListeners.forEach((listener) => listener({ isActive: true }));
+    await settle();
+    expect(nativeWatchPosition).toHaveBeenCalledTimes(1);
+
+    capacitor.appStateListeners.forEach((listener) => listener({ isActive: true }));
+    await settle();
+    expect(nativeWatchPosition).toHaveBeenCalledTimes(1);
+
+    stop();
+    await settle();
+    expect(positions).toEqual([null, null, { lat: 46, lon: 14 }]);
+    expect(stopNative).toHaveBeenCalledTimes(1);
+    expect(capacitor.appStateListeners).toEqual([]);
+    expect(Geolocation.requestPermissions).not.toHaveBeenCalled();
   });
 });

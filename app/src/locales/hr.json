@@ -202,7 +202,9 @@
     "textEquivalent": "Karta stanice {stop}. Popis polazaka tekstualna je inačica ove karte.",
     "journeyTextEquivalent": "Karta odabrane veze. Popis veza tekstualna je inačica ove karte.",
     "rideTextEquivalent": "Karta odabrane vožnje. Pojedinosti vožnje tekstualna su inačica ove karte.",
-    "journeyDetailsTextEquivalent": "Karta odabranog putovanja. Pojedinosti putovanja tekstualna su inačica ove karte."
+    "journeyDetailsTextEquivalent": "Karta odabranog putovanja. Pojedinosti putovanja tekstualna su inačica ove karte.",
+    "youAreHere": "Ovdje ste",
+    "stopsTextEquivalent": "Karta stanice {stop} i obližnjih stanica. Popis polazaka tekstualna je inačica ove karte."
   },
   "refresh": {
     "staleSince": "Nije ažurirano od {time}"
@@ -307,13 +309,13 @@
   },
   "nearby": {
     "legend": "Obližnje stanice",
-    "option": "{name}, {modes}, {distance} m",
-    "optionNoModes": "{name}, {distance} m",
+    "option": "{name}, {modes}",
+    "towards": "{name}, smjer {direction}",
     "none": "Nema drugih stanica unutar {radius} m.",
-    "addedOption": "{name}, {modes}",
     "add": "Dodaj stanicu",
     "remove": "Ukloni {name}",
     "limit": "Ploča polazaka prikazuje najviše {max} stanica. Poništite odabir jedne stanice da biste odabrali drugu.",
+    "lastChecked": "Ploča polazaka prikazuje barem jednu stanicu. Odaberite drugu stanicu da biste poništili odabir ove.",
     "added": "Stanica {name} je dodana.",
     "addedChecked": "Stanica {name} je dodana i odabrana.",
     "removed": "Stanica {name} je uklonjena."

@@ -10,7 +10,7 @@
     <stale-notice :updated-at="updatedAt" :now="scheduler.now.value" />
 
     <template v-if="departureList">
-      <departures-list :departures="departureList" :label="listLabel" :show-stop="stopIds.length > 1" />
+      <departures-list :departures="departureList" :label="listLabel" :show-stop="showStop ?? stopIds.length > 1" />
       <p v-if="!departureList.length" class="mt-2">{{ t('departures.empty', { minutes: WINDOW_MINUTES }) }}</p>
       <p v-if="updatedAt" class="text-body-medium text-medium-emphasis mt-2">
         {{ t('departures.updatedAt', { time: formatTime(new Date(updatedAt)) }) }}
@@ -32,8 +32,13 @@ import { useTimeFormat } from '../composables/use-time-format';
 import DeparturesList from './departures-list.vue';
 import StaleNotice from './stale-notice.vue';
 
-/** `stopIds` are the stops whose departures the board merges, `stop` first. */
-const props = defineProps<{ stop: Stop; stopIds: string[] }>();
+/**
+ * `stop` names the board, `stopIds` are the stops whose departures the board merges; `showStop` names the stop of each
+ * departure, by default when the board merges more than one stop.
+ */
+const props = withDefaults(defineProps<{ stop: Stop; stopIds: string[]; showStop?: boolean }>(), {
+  showStop: undefined,
+});
 
 const WINDOW_MINUTES = 60;
 
@@ -55,7 +60,8 @@ const listLabel = computed(() =>
     : t('departures.listLabel', { stop: props.stop.name }),
 );
 
-const departureKey = (departure: Departure) => `${departure.stop_id}:${departure.trip_id}`;
+const departureKey = (departure: Departure) =>
+  `${departure.stop_id}:${departure.trip_id}:${departure.scheduled_departure}`;
 
 function delayLabel(minutes: number): string {
   if (minutes > 0) return t('departures.delay', { minutes });
@@ -105,14 +111,17 @@ async function load(): Promise<void> {
 
 const scheduler = useRefreshScheduler(load);
 
+// Another stop starts over with an empty board.
 watch(
-  () => props.stop.id,
-  () => {
-    departureList.value = null;
-    updatedAt.value = null;
-    announcement.value = '';
+  [() => props.stop.id, stopKey],
+  ([stopId], previous) => {
+    if (previous && stopId !== previous[0]) {
+      departureList.value = null;
+      updatedAt.value = null;
+      announcement.value = '';
+    }
+    scheduler.loadNow();
   },
+  { immediate: true },
 );
-
-watch(stopKey, () => scheduler.loadNow(), { immediate: true });
 </script>
