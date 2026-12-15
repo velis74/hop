@@ -28,7 +28,9 @@
           <v-icon v-if="isChecked(chip.stop.id)" icon="mdi-check" size="small" aria-hidden="true" />
           <v-icon v-for="icon in modeIcons(chip.stop.modes)" :key="icon" :icon="icon" size="small" aria-hidden="true" />
           <span>{{ chip.stop.name }}</span>
-          <span v-if="chip.direction" class="nearby-chip__direction">→ {{ chip.direction }}</span>
+          <span v-if="chip.direction" class="nearby-chip__direction" :title="chip.direction">
+            → {{ chip.direction }}
+          </span>
         </span>
         <button
           v-if="chip.added"
@@ -84,6 +86,8 @@ export interface NearbyChip {
 const props = defineProps<{ stop: Stop }>();
 /** Ids of the checked stops, From included when it is checked. */
 const model = defineModel<string[]>({ required: true });
+/** Id of the From stop the checked ids belong to; another From starts with its default checks. */
+const owner = defineModel<string | null>('owner', { default: null });
 /** `checkedStops`: the checked stops, in the order of their ids in the model; `chips`: every chip, From first. */
 const emit = defineEmits<{ checkedStops: [stops: Stop[]]; chips: [chips: NearbyChip[]] }>();
 
@@ -226,25 +230,37 @@ function add(id: string | null): void {
 async function remove(id: string): Promise<void> {
   const stop = addedStops.value.find((added) => added.id === id);
   preferences.removeStop(props.stop.id, id);
-  setChecked(id, false);
+  // The board is never empty: without another checked stop, From is checked.
+  if (isChecked(id)) {
+    const rest = model.value.filter((other) => other !== id);
+    model.value = rest.length ? rest : [props.stop.id];
+  }
   if (stop) announcement.value = t('nearby.removed', { name: stop.name });
   await nextTick();
   root.value?.querySelector<HTMLElement>(`.nearby-add ${TEXT_INPUT}`)?.focus();
 }
 
 /**
- * Checks `stop` and loads the stops around it; checks the added ones and those served by a mode the user includes by
- * default.
+ * Loads the stops around `stop`. The checks of the same From stay, without the ids that have no chip; another From is
+ * checked with the added stops and those served by a mode the user includes by default.
  */
 async function load(stop: Stop): Promise<void> {
   const current = ++sequence;
   stops.value = null;
   announcement.value = '';
-  if (!isChecked(stop.id)) model.value = [stop.id];
+  const kept = owner.value === stop.id && model.value.length > 0;
+  owner.value = stop.id;
+  if (!kept) model.value = [stop.id];
   try {
     const found = await nearbyStops(stop.lat, stop.lon, RADIUS_M);
     if (current !== sequence) return;
     stops.value = found;
+    if (kept) {
+      const shown = new Set(chips.value.map((chip) => chip.stop.id));
+      const checked = model.value.filter((id) => shown.has(id));
+      if (checked.length < model.value.length) model.value = checked.length ? checked : [stop.id];
+      return;
+    }
     const included = chips.value.filter(
       (chip) =>
         chip.added ||

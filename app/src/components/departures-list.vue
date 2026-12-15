@@ -54,7 +54,9 @@ const VIA_STOPS = 4;
 /** How long (ms) a new or changed departure keeps its row state. */
 const ROW_STATE_MS = 1500;
 
-const departureKey = (departure: Departure) => `${departure.stop_id}:${departure.trip_id}`;
+/** A trip can leave the same stop twice in the window (a loop): the scheduled departure tells them apart. */
+const departureKey = (departure: Departure) =>
+  `${departure.stop_id}:${departure.trip_id}:${departure.scheduled_departure}`;
 
 const rows = computed<RowValue[]>(() =>
   props.departures.map((departure) => ({
@@ -232,7 +234,7 @@ const columns = computed<ResponsiveColumnDefinitions>(() => {
 });
 
 function mainId(row: RowValue): string {
-  return `${idPrefix}-${row.stop_id}-${row.trip_id}`.replace(/[^\w-]/gu, '_');
+  return `${idPrefix}-${row.stop_id}-${row.trip_id}-${row.scheduled_departure}`.replace(/[^\w-]/gu, '_');
 }
 
 /** The details of the departure's ride, boarding at its stop at the time of the departure. */

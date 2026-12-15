@@ -35,16 +35,28 @@ function wait(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
-async function render(stop = LJUBLJANA, modelValue: string[] = [], locale?: SupportedLocale) {
+/**
+ * Mounts the chips of `stop`; a given `modelValue` is the selection of `owner`, by default of `stop`. Without a
+ * `modelValue` the owner is not bound.
+ */
+async function render(
+  stop = LJUBLJANA,
+  modelValue: string[] = [],
+  locale?: SupportedLocale,
+  owner: string | null | undefined = modelValue.length ? stop.id : undefined,
+) {
   const { wrapper } = await mountApp(NearbyStops, {
     props: { stop },
-    models: { modelValue },
+    models: { modelValue, ...(owner === undefined ? {} : { owner }) },
     locale,
   });
-  // `mountApp` applies a model update only once the wrapper exists; the one emitted during setup is applied here.
+  // `mountApp` applies a model update only once the wrapper exists; the ones emitted during setup are applied here.
   const early = wrapper.emitted<[string[]]>('update:modelValue')?.at(-1)?.[0];
   if (early && JSON.stringify(wrapper.props('modelValue')) === JSON.stringify(modelValue))
     await wrapper.setProps({ modelValue: early });
+  const earlyOwner = wrapper.emitted<[string]>('update:owner')?.at(-1)?.[0];
+  if (owner !== undefined && earlyOwner && wrapper.props('owner') === owner)
+    await wrapper.setProps({ owner: earlyOwner });
   await flushPromises();
   return wrapper;
 }
@@ -150,6 +162,13 @@ describe('NearbyStops', () => {
     ]);
     expect(options[0].box.findAll(':scope > span').map((part) => part.text())).toEqual(['Ljubljana', '→ Kamnik']);
     expect(options[2].box.find('.nearby-chip__direction').exists()).toBe(false);
+  });
+
+  it('gives the direction its full text as a title', async () => {
+    mockApi('get', '/stops/nearby', [{ ...AROUND[2], direction: 'Ljubljana Tomačevo, Šmartinski park' }]);
+    const wrapper = await render();
+
+    expect(wrapper.get('.nearby-chip__direction').attributes('title')).toBe('Ljubljana Tomačevo, Šmartinski park');
   });
 
   it('says the direction in the interface language', async () => {
@@ -317,6 +336,50 @@ describe('NearbyStops', () => {
     expect(checkboxes(wrapper)[0]).toMatchObject({ label: 'Koper, Train', checked: true });
   });
 
+  it('starts with From and its default checks when From changes to a stop that is checked', async () => {
+    setActivePinia(createPinia());
+    usePreferencesStore().setNearbyModes(['other']);
+    mockApi('get', '/stops/nearby', AROUND);
+    const wrapper = await render(LJUBLJANA, [], undefined, null);
+    expect(wrapper.props('owner')).toBe('si:1');
+    await checkbox(wrapper, 'Kolodvor').box.trigger('click');
+    expect(wrapper.props('modelValue')).toEqual(['si:1', 'si:4', 'si:3']);
+
+    await wrapper.setProps({ stop: AROUND[2] });
+    await flushPromises();
+
+    expect(wrapper.props('owner')).toBe('si:3');
+    expect(wrapper.props('modelValue')).toEqual(['si:3', 'si:4']);
+    expect(checkbox(wrapper, 'Ljubljana').checked).toBe(false);
+  });
+
+  it('keeps the checks of the same From when it mounts again, From unchecked included', async () => {
+    mockApi('get', '/stops/nearby', AROUND);
+    const wrapper = await render(LJUBLJANA, ['si:3', 'si:5']);
+
+    expect(wrapper.props('modelValue')).toEqual(['si:3', 'si:5']);
+    expect(wrapper.emitted('update:modelValue')).toBeUndefined();
+    expect(checkboxes(wrapper).map((option) => option.checked)).toEqual([false, true, false, true]);
+  });
+
+  it('drops the kept checks without a chip, and checks From when none is left', async () => {
+    mockApi('get', '/stops/nearby', AROUND);
+    const kept = await render(LJUBLJANA, ['si:3', 'x:9']);
+    expect(kept.props('modelValue')).toEqual(['si:3']);
+    kept.unmount();
+
+    const emptied = await render(LJUBLJANA, ['x:9']);
+    expect(emptied.props('modelValue')).toEqual(['si:1']);
+  });
+
+  it('starts over when it mounts for another From than the checks belong to', async () => {
+    mockApi('get', '/stops/nearby', AROUND);
+    const wrapper = await render(LJUBLJANA, ['si:3'], undefined, 'si:2');
+
+    expect(wrapper.props('modelValue')).toEqual(['si:1']);
+    expect(wrapper.props('owner')).toBe('si:1');
+  });
+
   it('loads the stops around another stop and shows only the latest answer', async () => {
     let answerFirst: () => void = () => undefined;
     mockApi('get', '/stops/nearby', async ({ request }: { request: Request }) => {
@@ -450,6 +513,19 @@ describe('NearbyStops', () => {
     expect(stored()).toEqual({ 'si:1': [KRANJ] });
     expect(document.activeElement).toBe(addField(wrapper).element);
     expect(wrapper.get('[role="status"]').text()).toBe('Koper removed.');
+  });
+
+  it('checks From when the removed stop was the only one checked', async () => {
+    window.localStorage.setItem(ADDED_STOPS_KEY, JSON.stringify({ 'si:1': [KOPER] }));
+    mockApi('get', '/stops/nearby', AROUND);
+    const wrapper = await render(LJUBLJANA, ['si:2']);
+    expect(checkbox(wrapper, 'Ljubljana').checked).toBe(false);
+
+    await wrapper.get('button[aria-label="Remove Koper"]').trigger('click');
+    await flushPromises();
+
+    expect(wrapper.props('modelValue')).toEqual(['si:1']);
+    expect(checkbox(wrapper, 'Ljubljana').checked).toBe(true);
   });
 
   it('remembers the added stops per From stop and checks them when that From stop is chosen again', async () => {

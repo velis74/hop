@@ -53,12 +53,13 @@
             <missed-it :stops="nearbyChecked.length ? nearbyChecked : [from]" class="mb-4" />
             <nearby-stops
               v-model="nearbySelected"
+              v-model:owner="nearbyOwner"
               :stop="from"
               class="mb-4"
               @checked-stops="nearbyChecked = $event"
               @chips="nearbyChips = $event"
             />
-            <departures-board :stop="from" :stop-ids="boardStopIds" />
+            <departures-board :stop="boardStop ?? from" :stop-ids="boardStopIds" :show-stop="boardShowsStop" />
           </template>
         </div>
         <div ref="detailsContainer">
@@ -111,7 +112,7 @@ import {
   withPlanningQuery,
 } from '../composables/finding-transport';
 import { timeZoneStop } from '../composables/time-zone';
-import { type Coordinates, currentPosition, watchPosition } from '../composables/use-geolocation';
+import { type Coordinates, currentPosition, watchGrantedPosition } from '../composables/use-geolocation';
 import { formatTime } from '../composables/use-time-format';
 import { readDeviceValue, writeDeviceValue } from '../device-storage';
 import { LOCALE_TAGS, type SupportedLocale } from '../i18n';
@@ -138,14 +139,24 @@ const timeMode = ref<TimeMode>('now');
 const time = ref('');
 const itinerary = ref<Itinerary | null>(null);
 
-/** Ids of the checked chips of the nearby stops (From among them); the board shows From until they are known. */
+/**
+ * Ids of the checked chips of the nearby stops (From among them) and the From stop they belong to; the board shows
+ * From until they are known for the current From.
+ */
 const nearbySelected = ref<string[]>([]);
+const nearbyOwner = ref<string | null>(null);
 const nearbyChecked = ref<Stop[]>([]);
 const nearbyChips = ref<NearbyChip[]>([]);
 const boardStopIds = computed(() => {
   if (!from.value) return [];
-  return nearbySelected.value.length ? nearbySelected.value : [from.value.id];
+  return nearbyOwner.value === from.value.id && nearbySelected.value.length ? nearbySelected.value : [from.value.id];
 });
+/** The board is named after its first stop in chip order. */
+const boardStop = computed(
+  () => nearbyChips.value.find((chip) => chip.checked && boardStopIds.value.includes(chip.stop.id))?.stop ?? from.value,
+);
+/** The board names the stop of each departure unless it lists From alone. */
+const boardShowsStop = computed(() => boardStopIds.value.length > 1 || boardStopIds.value[0] !== from.value?.id);
 
 /** The map shows the departures board's stops: neither journeys nor a ride. */
 const departuresView = computed(() => Boolean(from.value) && !to.value && !details.mapRoute);
@@ -153,39 +164,9 @@ const departuresView = computed(() => Boolean(from.value) && !to.value && !detai
 /* ---- Device position on the map, only while the location permission is granted ------------------------------ */
 const position = ref<Coordinates | null>(null);
 let stopFollowing: (() => void) | null = null;
-let permission: PermissionStatus | null = null;
-let unmounted = false;
 
-function followPosition(): void {
-  stopFollowing?.();
-  stopFollowing = null;
-  position.value = null;
-  if (permission?.state !== 'granted') return;
-  stopFollowing = watchPosition(
-    (coords) => (position.value = coords),
-    () => (position.value = null),
-  );
-}
-
-/** Follows the device position while the permission is granted; never asks for it. */
-async function followGrantedPosition(): Promise<void> {
-  try {
-    const status = await navigator.permissions?.query({ name: 'geolocation' });
-    if (!status || unmounted) return;
-    permission = status;
-    status.addEventListener('change', followPosition);
-    followPosition();
-  } catch {
-    // Without the Permissions API the map shows no position.
-  }
-}
-
-onMounted(() => void followGrantedPosition());
-onBeforeUnmount(() => {
-  unmounted = true;
-  permission?.removeEventListener('change', followPosition);
-  stopFollowing?.();
-});
+onMounted(() => (stopFollowing = watchGrantedPosition((coords) => (position.value = coords))));
+onBeforeUnmount(() => stopFollowing?.());
 /* ---- End of device position ------------------------------------------------------------------------------------ */
 
 /**

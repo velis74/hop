@@ -284,6 +284,23 @@ describe('DeparturesList', () => {
       at: departure().scheduled_departure,
     });
   });
+  it('shows a trip that leaves the stop twice as two rows, each described by its own departure', async () => {
+    const wrapper = await render([
+      departure({ trip_id: 'loop', line: '6' }),
+      departure({ trip_id: 'loop', line: '6', scheduled_departure: '2026-11-27T10:35:00+01:00' }),
+    ]);
+
+    const rows = items(wrapper);
+    expect(rows).toHaveLength(2);
+    const ids = rows.map((row) => row.get('a.departure-link').attributes('aria-describedby'));
+    expect(new Set(ids).size).toBe(2);
+    expect(rows.map((row, index) => row.find(`[id="${ids[index]}"]`).exists())).toEqual([true, true]);
+    expect(rows.map((row) => row.text())).toEqual([
+      expect.stringContaining(time('2026-11-27T10:05:00+01:00')),
+      expect.stringContaining(time('2026-11-27T10:35:00+01:00')),
+    ]);
+  });
+
   it('names its columns in the interface language', async () => {
     const wrapper = await render([departure()], true);
 
@@ -326,7 +343,7 @@ describe('DeparturesList', () => {
 
   it('marks new departures as added and changed ones as updated on refresh', async () => {
     const wrapper = await render([departure(), departure({ trip_id: 'trip-2', line: '6' })]);
-    const card = (key: string) => wrapper.get(`.df-grid.card[data-pk="${key}"]`);
+    const card = (key: string) => wrapper.get(`.df-grid.card[data-pk="${key}:2026-11-27T10:05:00+01:00"]`);
     expect(card('si:1:trip-1').classes()).not.toContain('state-adding');
     vi.useFakeTimers();
 

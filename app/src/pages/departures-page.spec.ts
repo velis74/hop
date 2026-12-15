@@ -441,6 +441,60 @@ describe('DeparturesPage', () => {
     expect(ap.attributes('aria-disabled')).toBe('true');
   });
 
+  it('names the board and its departures after the checked stop when From is unchecked', async () => {
+    mockGeolocation(HERE);
+    mockNearby([LJUBLJANA], [LJUBLJANA, LJUBLJANA_AP]);
+    mockApi('get', '/departures', ({ request }: { request: Request }) =>
+      HttpResponse.json(
+        new URL(request.url).searchParams.getAll('stop_id').includes('si:1')
+          ? [departure()]
+          : [departure({ trip_id: 'b', stop_id: 'si:3', stop_name: 'Ljubljana AP', mode: 'bus' })],
+      ),
+    );
+    const { wrapper } = await render();
+
+    const [from, ap] = wrapper.findAll('fieldset [role="checkbox"]');
+    await ap.trigger('click');
+    await from.trigger('click');
+    await settle();
+
+    expect(wrapper.get('.departures-board h2').text()).toBe('Ljubljana AP');
+    expect(wrapper.get('[role="table"]').attributes('aria-label')).toBe('Departures from Ljubljana AP');
+    await vi.waitFor(() => expect(departureItems()[0]).toContain('From Ljubljana AP'));
+  });
+
+  it('shows the board of a new From that was checked, with that From and its default checks', async () => {
+    mockGeolocation(HERE);
+    mockApi('get', '/stops/:id', ({ params }: { params: { id: string } }) =>
+      HttpResponse.json(params.id === 'si:3' ? LJUBLJANA_AP : LJUBLJANA),
+    );
+    mockNearby([LJUBLJANA], [LJUBLJANA, LJUBLJANA_AP, { ...KOPER, distance_m: 250 }]);
+    const departures = mockApi('get', '/departures', ({ request }: { request: Request }) =>
+      HttpResponse.json(
+        new URL(request.url).searchParams.getAll('stop_id').map((id) => departure({ trip_id: id, stop_id: id })),
+      ),
+    );
+    const { wrapper, router } = await render('/departures?stop=si:1');
+    const chip = (name: string) =>
+      wrapper
+        .findAll('fieldset [role="checkbox"]')
+        .find((box) => box.attributes('aria-label')?.startsWith(`${name},`))!;
+    await chip('Ljubljana AP').trigger('click');
+    await chip('Koper').trigger('click');
+    await settle();
+    expect(departures.at(-1)?.url.searchParams.getAll('stop_id')).toEqual(['si:1', 'si:3', 'si:2']);
+
+    await router.push('/departures?stop=si:3');
+    await settle();
+
+    expect(wrapper.get('.departures-board h2').text()).toBe('Ljubljana AP');
+    expect(wrapper.text()).not.toContain('Loading departures…');
+    expect(departures.at(-1)?.url.searchParams.getAll('stop_id')).toEqual(['si:3']);
+    expect(chip('Ljubljana AP').attributes('aria-checked')).toBe('true');
+    expect(chip('Ljubljana').attributes('aria-checked')).toBe('false');
+    expect(chip('Koper').attributes('aria-checked')).toBe('false');
+  });
+
   it('passes the chips and the position to the map of the departures board', async () => {
     const watch = mockWatchedPosition('granted');
     mockApi('get', '/stops/:id', KOPER);

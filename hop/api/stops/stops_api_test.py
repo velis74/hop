@@ -1,7 +1,10 @@
+import asyncio
+
 import httpx
 import pytest
 
 from hop.conftest import sample
+from hop.motis import MotisClient
 
 LAT, LON = 46.0584, 14.5127
 
@@ -208,15 +211,15 @@ def test_nearby_tells_apart_stops_of_the_same_name_by_direction(api, motis, monk
     from hop.motis import TtlCache
 
     monkeypatch.setattr(directions, "direction_cache", TtlCache(60, 10))
-    # Each side answers the stop times of both: MOTIS adds the stops of a similar name.
+    # One request answers the stop times of both sides: MOTIS adds the stops of a similar name.
     both = {
         "stopTimes": [
-            kolodvor_stop_times("ijpp_1167299", "Bavarski dvor", "Ajdovščina"),
-            kolodvor_stop_times("ijpp_1167300", "Bavarski dvor", "Tivoli"),
+            *[kolodvor_stop_times("ijpp_1167299", "Bavarski dvor", "Ajdovščina")] * 3,
+            *[kolodvor_stop_times("ijpp_1167300", "Bavarski dvor", "Tivoli")] * 3,
         ]
     }
     motis.answer("/api/v6/map/stops", sample("map-stops.json"))
-    motis.answer_by_param("/api/v6/stoptimes", "stopId", {"ijpp_1167299": both, "ijpp_1167300": both})
+    motis.answer_by_param("/api/v6/stoptimes", "stopId", {"ijpp_1167300": both, "ijpp_1167299": both})
 
     stops = api.get("/api/v1/stops/nearby", params={"lat": LAT, "lon": LON, "radius_m": 1000}).json()
 
@@ -227,10 +230,54 @@ def test_nearby_tells_apart_stops_of_the_same_name_by_direction(api, motis, monk
         "ijpp_1167299": "Ajdovščina",
         "ijpp_1121396": None,
     }
-    assert {request.url.params["stopId"] for request in motis.requests_to("/api/v6/stoptimes")} == {
-        "ijpp_1167299",
-        "ijpp_1167300",
+    (request,) = motis.requests_to("/api/v6/stoptimes")
+    assert request.url.params["stopId"] == "ijpp_1167300"
+    assert request.url.params["window"] == "7200"
+
+
+def test_nearby_gives_no_direction_to_a_stop_served_in_several_directions(api, motis, monkeypatch):
+    from hop.api.stops import directions
+    from hop.motis import TtlCache
+
+    monkeypatch.setattr(directions, "direction_cache", TtlCache(60, 10))
+    both = {
+        "stopTimes": [
+            kolodvor_stop_times("ijpp_1167299", "Bavarski dvor", "Ajdovščina"),
+            kolodvor_stop_times("ijpp_1167299", "Tivoli", "Šiška"),
+            kolodvor_stop_times("ijpp_1167299", "Tabor", "Moste"),
+            kolodvor_stop_times("ijpp_1167300", "Tivoli", "Šiška"),
+            kolodvor_stop_times("ijpp_1167300", "Tivoli", "Šiška"),
+            kolodvor_stop_times("ijpp_1167300", "Tivoli", "Šiška"),
+        ]
     }
+    motis.answer("/api/v6/map/stops", sample("map-stops.json"))
+    motis.answer("/api/v6/stoptimes", both)
+
+    stops = api.get("/api/v1/stops/nearby", params={"lat": LAT, "lon": LON, "radius_m": 1000}).json()
+
+    directions_by_id = {stop["id"]: stop["direction"] for stop in stops}
+    assert directions_by_id["ijpp_1167299"] is None
+    assert directions_by_id["ijpp_1167300"] == "Šiška"
+
+
+def test_nearby_answers_without_directions_after_the_deadline(api, motis, monkeypatch):
+    from hop.api.stops import directions
+    from hop.motis import TtlCache
+
+    monkeypatch.setattr(directions, "direction_cache", TtlCache(60, 10))
+    monkeypatch.setattr(directions, "DIRECTION_DEADLINE_SECONDS", 0.05)
+
+    async def slow_stop_times(*_args):
+        await asyncio.sleep(1)
+        return {"stopTimes": []}
+
+    motis.answer("/api/v6/map/stops", sample("map-stops.json"))
+    monkeypatch.setattr(MotisClient, "stop_times", slow_stop_times)
+
+    response = api.get("/api/v1/stops/nearby", params={"lat": LAT, "lon": LON, "radius_m": 1000})
+
+    assert response.status_code == 200
+    assert [stop["direction"] for stop in response.json()] == [None] * 5
 
 
 def test_nearby_answers_without_directions_when_motis_does_not_answer_them(api, motis, monkeypatch):
@@ -253,7 +300,9 @@ def test_nearby_stop_direction_is_documented(api):
 
     assert "same name" in field["description"]
     assert "direction" in document["components"]["schemas"]["NearbyStop"]["required"]
+    assert "60%" in field["description"]
     assert "`direction`" in document["paths"]["/api/v1/stops/nearby"]["get"]["description"]
+    assert "60% of at least 3 departures" in document["paths"]["/api/v1/stops/nearby"]["get"]["description"]
 
 
 def test_nearby_asks_motis_for_the_box_around_the_position(api, motis):

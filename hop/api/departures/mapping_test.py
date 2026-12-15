@@ -11,6 +11,7 @@ from hop.api.departures.mapping import (
     calls_at,
     delay_source,
     DelaySource,
+    departs_from,
     departure_from,
     departures,
     departures_from_stops,
@@ -24,7 +25,7 @@ from hop.api.departures.mapping import (
     TripStops,
     UnknownStopError,
 )
-from hop.motis import motis_time, MotisNotFoundError, TtlCache
+from hop.motis import motis_time, MotisNotFoundError, stop_dataset, TtlCache
 
 SAMPLES = Path(__file__).parents[3] / "motis" / "samples"
 LJUBLJANA = "ijpp_1122804"
@@ -359,6 +360,60 @@ def test_departures_of_a_station_include_its_child_stops():
         ("ijpp_11", "Ljubljana 1", "EC 214"),
         ("ijpp_12", "Ljubljana 2", "MV 431"),
     ]
+
+
+MUENCHEN = "ijpp_INTL-8000261"
+
+
+def muenchen_stop_time(stop_id: str, name: str, line: str, departure: str, parent_id: str | None = None) -> dict:
+    stop_time = lesce_stop_time(stop_id, f"20261127_{line}_{stop_dataset(stop_id)}", line, departure)
+    stop_time["place"].update(name=name, tz="Europe/Berlin", parentId=parent_id)
+    return stop_time
+
+
+def muenchen_answer() -> dict:
+    """MOTIS's answer for München Hbf of the ijpp dataset: stop times only at the de-delfi stops of the station."""
+    return {
+        "place": {"name": "München Hbf", "stopId": MUENCHEN, "tz": "Europe/Berlin"},
+        "stopTimes": [
+            muenchen_stop_time(
+                "de-delfi_de:09162:100:40:81",
+                "München Hbf Gl.26",
+                "RE 1",
+                "2026-11-27T10:05:00Z",
+                parent_id="de-delfi_de:09162:100",
+            ),
+            muenchen_stop_time("de-delfi_de:09162:6:40", "Hauptbahnhof", "S 2", "2026-11-27T10:10:00Z"),
+            # A stop of the requested dataset with a similar name, not part of the station.
+            muenchen_stop_time("ijpp_INTL-8000262", "München Hbf Nord", "IC 3", "2026-11-27T10:15:00Z"),
+        ],
+    }
+
+
+def test_departures_of_a_stop_include_the_stops_of_the_station_in_other_datasets():
+    motis = FakeMotis(other_stops={MUENCHEN: muenchen_answer()})
+
+    found = asyncio.run(departures(motis, MUENCHEN, destination=None, window_minutes=60, start=NOW, trips=TripStops()))
+
+    assert [(d.stop_id, d.stop_name, d.line) for d in found] == [
+        ("de-delfi_de:09162:100:40:81", "München Hbf Gl.26", "RE 1"),
+        ("de-delfi_de:09162:6:40", "Hauptbahnhof", "S 2"),
+    ]
+
+
+@pytest.mark.parametrize(
+    ("place", "expected"),
+    [
+        ({"stopId": LESCE_NORTH}, True),
+        ({"stopId": "ijpp_1", "parentId": LESCE_NORTH}, True),
+        ({"stopId": "de-delfi_de:09162:6:40"}, True),
+        ({"stopId": "de-delfi_de:09162:100:40:81", "parentId": "de-delfi_de:09162:100"}, True),
+        ({"stopId": LESCE_SOUTH}, False),
+        ({"stopId": "ijpp_1", "parentId": LESCE_SOUTH}, False),
+    ],
+)
+def test_departs_from(place, expected):
+    assert departs_from({"place": place}, LESCE_NORTH) is expected
 
 
 def test_departures_from_stops_list_a_departure_once():

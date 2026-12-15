@@ -7,6 +7,7 @@ import { useTheme } from 'vuetify';
 import type { Itinerary, Leg } from '../api/hop-api';
 import { MAP_PALETTES } from '../composables/journey-map-style';
 import { itineraryRoute, rideRoute } from '../composables/map-route';
+import i18n from '../i18n';
 import { usePreferencesStore } from '../stores/preferences';
 import { trip } from '../test-journeys';
 import { flushPromises, maplibreFake, mountApp } from '../test-utils';
@@ -455,6 +456,40 @@ describe('StopMap', () => {
       expect(wrapper.text()).toBe(
         'Map of the stop Ljubljana and the nearby stops. The list of departures is the text version of this map.',
       );
+    });
+
+    it("draws the stop's marker filled or outlined by its own check, named with its direction", async () => {
+      const { wrapper } = await renderNearby({
+        nearby: [{ stop: LJUBLJANA, checked: true, direction: 'Vič' }, ...NEARBY.slice(1)],
+      });
+
+      expect(element(0).classList).toContain('stop-map-marker--start');
+      expect(element(0).classList).not.toContain('stop-map-marker--unchecked');
+      expect(element(0).title).toBe('Ljubljana → Vič');
+
+      await wrapper.setProps({ nearby: [{ ...NEARBY[0], checked: false }, ...NEARBY.slice(1)] });
+      expect(element(0).classList).toContain('stop-map-marker--unchecked');
+      expect(element(0).title).toBe('Ljubljana');
+
+      await wrapper.setProps({ itinerary: ITINERARY });
+      expect(element(0).classList).not.toContain('stop-map-marker--unchecked');
+      expect(element(0).hasAttribute('title')).toBe(false);
+    });
+
+    it("leaves the stop's marker filled and unnamed without nearby entries", async () => {
+      await render();
+
+      expect(element(0).classList).not.toContain('stop-map-marker--unchecked');
+      expect(element(0).hasAttribute('title')).toBe(false);
+    });
+
+    it('names the position in the language chosen later', async () => {
+      await renderNearby({ position: HERE });
+
+      i18n.global.locale.value = 'sl';
+      await flushPromises();
+
+      expect(maplibreFake.markers[3].options.element!.title).toBe('Tu ste');
     });
 
     it('fits the view to the stop and the nearby stops', async () => {

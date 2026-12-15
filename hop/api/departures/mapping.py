@@ -11,7 +11,7 @@ from pydantic import BaseModel, Field
 
 from hop.api.operators.mapping import Operator, operator_from
 from hop.api.stops.matching import matches_word_prefixes, words
-from hop.motis import ESTIMATED_DELAY_DATASETS, JsonObject, MotisClient, MotisNotFoundError, TtlCache
+from hop.motis import ESTIMATED_DELAY_DATASETS, JsonObject, MotisClient, MotisNotFoundError, stop_dataset, TtlCache
 
 # Trip stop lists change only with real-time cancellations of single stops; a short lifetime keeps them current.
 TRIP_STOPS_TTL_SECONDS = 300
@@ -65,8 +65,8 @@ class Departure(BaseModel):
 
     stop_id: str = Field(
         description=(
-            "Id of the stop the vehicle departs from: the requested stop, or for a requested station one of its "
-            "child stops (a platform)."
+            "Id of the stop the vehicle departs from: the requested stop, one of its child stops (a platform), or a "
+            "stop of the same station in another dataset."
         )
     )
     stop_name: str = Field(description="Name of that stop.")
@@ -169,9 +169,14 @@ def stops_after(stops: list[JsonObject], stop_id: str, scheduled_departure: str 
 
 
 def departs_from(stop_time: JsonObject, stop_id: str) -> bool:
-    """Whether the MOTIS stop time departs from `stop_id` or from one of its child stops."""
+    """
+    Whether the MOTIS stop time belongs to the departures of `stop_id`: it departs from `stop_id`, from one of its
+    child stops, or from a stop of another dataset (MOTIS links the stops of one station across datasets). Stop times
+    of other stops of the dataset of `stop_id` (the other side of the road) do not.
+    """
     place = stop_time.get("place") or {}
-    return stop_id in (place.get("stopId"), place.get("parentId"))
+    departs_stop = place.get("stopId") or ""
+    return stop_id in (departs_stop, place.get("parentId")) or stop_dataset(departs_stop) != stop_dataset(stop_id)
 
 
 def departure_from(stop_time: JsonObject, next_stops: list[str]) -> Departure | None:
@@ -280,11 +285,11 @@ async def departures(
     trips: TripStops = trip_stops_cache,
 ) -> list[Departure]:
     """
-    Departures from `stop_id` and its child stops whose `departure_time` lies from `start` (now when None) to
-    `window_minutes` later, in order of departure; optionally only those of `line`, those calling at `destination`
-    later, and with the cancelled ones. A blank `line` or `destination` does not filter. Each stop time MOTIS answers
-    is kept or dropped by its own stop: MOTIS also answers the stop times of stops with a similar name. Raises
-    `MotisNotFoundError` for an unknown stop.
+    Departures from `stop_id`, its child stops and the stops of the same station in other datasets whose
+    `departure_time` lies from `start` (now when None) to `window_minutes` later, in order of departure; optionally
+    only those of `line`, those calling at `destination` later, and with the cancelled ones. A blank `line` or
+    `destination` does not filter. Each stop time MOTIS answers is kept or dropped by its own stop, as `departs_from`
+    decides. Raises `MotisNotFoundError` for an unknown stop.
     """
     start = start or datetime.now(UTC)
     line = line if line and line.strip() else None

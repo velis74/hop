@@ -280,12 +280,15 @@ Requests for permission ask for redistribution through the public API, not only 
   departure. Chips of stops that share a name (two sides of a road) show a direction (`→ Bled`). The map shows the
   chips' stops, checked ones filled, and "You are here" when the location permission is already granted (the page
   does not ask for it).
-- Departures of a stop are the stop times MOTIS answers for it whose own stop is that stop or one of its child stops
-  (platforms): MOTIS adds the stops of a similar name, which are left out, and each departure names the stop it
-  departs from. A departure that several board stops answer is listed once. When MOTIS refuses a window for more
-  than 1024 stop times, the window is halved down to 15 minutes. The direction of a nearby stop is the next stop
-  (among the first three of its departures in the next 3 hours) with the largest lead in share of departures over
-  the stops of the same name; on a near tie the one further along the trip.
+- Departures of a stop are the stop times MOTIS answers for it whose own stop is that stop, one of its child stops
+  (platforms) or a stop of another dataset (the same station there): MOTIS also adds the other stops of a similar
+  name of the same dataset, which are left out. Each departure names the stop it departs from, and a departure that
+  several board stops answer is listed once. When MOTIS refuses a window for more than 1024 stop times, the window is
+  requested in halves, down to 15 minutes, and the answers are merged. The direction of a nearby stop whose name
+  another stop of the result shares is the next stop (among the first three of its departures in the next 2 hours)
+  whose share of its departures leads the stops of the same name the most, when that share is at least 60 % of at
+  least 3 departures; on a near tie the one further along the trip. One MOTIS request per name answers all its stops;
+  the lookups of a request have 2 seconds, after which the stops have no direction.
 - With "From" and "To" Departures lists journeys from MOTIS, one page at a time, with earlier and later pages. The map
   draws the selected journey: one line per leg coloured by mode, walks dashed. Walking-only connections are not
   listed among the journeys: the answer's `walk` holds the walking connection between the places, up to 60 minutes

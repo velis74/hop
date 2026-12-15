@@ -174,8 +174,8 @@ All notable changes to this project are documented in this file. The format is b
 
 - Departures of a stop are only those that depart from it or its platforms: two stops of the same name on both sides
   of a road (Lesce ŽP) no longer both list the departures of both, named after the requested stop, and a board of
-  both lists each departure once. Each departure names the stop it departs from. A busy station whose next hours
-  exceed the stop times MOTIS answers at once gets a shorter window instead of an error.
+  both lists each departure once. Each departure names the stop it departs from. A busy station whose window
+  exceeds the stop times MOTIS answers at once is requested in parts instead of failing.
 - Web app, light theme: the label of a filled field under the mouse has a contrast of at least 4.5:1.
 - API: the ticket link of a journey leg is passed on only when the ticket service answers it, else the start page
   of the ticket service; a ride of `/trips/{trip_id}` gets the start page of its ticket service.

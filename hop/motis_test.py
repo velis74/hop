@@ -1,4 +1,5 @@
 import asyncio
+import copy
 
 from datetime import datetime, timedelta, timezone, UTC
 
@@ -7,7 +8,7 @@ import pytest
 
 from django.conf import settings
 
-from hop.motis import get_motis, MotisClient, MotisNotFoundError, MotisUnavailableError
+from hop.motis import get_motis, merge_stop_times, MotisClient, MotisNotFoundError, MotisUnavailableError
 
 
 class RecordingTransport(httpx.MockTransport):
@@ -134,14 +135,24 @@ def test_plan_of_an_unknown_stop_raises_not_found():
 TOO_MANY_DATAPOINTS = {"error": "requesting for more than 1024 datapoints is not allowed"}
 
 
-def stop_times_client(requests: list[httpx.Request], refuse_above_seconds: int, answer=None) -> MotisClient:
-    """MOTIS refusing stop times windows longer than `refuse_above_seconds` for too many datapoints."""
+def stop_times_client(
+    requests: list[httpx.Request], refuse_above_seconds: int, answer=None, stop_times=None
+) -> MotisClient:
+    """
+    MOTIS refusing stop times windows longer than `refuse_above_seconds` for too many datapoints; an accepted window
+    answers the stop times of `stop_times` that depart within it, and the first later one.
+    """
 
     def handler(request: httpx.Request) -> httpx.Response:
         requests.append(request)
-        if int(request.url.params["window"]) > refuse_above_seconds:
+        window = int(request.url.params["window"])
+        if window > refuse_above_seconds:
             return httpx.Response(422, json=answer or TOO_MANY_DATAPOINTS)
-        return httpx.Response(200, json={"stopTimes": [], "window": request.url.params["window"]})
+        begin = datetime.fromisoformat(request.url.params["time"])
+        end = begin + timedelta(seconds=window)
+        later = [st for st in stop_times or [] if datetime.fromisoformat(st["place"]["departure"]) >= begin]
+        found = [st for st in later if datetime.fromisoformat(st["place"]["departure"]) <= end] or later[:1]
+        return httpx.Response(200, json={"stopTimes": found, "window": request.url.params["window"]})
 
     return MotisClient("http://motis.test", transport=httpx.MockTransport(handler))
 
@@ -149,33 +160,110 @@ def stop_times_client(requests: list[httpx.Request], refuse_above_seconds: int, 
 START = datetime(2026, 11, 27, 10, 0, tzinfo=UTC)
 
 
-def test_stop_times_halve_the_window_motis_refuses_for_too_many_datapoints():
+def motis_stop_time(trip_id: str, departure: str) -> dict:
+    return {
+        "tripId": trip_id,
+        "place": {"stopId": "ijpp_1122804", "departure": departure, "scheduledDeparture": departure},
+    }
+
+
+def requested_windows(requests: list[httpx.Request]) -> list[tuple[str, str]]:
+    return [(request.url.params["time"], request.url.params["window"]) for request in requests]
+
+
+def test_stop_times_split_the_window_motis_refuses_for_too_many_datapoints():
+    requests: list[httpx.Request] = []
+    stop_times = [
+        motis_stop_time("t1", "2026-11-27T10:10:00Z"),
+        motis_stop_time("t2", "2026-11-27T11:30:00Z"),
+        motis_stop_time("t3", "2026-11-27T12:00:00Z"),
+        motis_stop_time("t4", "2026-11-27T13:50:00Z"),
+    ]
+
+    answer = asyncio.run(
+        stop_times_client(requests, 3600, stop_times=stop_times).stop_times("ijpp_1122804", START, 4 * 3600)
+    )
+
+    assert [stop_time["tripId"] for stop_time in answer["stopTimes"]] == ["t1", "t2", "t3", "t4"]
+    assert answer["window"] == "3600"
+    assert sorted(requested_windows(requests)) == [
+        ("2026-11-27T10:00:00Z", "14400"),
+        ("2026-11-27T10:00:00Z", "3600"),
+        ("2026-11-27T10:00:00Z", "7200"),
+        ("2026-11-27T11:00:00Z", "3600"),
+        ("2026-11-27T12:00:00Z", "3600"),
+        ("2026-11-27T12:00:00Z", "7200"),
+        ("2026-11-27T13:00:00Z", "3600"),
+    ]
+
+
+def test_stop_times_split_down_to_15_minutes():
     requests: list[httpx.Request] = []
 
-    answer = asyncio.run(stop_times_client(requests, 3600).stop_times("ijpp_1122804", START, 4 * 3600))
+    asyncio.run(stop_times_client(requests, 900).stop_times("ijpp_1122804", START, 1500))
 
-    assert answer == {"stopTimes": [], "window": "3600"}
-    assert [request.url.params["window"] for request in requests] == ["14400", "7200", "3600"]
-    assert {request.url.params["time"] for request in requests} == {"2026-11-27T10:00:00Z"}
-
-
-def test_stop_times_shrink_the_window_down_to_15_minutes():
-    requests: list[httpx.Request] = []
-
-    answer = asyncio.run(stop_times_client(requests, 900).stop_times("ijpp_1122804", START, 1500))
-
-    assert answer["window"] == "900"
-    assert [request.url.params["window"] for request in requests] == ["1500", "900"]
+    assert sorted(requested_windows(requests)) == [
+        ("2026-11-27T10:00:00Z", "1500"),
+        ("2026-11-27T10:00:00Z", "900"),
+        ("2026-11-27T10:15:00Z", "600"),
+    ]
 
 
 def test_stop_times_refused_at_15_minutes_are_unavailable():
     requests: list[httpx.Request] = []
 
     with pytest.raises(MotisUnavailableError) as error:
-        asyncio.run(stop_times_client(requests, 60).stop_times("ijpp_1122804", START, 3600))
+        asyncio.run(stop_times_client(requests, 60).stop_times("ijpp_1122804", START, 1800))
 
     assert error.value.params == {"reason": "http_422"}
-    assert [request.url.params["window"] for request in requests] == ["3600", "1800", "900"]
+    assert requested_windows(requests)[:2] == [("2026-11-27T10:00:00Z", "1800"), ("2026-11-27T10:00:00Z", "900")]
+
+
+def test_stop_times_of_split_windows_are_listed_once():
+    requests: list[httpx.Request] = []
+    # The empty first half answers the first departure after it, which the second half answers too.
+    stop_times = [motis_stop_time("t1", "2026-11-27T10:50:00Z")]
+
+    answer = asyncio.run(
+        stop_times_client(requests, 1800, stop_times=stop_times).stop_times("ijpp_1122804", START, 3600)
+    )
+
+    assert [stop_time["tripId"] for stop_time in answer["stopTimes"]] == ["t1"]
+    assert len(requests) == 3
+
+
+def test_merge_stop_times_in_time_order_without_duplicates():
+    late = motis_stop_time("t1", "2026-11-27T10:50:00Z")
+    early = motis_stop_time("t2", "2026-11-27T10:10:00Z")
+    same_trip_later = motis_stop_time("t1", "2026-11-27T11:30:00Z")
+
+    merged = merge_stop_times(
+        {"place": {"stopId": "ijpp_1122804"}, "stopTimes": [late]},
+        {"stopTimes": [early, copy.deepcopy(late), same_trip_later]},
+    )
+
+    assert merged["place"] == {"stopId": "ijpp_1122804"}
+    assert merged["stopTimes"] == [early, late, same_trip_later]
+
+
+def test_stop_times_request_at_most_two_pieces_at_a_time():
+    running = 0
+    most = 0
+
+    async def handler(request: httpx.Request) -> httpx.Response:
+        nonlocal running, most
+        running += 1
+        most = max(most, running)
+        await asyncio.sleep(0.01)
+        running -= 1
+        if int(request.url.params["window"]) > 900:
+            return httpx.Response(422, json=TOO_MANY_DATAPOINTS)
+        return httpx.Response(200, json={"stopTimes": []})
+
+    client = MotisClient("http://motis.test", transport=httpx.MockTransport(handler))
+    asyncio.run(client.stop_times("ijpp_1122804", START, 4 * 3600))
+
+    assert most == 2
 
 
 def test_stop_times_other_422_is_not_retried():

@@ -30,7 +30,8 @@ export interface NearbyMapStop {
 
 /**
  * `route` (a ride or journey of the open details) takes precedence over `itinerary`, which takes it over `stop`.
- * With `stop`, the map also marks the `nearby` stops (filled when checked) and the device `position`.
+ * With `stop`, the map also marks the `nearby` stops (filled when checked; the stop's own entry sets its marker) and
+ * the device `position`.
  */
 const props = defineProps<{
   stop: Stop | null;
@@ -47,12 +48,13 @@ const POSITION_FIT_KM = 1;
 /** The highest zoom of a stop view fitted to nearby stops a few metres apart. */
 const STOP_FIT_MAX_ZOOM = 17;
 
-const { t } = useI18n();
+const { t, locale } = useI18n();
 const container = ref<HTMLElement | null>(null);
 const { createMap, fitPoints, moveTo, palette, onStyleChange } = useMapBase(container);
 let maplibre: MapLibrary | null = null;
 let map: MapLibreMap | null = null;
 let startMarker: Marker | null = null;
+let startElement: HTMLElement | null = null;
 let endMarker: Marker | null = null;
 /** The end marker's element, which holds a rendered icon. */
 let endMarkerElement: HTMLElement | null = null;
@@ -107,6 +109,20 @@ function removeStopMarkers(): void {
   positionMarker = positionElement = null;
 }
 
+function nearbyTitle(entry: NearbyMapStop): string {
+  return entry.direction ? `${entry.stop.name} → ${entry.direction}` : entry.stop.name;
+}
+
+/** Outlines the stop's marker when its own nearby entry is unchecked and names it like the nearby markers. */
+function markStart(): void {
+  if (!startElement) return;
+  const stopId = props.stop?.id;
+  const entry = shown.value ? undefined : props.nearby?.find((candidate) => candidate.stop.id === stopId);
+  startElement.classList.toggle('stop-map-marker--unchecked', entry ? !entry.checked : false);
+  if (entry) startElement.title = nearbyTitle(entry);
+  else startElement.removeAttribute('title');
+}
+
 /** Marks the nearby stops, filled when checked, outlined otherwise. */
 function showNearby(library: MapLibrary, target: MapLibreMap): void {
   const entries = otherNearby.value;
@@ -127,7 +143,7 @@ function showNearby(library: MapLibrary, target: MapLibreMap): void {
     }
     const { element } = existing;
     element.classList.toggle('stop-map-marker--checked', entry.checked);
-    element.title = entry.direction ? `${entry.stop.name} → ${entry.direction}` : entry.stop.name;
+    element.title = nearbyTitle(entry);
   }
 }
 
@@ -236,6 +252,7 @@ function show(): void {
   if (!map || !maplibre) return;
   const target = map;
   const route = shown.value;
+  markStart();
   if (layersAdded) {
     (target.getSource(JOURNEY_SOURCE) as GeoJSONSource | undefined)?.setData(journeyFeatures(route));
     (target.getSource(STOPS_SOURCE) as GeoJSONSource | undefined)?.setData(stopFeatures(route));
@@ -296,7 +313,8 @@ onMounted(async () => {
   if (!created) return;
   maplibre = created.library;
   map = created.map;
-  startMarker = new maplibre.Marker({ element: markerElement('start') }).setLngLat(center).addTo(map);
+  startElement = markerElement('start');
+  startMarker = new maplibre.Marker({ element: startElement }).setLngLat(center).addTo(map);
   const target = map;
   const addLayers = () => {
     addJourneyLayers(target);
@@ -327,6 +345,10 @@ watch(
   },
   { deep: true },
 );
+// The position marker's title is translated.
+watch(locale, () => {
+  if (!shown.value) show();
+});
 </script>
 
 <style scoped>
@@ -349,6 +371,12 @@ watch(
   background: rgb(var(--v-theme-primary));
   border: 3px solid v-bind('palette.casing');
   box-shadow: 0 0 0 2px rgb(var(--v-theme-primary));
+}
+
+:deep(.stop-map-marker--start.stop-map-marker--unchecked) {
+  background: v-bind('palette.casing');
+  border-color: rgb(var(--v-theme-primary));
+  box-shadow: none;
 }
 
 :deep(.stop-map-marker--nearby) {
