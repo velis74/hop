@@ -239,6 +239,9 @@ export const STOP_IDS: Record<string, string> = {
   [BUSY_STOP]: 'ijpp_1121237',
 };
 
+/** Ids of the two stops named BUSY_STOP, one on each side of the road; the stop search returns either. */
+export const BUSY_STOP_IDS = ['ijpp_1121237', 'ijpp_1121238'];
+
 export function escapeRegExp(text: string): string {
   return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
