@@ -415,4 +415,143 @@ describe('StopMap', () => {
     await wrapper.setProps({ route: itineraryRoute(ITINERARY) });
     expect(wrapper.text()).toBe('Map of the selected journey. The journey details are the text version of this map.');
   });
+
+  describe('with nearby stops and the position', () => {
+    const NEAR_A = { id: 'si:3', name: 'Ljubljana AP', lat: 46.0575, lon: 14.507, modes: [] };
+    const NEAR_B = { id: 'si:4', name: 'Ljubljana Tivoli', lat: 46.058, lon: 14.5, modes: [] };
+    const NEARBY = [
+      { stop: LJUBLJANA, checked: true, direction: null },
+      { stop: NEAR_A, checked: true, direction: 'Center' },
+      { stop: NEAR_B, checked: false, direction: null },
+    ];
+    const HERE = { lat: 46.0565, lon: 14.504 };
+
+    function element(index: number): HTMLElement {
+      return maplibreFake.markers[index].options.element!;
+    }
+
+    async function renderNearby(props: Record<string, unknown> = {}) {
+      const mounted = await mountApp(StopMap, { props: { stop: LJUBLJANA, nearby: NEARBY, ...props } });
+      await flushPromises();
+      return mounted;
+    }
+
+    it('marks the other nearby stops, filled when checked, named with their direction', async () => {
+      const { wrapper } = await renderNearby();
+
+      const [map] = maplibreFake.maps;
+      expect(maplibreFake.markers.map((marker) => marker.lngLat)).toEqual([
+        [14.5058, 46.0569],
+        [14.507, 46.0575],
+        [14.5, 46.058],
+      ]);
+      expect(maplibreFake.markers.every((marker) => marker.map === map)).toBe(true);
+      expect(element(1).classList).toContain('stop-map-marker--nearby');
+      expect(element(1).classList).toContain('stop-map-marker--checked');
+      expect(element(2).classList).not.toContain('stop-map-marker--checked');
+      expect(element(1).title).toBe('Ljubljana AP → Center');
+      expect(element(2).title).toBe('Ljubljana Tivoli');
+      expect(element(1).getAttribute('aria-hidden')).toBe('true');
+      expect(wrapper.text()).toBe(
+        'Map of the stop Ljubljana and the nearby stops. The list of departures is the text version of this map.',
+      );
+    });
+
+    it('fits the view to the stop and the nearby stops', async () => {
+      await renderNearby();
+
+      const [map] = maplibreFake.maps;
+      expect(map.moves).toEqual([]);
+      expect(map.fits).toEqual([
+        {
+          bounds: [
+            [14.5, 46.0569],
+            [14.507, 46.058],
+          ],
+          options: { padding: 40, animate: true, maxZoom: 17 },
+        },
+      ]);
+    });
+
+    it('marks the position and includes it in the view when it is near the stop', async () => {
+      await renderNearby({ position: HERE });
+
+      const position = maplibreFake.markers[3];
+      expect(position.lngLat).toEqual([14.504, 46.0565]);
+      expect(position.options.element!.classList).toContain('stop-map-marker--position');
+      expect(position.options.element!.title).toBe('You are here');
+      expect(maplibreFake.maps[0].fits.at(-1)?.bounds).toEqual([
+        [14.5, 46.0565],
+        [14.507, 46.058],
+      ]);
+    });
+
+    it('marks a distant position without including it in the view', async () => {
+      await renderNearby({ position: { lat: 45.548, lon: 13.7302 } });
+
+      expect(maplibreFake.markers[3].lngLat).toEqual([13.7302, 45.548]);
+      expect(maplibreFake.maps[0].fits.at(-1)?.bounds).toEqual([
+        [14.5, 46.0569],
+        [14.507, 46.058],
+      ]);
+    });
+
+    it('updates the markers in place when checks change and the position moves, keeping the view', async () => {
+      const { wrapper } = await renderNearby({ position: HERE });
+      const [map] = maplibreFake.maps;
+      const fits = map.fits.length;
+
+      await wrapper.setProps({
+        nearby: [NEARBY[0], { ...NEARBY[1], checked: false }, { ...NEARBY[2], checked: true }],
+        position: { lat: 46.0566, lon: 14.5045 },
+      });
+
+      expect(maplibreFake.maps).toHaveLength(1);
+      expect(maplibreFake.markers).toHaveLength(4);
+      expect(element(1).classList).not.toContain('stop-map-marker--checked');
+      expect(element(2).classList).toContain('stop-map-marker--checked');
+      expect(maplibreFake.markers[3].lngLat).toEqual([14.5045, 46.0566]);
+      expect(map.fits).toHaveLength(fits);
+      expect(map.moves).toEqual([]);
+    });
+
+    it('removes the markers of stops that leave the list and of a lost position', async () => {
+      const { wrapper } = await renderNearby({ position: HERE });
+
+      await wrapper.setProps({ nearby: NEARBY.slice(0, 2), position: null });
+
+      expect(maplibreFake.markers[2].map).toBeNull();
+      expect(maplibreFake.markers[3].map).toBeNull();
+      expect(maplibreFake.markers[1].map).toBe(maplibreFake.maps[0]);
+      expect(wrapper.findAll('.stop-map-marker--nearby')).toHaveLength(1);
+      expect(wrapper.find('.stop-map-marker--position').exists()).toBe(false);
+    });
+
+    it('removes the markers while an itinerary is shown and brings them back with the stop', async () => {
+      const { wrapper } = await renderNearby({ position: HERE });
+
+      await wrapper.setProps({ itinerary: ITINERARY });
+      expect(wrapper.findAll('.stop-map-marker--nearby')).toHaveLength(0);
+      expect(wrapper.find('.stop-map-marker--position').exists()).toBe(false);
+
+      await wrapper.setProps({ position: { lat: 46.0566, lon: 14.5045 } });
+      expect(wrapper.find('.stop-map-marker--position').exists()).toBe(false);
+
+      await wrapper.setProps({ itinerary: null });
+      expect(wrapper.findAll('.stop-map-marker--nearby')).toHaveLength(2);
+      expect(wrapper.find('.stop-map-marker--position').exists()).toBe(true);
+      expect(maplibreFake.maps[0].fits.at(-1)?.bounds).toEqual([
+        [14.5, 46.0566],
+        [14.507, 46.058],
+      ]);
+    });
+
+    it('keeps the plain stop view with the stop alone in the list', async () => {
+      const { wrapper } = await renderNearby({ nearby: [NEARBY[0]] });
+
+      expect(maplibreFake.markers).toHaveLength(1);
+      expect(maplibreFake.maps[0].fits).toEqual([]);
+      expect(wrapper.text()).toBe('Map of the stop Ljubljana. The list of departures is the text version of this map.');
+    });
+  });
 });

@@ -5,6 +5,7 @@ import { defineComponent, h } from 'vue';
 import { type Router, RouterView } from 'vue-router';
 
 import type { Departure } from '../api/hop-api';
+import StopMap from '../components/stop-map.vue';
 import { usePreferencesStore } from '../stores/preferences';
 import { useTripDetailsStore } from '../stores/trip-details';
 import { trip } from '../test-journeys';
@@ -91,6 +92,34 @@ function mockNearby(closest: unknown[] = [LJUBLJANA], around: unknown[] = [LJUBL
   );
 }
 
+/** Grants (or not) the location permission and follows the position with a watch the test moves. */
+function mockWatchedPosition(state: PermissionState) {
+  const watch: { watched: boolean; cleared: boolean; move: (coords: { lat: number; lon: number }) => void } = {
+    watched: false,
+    cleared: false,
+    move: () => undefined,
+  };
+  Object.defineProperty(navigator, 'geolocation', {
+    configurable: true,
+    value: {
+      getCurrentPosition: () => undefined,
+      watchPosition(success: PositionCallback) {
+        watch.watched = true;
+        watch.move = ({ lat, lon }) =>
+          success({ coords: { latitude: lat, longitude: lon }, timestamp: Date.now() } as GeolocationPosition);
+        return 1;
+      },
+      clearWatch: () => (watch.cleared = true),
+    },
+  });
+  const status = { state, addEventListener: () => undefined, removeEventListener: () => undefined };
+  Object.defineProperty(navigator, 'permissions', {
+    configurable: true,
+    value: { query: async () => status },
+  });
+  return watch;
+}
+
 async function render(route = '/departures') {
   const mounted = await mountApp(DeparturesPage, { route });
   await settle();
@@ -136,6 +165,7 @@ describe('DeparturesPage', () => {
   });
   afterEach(() => {
     vi.useRealTimers();
+    delete (navigator as { permissions?: Permissions }).permissions;
   });
 
   it('shows the departures of the nearest stop', async () => {
@@ -343,8 +373,10 @@ describe('DeparturesPage', () => {
 
     const fieldset = wrapper.get('fieldset');
     expect(fieldset.get('legend').text()).toBe('Nearby stops');
-    const box = fieldset.get('[role="checkbox"]');
-    expect(box.attributes('aria-label')).toBe('Ljubljana AP, Bus, 162 m');
+    const [from, box] = fieldset.findAll('[role="checkbox"]');
+    expect(from.attributes('aria-label')).toBe('Ljubljana, Train');
+    expect(from.attributes('aria-checked')).toBe('true');
+    expect(box.attributes('aria-label')).toBe('Ljubljana AP, Bus');
     expect(box.attributes('aria-checked')).toBe('false');
     expect(departureItems()[0]).not.toContain('From Ljubljana');
 
@@ -366,7 +398,7 @@ describe('DeparturesPage', () => {
     const departures = mockApi('get', '/departures', [departure()]);
     const { wrapper } = await render();
 
-    expect(wrapper.get('fieldset [role="checkbox"]').attributes('aria-checked')).toBe('true');
+    expect(wrapper.findAll('fieldset [role="checkbox"]')[1].attributes('aria-checked')).toBe('true');
     expect(departures.at(-1)?.url.searchParams.getAll('stop_id')).toEqual(['si:1', 'si:3']);
   });
 
@@ -382,9 +414,70 @@ describe('DeparturesPage', () => {
     };
     expect(context()).toBe('Departures from Ljubljana');
 
-    await wrapper.get('fieldset [role="checkbox"]').trigger('click');
+    const [from, ap] = wrapper.findAll('fieldset [role="checkbox"]');
+    await ap.trigger('click');
     await settle();
     expect(context()).toBe('Departures from Ljubljana, Ljubljana AP');
+
+    await from.trigger('click');
+    await settle();
+    expect(context()).toBe('Departures from Ljubljana AP');
+  });
+
+  it('leaves From out of the board when its chip is unchecked', async () => {
+    mockGeolocation(HERE);
+    mockNearby([LJUBLJANA], [LJUBLJANA, LJUBLJANA_AP]);
+    const departures = mockApi('get', '/departures', [departure()]);
+    const { wrapper } = await render();
+    expect(departures.at(-1)?.url.searchParams.getAll('stop_id')).toEqual(['si:1']);
+
+    const [from, ap] = wrapper.findAll('fieldset [role="checkbox"]');
+    await ap.trigger('click');
+    await from.trigger('click');
+    await settle();
+
+    expect(departures.at(-1)?.url.searchParams.getAll('stop_id')).toEqual(['si:3']);
+    expect(from.attributes('aria-checked')).toBe('false');
+    expect(ap.attributes('aria-disabled')).toBe('true');
+  });
+
+  it('passes the chips and the position to the map of the departures board', async () => {
+    const watch = mockWatchedPosition('granted');
+    mockApi('get', '/stops/:id', KOPER);
+    mockNearby([LJUBLJANA], [{ ...KOPER, distance_m: 0, direction: 'Izola' }, LJUBLJANA_AP]);
+    mockApi('get', '/departures', [departure()]);
+    const { wrapper } = await render('/departures?stop=si:2');
+
+    watch.move({ lat: 45.55, lon: 13.73 });
+    await settle();
+
+    const map = wrapper.findComponent(StopMap);
+    const attrs = { ...map.vm.$attrs, ...map.props() } as Record<string, unknown>;
+    expect(attrs.position).toEqual({ lat: 45.55, lon: 13.73 });
+    expect(
+      (attrs.nearby as { stop: { id: string }; checked: boolean; direction: string | null }[]).map(
+        ({ stop, checked, direction }) => [stop.id, checked, direction],
+      ),
+    ).toEqual([
+      ['si:2', true, 'Izola'],
+      ['si:3', false, null],
+    ]);
+
+    wrapper.unmount();
+    expect(watch.cleared).toBe(true);
+  });
+
+  it('does not follow the position or ask for it when the permission is not granted', async () => {
+    const watch = mockWatchedPosition('prompt');
+    mockApi('get', '/stops/:id', KOPER);
+    mockNearby();
+    mockApi('get', '/departures', [departure()]);
+    const { wrapper } = await render('/departures?stop=si:2');
+
+    const map = wrapper.findComponent(StopMap);
+    const attrs = { ...map.vm.$attrs, ...map.props() } as Record<string, unknown>;
+    expect(attrs.position ?? null).toBeNull();
+    expect(watch.watched).toBe(false);
   });
 
   it('links to the data sources and attributions', async () => {

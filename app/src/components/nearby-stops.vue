@@ -1,10 +1,10 @@
 <template>
-  <fieldset v-if="stops" ref="root" class="nearby-stops">
+  <fieldset ref="root" class="nearby-stops">
     <legend class="text-body-large">{{ t('nearby.legend') }}</legend>
-    <p v-if="!stops.length" class="text-body-medium text-medium-emphasis">
+    <p v-if="stops && !others.length" class="text-body-medium text-medium-emphasis">
       {{ t('nearby.none', { radius: RADIUS_M }) }}
     </p>
-    <div v-if="chips.length" class="nearby-chips">
+    <div class="nearby-chips">
       <span
         v-for="chip in chips"
         :key="chip.stop.id"
@@ -20,7 +20,7 @@
           class="nearby-chip__toggle"
           :aria-checked="isChecked(chip.stop.id)"
           :aria-disabled="isDisabled(chip.stop.id) || undefined"
-          :aria-describedby="isDisabled(chip.stop.id) ? limitHintId : undefined"
+          :aria-describedby="hintId(chip.stop.id)"
           :aria-label="chipLabel(chip)"
           @click="toggle(chip.stop.id)"
           @keydown="onKeydown($event, chip.stop.id)"
@@ -28,7 +28,7 @@
           <v-icon v-if="isChecked(chip.stop.id)" icon="mdi-check" size="small" aria-hidden="true" />
           <v-icon v-for="icon in modeIcons(chip.stop.modes)" :key="icon" :icon="icon" size="small" aria-hidden="true" />
           <span>{{ chip.stop.name }}</span>
-          <span v-if="chip.distance !== null" class="nearby-chip__distance">{{ chip.distance }} m</span>
+          <span v-if="chip.direction" class="nearby-chip__direction">→ {{ chip.direction }}</span>
         </span>
         <button
           v-if="chip.added"
@@ -41,6 +41,9 @@
         </button>
       </span>
     </div>
+    <p v-if="lastChecked" :id="lastHintId" class="text-body-medium text-medium-emphasis mt-2">
+      {{ t('nearby.lastChecked') }}
+    </p>
     <p v-if="atLimit" :id="limitHintId" class="text-body-medium text-medium-emphasis mt-2">
       {{ t('nearby.limit', { max: MAX_BOARD_STOPS }) }}
     </p>
@@ -71,14 +74,21 @@ import { nearbyStops, type NearbyStop, searchStops, type Stop, type TransportMod
 import { useModeNames } from '../composables/use-mode-names';
 import { usePreferencesStore } from '../stores/preferences';
 
+/** A chip as the map shows it. */
+export interface NearbyChip {
+  stop: Stop;
+  checked: boolean;
+  direction: string | null;
+}
+
 const props = defineProps<{ stop: Stop }>();
-/** Ids of the checked stops. */
+/** Ids of the checked stops, From included when it is checked. */
 const model = defineModel<string[]>({ required: true });
-/** `checkedStops`: the checked stops, in the order of their ids in the model. */
-const emit = defineEmits<{ checkedStops: [stops: Stop[]] }>();
+/** `checkedStops`: the checked stops, in the order of their ids in the model; `chips`: every chip, From first. */
+const emit = defineEmits<{ checkedStops: [stops: Stop[]]; chips: [chips: NearbyChip[]] }>();
 
 const RADIUS_M = 300;
-/** The departures board takes at most this many stops: From and the checked ones. */
+/** The departures board takes at most this many stops: the checked ones. */
 const MAX_BOARD_STOPS = 10;
 const SEARCH_DEBOUNCE_MS = 250;
 const MIN_QUERY_LENGTH = 2;
@@ -93,55 +103,71 @@ const MODE_ICONS: Record<TransportMode, string> = {
 
 interface Chip {
   stop: Stop;
-  /** Rounded metres from From; null for an added stop. */
-  distance: number | null;
+  direction: string | null;
   added: boolean;
 }
 
 const { t } = useI18n();
 const modeNames = useModeNames();
 const preferences = usePreferencesStore();
-const limitHintId = `${useId()}-limit`;
+const baseId = useId();
+const limitHintId = `${baseId}-limit`;
+const lastHintId = `${baseId}-last`;
 const root = ref<HTMLElement | null>(null);
+/** The stops around From, From included; null while loading or when not available. */
 const stops = ref<NearbyStop[] | null>(null);
 const announcement = ref('');
 let sequence = 0;
 
 const addedStops = computed(() => preferences.addedStops[props.stop.id] ?? []);
 
-/** Nearby stops by distance, then the added ones. */
+/** The stops around From by distance, without From. */
+const others = computed(() =>
+  (stops.value ?? []).filter((stop) => stop.id !== props.stop.id).sort((a, b) => a.distance_m - b.distance_m),
+);
+
+/** From, the nearby stops by distance, then the added ones. */
 const chips = computed<Chip[]>(() => {
-  const nearby = [...(stops.value ?? [])].sort((a, b) => a.distance_m - b.distance_m);
-  const ids = new Set(nearby.map((stop) => stop.id));
+  const direction = stops.value?.find((stop) => stop.id === props.stop.id)?.direction ?? null;
+  const ids = new Set([props.stop.id, ...others.value.map((stop) => stop.id)]);
   return [
-    ...nearby.map((stop) => ({ stop, distance: Math.round(stop.distance_m), added: false })),
-    ...addedStops.value.filter((stop) => !ids.has(stop.id)).map((stop) => ({ stop, distance: null, added: true })),
+    { stop: props.stop, direction, added: false },
+    ...others.value.map((stop) => ({ stop, direction: stop.direction ?? null, added: false })),
+    ...addedStops.value.filter((stop) => !ids.has(stop.id)).map((stop) => ({ stop, direction: null, added: true })),
   ];
 });
 
-const atLimit = computed(() => model.value.length + 1 >= MAX_BOARD_STOPS);
+const atLimit = computed(() => model.value.length >= MAX_BOARD_STOPS);
+/** One chip is checked: it stays checked, so that the board is never empty. */
+const lastChecked = computed(() => chips.value.filter((chip) => isChecked(chip.stop.id)).length === 1);
 
 function isChecked(id: string): boolean {
   return model.value.includes(id);
 }
 
 function isDisabled(id: string): boolean {
-  return atLimit.value && !isChecked(id);
+  return isChecked(id) ? lastChecked.value : atLimit.value;
+}
+
+function hintId(id: string): string | undefined {
+  if (!isDisabled(id)) return undefined;
+  return isChecked(id) ? lastHintId : limitHintId;
 }
 
 function modeIcons(modes: readonly TransportMode[]): string[] {
   return modes.length ? modes.map((mode) => MODE_ICONS[mode]) : [MODE_ICONS.other];
 }
 
-function chipLabel({ stop, distance }: Chip): string {
-  const params = { name: stop.name, distance: distance ?? 0, modes: modeNames(stop.modes) };
-  if (distance === null) return stop.modes.length ? t('nearby.addedOption', params) : stop.name;
-  return stop.modes.length ? t('nearby.option', params) : t('nearby.optionNoModes', params);
+function chipLabel({ stop, direction }: Chip): string {
+  const name = direction ? t('nearby.towards', { name: stop.name, direction }) : stop.name;
+  return stop.modes.length ? t('nearby.option', { name, modes: modeNames(stop.modes) }) : name;
 }
 
+/** Checks or unchecks the stop `id`; a checked From comes first. */
 function setChecked(id: string, checked: boolean): void {
-  const others = model.value.filter((other) => other !== id);
-  model.value = checked ? [...others, id] : others;
+  const rest = model.value.filter((other) => other !== id);
+  if (!checked) model.value = rest;
+  else model.value = id === props.stop.id ? [id, ...rest] : [...rest, id];
 }
 
 function toggle(id: string): void {
@@ -157,11 +183,11 @@ function onKeydown(event: KeyboardEvent, id: string): void {
 
 const searchResults = new Map<string, Stop>();
 
-/** Stops named like `q`, without From and the stops shown. */
+/** Stops named like `q`, without the stops shown. */
 async function findStops({ q }: { q?: string }): Promise<Stop[]> {
   const text = (q ?? '').trim();
   if (text.length < MIN_QUERY_LENGTH) return [];
-  const shown = new Set([props.stop.id, ...chips.value.map((chip) => chip.stop.id)]);
+  const shown = new Set(chips.value.map((chip) => chip.stop.id));
   return (await searchStops(text)).filter((stop) => !shown.has(stop.id));
 }
 
@@ -206,21 +232,29 @@ async function remove(id: string): Promise<void> {
   root.value?.querySelector<HTMLElement>(`.nearby-add ${TEXT_INPUT}`)?.focus();
 }
 
-/** Loads the stops around `stop`; checks the added ones and those served by a mode the user includes by default. */
+/**
+ * Checks `stop` and loads the stops around it; checks the added ones and those served by a mode the user includes by
+ * default.
+ */
 async function load(stop: Stop): Promise<void> {
   const current = ++sequence;
   stops.value = null;
   announcement.value = '';
+  if (!isChecked(stop.id)) model.value = [stop.id];
   try {
-    const found = (await nearbyStops(stop.lat, stop.lon, RADIUS_M)).filter((nearby) => nearby.id !== stop.id);
+    const found = await nearbyStops(stop.lat, stop.lon, RADIUS_M);
     if (current !== sequence) return;
     stops.value = found;
     const included = chips.value.filter(
-      (chip) => chip.added || chip.stop.modes.some((mode) => preferences.nearbyModes.includes(mode)),
+      (chip) =>
+        chip.added ||
+        (chip.stop.id !== stop.id && chip.stop.modes.some((mode) => preferences.nearbyModes.includes(mode))),
     );
-    if (included.length) model.value = included.slice(0, MAX_BOARD_STOPS - 1).map((chip) => chip.stop.id);
+    if (included.length) {
+      model.value = [stop.id, ...included.map((chip) => chip.stop.id)].slice(0, MAX_BOARD_STOPS);
+    }
   } catch {
-    // Without nearby stops the board shows the chosen stop only.
+    // Without nearby stops the chips are From and the added stops.
   }
 }
 
@@ -237,6 +271,10 @@ watch(
     emit(
       'checkedStops',
       model.value.flatMap((id) => byId.get(id) ?? []),
+    );
+    emit(
+      'chips',
+      chips.value.map(({ stop, direction }) => ({ stop, checked: isChecked(stop.id), direction })),
     );
   },
   { immediate: true },
@@ -312,6 +350,13 @@ watch(
 
 .nearby-chip:has(.nearby-chip__remove) .nearby-chip__toggle {
   padding-right: 8px;
+}
+
+.nearby-chip__direction {
+  overflow: hidden;
+  max-width: 12em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .nearby-chip__toggle:focus-visible,

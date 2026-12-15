@@ -50,8 +50,14 @@
           />
           <p v-else-if="to" class="mb-4">{{ t('journey.chooseFrom') }}</p>
           <template v-else-if="from">
-            <missed-it :stops="[from, ...nearbyChecked]" class="mb-4" />
-            <nearby-stops v-model="nearbySelected" :stop="from" class="mb-4" @checked-stops="nearbyChecked = $event" />
+            <missed-it :stops="nearbyChecked.length ? nearbyChecked : [from]" class="mb-4" />
+            <nearby-stops
+              v-model="nearbySelected"
+              :stop="from"
+              class="mb-4"
+              @checked-stops="nearbyChecked = $event"
+              @chips="nearbyChips = $event"
+            />
             <departures-board :stop="from" :stop-ids="boardStopIds" />
           </template>
         </div>
@@ -63,7 +69,13 @@
       </div>
 
       <div v-if="from || details.mapRoute" class="departures-map-column">
-        <stop-map :stop="from" :itinerary="to ? itinerary : null" :route="details.mapRoute" class="departures-map" />
+        <stop-map
+          :stop="from"
+          :itinerary="to ? itinerary : null"
+          :route="details.mapRoute"
+          v-bind="departuresView ? { nearby: nearbyChips, position } : {}"
+          class="departures-map"
+        />
       </div>
     </div>
 
@@ -89,7 +101,7 @@ import FindingTransportBanner from '../components/finding-transport-banner.vue';
 import JourneyForm, { type TimeMode } from '../components/journey-form.vue';
 import JourneyResults from '../components/journey-results.vue';
 import MissedIt from '../components/missed-it.vue';
-import NearbyStops from '../components/nearby-stops.vue';
+import NearbyStops, { type NearbyChip } from '../components/nearby-stops.vue';
 import StopMap from '../components/stop-map.vue';
 import { RETURN_TO_OVERVIEW } from '../composables/detail-locations';
 import {
@@ -99,7 +111,7 @@ import {
   withPlanningQuery,
 } from '../composables/finding-transport';
 import { timeZoneStop } from '../composables/time-zone';
-import { currentPosition } from '../composables/use-geolocation';
+import { type Coordinates, currentPosition, watchPosition } from '../composables/use-geolocation';
 import { formatTime } from '../composables/use-time-format';
 import { readDeviceValue, writeDeviceValue } from '../device-storage';
 import { LOCALE_TAGS, type SupportedLocale } from '../i18n';
@@ -126,9 +138,55 @@ const timeMode = ref<TimeMode>('now');
 const time = ref('');
 const itinerary = ref<Itinerary | null>(null);
 
+/** Ids of the checked chips of the nearby stops (From among them); the board shows From until they are known. */
 const nearbySelected = ref<string[]>([]);
 const nearbyChecked = ref<Stop[]>([]);
-const boardStopIds = computed(() => (from.value ? [from.value.id, ...nearbySelected.value] : []));
+const nearbyChips = ref<NearbyChip[]>([]);
+const boardStopIds = computed(() => {
+  if (!from.value) return [];
+  return nearbySelected.value.length ? nearbySelected.value : [from.value.id];
+});
+
+/** The map shows the departures board's stops: neither journeys nor a ride. */
+const departuresView = computed(() => Boolean(from.value) && !to.value && !details.mapRoute);
+
+/* ---- Device position on the map, only while the location permission is granted ------------------------------ */
+const position = ref<Coordinates | null>(null);
+let stopFollowing: (() => void) | null = null;
+let permission: PermissionStatus | null = null;
+let unmounted = false;
+
+function followPosition(): void {
+  stopFollowing?.();
+  stopFollowing = null;
+  position.value = null;
+  if (permission?.state !== 'granted') return;
+  stopFollowing = watchPosition(
+    (coords) => (position.value = coords),
+    () => (position.value = null),
+  );
+}
+
+/** Follows the device position while the permission is granted; never asks for it. */
+async function followGrantedPosition(): Promise<void> {
+  try {
+    const status = await navigator.permissions?.query({ name: 'geolocation' });
+    if (!status || unmounted) return;
+    permission = status;
+    status.addEventListener('change', followPosition);
+    followPosition();
+  } catch {
+    // Without the Permissions API the map shows no position.
+  }
+}
+
+onMounted(() => void followGrantedPosition());
+onBeforeUnmount(() => {
+  unmounted = true;
+  permission?.removeEventListener('change', followPosition);
+  stopFollowing?.();
+});
+/* ---- End of device position ------------------------------------------------------------------------------------ */
 
 /**
  * The view on narrow screens: the form (with the departures board of From when To is empty), the journeys with the
@@ -266,7 +324,6 @@ function chooseFrom(stop: Stop | null): void {
 watch(
   () => from.value?.id,
   () => {
-    nearbySelected.value = [];
     // A From filled for a journey section is not kept as the last From.
     if (!from.value || findingTransport.value) return;
     writeDeviceValue(

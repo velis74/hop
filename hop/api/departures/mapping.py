@@ -63,7 +63,12 @@ def delay_source(delay: int | None, trip_id: str | None) -> DelaySource | None:
 class Departure(BaseModel):
     """One departure of a vehicle from a stop."""
 
-    stop_id: str = Field(description="Id of the requested stop the vehicle departs from.")
+    stop_id: str = Field(
+        description=(
+            "Id of the stop the vehicle departs from: the requested stop, or for a requested station one of its "
+            "child stops (a platform)."
+        )
+    )
     stop_name: str = Field(description="Name of that stop.")
     trip_id: str = Field(description="Trip id; contains the service date, so it is valid for that day only.")
     mode: TransportMode = Field(description="Kind of vehicle.")
@@ -163,13 +168,14 @@ def stops_after(stops: list[JsonObject], stop_id: str, scheduled_departure: str 
     return stops[(timed or visits)[0] + 1 :]
 
 
-def departure_from(
-    stop_time: JsonObject, next_stops: list[str], *, stop_id: str | None = None, stop_name: str | None = None
-) -> Departure | None:
-    """
-    The departure of a MOTIS stop time from `stop_id` named `stop_name` (by default the stop time's place); None for
-    one without a departure time.
-    """
+def departs_from(stop_time: JsonObject, stop_id: str) -> bool:
+    """Whether the MOTIS stop time departs from `stop_id` or from one of its child stops."""
+    place = stop_time.get("place") or {}
+    return stop_id in (place.get("stopId"), place.get("parentId"))
+
+
+def departure_from(stop_time: JsonObject, next_stops: list[str]) -> Departure | None:
+    """The departure of a MOTIS stop time from its place; None for one without a departure time."""
     place = stop_time["place"]
     cancelled = bool(stop_time.get("cancelled") or stop_time.get("tripCancelled") or place.get("cancelled"))
     zone = stop_zone(place.get("tz"))
@@ -179,8 +185,8 @@ def departure_from(
     expected = _time(place.get("departure"), zone) if stop_time.get("realTime") else None
     delay = round((expected - scheduled).total_seconds() / 60) if expected else None
     return Departure(
-        stop_id=stop_id or place.get("stopId") or "",
-        stop_name=stop_name or place.get("name") or "",
+        stop_id=place.get("stopId") or "",
+        stop_name=place.get("name") or "",
         trip_id=stop_time["tripId"],
         mode=transport_mode(stop_time.get("routeType"), stop_time.get("mode")),
         line=stop_time.get("displayName") or stop_time.get("routeShortName") or stop_time.get("tripShortName") or "",
@@ -274,18 +280,21 @@ async def departures(
     trips: TripStops = trip_stops_cache,
 ) -> list[Departure]:
     """
-    Departures from `stop_id` whose `departure_time` lies from `start` (now when None) to `window_minutes` later, in
-    order of departure; optionally only those of `line`, those calling at `destination` later, and with the cancelled
-    ones. A blank `line` or `destination` does not filter. Raises `MotisNotFoundError` for an unknown stop.
+    Departures from `stop_id` and its child stops whose `departure_time` lies from `start` (now when None) to
+    `window_minutes` later, in order of departure; optionally only those of `line`, those calling at `destination`
+    later, and with the cancelled ones. A blank `line` or `destination` does not filter. Each stop time MOTIS answers
+    is kept or dropped by its own stop: MOTIS also answers the stop times of stops with a similar name. Raises
+    `MotisNotFoundError` for an unknown stop.
     """
     start = start or datetime.now(UTC)
     line = line if line and line.strip() else None
     response: dict[str, Any] = await motis.stop_times(stop_id, start, window_minutes * 60)
     end = start + timedelta(minutes=window_minutes)
-    stop_name = (response.get("place") or {}).get("name")
     kept: list[tuple[JsonObject, Departure]] = []
     for stop_time in response.get("stopTimes", []):
-        departure = departure_from(stop_time, [], stop_id=stop_id, stop_name=stop_name)
+        if not departs_from(stop_time, stop_id):
+            continue
+        departure = departure_from(stop_time, [])
         if departure is None or not start <= departure_time(departure) <= end:
             continue
         if (departure.cancelled and not include_cancelled) or (line and not is_line(departure, line)):
@@ -326,8 +335,9 @@ async def departures_from_stops(
     trips: TripStops = trip_stops_cache,
 ) -> list[Departure]:
     """
-    Departures from every stop of `stop_ids` (each once) merged in order of departure, as `departures` selects them.
-    Raises `UnknownStopError` for the first stop of `stop_ids` that MOTIS does not know.
+    Departures from every stop of `stop_ids` (each read once) merged in order of departure, as `departures` selects
+    them; a departure that two of the stops answer (a station and its platform) is listed once. Raises
+    `UnknownStopError` for the first stop of `stop_ids` that MOTIS does not know.
     """
     start = start or datetime.now(UTC)
     unique = list(dict.fromkeys(stop_ids))
@@ -348,9 +358,10 @@ async def departures_from_stops(
             return None
 
     results = await asyncio.gather(*(of(stop_id) for stop_id in unique))
-    found: list[Departure] = []
+    found: dict[tuple[str, str, datetime], Departure] = {}
     for stop_id, stop_departures in zip(unique, results, strict=True):
         if stop_departures is None:
             raise UnknownStopError(stop_id)
-        found.extend(stop_departures)
-    return sorted(found, key=departure_order)
+        for departure in stop_departures:
+            found.setdefault((departure.trip_id, departure.stop_id, departure.scheduled_departure), departure)
+    return sorted(found.values(), key=departure_order)

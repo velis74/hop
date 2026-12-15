@@ -202,7 +202,9 @@
     "textEquivalent": "Zemljevid postaje {stop}. Seznam odhodov je besedilna različica tega zemljevida.",
     "journeyTextEquivalent": "Zemljevid izbrane povezave. Seznam povezav je besedilna različica tega zemljevida.",
     "rideTextEquivalent": "Zemljevid izbrane vožnje. Podrobnosti vožnje so besedilna različica tega zemljevida.",
-    "journeyDetailsTextEquivalent": "Zemljevid izbranega potovanja. Podrobnosti potovanja so besedilna različica tega zemljevida."
+    "journeyDetailsTextEquivalent": "Zemljevid izbranega potovanja. Podrobnosti potovanja so besedilna različica tega zemljevida.",
+    "youAreHere": "Tu ste",
+    "stopsTextEquivalent": "Zemljevid postaje {stop} in bližnjih postaj. Seznam odhodov je besedilna različica tega zemljevida."
   },
   "refresh": {
     "staleSince": "Ni posodobljeno od {time}"
@@ -307,13 +309,13 @@
   },
   "nearby": {
     "legend": "Bližnje postaje",
-    "option": "{name}, {modes}, {distance} m",
-    "optionNoModes": "{name}, {distance} m",
+    "option": "{name}, {modes}",
+    "towards": "{name}, smer {direction}",
     "none": "V {radius} m ni drugih postaj.",
-    "addedOption": "{name}, {modes}",
     "add": "Dodaj postajo",
     "remove": "Odstrani {name}",
     "limit": "Seznam odhodov prikaže največ {max} postaj. Odznačite postajo, da izberete drugo.",
+    "lastChecked": "Seznam odhodov prikaže vsaj eno postajo. Označite drugo postajo, da odznačite to.",
     "added": "Postaja {name} je dodana.",
     "addedChecked": "Postaja {name} je dodana in označena.",
     "removed": "Postaja {name} je odstranjena."

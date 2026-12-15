@@ -15,6 +15,7 @@ from pydantic import BaseModel, Field
 
 from hop.api.departures.mapping import place_modes, stop_zone, TransportMode
 from hop.api.departures.viewsets import StopNotFoundError
+from hop.api.stops.directions import stop_directions
 from hop.api.stops.linking import distance_m, LINK_DISTANCE_M, linked_groups, METRES_PER_DEGREE_LAT
 from hop.api.stops.matching import matches_word_prefixes
 from hop.motis import (
@@ -63,6 +64,14 @@ class NearbyStop(Stop):
     """A stop near the requested position."""
 
     distance_m: int = Field(description="Distance from the requested position in metres.")
+    direction: str | None = Field(
+        description=(
+            "For a stop whose name another stop of the result shares (the two sides of a road): the name of a stop "
+            "that its departures of the next hours call at within their next three stops and the departures of "
+            "the stops of the same name do not; the most frequent one. Null for a stop with a unique name in the "
+            "result, and when no such stop is found or the timetable service does not answer."
+        )
+    )
 
 
 class NearbyStopsFilter(BaseModel):
@@ -112,6 +121,7 @@ def nearby_stops(places: list[JsonObject], lat: float, lon: float, radius_m: int
                     modes=group_modes(group),
                     time_zone=stop_zone(place.get("tz")).key,
                     distance_m=round(distance),
+                    direction=None,
                 )
             )
     return sorted(stops, key=lambda stop: stop.distance_m)[:NEARBY_LIMIT]
@@ -195,7 +205,7 @@ async def station_stops(motis: MotisClient, stops: list[Stop]) -> list[Stop]:
             "summary": "Stops near a position",
             "description": (
                 f"Stops within `radius_m` of the position, nearest first, at most {NEARBY_LIMIT}. "
-                f"{ONE_STOP_PER_STATION}"
+                f"{ONE_STOP_PER_STATION} Stops of the same name are told apart by `direction`."
             ),
             "response_description": "The stops, nearest first.",
             "parameters": {"sort": "Ordering; nearest first when omitted."},
@@ -208,8 +218,11 @@ class NearbyStopsViewSet(ListMixin[NearbyStop, NearbyStopsFilter]):
 
     async def get_list(self, context: Context, query: ListQuery) -> Any:
         fltr: NearbyStopsFilter = query.fltr
-        places = await get_motis().stops_in_box(*bounding_box(fltr.lat, fltr.lon, fltr.radius_m))
+        motis = get_motis()
+        places = await motis.stops_in_box(*bounding_box(fltr.lat, fltr.lon, fltr.radius_m))
         records = nearby_stops(places, fltr.lat, fltr.lon, fltr.radius_m)
+        directions = await stop_directions(motis, [(stop.id, stop.name) for stop in records])
+        records = [stop.model_copy(update={"direction": directions[stop.id]}) for stop in records]
         records = await self.apply_sort(context, query, records)
         return await self.apply_pagination(context, query, records)
 

@@ -1,6 +1,6 @@
 import asyncio
 
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timedelta, timezone, UTC
 
 import httpx
 import pytest
@@ -129,3 +129,69 @@ def test_plan_of_an_unknown_stop_raises_not_found():
     assert "ijpp_0" in str(error.value)
     with pytest.raises(MotisUnavailableError):
         asyncio.run(plan_client([], status=500).plan("ijpp_1122804", "ijpp_1122816"))
+
+
+TOO_MANY_DATAPOINTS = {"error": "requesting for more than 1024 datapoints is not allowed"}
+
+
+def stop_times_client(requests: list[httpx.Request], refuse_above_seconds: int, answer=None) -> MotisClient:
+    """MOTIS refusing stop times windows longer than `refuse_above_seconds` for too many datapoints."""
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        requests.append(request)
+        if int(request.url.params["window"]) > refuse_above_seconds:
+            return httpx.Response(422, json=answer or TOO_MANY_DATAPOINTS)
+        return httpx.Response(200, json={"stopTimes": [], "window": request.url.params["window"]})
+
+    return MotisClient("http://motis.test", transport=httpx.MockTransport(handler))
+
+
+START = datetime(2026, 11, 27, 10, 0, tzinfo=UTC)
+
+
+def test_stop_times_halve_the_window_motis_refuses_for_too_many_datapoints():
+    requests: list[httpx.Request] = []
+
+    answer = asyncio.run(stop_times_client(requests, 3600).stop_times("ijpp_1122804", START, 4 * 3600))
+
+    assert answer == {"stopTimes": [], "window": "3600"}
+    assert [request.url.params["window"] for request in requests] == ["14400", "7200", "3600"]
+    assert {request.url.params["time"] for request in requests} == {"2026-11-27T10:00:00Z"}
+
+
+def test_stop_times_shrink_the_window_down_to_15_minutes():
+    requests: list[httpx.Request] = []
+
+    answer = asyncio.run(stop_times_client(requests, 900).stop_times("ijpp_1122804", START, 1500))
+
+    assert answer["window"] == "900"
+    assert [request.url.params["window"] for request in requests] == ["1500", "900"]
+
+
+def test_stop_times_refused_at_15_minutes_are_unavailable():
+    requests: list[httpx.Request] = []
+
+    with pytest.raises(MotisUnavailableError) as error:
+        asyncio.run(stop_times_client(requests, 60).stop_times("ijpp_1122804", START, 3600))
+
+    assert error.value.params == {"reason": "http_422"}
+    assert [request.url.params["window"] for request in requests] == ["3600", "1800", "900"]
+
+
+def test_stop_times_other_422_is_not_retried():
+    requests: list[httpx.Request] = []
+
+    with pytest.raises(MotisUnavailableError) as error:
+        asyncio.run(
+            stop_times_client(requests, 60, answer={"error": "invalid time"}).stop_times("ijpp_1122804", START, 3600)
+        )
+
+    assert error.value.params == {"reason": "http_422"}
+    assert len(requests) == 1
+
+
+def test_stop_times_of_an_unknown_stop_raise_not_found():
+    client = MotisClient("http://motis.test", transport=httpx.MockTransport(lambda _: httpx.Response(404, text="x")))
+
+    with pytest.raises(MotisNotFoundError):
+        asyncio.run(client.stop_times("ijpp_0", START, 3600))

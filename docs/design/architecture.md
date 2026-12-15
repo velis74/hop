@@ -272,11 +272,20 @@ Requests for permission ask for redistribution through the public API, not only 
   UTC at that instant differs from the device's, a hint under the field names the stop, the difference and both times
   ("Time at Ljubljana: 1 h ahead of yours. 14:30 there is 13:30 for you."), the device's time with the day of the week
   when it falls on another day. The summary of the search shows the time in the same zone.
-- The departures board lists the departures from "From" in the next 60 minutes, whatever the time choice. Other stops within
-  300 m are filter chips (mode icons, name, distance; screen readers get checkboxes) that add their departures to the
-  list; the settings choose the modes whose nearby stops are checked by default. "Add a stop" finds any other stop
-  by name; added stops are kept on the device per stop and checked by default. The list takes at most 10
-  stops, the chosen one included. A list of several stops names the stop of each departure.
+- The departures board lists the departures in the next 60 minutes, whatever the time choice, of the checked chips:
+  "From" first, checked when it is chosen, then the other stops within 300 m (filter chips with mode icons and name;
+  screen readers get checkboxes). The last checked chip cannot be unchecked. The settings choose the modes whose
+  nearby stops are checked by default. "Add a stop" finds any other stop by name; added stops are kept on the device
+  per stop and checked by default. The list takes at most 10 stops. A list of several stops names the stop of each
+  departure. Chips of stops that share a name (two sides of a road) show a direction (`→ Bled`). The map shows the
+  chips' stops, checked ones filled, and "You are here" when the location permission is already granted (the page
+  does not ask for it).
+- Departures of a stop are the stop times MOTIS answers for it whose own stop is that stop or one of its child stops
+  (platforms): MOTIS adds the stops of a similar name, which are left out, and each departure names the stop it
+  departs from. A departure that several board stops answer is listed once. When MOTIS refuses a window for more
+  than 1024 stop times, the window is halved down to 15 minutes. The direction of a nearby stop is the next stop
+  (among the first three of its departures in the next 3 hours) with the largest lead in share of departures over
+  the stops of the same name; on a near tie the one further along the trip.
 - With "From" and "To" Departures lists journeys from MOTIS, one page at a time, with earlier and later pages. The map
   draws the selected journey: one line per leg coloured by mode, walks dashed. Walking-only connections are not
   listed among the journeys: the answer's `walk` holds the walking connection between the places, up to 60 minutes

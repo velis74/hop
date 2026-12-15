@@ -195,6 +195,67 @@ def test_stop_time_zone_is_documented(api):
         assert "time_zone" in schema[name]["required"]
 
 
+def kolodvor_stop_times(stop_id: str, *next_names: str) -> dict:
+    return {
+        "place": {"stopId": stop_id, "name": "Kolodvor"},
+        "nextStops": [{"name": name, "stopId": f"ijpp_{name}"} for name in next_names],
+        "tripId": f"trip_{stop_id}",
+    }
+
+
+def test_nearby_tells_apart_stops_of_the_same_name_by_direction(api, motis, monkeypatch):
+    from hop.api.stops import directions
+    from hop.motis import TtlCache
+
+    monkeypatch.setattr(directions, "direction_cache", TtlCache(60, 10))
+    # Each side answers the stop times of both: MOTIS adds the stops of a similar name.
+    both = {
+        "stopTimes": [
+            kolodvor_stop_times("ijpp_1167299", "Bavarski dvor", "Ajdovščina"),
+            kolodvor_stop_times("ijpp_1167300", "Bavarski dvor", "Tivoli"),
+        ]
+    }
+    motis.answer("/api/v6/map/stops", sample("map-stops.json"))
+    motis.answer_by_param("/api/v6/stoptimes", "stopId", {"ijpp_1167299": both, "ijpp_1167300": both})
+
+    stops = api.get("/api/v1/stops/nearby", params={"lat": LAT, "lon": LON, "radius_m": 1000}).json()
+
+    assert {stop["id"]: stop["direction"] for stop in stops} == {
+        "ijpp_1122804": None,
+        "ijpp_1167300": "Tivoli",
+        "ijpp_1168813": None,
+        "ijpp_1167299": "Ajdovščina",
+        "ijpp_1121396": None,
+    }
+    assert {request.url.params["stopId"] for request in motis.requests_to("/api/v6/stoptimes")} == {
+        "ijpp_1167299",
+        "ijpp_1167300",
+    }
+
+
+def test_nearby_answers_without_directions_when_motis_does_not_answer_them(api, motis, monkeypatch):
+    from hop.api.stops import directions
+    from hop.motis import TtlCache
+
+    monkeypatch.setattr(directions, "direction_cache", TtlCache(60, 10))
+    motis.answer("/api/v6/map/stops", sample("map-stops.json"))
+    motis.answer("/api/v6/stoptimes", httpx.Response(422, json={"error": "requesting for more than 1024 datapoints"}))
+
+    response = api.get("/api/v1/stops/nearby", params={"lat": LAT, "lon": LON, "radius_m": 1000})
+
+    assert response.status_code == 200
+    assert [stop["direction"] for stop in response.json()] == [None] * 5
+
+
+def test_nearby_stop_direction_is_documented(api):
+    document = api.get("/api/openapi.json").json()
+    field = document["components"]["schemas"]["NearbyStop"]["properties"]["direction"]
+
+    assert "same name" in field["description"]
+    assert "direction" in document["components"]["schemas"]["NearbyStop"]["required"]
+    assert "`direction`" in document["paths"]["/api/v1/stops/nearby"]["get"]["description"]
+
+
 def test_nearby_asks_motis_for_the_box_around_the_position(api, motis):
     motis.answer("/api/v6/map/stops", [])
 

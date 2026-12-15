@@ -22,6 +22,8 @@ export interface Stop {
 
 export interface NearbyStop extends Stop {
   distance_m: number;
+  /** The place the vehicles leaving the stop head towards; null when not known. */
+  direction: string | null;
 }
 
 /** A transport operator: the company that runs a trip. */

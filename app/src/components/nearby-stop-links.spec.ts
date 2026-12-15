@@ -23,7 +23,7 @@ const ROUTES: RouteRecordRaw[] = [
 const POSITION = { lat: 46.0584, lon: 14.5127 };
 
 function nearby(id: string, name: string, distance: number, modes: NearbyStop['modes'] = []): NearbyStop {
-  return { id, name, lat: 46.05, lon: 14.51, modes, distance_m: distance };
+  return { id, name, lat: 46.05, lon: 14.51, modes, distance_m: distance, direction: null };
 }
 
 const AROUND: NearbyStop[] = [

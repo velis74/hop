@@ -103,6 +103,23 @@ def motis_time(moment: datetime) -> str:
 MAX_DIRECT_WALK_SECONDS = 3600
 """Longest walking-only connection a plan answers (`maxDirectTime`)."""
 
+MIN_STOP_TIMES_WINDOW_SECONDS = 15 * 60
+"""Shortest window `stop_times` shrinks a window to when MOTIS refuses it for too many datapoints."""
+
+
+class MotisTooManyDatapointsError(Exception):
+    """MOTIS refused the request because its answer would hold more datapoints than MOTIS allows (422)."""
+
+
+def _is_too_many_datapoints(response: httpx.Response) -> bool:
+    if response.status_code != 422:
+        return False
+    try:
+        error = response.json().get("error")
+    except (ValueError, AttributeError):
+        return False
+    return isinstance(error, str) and "datapoints is not allowed" in error
+
 
 class MotisClient:
     """Reads the MOTIS API at `base_url`; every failure to get an answer raises `MotisUnavailableError`."""
@@ -113,14 +130,21 @@ class MotisClient:
     async def aclose(self) -> None:
         await self._http.aclose()
 
-    async def _get(self, path: str, params: dict[str, Any], *, not_found: tuple[int, ...] = ()) -> Any:
-        """GET `path`; a status in `not_found` raises `MotisNotFoundError`, any other error `MotisUnavailableError`."""
+    async def _get(
+        self, path: str, params: dict[str, Any], *, not_found: tuple[int, ...] = (), too_many_datapoints: bool = False
+    ) -> Any:
+        """
+        GET `path`; a status in `not_found` raises `MotisNotFoundError`, MOTIS's 422 for more than its datapoint
+        limit `MotisTooManyDatapointsError` when `too_many_datapoints`, any other error `MotisUnavailableError`.
+        """
         try:
             response = await self._http.get(path, params=params)
         except httpx.HTTPError as error:
             raise MotisUnavailableError(type(error).__name__) from error
         if response.status_code in not_found:
             raise MotisNotFoundError(response.text)
+        if too_many_datapoints and _is_too_many_datapoints(response):
+            raise MotisTooManyDatapointsError(response.text)
         if response.is_error:
             raise MotisUnavailableError(f"http_{response.status_code}")
         try:
@@ -171,21 +195,32 @@ class MotisClient:
 
     async def stop_times(self, stop_id: str, start: datetime, window_seconds: int) -> JsonObject:
         """
-        Departures from `stop_id` from `start` on, with each trip's later stops (`nextStops`). MOTIS returns at least
-        one departure, which may lie beyond the window. Raises `MotisNotFoundError` for an unknown stop.
+        Departures from `start` on, with each trip's later stops (`nextStops`). MOTIS answers the stop times of
+        `stop_id`, of its child stops and of every stop with a similar name; `place.stopId` of each stop time is the
+        stop the vehicle departs from. MOTIS returns at least one departure, which may lie beyond the window. When
+        the window holds more stop times than MOTIS answers (422), the window is halved down to
+        `MIN_STOP_TIMES_WINDOW_SECONDS` and the answer covers that shorter window. Raises `MotisNotFoundError` for an
+        unknown stop.
         """
-        return await self._get(
-            "/api/v6/stoptimes",
-            {
-                "stopId": stop_id,
-                "time": motis_time(start),
-                "window": window_seconds,
-                "n": 1,
-                "fetchStops": "true",
-                "withAlerts": "false",
-            },
-            not_found=(404,),
-        )
+        while True:
+            try:
+                return await self._get(
+                    "/api/v6/stoptimes",
+                    {
+                        "stopId": stop_id,
+                        "time": motis_time(start),
+                        "window": window_seconds,
+                        "n": 1,
+                        "fetchStops": "true",
+                        "withAlerts": "false",
+                    },
+                    not_found=(404,),
+                    too_many_datapoints=True,
+                )
+            except MotisTooManyDatapointsError:
+                if window_seconds <= MIN_STOP_TIMES_WINDOW_SECONDS:
+                    raise MotisUnavailableError("http_422") from None
+                window_seconds = max(window_seconds // 2, MIN_STOP_TIMES_WINDOW_SECONDS)
 
     async def trip(self, trip_id: str) -> JsonObject:
         """

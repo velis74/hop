@@ -22,8 +22,8 @@ import {
 const NEARBY_STOP = 'Ljubljana AP';
 const NEARBY_STOP_ID = 'ijpp_1168813';
 
-/** "<name>, <modes>, <distance> m" */
-const NEARBY_LABEL = /^(.+?), (.*), (\d+) m$/u;
+/** "<name>, <modes>", with ", towards <direction>" after the name of a stop whose name another chip has. */
+const NEARBY_LABEL = /^(.+?)(?:, towards (.+?))?, ([^,]*)$/u;
 
 function nearbyStops(page: Page) {
   return page.getByRole('group', { name: 'Nearby stops', exact: true });
@@ -35,7 +35,8 @@ function nearbyCheckbox(page: Page, name: string) {
 
 async function nearbyLabels(page: Page): Promise<{ label: string; checked: boolean }[]> {
   const boxes = nearbyStops(page).getByRole('checkbox');
-  await expect(boxes.first()).toBeVisible();
+  // The board stop's chip shows at once, the other chips with the nearby stops.
+  await expect(boxes.nth(1)).toBeVisible();
   const result: { label: string; checked: boolean }[] = [];
   for (const box of await boxes.all()) {
     const label = await box.evaluate((element) => {
@@ -64,17 +65,20 @@ test.beforeEach(async ({ page }) => {
   await openDepartures(page);
 });
 
-test('"Nearby stops" lists other stops within 300 m, all unchecked by default', async ({ page }) => {
+test('"Nearby stops" lists the board stop first and checked, then the other stops within 300 m unchecked', async ({
+  page,
+}) => {
   const stops = await nearbyLabels(page);
-  expect(stops.length).toBeGreaterThan(0);
-  for (const { label, checked } of stops) {
-    const parts = NEARBY_LABEL.exec(label);
-    expect(parts, `"${label}" is "<name>, <modes>, <distance> m"`).not.toBeNull();
-    expect(parts![1], 'the stop of the board is not listed').not.toBe(NEAREST_STOP);
-    expect(Number(parts![3]), label).toBeLessThanOrEqual(300);
-    expect(checked, label).toBe(false);
+  expect(stops.length).toBeGreaterThan(1);
+  for (const { label } of stops) {
+    expect(NEARBY_LABEL.exec(label), `"${label}" is "<name>, <modes>"`).not.toBeNull();
+    expect(label, 'no distance on a chip').not.toMatch(/\d+ m\b/u);
   }
-  expect(stops.map(({ label }) => NEARBY_LABEL.exec(label)?.[1])).toContain(NEARBY_STOP);
+  const [board, ...others] = stops;
+  expect(NEARBY_LABEL.exec(board.label)?.[1]).toBe(NEAREST_STOP);
+  expect(board.checked).toBe(true);
+  for (const { label, checked } of others) expect(checked, label).toBe(false);
+  expect(others.map(({ label }) => NEARBY_LABEL.exec(label)?.[1])).toContain(NEARBY_STOP);
   await expectNoSeriousViolations(page);
 });
 
@@ -130,8 +134,9 @@ test('"Include nearby stops by default" checks the stops of the chosen modes', a
 
   await page.goto('/departures');
   await openDepartures(page);
-  const stops = await nearbyLabels(page);
-  const busStops = stops.filter(({ label }) => /\bbus/iu.test(NEARBY_LABEL.exec(label)?.[2] ?? ''));
+  const [board, ...stops] = await nearbyLabels(page);
+  expect(board.checked, board.label).toBe(true);
+  const busStops = stops.filter(({ label }) => /\bbus/iu.test(NEARBY_LABEL.exec(label)?.[3] ?? ''));
   expect(busStops.length, stops.map(({ label }) => label).join('; ')).toBeGreaterThan(0);
   for (const { label, checked } of stops) {
     expect(checked, label).toBe(busStops.some((stop) => stop.label === label));
