@@ -54,7 +54,8 @@
     "OTD-CH": {
       "name": "opentransportdata.swiss terms of use",
       "url": "https://opentransportdata.swiss/en/terms-of-use/"
-    }
+    },
+    "DERP": {"name": "DERP terms of use", "url": "https://o.brezavta.si"}
   },
   "credentials": {
     "mvo": {
@@ -81,12 +82,21 @@
       "licence": "CC-BY-SA-4.0",
       "attribution": [
         {"text": "DUJPP, nap.si", "url": "https://nap.si"},
-        {"text": "SŽ – Potniški promet"}
+        {"text": "SŽ – Potniški promet"},
+        {"text": "DERP, o.brezavta.si", "url": "https://o.brezavta.si"}
       ],
       "delays": "estimate",
       "rt": [
-        {"url": "https://rt.gtfs.derp.si/sources/ijpp/trip_updates"},
-        {"url": "https://rt.gtfs.derp.si/sources/ijpp/service_alerts"}
+        {
+          "url": "https://rt.gtfs.derp.si/sources/ijpp/trip_updates",
+          "licence": "DERP",
+          "attribution": [{"text": "DERP, o.brezavta.si", "url": "https://o.brezavta.si"}]
+        },
+        {
+          "url": "https://rt.gtfs.derp.si/sources/ijpp/service_alerts",
+          "licence": "DERP",
+          "attribution": [{"text": "DERP, o.brezavta.si", "url": "https://o.brezavta.si"}]
+        }
       ]
     },
     {

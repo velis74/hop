@@ -21,7 +21,7 @@ import {
   NEAR_LJUBLJANA,
   NEAREST_STOP,
   searchStop,
-  STOP_IDS,
+  BUSY_STOP_IDS,
   stopField,
   tripResponse,
   test,
@@ -236,7 +236,7 @@ test.describe('narrow screen', () => {
 
     // Choosing a From stop shows its board below the form, kept in the address.
     await searchStop(page, 'From', BUSY_STOP);
-    await expect(page).toHaveURL(new RegExp(`[?&]stop=${STOP_IDS[BUSY_STOP]}\\b`, 'u'));
+    await expect(page).toHaveURL(new RegExp(`[?&]stop=(${BUSY_STOP_IDS.join('|')})\\b`, 'u'));
     const list = departuresList(page, BUSY_STOP);
     const item = departureItems(list).first();
     await expect(item).toBeVisible();
