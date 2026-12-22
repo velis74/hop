@@ -1,7 +1,7 @@
 <template>
   <v-container class="routes-page">
     <h1 ref="heading" tabindex="-1" class="text-headline-large transit-heading mb-4">
-      {{ t('pages.routes.title') }}
+      <span>{{ t('pages.routes.title') }}</span>
       <transit-scene train />
     </h1>
 

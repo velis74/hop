@@ -1,7 +1,7 @@
 <template>
   <v-container class="settings-page">
     <h1 class="text-headline-large transit-heading mb-6">
-      {{ t('pages.settings.title') }}
+      <span>{{ t('pages.settings.title') }}</span>
       <transit-scene />
     </h1>
     <experience-choice v-model="experience" />

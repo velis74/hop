@@ -6,7 +6,7 @@
       class="text-headline-large transit-heading mb-4"
       :class="{ 'visually-hidden': !showForm }"
     >
-      {{ t('pages.departures.title') }}
+      <span>{{ t('pages.departures.title') }}</span>
       <transit-scene />
     </h1>
 
