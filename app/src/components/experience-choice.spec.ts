@@ -38,7 +38,7 @@ describe('experience-choice', () => {
     expect(document.getElementById(group.attributes('aria-labelledby')!)?.textContent).toBe('Experience');
     for (const [label, description] of [
       ['Simple and large', 'Larger text and buttons, calm screens without animation.'],
-      ['Lively', 'Compact layout with subtle animation.'],
+      ['Lively', 'Compact layout with colourful illustrations and animation.'],
     ]) {
       const input = radio(label);
       expect(document.getElementById(input.getAttribute('aria-describedby')!)?.textContent?.trim()).toBe(description);

@@ -1,6 +1,9 @@
 <template>
   <v-container class="my-journeys-page">
-    <h1 ref="heading" tabindex="-1" class="text-headline-large mb-2">{{ t('myJourneys.title') }}</h1>
+    <h1 ref="heading" tabindex="-1" class="text-headline-large transit-heading mb-2">
+      {{ t('myJourneys.title') }}
+      <transit-scene train />
+    </h1>
     <p role="status" class="my-journeys-status text-body-medium mb-2">{{ status.message.value }}</p>
 
     <div aria-live="polite" class="read-only-notice">
@@ -76,6 +79,7 @@ import { useRouter } from 'vue-router';
 
 import JourneyConfirmDialog from '../components/journey-confirm-dialog.vue';
 import JourneyDialog from '../components/journey-dialog.vue';
+import TransitScene from '../components/transit-scene.vue';
 import { afterRender, focusIfPresent, useStatusMessage } from '../composables/use-dialog-promise';
 import { formatDateRange } from '../composables/use-journey-text';
 import { LOCALE_TAGS, type SupportedLocale } from '../i18n';

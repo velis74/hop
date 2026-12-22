@@ -397,6 +397,68 @@ function delayClass(minutes: number): string {
 </style>
 
 <style>
+.departures-list .body-grid .cell.time {
+  font-variant-numeric: tabular-nums;
+}
+
+.departures-list .body-grid .cell.time > span:last-child,
+.departures-list .departure-headsign {
+  font-weight: 700;
+}
+
+html.experience-lively .departures-list {
+  border-radius: 16px;
+  background: rgb(var(--v-theme-surface));
+  box-shadow: 0 3px 14px rgba(37, 22, 79, 0.09);
+  padding-inline: 10px;
+}
+
+html.experience-lively .departures-list .body-grid .df-grid.card {
+  border-bottom: 1px dashed color-mix(in srgb, rgb(var(--v-theme-on-surface)) 26%, transparent);
+}
+
+html.experience-lively .departures-list .departure-name {
+  --line-color: #ffdb57;
+}
+
+html.experience-lively .departures-list .departure-name:has(.mdi-bus) {
+  --line-color: #67ebca;
+}
+
+html.experience-lively .departures-list .departure-name:has(.mdi-train) {
+  --line-color: #cbbaff;
+}
+
+html.experience-lively .departures-list .departure-line:not(:empty) {
+  max-width: 100%;
+  border-radius: 8px;
+  padding: 1px 8px;
+  color: #211844;
+  background: var(--line-color);
+  font-weight: 800;
+}
+
+html.experience-lively .departures-list .body-grid .cell.time > span:last-child {
+  font-size: 1.0625rem;
+  color: rgb(var(--v-theme-primary));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html.experience-lively .departures-list .df-grid.card:is(:hover, :focus-within) .departure-name > .v-icon {
+    animation: hop-vehicle 550ms ease;
+  }
+}
+
+@keyframes hop-vehicle {
+  30% {
+    transform: translateY(-3px) rotate(-8deg);
+  }
+
+  65% {
+    transform: rotate(5deg);
+  }
+}
+
 /* New and changed departures flash: only in the lively experience and only when the system allows motion. */
 @media (prefers-reduced-motion: no-preference) {
   html.experience-lively .departures-list .df-grid.card.state-adding {

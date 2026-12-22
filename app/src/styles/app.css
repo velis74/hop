@@ -123,3 +123,148 @@ html.experience-simple *::after {
     scroll-behavior: auto !important;
   }
 }
+
+.welcome-sky,
+.experience-lively .transit-heading:not(.visually-hidden) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  overflow-wrap: anywhere;
+  gap: 0.3rem;
+  padding-inline-start: clamp(0.75rem, 3vw, 1.5rem);
+  background: linear-gradient(115deg, #372076, #6348df 64%, #9276fc);
+  color: white;
+  border-radius: 1.35rem;
+  font-weight: 850;
+  letter-spacing: -0.035em;
+  line-height: 1.12;
+  min-height: 4.5rem;
+  overflow: hidden;
+}
+
+.welcome-sky {
+  justify-content: center;
+  border-radius: 0;
+  min-height: 0;
+}
+
+.welcome-sky .transit-scene {
+  width: min(72%, 16rem);
+}
+
+.experience-simple .transit-heading .transit-scene,
+.visually-hidden .transit-scene {
+  display: none;
+}
+
+.transit-heading {
+  font-weight: 750;
+}
+
+.experience-lively .v-application {
+  background:
+    radial-gradient(ellipse at top left, rgba(47, 219, 169, 0.16), transparent 40rem),
+    radial-gradient(ellipse at top right, rgba(142, 90, 255, 0.14), transparent 42rem),
+    rgb(var(--v-theme-background));
+}
+
+.experience-lively .app-title {
+  font-size: 1.5rem;
+  letter-spacing: -0.04em;
+  font-weight: 900;
+}
+
+.experience-lively .v-app-bar.v-toolbar {
+  box-shadow: 0 2px 12px #23165514;
+  border-bottom: 3px solid transparent;
+  border-image: linear-gradient(90deg, #19c999 38%, #7951ec 38% 74%, #ffbc37 74%) 1;
+}
+
+.experience-lively .app-navigation-list .v-list-item--active {
+  background: rgb(var(--v-theme-primary));
+  color: rgb(var(--v-theme-on-primary));
+}
+
+.experience-lively .app-navigation-list .v-list-item--active .v-icon {
+  opacity: 1;
+}
+
+.experience-lively .v-main :is(h2, h3) {
+  font-weight: 750;
+  letter-spacing: -0.02em;
+}
+
+.experience-lively .v-main .v-btn:not(.v-btn--icon, .v-btn-group .v-btn) {
+  border-radius: 1rem;
+  font-weight: 700;
+}
+
+.experience-lively :is(.quick-start, .overview-page > .nearby-stop-links, .routes-item) {
+  padding: clamp(0.85rem, 3vw, 1.4rem);
+  border-radius: 1.35rem;
+  background: rgb(var(--v-theme-surface));
+  box-shadow: 0 4px 0 rgb(var(--v-theme-line)), 0 12px 28px #2716460c;
+}
+
+.experience-lively .quick-start-links a {
+  background: #ffda57;
+  color: #242046;
+  padding: 0.5rem 1rem;
+  border-radius: 1rem;
+  font-weight: 750;
+  text-decoration: none;
+  box-shadow: 0 3px 0 #c88d23;
+}
+
+.nearby-stop-link-distance {
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}
+
+.experience-lively .nearby-stop-link {
+  border-radius: 0.9rem;
+  background: rgb(var(--v-theme-raise));
+  padding: 0.5rem 0.75rem;
+  margin-bottom: 0.4rem;
+  overflow-wrap: anywhere;
+}
+
+.experience-lively .nearby-stop-link-modes {
+  color: rgb(var(--v-theme-secondary));
+}
+
+.experience-lively .nearby-stop-link:is(:hover, :focus-visible) {
+  background: rgb(var(--v-theme-select));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .experience-lively .app-navigation-list .v-list-item--active .v-icon,
+  .experience-lively .app-title:hover .app-logo {
+    animation: hop-bounce 450ms ease-out;
+  }
+
+  .experience-lively :is(.quick-start-links a, .nearby-stop-link, .v-main .v-btn) {
+    transition: translate 160ms ease-out, background-color 200ms;
+  }
+
+  .experience-lively :is(.quick-start-links a, .nearby-stop-link, .v-main .v-btn):active {
+    translate: 0 2px;
+  }
+}
+
+@keyframes hop-bounce {
+  40% { transform: translateY(-4px) rotate(-12deg); }
+  75% { transform: translateY(1px) rotate(5deg); }
+}
+
+@media (max-width: 32rem) {
+  .experience-lively .transit-heading:not(.visually-hidden) {
+    font-size: clamp(1.35rem, 6.5vw, 2rem);
+  }
+}
+
+@media (max-height: 36rem) {
+  .welcome-sky {
+    display: none;
+  }
+}

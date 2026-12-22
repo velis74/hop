@@ -401,6 +401,7 @@ function openDetails(itinerary: Itinerary): void {
 }
 
 .route-connection-times {
+  font-variant-numeric: tabular-nums;
   font-size: 1.125rem;
   font-weight: 600;
 }
@@ -414,5 +415,62 @@ function openDetails(itinerary: Itinerary): void {
   background: color-mix(in srgb, rgb(var(--v-theme-primary)) 12%, transparent);
   color: rgb(var(--v-theme-on-surface));
   font-weight: 500;
+}
+
+.route-card-title,
+.route-connection-content {
+  overflow-wrap: anywhere;
+}
+
+.experience-lively .route-card {
+  background: rgb(var(--v-theme-surface));
+  border-color: rgb(var(--v-theme-line));
+  border-radius: 20px;
+  box-shadow: 0 4px 0 rgba(var(--v-theme-secondary), 0.12);
+}
+
+.experience-lively .route-card-header {
+  padding-bottom: 10px;
+  border-bottom: 2px dashed rgb(var(--v-theme-line));
+}
+
+.experience-lively .route-card-swap {
+  color: rgb(var(--v-theme-secondary));
+  border-radius: 24px;
+}
+
+.experience-lively .route-connection-item:first-child {
+  background: rgb(var(--v-theme-select));
+  border-radius: 14px;
+}
+
+.experience-lively .route-connection-times {
+  font-weight: 800;
+}
+
+.experience-lively .route-connection-ride {
+  padding: 1px 9px;
+  border-radius: 8px;
+  color: rgb(var(--v-theme-on-secondary));
+  background: rgb(var(--v-theme-secondary));
+  font-weight: 700;
+}
+
+.experience-lively .favourite-tag {
+  background: #ffe478;
+  color: #382805;
+  border-color: transparent;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .experience-lively .route-card-swap:is(:hover, :focus-visible) :deep(.v-icon) {
+    animation: swap-directions 420ms ease-out;
+  }
+
+  @keyframes swap-directions {
+    to {
+      transform: rotate(180deg);
+    }
+  }
 }
 </style>

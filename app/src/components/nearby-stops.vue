@@ -380,4 +380,35 @@ watch(
   outline: 2px solid rgb(var(--v-theme-primary));
   outline-offset: 2px;
 }
+
+html.experience-lively .nearby-chip {
+  max-width: 100%;
+  border-radius: 20px;
+}
+
+html.experience-lively .nearby-chip__toggle {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  min-height: 38px;
+}
+
+html.experience-lively .nearby-chip--checked:not(.nearby-chip--disabled) {
+  background: #67ebca;
+  color: #211844;
+  border-color: #211844;
+  box-shadow: 0 2px #211844;
+  font-weight: 700;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html.experience-lively .nearby-chip--checked .mdi-check {
+    animation: check-stop 360ms cubic-bezier(0.3, 1.8, 0.6, 1);
+  }
+}
+
+@keyframes check-stop {
+  from {
+    transform: scale(0.4) rotate(-35deg);
+  }
+}
 </style>

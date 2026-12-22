@@ -1,7 +1,13 @@
 <template>
   <v-container class="departures-page" :class="{ 'departures-page--wide': wide }">
-    <h1 ref="pageHeading" tabindex="-1" class="text-headline-large mb-4" :class="{ 'visually-hidden': !showForm }">
+    <h1
+      ref="pageHeading"
+      tabindex="-1"
+      class="text-headline-large transit-heading mb-4"
+      :class="{ 'visually-hidden': !showForm }"
+    >
       {{ t('pages.departures.title') }}
+      <transit-scene />
     </h1>
 
     <!-- Finding transport for a journey section (D item 46). -->
@@ -104,6 +110,7 @@ import JourneyResults from '../components/journey-results.vue';
 import MissedIt from '../components/missed-it.vue';
 import NearbyStops, { type NearbyChip } from '../components/nearby-stops.vue';
 import StopMap from '../components/stop-map.vue';
+import TransitScene from '../components/transit-scene.vue';
 import { RETURN_TO_OVERVIEW } from '../composables/detail-locations';
 import {
   plannerPrefill,

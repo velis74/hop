@@ -1,6 +1,9 @@
 <template>
   <v-container class="overview-page">
-    <h1 class="text-headline-large mb-4">{{ t('pages.home.title') }}</h1>
+    <h1 class="text-headline-large transit-heading mb-4">
+      {{ t('pages.home.title') }}
+      <transit-scene />
+    </h1>
 
     <template v-if="journeyActive && activeState">
       <current-ride-map :journey="journeyActive" :state="activeState" :position="position" class="mb-4" />
@@ -48,6 +51,7 @@ import NearbyStopLinks from '../components/nearby-stop-links.vue';
 import NextJourneyCard from '../components/next-journey-card.vue';
 import QuickStart from '../components/quick-start.vue';
 import RouteCards from '../components/route-cards.vue';
+import TransitScene from '../components/transit-scene.vue';
 import { useActiveJourneyLive } from '../composables/active-journey';
 import { CARD_POSITION_WAIT_MS } from '../composables/route-cards';
 import { type Coordinates, currentPosition, type LocationFailure } from '../composables/use-geolocation';

@@ -125,3 +125,41 @@ watch(
   { immediate: true },
 );
 </script>
+
+<style scoped>
+.departures-board h2 {
+  overflow-wrap: anywhere;
+}
+
+html.experience-lively .departures-board h2 {
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+}
+
+/* Station roundel with a short stretch of route on either side. */
+html.experience-lively .departures-board h2::before {
+  content: '';
+  flex: none;
+  width: 1.55em;
+  height: 1em;
+  border-radius: 1em;
+  background:
+    radial-gradient(circle, #ffdb57 26%, #211844 28% 42%, transparent 44%),
+    linear-gradient(#9981ff, #9981ff) center / 100% 24% no-repeat;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html.experience-lively .departures-board h2::before {
+    animation: station-arrival 480ms cubic-bezier(0.3, 1.6, 0.5, 1);
+  }
+}
+
+@keyframes station-arrival {
+  from {
+    transform: translateX(-30%) scale(0.5);
+  }
+}
+</style>

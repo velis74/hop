@@ -4,10 +4,11 @@ All notable changes to this project are documented in this file. The format is b
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [0.0.1] - 2026-12-15
+## [0.0.1] - 2026-12-22
 
 ### Added
 
+- Lively experience with illustrated bus and train scenes, motion-aware navigation and colour-coded departures.
 - Project scaffolding: Python package, linting, CI and documentation site.
 - CI runs the end-to-end tests in Chromium, Firefox and the Pixel 7 profile against MOTIS with the Slovenian
   timetable, imported once a day.

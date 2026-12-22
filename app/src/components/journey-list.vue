@@ -631,4 +631,68 @@ defineExpose({ focusFirst });
   align-items: center;
   gap: 2px 12px;
 }
+
+.journey-grid :deep(.journey-times),
+.journey-grid :deep(.journey-leg-times) {
+  font-variant-numeric: tabular-nums;
+}
+
+.experience-lively .journey-grid :deep(.journey-card-select) {
+  border-radius: 12px;
+  gap: 5px;
+}
+
+.experience-lively .journey-grid :deep(.journey-times) {
+  font-weight: 800;
+  color: rgb(var(--v-theme-primary));
+}
+
+.experience-lively .journey-grid :deep(.journey-mode-total),
+.experience-lively .journey-grid :deep(.journey-transfers) {
+  padding-inline: 6px;
+  border-radius: 8px;
+  background: rgba(var(--v-theme-secondary), 0.12);
+  font-weight: 600;
+}
+
+.experience-lively .journey-grid :deep(.journey-transfers) {
+  background: rgba(255, 195, 32, 0.2);
+}
+
+.experience-lively .journey-grid :deep(.journey-legs) {
+  border-inline-start: 3px solid rgb(var(--v-theme-secondary));
+  margin-inline-start: 6px;
+  padding-inline-start: 14px;
+}
+
+.experience-lively .journey-grid :deep(.journey-leg) {
+  position: relative;
+  padding-block: 3px;
+}
+
+.experience-lively .journey-grid :deep(.journey-leg::before) {
+  content: '';
+  position: absolute;
+  inset-inline-start: -21px;
+  top: 0.6em;
+  width: 11px;
+  height: 11px;
+  box-sizing: border-box;
+  background: rgb(var(--v-theme-surface));
+  border: 3px solid rgb(var(--v-theme-secondary));
+  border-radius: 50%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .experience-lively .journey-grid :deep(.journey-legs) {
+    animation: unfold-legs 250ms ease-out;
+  }
+
+  @keyframes unfold-legs {
+    from {
+      transform: translateY(-5px);
+      opacity: 0.6;
+    }
+  }
+}
 </style>

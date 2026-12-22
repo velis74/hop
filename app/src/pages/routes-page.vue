@@ -1,6 +1,9 @@
 <template>
   <v-container class="routes-page">
-    <h1 ref="heading" tabindex="-1" class="text-headline-large mb-4">{{ t('pages.routes.title') }}</h1>
+    <h1 ref="heading" tabindex="-1" class="text-headline-large transit-heading mb-4">
+      {{ t('pages.routes.title') }}
+      <transit-scene train />
+    </h1>
 
     <div aria-live="polite" class="read-only-notice">
       <!-- role="none" replaces the alert role VAlert sets: the notice is not urgent -->
@@ -94,6 +97,7 @@ import { Action } from '@dynamicforms/vuetify-inputs';
 import { nextTick, ref, useId, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 
+import TransitScene from '../components/transit-scene.vue';
 import { focusInDialog, onDialogKeydown } from '../composables/dialog-focus';
 import { hasDefaultName, MAX_ROUTE_NAME_LENGTH, routeName, type SavedRoute, useRoutesStore } from '../stores/routes';
 

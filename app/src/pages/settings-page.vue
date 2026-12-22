@@ -1,6 +1,9 @@
 <template>
   <v-container class="settings-page">
-    <h1 class="text-headline-large mb-6">{{ t('pages.settings.title') }}</h1>
+    <h1 class="text-headline-large transit-heading mb-6">
+      {{ t('pages.settings.title') }}
+      <transit-scene />
+    </h1>
     <experience-choice v-model="experience" />
     <theme-choice v-model="theme" class="mt-6" />
     <df-select
@@ -126,6 +129,7 @@ import ReminderSettingsFields, {
   setReminderSettingsFields,
 } from '../components/reminder-settings-fields.vue';
 import ThemeChoice from '../components/theme-choice.vue';
+import TransitScene from '../components/transit-scene.vue';
 import { LANGUAGE_NAMES, LOCALE_TAGS, setLocale, SUPPORTED_LOCALES, type SupportedLocale } from '../i18n';
 import type { ReminderSettings } from '../reminders/types';
 import { type Experience, ROUTE_RADII, type RouteRadius, usePreferencesStore } from '../stores/preferences';
