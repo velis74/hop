@@ -101,6 +101,23 @@ describe('JourneyResults', () => {
     ]);
   });
 
+  it('lists the latest departure first when searched by arrival', async () => {
+    const early = itinerary({ id: 'early', transfers: 0 });
+    const late = itinerary({
+      id: 'late',
+      transfers: 0,
+      scheduled_departure: '2026-11-27T15:00:00Z',
+      scheduled_arrival: '2026-11-27T16:00:00Z',
+      expected_departure: null,
+      expected_arrival: null,
+    });
+    mockApi('get', '/journeys', journeysPage([early, late]));
+    const wrapper = await render({ timeMode: 'arrive', time: '2026-11-27T18:30:00+01:00' });
+
+    await cards(wrapper)[0].trigger('click');
+    expect((wrapper.props('itinerary') as { id: string }).id).toBe('late');
+  });
+
   it('leaves an unusable time to the server', async () => {
     const requests = mockApi('get', '/journeys', journeysPage([itinerary()]));
     await render({ timeMode: 'depart', time: '' });

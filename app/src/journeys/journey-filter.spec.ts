@@ -187,6 +187,23 @@ describe('journey order', () => {
     expect(ids(sortJourneys([later, direct], 'recommended'))).toEqual(['it-2', 'later']);
   });
 
+  it('recommends the latest departure when searched by arrival, with a transfer costing 10 minutes', () => {
+    const at = (id: string, departure: string, arrival: string, transfers = 0) =>
+      itinerary({
+        id,
+        transfers,
+        scheduled_departure: `2026-11-27T${departure}:00Z`,
+        scheduled_arrival: `2026-11-27T${arrival}:00Z`,
+        expected_departure: null,
+        expected_arrival: null,
+      });
+    const early = at('early', '08:41', '09:27');
+    const late = at('late', '10:08', '10:31');
+    const changing = at('changing', '10:15', '10:50', 1);
+    expect(ids(sortJourneys([early, changing, late], 'recommended', true))).toEqual(['late', 'changing', 'early']);
+    expect(ids(sortJourneys([late, changing, early], 'arrival', true))).toEqual(['early', 'late', 'changing']);
+  });
+
   it('puts the earlier departure first between journeys of the same cost', () => {
     const later = itinerary({ id: 'later', scheduled_departure: '2026-11-27T09:30:00Z', duration_minutes: 80 });
     const earlier = itinerary({ id: 'earlier', scheduled_departure: '2026-11-27T09:10:00Z', duration_minutes: 80 });

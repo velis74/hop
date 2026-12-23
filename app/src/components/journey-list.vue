@@ -90,7 +90,13 @@ import {
 } from '../journeys/journey-filter';
 import { usePreferencesStore } from '../stores/preferences';
 
-const props = defineProps<{ journeys: Journeys | null; error?: boolean; selectedId: string | null }>();
+/** `arriveBy`: the journeys were searched by the latest arrival, which changes the recommended order. */
+const props = defineProps<{
+  journeys: Journeys | null;
+  error?: boolean;
+  selectedId: string | null;
+  arriveBy?: boolean;
+}>();
 /** `select` carries the id of the journey to show on the map, null to show none. */
 const emit = defineEmits<{ select: [id: string | null]; details: [id: string]; earlier: []; later: [] }>();
 /** The most transfers the applied filter lets through, for the journeys query; undefined for no limit. */
@@ -147,6 +153,7 @@ const visible = computed(() => {
   return sortJourneys(
     filterJourneys(filter.value, filterFields.value, itineraries, appliedAt.value),
     preferences.journeySort,
+    props.arriveBy,
   );
 });
 
@@ -746,28 +753,6 @@ defineExpose({ focusFirst });
   border-bottom-right-radius: 1rem;
   overflow: hidden;
   pointer-events: none;
-}
-.journey-grid :deep(.journey-lines) {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 0.2rem;
-}
-.journey-grid :deep(.journey-line-badge) {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.28rem;
-  padding: 0.15rem 0.45rem;
-  max-width: 100%;
-  overflow-wrap: anywhere;
-  border-radius: 0.55rem;
-  color: #211933;
-  background: #ffbe7c;
-  font-size: 0.875rem;
-  font-weight: 780;
-}
-.journey-grid :deep(.mode-rail) {
-  background: #c3afff;
 }
 .experience-lively .journey-grid :deep(.journey-delay.text-error) {
   background: rgb(var(--v-theme-surface));

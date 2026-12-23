@@ -10,7 +10,8 @@ All notable changes to this project are documented in this file. The format is b
 
 - Lively experience with animated city scenes, departure countdowns and colour-coded services. The overview
   shows the next departure at the nearest stop when there are no saved routes or journeys. Journey cards show
-  the lines in travel order and highlight the selected connection.
+  the lines in travel order and highlight the selected connection. My journeys shows the lines of each journey, and
+  the departure and arrival instead of the number of stays when the journey is one connection.
 - Project scaffolding: Python package, linting, CI and documentation site.
 - CI runs the end-to-end tests in Chromium, Firefox and the Pixel 7 profile against MOTIS with the Slovenian
   timetable, imported once a day.
@@ -159,7 +160,8 @@ All notable changes to this project are documented in this file. The format is b
 
 ### Changed
 
-- Recommended journeys now rank by expected arrival plus 10 minutes per transfer, including the wait before departure.
+- Recommended journeys now rank by expected arrival plus 10 minutes per transfer, including the wait before departure;
+  an arrive-by search ranks by the latest departure, 10 minutes earlier per transfer.
 - Departures: "From" is the first nearby stop chip, checked, and can be unchecked while another chip is checked;
   chips show no distance; chips of stops that share a name show their direction (`→ Bled`), also in the nearby stops
   API (`direction`); the map shows the nearby stops and "You are here" when the location permission is granted.

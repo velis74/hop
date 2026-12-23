@@ -4,9 +4,10 @@ On **Departures**, choose **From** and **To** in the form and hop! lists the jou
 departures of **From**, a page at a time. Clearing **To** shows the departures again. **Earlier** and **Later** load
 the journeys before and after the page.
 
-Each journey is a card of two lines: the departure and arrival time with the stop of the first and the last ride, then
-the time per mode (train, bus, tram, walk), the transfers and the arrival delay. Pressing a card shows the journey on
-the map and lists its legs; the arrow beside it opens the journey details.
+Each journey is a card: the departure and arrival time with the stop of the first and the last ride, then the time
+per mode (train, bus, tram, walk), the transfers and the arrival delay. The Lively experience also shows the lines in
+the order you ride them. Pressing a card shows the journey on the map and lists its legs; the arrow beside it opens the
+journey details.
 
 ## Filtering the journeys
 
@@ -52,7 +53,7 @@ The filter is not kept: it is empty when hop! opens again.
 
 | Order | Sorts by |
 | --- | --- |
-| Recommended | expected arrival (scheduled if unavailable) plus 10 minutes for every transfer; the earlier departure first when two are equal |
+| Recommended | expected arrival (scheduled if unavailable) plus 10 minutes for every transfer; the earlier departure first when two are equal. With **Arrive by**: the latest departure, 10 minutes earlier for every transfer |
 | Departure | departure time |
 | Arrival | arrival time |
 | Transfers | number of transfers, the earlier departure first when two are equal |

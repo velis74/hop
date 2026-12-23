@@ -258,10 +258,10 @@ Requests for permission ask for redistribution through the public API, not only 
   a stop search that opens the departures of the chosen stop and "Use my location" (it moves focus to "Start here").
   The stop search stays once shown, also when a position arrives later. The Overview reads the location once on
   opening and hands the position to every section.
-- In Lively the departures board links to the earliest upcoming non-cancelled ride in its window, using expected
-  times when available. The same link above "Start here" uses the nearest stop. With no upcoming departure or a
-  failed refresh, the Overview shows the illustration alone. Replay restarts the illustration when the device
-  permits motion. Both the board and saved route cards count down to departure.
+- In Lively the departures board links to the earliest upcoming non-cancelled ride in its window, using expected times
+  when available. The same link above "Start here" uses the nearest stop. With no upcoming departure, or when
+  refreshes fail for more than 2 minutes, the Overview shows the illustration alone. Replay restarts the illustration
+  when the device permits motion. Both the board and saved route cards count down to departure.
 - Departures has a form, the list and the map. Without "To" the list is the departures board of "From" with the nearby
   stops and "Did I miss it?"; with "From" and "To" it is the journeys between them, and clearing "To" shows the board
   again. `?stop=<id>` fills "From" with that stop (`GET /api/v1/stops/{id}`; an unknown stop says "This stop is not
@@ -406,7 +406,8 @@ Requests for permission ask for redistribution through the public API, not only 
   sent. A new limit starts at the first page.
 - When the filter hides every journey of the page, the list says so; Earlier and Later stay. While a filter is
   applied, a polite live region below the list holds "<shown> of <total> journeys shown".
-- The default order uses expected arrival (scheduled if unavailable) plus 10 minutes per transfer. Other orders
+- The default order uses expected arrival (scheduled if unavailable) plus 10 minutes per transfer. An
+  arrive-by search ranks by the latest scheduled departure, 10 minutes earlier per transfer. Other orders
   are departure, arrival and transfers. Earlier departures break ties. The device saves the choice (`hop.journeySort`).
 
 ### Trip status
