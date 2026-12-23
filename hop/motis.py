@@ -78,11 +78,13 @@ MAP_ATTRIBUTION = (
 DATA_NOTICE = (
     "**Using the data.** hop! combines the data of the sources below and converts it into its own form, so the answers "
     "are changed from the original data. The data comes without a warranty of any kind; the data providers accept no "
-    "liability for it. Whoever passes the data on, also in changed form, must credit the sources, link their licences, "
-    "say that the data was changed and bind the recipients to the same licence terms. The Austrian data (Data source: "
-    "Mobilitätsverbünde Österreich OG) must not be used to sell tickets or after its period of validity."
+    "liability for it. Whoever passes the data on must meet the terms of each source's licence.\n\n"
+    "The licence of the Austrian data (Mobilitätsverbünde Österreich OG) requires whoever passes it on, also in "
+    "changed form, to credit the source, link the licence, keep the notice about liability, say that the data was "
+    "changed and bind the recipients to the same terms. The data must not be used to sell tickets nor, except for "
+    "statistics, research and development and other scientific purposes, after its period of validity."
 )
-"""The notices the data licences require next to the attributions, a Markdown paragraph."""
+"""How the data differs from the original and what its licences require of whoever passes it on, in Markdown."""
 
 
 def attribution_section(*items: str) -> str:

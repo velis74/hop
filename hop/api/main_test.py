@@ -80,7 +80,8 @@ def test_the_description_states_the_licence_obligations_of_whoever_uses_the_data
 
     assert "changed from the original data" in description
     assert "without a warranty of any kind" in description
-    assert "must credit the sources, link their licences" in description
+    assert "must meet the terms of each source's licence" in description
+    assert "credit the source, link the licence, keep the notice about liability" in description
     assert (
         "[Datenlizenz Mobilitätsverbünde Österreich]"
         "(https://data.mobilitaetsverbuende.at/api/public/v1/licenses/1/versions/2/files/en)" in description

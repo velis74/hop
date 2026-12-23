@@ -40,6 +40,8 @@ MVO_TOKEN_URL = "https://user.mobilitaetsverbuende.at/auth/realms/dbp-public/pro
 USER_AGENT = "velis-hop"
 # curl exit code when the server does not answer a range request with the range.
 CURL_RANGE_ERROR = 33
+# How long before its last day a timetable year without a successor is reported.
+EXPIRY_WARNING = datetime.timedelta(days=30)
 
 Manifest = dict[str, Any]
 Env = Mapping[str, str]
@@ -52,10 +54,18 @@ def load_manifest(path: Path = MANIFEST) -> Manifest:
     return manifest
 
 
+def is_date(value: Any) -> bool:
+    """Whether `value` is a date written as YYYY-MM-DD."""
+    try:
+        return datetime.date.fromisoformat(value).isoformat() == value
+    except (TypeError, ValueError):
+        return False
+
+
 def validate(manifest: Manifest) -> None:
     """
-    Raises ValueError when a dataset lacks a required field, names an unknown licence, credential or dataset, or a
-    licence is not used.
+    Raises ValueError when a dataset lacks a required field, names an unknown licence, credential or dataset, has
+    no correct `valid_until` although its tag ends in a year, or a licence is not used.
     """
     tags = [dataset["tag"] for dataset in manifest["datasets"]]
     duplicates = {tag for tag in tags if tags.count(tag) > 1}
@@ -68,10 +78,11 @@ def validate(manifest: Manifest) -> None:
         for field in ("country", "name", "description", "url", "source", "licence", "attribution"):
             if not dataset.get(field):
                 raise ValueError(f"{tag}: missing {field}")
-        try:
-            datetime.date.fromisoformat(dataset.get("valid_until", "2000-01-01"))
-        except (TypeError, ValueError) as error:
-            raise ValueError(f"{tag}: valid_until is a date (YYYY-MM-DD)") from error
+        valid_until = dataset.get("valid_until")
+        if valid_until is None and re.search(r"-\d{4}$", tag):
+            raise ValueError(f"{tag}: a dataset of one timetable year needs valid_until")
+        if valid_until is not None and not is_date(valid_until):
+            raise ValueError(f"{tag}: valid_until is a date (YYYY-MM-DD)")
         for feed in [dataset, *dataset.get("rt", [])]:
             if feed.get("licence", dataset["licence"]) not in manifest["licences"]:
                 raise ValueError(f"{tag}: unknown licence {feed.get('licence')}")
@@ -106,6 +117,20 @@ def current(manifest: Manifest, today: datetime.date) -> Manifest:
         if "valid_until" not in dataset or datetime.date.fromisoformat(dataset["valid_until"]) >= today
     ]
     return {**manifest, "datasets": datasets}
+
+
+def years_without_successor(manifest: Manifest, today: datetime.date) -> list[str]:
+    """
+    Tags of the datasets that have expired or expire within `EXPIRY_WARNING` while no dataset of a later year with the
+    same tag is in the manifest.
+    """
+    last: dict[str, dict[str, Any]] = {}
+    for dataset in manifest["datasets"]:
+        if "valid_until" in dataset:
+            series = re.sub(r"-\d{4}$", "", dataset["tag"])
+            last[series] = max(last.get(series, dataset), dataset, key=lambda item: item["valid_until"])
+    limit = (today + EXPIRY_WARNING).isoformat()
+    return [dataset["tag"] for dataset in last.values() if dataset["valid_until"] < limit]
 
 
 def region_datasets(manifest: Manifest, region: str) -> list[dict[str, Any]]:
@@ -446,9 +471,12 @@ def fetch_osm(extracts: list[str], data_dir: Path) -> None:
 
 
 def remove_stale_files(manifest: Manifest, data_dir: Path) -> None:
-    """Removes timetable files in `gtfs/` that belong to no dataset of `manifest` and OSM files outside `osm/`."""
-    known = {data_dir / dataset_path(dataset) for dataset in manifest["datasets"]}
-    stale = [path for path in (data_dir / "gtfs").glob("*.zip") if path not in known]
+    """
+    Removes timetable files in `gtfs/`, partial downloads included, that belong to no dataset of `manifest` and OSM
+    files outside `osm/`.
+    """
+    known = {f"{dataset['tag']}.zip" for dataset in manifest["datasets"]}
+    stale = [path for path in (data_dir / "gtfs").glob("*.zip*") if re.sub(r"\.zip.*$", ".zip", path.name) not in known]
     stale += list(data_dir.glob("*.osm.pbf"))
     for path in stale:
         print(f"Removing {path.relative_to(data_dir)} (no current dataset in motis/feeds.json)")
@@ -664,7 +692,10 @@ def main(argv: Iterable[str] | None = None) -> int:
         return docs(manifest, arguments.check)
     if arguments.region not in manifest["regions"]:
         parser.error(f"unknown region {arguments.region!r}; known: {', '.join(manifest['regions'])}")
-    manifest = current(manifest, datetime.date.today())
+    today = datetime.date.today()
+    if ending := years_without_successor(manifest, today):
+        print(f"Warning: add the next timetable year to motis/feeds.json: {', '.join(ending)}", file=sys.stderr)
+    manifest = current(manifest, today)
     arguments.data_dir.mkdir(parents=True, exist_ok=True)
     if arguments.command == "fetch":
         fetch(manifest, arguments.region, arguments.data_dir, os.environ)

@@ -500,6 +500,16 @@
         {"name": "Verkehrsverbund Vorarlberg", "in": ["at-vorarlberg-2026", "at-vorarlberg-2027"]},
         {"name": "Verkehrsverbund Tirol", "in": ["at-tyrol-2026", "at-tyrol-2027"]},
         {"name": "Société Nationale des Chemins de fer Français", "in": ["fr-sncf"]}
+      ],
+      "rt": [
+        {
+          "url": "https://api.opentransportdata.swiss/la/gtfs-rt",
+          "credentials": "otd-ch"
+        },
+        {
+          "url": "https://api.opentransportdata.swiss/la/gtfs-sa",
+          "credentials": "otd-ch"
+        }
       ]
     },
     {
