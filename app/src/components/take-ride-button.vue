@@ -123,6 +123,6 @@ function toggle(): void {
 .take-ride-ticket {
   position: relative;
   top: -8px;
-  flex: none;
+  max-width: 100%;
 }
 </style>

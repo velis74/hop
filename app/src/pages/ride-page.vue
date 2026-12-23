@@ -38,7 +38,10 @@
           class="ride-exit"
           @update:model-value="chooseExit"
         />
-        <take-ride-button :parts="exitElsewhere ? [exitElsewhere.part] : parts" :expected-arrival="expectedArrival" />
+        <take-ride-button
+          :parts="exitElsewhere ? [exitElsewhere.part] : parts"
+          :expected-arrival="exitElsewhere ? null : expectedArrival"
+        />
       </div>
       <ride-section :trip="trip" :entry="entry" :exit="exit" />
       <p v-if="updatedAt" class="text-body-medium text-medium-emphasis mt-2">

@@ -310,7 +310,9 @@ describe('RidePage', () => {
     it('keeps an exit stop its trip does not call at', async () => {
       const salzburg = { id: 'sbg', name: 'Salzburg Hbf', timeZone: 'Europe/Vienna' };
       take(trip(), 3, { to: salzburg, scheduledArrival: '2026-11-27T14:45:00+01:00' });
-      mockApi('get', '/trips/:id', trip());
+      const [a, b, c, d] = trip().stops;
+      const late = trip({ stops: [a, b, c, { ...d, expected_arrival: '2026-11-27T22:14:00+01:00' }] });
+      mockApi('get', '/trips/:id', late);
       const { wrapper } = await render('/departures/ride/trip-1?from=s2&to=sbg');
       expect(wrapper.get('.ride-exit-elsewhere').text()).toContain('You get off at Salzburg Hbf at 14:45.');
       expect(wrapper.find('.ride-exit').exists()).toBe(false);
@@ -321,6 +323,7 @@ describe('RidePage', () => {
       expect(wrapper.find('.ride-exit').exists()).toBe(false);
       await wrapper.get('.take-ride-button').trigger('click');
       expect(stored()[0].parts[0].to.name).toBe('Salzburg Hbf');
+      expect(stored()[0].expectedArrival).toBeNull();
     });
 
     it('names the exit its trip does not call at also as a part of a connection', async () => {
