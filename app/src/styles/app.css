@@ -189,8 +189,14 @@ html.experience-simple *::after {
   unicode-range: U+0000-00FF, U+2000-206F;
 }
 
+/* Vuetify's typography classes read these variables, also in the dialogs outside the application element. */
+html.experience-lively {
+  --v-font-body: Outfit, system-ui, sans-serif;
+  --v-font-heading: var(--v-font-body);
+}
+
 .experience-lively .v-application {
-  font-family: Outfit, system-ui, sans-serif;
+  font-family: var(--v-font-body);
   background: #fffaf0;
 }
 
