@@ -259,12 +259,44 @@ html.experience-simple *::after {
   font-weight: 700;
 }
 
+/* The named rides of a journey in boarding order. */
+.journey-lines {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.2rem;
+}
+
+.journey-line-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.28rem;
+  padding: 0.15rem 0.45rem;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  border-radius: 0.55rem;
+  color: #211933;
+  background: #ffbe7c;
+  font-size: 0.875rem;
+  font-weight: 780;
+}
+
+.journey-line-badge.mode-rail {
+  background: #c3afff;
+}
+
 .experience-lively .nearby-stop-link {
   border-radius: 0.9rem;
   background: rgb(var(--v-theme-raise));
   padding: 0.5rem 0.75rem;
   margin-bottom: 0.4rem;
-  overflow-wrap: anywhere;
+  flex-wrap: wrap;
+  overflow-wrap: break-word;
+}
+
+/* With enlarged text the icons and the distance move below the name instead of narrowing it. */
+.experience-lively .nearby-stop-link-name {
+  flex-basis: min(8em, 100%);
 }
 
 .experience-lively .nearby-stop-link-modes {
