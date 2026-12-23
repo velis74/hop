@@ -626,6 +626,7 @@
     "timetablesHeading": "Timetables and real-time data",
     "timetables": "Timetables and real-time data come from the following sources, each under the licence named with it.",
     "estimatedDelays": "Some real-time sources estimate delays from vehicle positions; ride details mark such a delay as an estimate. A late vehicle can make up a few minutes and leave a little earlier than the expected time shown. The delay can also grow suddenly, especially on single-track lines.",
+    "dataNotice": "hop! combines the data of these sources and converts it into its own form, so the data shown is changed from the original. The data comes without a warranty of any kind; the data providers accept no liability for it.",
     "europeWide": "Europe-wide",
     "source": "{name}: {attribution}, licensed under {licence}.",
     "realTime": "{name} real time",

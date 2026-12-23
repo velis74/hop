@@ -2,6 +2,7 @@
 
 import asyncio
 import json
+import re
 import time
 import weakref
 
@@ -56,7 +57,7 @@ ESTIMATED_DELAY_DATASETS = frozenset(DATA_SOURCES["estimated_delays"])
 """Dataset tags whose real-time delays are predictions from vehicle positions, not the operator's data."""
 
 DATASET_ORDER: dict[str, int] = {tag: index for index, tag in enumerate(DATA_SOURCES["datasets"])}
-"""Position of each dataset tag in the manifest."""
+"""Position of each dataset tag of the manifest, without the timetable year."""
 
 
 def stop_dataset(stop_id: str) -> str:
@@ -64,9 +65,13 @@ def stop_dataset(stop_id: str) -> str:
     return stop_id.partition("_")[0]
 
 
-def dataset_rank(stop_id: str) -> int:
-    """Position of the id's dataset in the manifest; datasets not in the manifest come after all listed ones."""
-    return DATASET_ORDER.get(stop_dataset(stop_id), len(DATASET_ORDER))
+def dataset_rank(stop_id: str) -> tuple[int, int]:
+    """
+    Sort key of the id's dataset: its position in the manifest, datasets not in the manifest after all listed ones,
+    then the later timetable year first (`at-rail-2028` before `at-rail-2027`), whose ids stay valid longer.
+    """
+    dataset, year = re.fullmatch(r"(.*?)(?:-(\d{4}))?", stop_dataset(stop_id), re.DOTALL).groups()
+    return DATASET_ORDER.get(dataset, len(DATASET_ORDER)), -int(year or 0)
 
 
 MAP_ATTRIBUTION = (
@@ -74,6 +79,17 @@ MAP_ATTRIBUTION = (
     "[ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/)"
 )
 """The source of the street network and its licence, a Markdown list item."""
+
+DATA_NOTICE = (
+    "**Using the data.** hop! combines the data of the sources below and converts it into its own form, so the answers "
+    "are changed from the original data. The data comes without a warranty of any kind; the data providers accept no "
+    "liability for it. Whoever passes the data on must meet the terms of each source's licence.\n\n"
+    "The licence of the Austrian data (Mobilitätsverbünde Österreich OG) requires whoever passes it on, also in "
+    "changed form, to credit the source, link the licence, keep the notice about liability, say that the data was "
+    "changed and bind the recipients to the same terms. The data must not be used to sell tickets nor, except for "
+    "statistics, research and development and other scientific purposes, after its period of validity."
+)
+"""How the data differs from the original and what its licences require of whoever passes it on, in Markdown."""
 
 
 def attribution_section(*items: str) -> str:

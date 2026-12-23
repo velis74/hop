@@ -1,7 +1,9 @@
 import copy
+import datetime
 import http.server
 import json
 import threading
+import zipfile
 
 import motis_feeds
 import pytest
@@ -12,16 +14,20 @@ from motis_feeds import (
     config_text,
     drop_script,
     dropped_agencies,
+    for_date,
     load_manifest,
     motis_config,
     readme_tables,
     region_datasets,
+    remove_stale_files,
+    timetable_year_end,
     to_yaml,
     validate,
     with_readme_tables,
 )
 
-MANIFEST = load_manifest()
+SOURCES = load_manifest()
+MANIFEST = for_date(SOURCES, datetime.date(2026, 12, 12))
 ALL_FILES = lambda _path: True
 NO_ENV: dict[str, str] = {}
 
@@ -89,6 +95,119 @@ def test_datasets_without_a_downloaded_file_are_left_out():
     config = motis_config(MANIFEST, "si", lambda path: path == "gtfs/ijpp.zip", NO_ENV)
 
     assert tags(config) == ["ijpp"]
+
+
+@pytest.mark.parametrize(
+    ("year", "day"),
+    [(2025, 13), (2026, 12), (2027, 11), (2028, 9), (2029, 8), (2030, 14)],
+)
+def test_a_timetable_year_ends_on_the_second_saturday_of_december(year, day):
+    assert timetable_year_end(year) == datetime.date(year, 12, day)
+
+
+def test_a_timetable_year_is_used_through_its_last_day_and_its_file_is_deleted_afterwards(tmp_path):
+    (tmp_path / "gtfs").mkdir()
+    for tag in ("at-rail-2026", "at-rail-2027", "at-rail-2028", "ijpp"):
+        (tmp_path / "gtfs" / f"{tag}.zip").touch()
+        (tmp_path / "gtfs" / f"{tag}.zip.part").touch()
+
+    def files_after(day):
+        remove_stale_files(for_date(SOURCES, day), tmp_path)
+        return {path.name.partition(".")[0] for path in (tmp_path / "gtfs").iterdir()}
+
+    assert files_after(datetime.date(2027, 1, 5)) == {"at-rail-2027", "at-rail-2028", "ijpp"}
+    assert files_after(datetime.date(2027, 12, 11)) == {"at-rail-2027", "at-rail-2028", "ijpp"}
+    assert files_after(datetime.date(2027, 12, 12)) == {"at-rail-2028", "ijpp"}
+
+
+def test_the_dataset_of_the_next_year_has_the_year_in_its_url_and_all_settings_of_its_source():
+    env = {"HOP_OTD_CH_API_KEY": "key"}
+    manifest = for_date(SOURCES, datetime.date(2027, 12, 12))
+    datasets = {dataset["tag"]: dataset for dataset in manifest["datasets"]}
+
+    assert datasets["at-rail-2028"]["url"].endswith("/data-sets/66/2028/file")
+    assert "timetable-2029-gtfs2020" in datasets["ch-2029"]["url"]
+    assert "at-rail-2027" not in datasets
+    config = motis_config(manifest, "eu", ALL_FILES, env)["timetable"]["datasets"]
+    assert len(config["ch-2028"]["rt"]) == 2
+    assert dropped_agencies(datasets["ch-2028"], ["at-tyrol-2028"]) == ["Verkehrsverbund Tirol"]
+    assert dropped_agencies(datasets["ch-2029"], ["at-tyrol-2028", "at-vorarlberg-2028"]) == []
+
+
+@pytest.mark.parametrize(
+    ("change", "problem"),
+    [
+        (lambda _files: None, None),
+        (lambda files: files.pop("stops.txt"), "without stops.txt"),
+        (lambda files: files.pop("calendar.txt"), "without calendar.txt"),
+        (lambda files: files.update({"trips.txt": "trip_id\n"}), "with an empty trips.txt"),
+    ],
+)
+def test_a_file_that_would_stop_the_import_is_recognised(tmp_path, change, problem):
+    files = dict.fromkeys((*motis_feeds.GTFS_FILES, "calendar.txt"), "id\n1\n")
+    change(files)
+    with zipfile.ZipFile(tmp_path / "feed.zip", "w") as archive:
+        for name, content in files.items():
+            archive.writestr(name, content)
+
+    assert motis_feeds.feed_problem(tmp_path / "feed.zip", ()) is None  # NeTEx has other files
+    found = motis_feeds.feed_problem(tmp_path / "feed.zip")
+    assert found is None if problem is None else problem in found
+
+
+def test_only_the_netex_feed_is_not_checked_for_gtfs_files(tmp_path, monkeypatch):
+    checked = {}
+    monkeypatch.setattr(
+        motis_feeds, "download", lambda _url, target, *_, required, **__: checked.update({target.stem: required})
+    )
+    monkeypatch.setattr(motis_feeds, "resolve_url", lambda dataset: dataset["url"])
+    monkeypatch.setattr(motis_feeds, "fetch_osm", lambda *_args: None)
+    today = datetime.date(2027, 5, 1)
+
+    motis_feeds.fetch(for_date(SOURCES, today), "eu", tmp_path, NO_ENV, today)
+
+    assert [tag for tag, required in checked.items() if not required] == ["fr-sncf"]
+
+
+def test_a_damaged_file_is_recognised(tmp_path):
+    path = tmp_path / "feed.zip"
+    with zipfile.ZipFile(path, "w") as archive:
+        for name in (*motis_feeds.GTFS_FILES, "calendar.txt"):
+            archive.writestr(name, "id\nvalue-of-" + name)
+    path.write_bytes(path.read_bytes().replace(b"value-of-trips", b"VALUE-of-trips"))
+
+    assert "damaged trips.txt" in motis_feeds.feed_problem(path)
+
+
+def test_the_next_timetable_year_is_no_failure_until_it_has_been_downloaded(tmp_path, monkeypatch, capsys):
+    tries = {}
+
+    def download(url, target, _headers, *, retry, **_options):
+        tries[target.stem] = retry
+        if "2028" in url:
+            raise motis_feeds.subprocess.CalledProcessError(22, "curl")
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.touch()
+
+    monkeypatch.setattr(motis_feeds, "download", download)
+    monkeypatch.setattr(motis_feeds, "resolve_url", lambda dataset: dataset["url"])
+    monkeypatch.setattr(motis_feeds, "fetch_osm", lambda *_args: None)
+
+    def fetch(day):
+        motis_feeds.fetch(for_date(SOURCES, day), "alps", tmp_path, NO_ENV, day)
+        return capsys.readouterr()
+
+    output = fetch(datetime.date(2027, 5, 1))
+    assert "Not available yet: ch-2028: " in output.out
+    assert "Failed" not in output.err
+    assert "Warning: no timetable" not in output.err
+    assert tries["ch-2027"] is True
+    assert tries["ch-2028"] is False
+    assert "Warning: no timetable from 2027-12-12: ch-2028" in fetch(datetime.date(2027, 11, 20)).err
+
+    (tmp_path / "gtfs" / "ch-2028.zip").touch()
+    assert "Failed ch-2028" in fetch(datetime.date(2027, 11, 21)).err
+    assert (tmp_path / "gtfs" / "ch-2028.zip").exists()
 
 
 def test_real_time_feeds_with_credentials_need_them_set():
@@ -190,6 +309,8 @@ def test_config_text_is_yaml_with_a_header():
     [
         (lambda m: m["datasets"].append(copy.deepcopy(m["datasets"][0])), "duplicate dataset tags"),
         (lambda m: m["datasets"][0].update(tag="a_b"), "lowercase letters"),
+        (lambda m: m["datasets"][0].update(tag="ijpp-2028"), "timetable year is added"),
+        (lambda m: m["datasets"][0].update(timetable_year=True), "go together"),
         (lambda m: m["datasets"][0].update(licence="none"), "unknown licence"),
         (lambda m: m["datasets"][0].pop("attribution"), "missing attribution"),
         (lambda m: m["datasets"][0].update(credentials="nobody"), "unknown credentials"),
@@ -198,7 +319,7 @@ def test_config_text_is_yaml_with_a_header():
     ],
 )
 def test_validation_refuses_incomplete_datasets(change, message):
-    manifest = copy.deepcopy(MANIFEST)
+    manifest = copy.deepcopy(SOURCES)
     change(manifest)
 
     with pytest.raises(ValueError, match=message):
@@ -206,7 +327,7 @@ def test_validation_refuses_incomplete_datasets(change, message):
 
 
 def test_about_page_sources_group_the_timetable_years():
-    countries = {country["code"]: country["sources"] for country in app_sources(MANIFEST)["countries"]}
+    countries = {country["code"]: country["sources"] for country in app_sources(SOURCES)["countries"]}
 
     assert next(iter(countries)) == "EU"
     assert len(countries["AT"]) == 1
@@ -225,20 +346,20 @@ def test_about_page_sources_group_the_timetable_years():
 
 
 def test_backend_sources_name_the_estimated_delays():
-    assert backend_sources(MANIFEST)["estimated_delays"] == ["ijpp"]
+    assert backend_sources(SOURCES)["estimated_delays"] == ["ijpp"]
 
 
 def test_backend_sources_list_the_datasets_in_manifest_order():
-    assert backend_sources(MANIFEST)["datasets"] == [dataset["tag"] for dataset in MANIFEST["datasets"]]
+    assert backend_sources(SOURCES)["datasets"] == [dataset["tag"] for dataset in SOURCES["datasets"]]
 
 
 def test_readme_tables_list_every_dataset_and_skipped_source():
-    tables = readme_tables(MANIFEST)
+    tables = readme_tables(SOURCES)
 
-    for dataset in MANIFEST["datasets"]:
+    for dataset in SOURCES["datasets"]:
         assert f"| `{dataset['tag']}` |" in tables
     unwrapped = " ".join(tables.split())
-    for skipped in MANIFEST["skipped"]:
+    for skipped in SOURCES["skipped"]:
         assert skipped["name"] in unwrapped
 
 
@@ -250,7 +371,7 @@ def test_readme_tables_replace_the_marked_part():
 
 
 def test_generated_files_are_up_to_date():
-    files = motis_feeds.generated_files(MANIFEST, motis_feeds.README.read_text(encoding="utf-8"))
+    files = motis_feeds.generated_files(SOURCES, motis_feeds.README.read_text(encoding="utf-8"))
 
     for path, content in files.items():
         assert path.read_text(encoding="utf-8") == content, f"run: uv run python scripts/motis_feeds.py docs ({path})"

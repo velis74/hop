@@ -86,6 +86,18 @@ describe('about page', () => {
     expect(note?.textContent).toContain('A late vehicle can make up a few minutes');
   });
 
+  it('says that the data is changed and comes without a warranty', async () => {
+    const wrapper = await render();
+
+    const text = wrapper.get('section[aria-labelledby="about-sources-heading"]').text();
+    expect(text).toContain('the data shown is changed from the original');
+    expect(text).toContain('without a warranty of any kind; the data providers accept no liability');
+    expect(links(wrapper)).toContainEqual([
+      'Datenlizenz Mobilitätsverbünde Österreich',
+      'https://data.mobilitaetsverbuende.at/api/public/v1/licenses/1/versions/2/files/en',
+    ]);
+  });
+
   it('lists the timetable sources by country, Europe-wide operators first', async () => {
     const wrapper = await render();
 

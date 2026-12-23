@@ -626,6 +626,7 @@
     "timetablesHeading": "Vozni redi in podatki v realnem času",
     "timetables": "Vozni redi in podatki v realnem času so iz spodnjih virov, vsak pod licenco, navedeno ob njem.",
     "estimatedDelays": "Nekateri viri podatkov v realnem času zamude ocenijo iz položajev vozil; podrobnosti vožnje tako zamudo označijo kot oceno. Vozilo z zamudo lahko nadoknadi nekaj minut in odpelje malo pred prikazanim pričakovanim časom. Zamuda se lahko tudi nenadoma poveča, posebej na enotirnih progah.",
+    "dataNotice": "hop! podatke teh virov združi in pretvori v svojo obliko, zato so prikazani podatki spremenjeni glede na izvirnik. Podatki so brez kakršnega koli jamstva; ponudniki podatkov zanje ne odgovarjajo.",
     "europeWide": "Po vsej Evropi",
     "source": "{name}: {attribution}, pod licenco {licence}.",
     "realTime": "{name} v realnem času",

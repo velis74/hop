@@ -75,6 +75,19 @@ def test_the_description_lists_each_attribution_on_its_own_line(schema):
     assert any(line.startswith("- Streets and walking routes: © OpenStreetMap contributors") for line in lines)
 
 
+def test_the_description_states_the_licence_obligations_of_whoever_uses_the_data(schema):
+    description = schema["info"]["description"]
+
+    assert "changed from the original data" in description
+    assert "without a warranty of any kind" in description
+    assert "must meet the terms of each source's licence" in description
+    assert "credit the source, link the licence, keep the notice about liability" in description
+    assert (
+        "[Datenlizenz Mobilitätsverbünde Österreich]"
+        "(https://data.mobilitaetsverbuende.at/api/public/v1/licenses/1/versions/2/files/en)" in description
+    )
+
+
 def test_redoc_styles_the_try_buttons():
     page = TestClient(app).get("/api/redoc")
 

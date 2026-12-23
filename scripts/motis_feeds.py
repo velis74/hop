@@ -10,7 +10,9 @@ environment variables; a dataset or real-time feed whose credentials are not set
 """
 
 import argparse
+import datetime
 import hashlib
+import itertools
 import json
 import os
 import re
@@ -22,6 +24,7 @@ import textwrap
 import urllib.parse
 import urllib.request
 import zipfile
+import zlib
 
 from collections.abc import Callable, Iterable, Mapping
 from pathlib import Path
@@ -39,6 +42,10 @@ MVO_TOKEN_URL = "https://user.mobilitaetsverbuende.at/auth/realms/dbp-public/pro
 USER_AGENT = "velis-hop"
 # curl exit code when the server does not answer a range request with the range.
 CURL_RANGE_ERROR = 33
+# Files MOTIS needs in every GTFS feed, besides a calendar.
+GTFS_FILES = ("agency.txt", "stops.txt", "routes.txt", "trips.txt", "stop_times.txt")
+# How long before the end of the timetable year a missing dataset of the next year is reported.
+NEXT_YEAR_WARNING = datetime.timedelta(days=30)
 
 Manifest = dict[str, Any]
 Env = Mapping[str, str]
@@ -53,8 +60,8 @@ def load_manifest(path: Path = MANIFEST) -> Manifest:
 
 def validate(manifest: Manifest) -> None:
     """
-    Raises ValueError when a dataset lacks a required field, names an unknown licence, credential or dataset, or a
-    licence is not used.
+    Raises ValueError when a dataset lacks a required field, names an unknown licence, credential or dataset, names
+    its timetable year incorrectly, or a licence is not used.
     """
     tags = [dataset["tag"] for dataset in manifest["datasets"]]
     duplicates = {tag for tag in tags if tags.count(tag) > 1}
@@ -67,6 +74,10 @@ def validate(manifest: Manifest) -> None:
         for field in ("country", "name", "description", "url", "source", "licence", "attribution"):
             if not dataset.get(field):
                 raise ValueError(f"{tag}: missing {field}")
+        if re.search(r"-\d{4}$", tag):
+            raise ValueError(f"{tag}: the timetable year is added to the tag of a dataset with timetable_year")
+        if bool(dataset.get("timetable_year")) != ("{year}" in dataset["url"]):
+            raise ValueError(f"{tag}: timetable_year and {{year}} in the URL go together")
         for feed in [dataset, *dataset.get("rt", [])]:
             if feed.get("licence", dataset["licence"]) not in manifest["licences"]:
                 raise ValueError(f"{tag}: unknown licence {feed.get('licence')}")
@@ -88,6 +99,46 @@ def validate(manifest: Manifest) -> None:
     for name, region in manifest["regions"].items():
         if not region.get("osm"):
             raise ValueError(f"region {name}: no OSM extract")
+
+
+def timetable_year_end(year: int) -> datetime.date:
+    """The last day of the European timetable year `year`: the second Saturday of December."""
+    first = datetime.date(year, 12, 1)
+    return first + datetime.timedelta(days=(5 - first.weekday()) % 7 + 7)
+
+
+def for_date(manifest: Manifest, today: datetime.date) -> Manifest:
+    """
+    `manifest` with every dataset of `timetable_year` replaced by the dataset of the timetable year of `today` and the
+    one of the next year (marked `next_year`, as it may not be published yet): the year is added to the tag and put
+    into the URL. Agencies of a yearly dataset are dropped only for a dataset of the same year. Past years are in no
+    dataset, so `remove_stale_files` deletes their files.
+    """
+    year = today.year if today <= timetable_year_end(today.year) else today.year + 1
+    years = (year, year + 1)
+    yearly = {dataset["tag"] for dataset in manifest["datasets"] if dataset.get("timetable_year")}
+
+    def with_drops(dataset: dict[str, Any], in_years: tuple[int, ...]) -> dict[str, Any]:
+        """`dataset` with the yearly tags of `drop_agencies` replaced by the ones of `in_years`."""
+        drops = [
+            {
+                **drop,
+                "in": [t for tag in drop["in"] for t in ([f"{tag}-{y}" for y in in_years] if tag in yearly else [tag])],
+            }
+            for drop in dataset.get("drop_agencies", [])
+        ]
+        return {**dataset, "drop_agencies": drops} if drops else dataset
+
+    datasets = []
+    for dataset in manifest["datasets"]:
+        if dataset["tag"] not in yearly:
+            datasets.append(with_drops(dataset, years))
+            continue
+        for item in years:
+            url = dataset["url"].replace("{year}", str(item))
+            tag = f"{dataset['tag']}-{item}"
+            datasets.append({**with_drops(dataset, (item,)), "tag": tag, "url": url, "next_year": item != year})
+    return {**manifest, "datasets": datasets}
 
 
 def region_datasets(manifest: Manifest, region: str) -> list[dict[str, Any]]:
@@ -324,13 +375,46 @@ def static_headers(name: str | None, env: Env) -> dict[str, str]:
     return credential_headers(name, env)
 
 
-def download(url: str, target: Path, headers: Mapping[str, str] | None = None, *, archive: bool = True) -> None:
+def feed_problem(path: Path, required: Iterable[str] = GTFS_FILES) -> str | None:
+    """
+    What makes `path` unusable as a feed with the files `required` (none for NeTEx), or None. One such file makes the
+    whole MOTIS import fail.
+    """
+    if not zipfile.is_zipfile(path):
+        return "not a zip archive"
+    with zipfile.ZipFile(path) as archive:
+        names = set(archive.namelist())
+        if missing := [name for name in required if name not in names]:
+            return f"without {', '.join(missing)}"
+        if required and not names & {"calendar.txt", "calendar_dates.txt"}:
+            return "without calendar.txt and calendar_dates.txt"
+        try:
+            if damaged := archive.testzip():
+                return f"with a damaged {damaged}"
+            for name in required:
+                with archive.open(name) as file:
+                    if sum(1 for line in itertools.islice(file, 3) if line.strip()) < 2:
+                        return f"with an empty {name}"
+        except (zipfile.BadZipFile, zlib.error, EOFError) as error:
+            return f"damaged ({error})"
+    return None
+
+
+def download(
+    url: str,
+    target: Path,
+    headers: Mapping[str, str] | None = None,
+    *,
+    archive: bool = True,
+    retry: bool = True,
+    required: Iterable[str] = GTFS_FILES,
+) -> None:
     """
     Downloads `url` to `target` with curl, sending If-Modified-Since (the server's time of `target`) when `target`
     exists; headers go through a private file, so credentials do not appear on the command line. With `archive`, a
-    body that is not a zip file raises ValueError and keeps `target`. Without `archive`, an interrupted download
-    continues from the `.part` file while the server's Last-Modified is the one the part was downloaded with (checked
-    with a HEAD request and with If-Range).
+    body that is not a usable feed with the files `required` raises ValueError and keeps `target`. Without `archive`,
+    an interrupted download continues from the `.part` file while the server's Last-Modified is the one the part was
+    downloaded with (checked with a HEAD request and with If-Range).
     """
     target.parent.mkdir(parents=True, exist_ok=True)
     part = target.with_name(target.name + ".part")
@@ -345,7 +429,9 @@ def download(url: str, target: Path, headers: Mapping[str, str] | None = None, *
         part.unlink(missing_ok=True)
         validator.unlink(missing_ok=True)
     command = ["curl", "--fail", "--location", "--silent", "--show-error", "--remote-time"]
-    command += ["--retry", "3", "--retry-all-errors", "--user-agent", USER_AGENT, "--output", str(part)]
+    command += ["--user-agent", USER_AGENT, "--output", str(part)]
+    if retry:
+        command += ["--retry", "3", "--retry-all-errors"]
     if archive:
         command.append("--compressed")
     if target.exists():
@@ -369,15 +455,15 @@ def download(url: str, target: Path, headers: Mapping[str, str] | None = None, *
         print(f"  {target.name} changed on the server, downloading it again")
         part.unlink(missing_ok=True)
         validator.unlink(missing_ok=True)
-        download(url, target, headers, archive=archive)
+        download(url, target, headers, archive=archive, retry=retry, required=required)
         return
     if result.returncode:
         raise subprocess.CalledProcessError(result.returncode, command[0])
     validator.unlink(missing_ok=True)
     if part.exists() and part.stat().st_size > 0:
-        if archive and not zipfile.is_zipfile(part):
+        if archive and (problem := feed_problem(part, required)):
             part.unlink()
-            raise ValueError(f"{url} answered with a file that is not a zip archive")
+            raise ValueError(f"{url} answered with a file {problem}")
         part.replace(target)
     else:
         part.unlink(missing_ok=True)
@@ -428,30 +514,44 @@ def fetch_osm(extracts: list[str], data_dir: Path) -> None:
 
 
 def remove_stale_files(manifest: Manifest, data_dir: Path) -> None:
-    """Removes timetable files in `gtfs/` that belong to no dataset of the manifest and OSM files outside `osm/`."""
-    known = {data_dir / dataset_path(dataset) for dataset in manifest["datasets"]}
-    stale = [path for path in (data_dir / "gtfs").glob("*.zip") if path not in known]
+    """
+    Removes timetable files in `gtfs/`, partial downloads included, and import scripts that belong to no dataset of
+    `manifest`, and OSM files outside `osm/`.
+    """
+    known = {f"{dataset['tag']}.zip" for dataset in manifest["datasets"]}
+    stale = [path for path in (data_dir / "gtfs").glob("*.zip*") if re.sub(r"\.zip.*$", ".zip", path.name) not in known]
+    tags = {dataset["tag"] for dataset in manifest["datasets"]}
+    stale += [path for path in (data_dir / "scripts").glob("*.lua") if path.stem not in tags]
     stale += list(data_dir.glob("*.osm.pbf"))
     for path in stale:
-        print(f"Removing {path.relative_to(data_dir)} (not in motis/feeds.json)")
+        print(f"Removing {path.relative_to(data_dir)} (no current dataset)")
         path.unlink()
 
 
-def fetch(manifest: Manifest, region: str, data_dir: Path, env: Env) -> None:
+def fetch(manifest: Manifest, region: str, data_dir: Path, env: Env, today: datetime.date) -> None:
     """
     Downloads the region's static datasets whose credentials are set and its OSM extracts, removes files of earlier
-    layouts, then writes the config.
+    layouts and past timetable years, then writes the config. A dataset of the next timetable year that has never been
+    downloaded is tried once and is not a failure.
     """
     failed = []
+    unpublished = []
     for dataset in region_datasets(manifest, region):
         name = dataset.get("credentials")
         if not credentials_set(manifest, name, env):
             variables = ", ".join(manifest["credentials"][name]["env"])
             print(f"Skipping {dataset['tag']}: set {variables}", file=sys.stderr)
             continue
+        target = data_dir / dataset_path(dataset)
+        expected = target.exists() or not dataset.get("next_year")
         try:
-            download(resolve_url(dataset), data_dir / dataset_path(dataset), static_headers(name, env))
+            required = () if dataset.get("format") == "netex" else GTFS_FILES
+            download(resolve_url(dataset), target, static_headers(name, env), retry=expected, required=required)
         except (subprocess.CalledProcessError, OSError, KeyError, IndexError, TypeError, ValueError) as error:
+            if not expected:
+                print(f"Not available yet: {dataset['tag']}: {error}")
+                unpublished.append(dataset["tag"])
+                continue
             print(f"Failed {dataset['tag']}: {error}", file=sys.stderr)
             failed.append(dataset["tag"])
     try:
@@ -461,6 +561,11 @@ def fetch(manifest: Manifest, region: str, data_dir: Path, env: Env) -> None:
         failed.append("OSM")
     remove_stale_files(manifest, data_dir)
     write_config(manifest, region, data_dir, env)
+    if unpublished:
+        last_day = timetable_year_end(today.year)
+        if last_day - NEXT_YEAR_WARNING <= today <= last_day:
+            start = last_day + datetime.timedelta(days=1)
+            print(f"Warning: no timetable from {start}: {', '.join(unpublished)}", file=sys.stderr)
     if failed:
         print(f"Failed downloads (kept the previous file where there is one): {', '.join(failed)}", file=sys.stderr)
 
@@ -471,7 +576,7 @@ def fetch(manifest: Manifest, region: str, data_dir: Path, env: Env) -> None:
 def attribution_entries(manifest: Manifest) -> list[dict[str, Any]]:
     """
     Data sources as shown to users: per country, the datasets with the same attribution and licence in one entry,
-    named after them without the timetable year; a real-time feed with its own licence is an entry of its own, its
+    named after them; a real-time feed with its own licence is an entry of its own, its
     name marked `real_time`.
     """
     entries: dict[tuple[str, str, str], dict[str, Any]] = {}
@@ -480,7 +585,7 @@ def attribution_entries(manifest: Manifest) -> list[dict[str, Any]]:
         key = (country, json.dumps(attribution, sort_keys=True), licence)
         entry = entries.setdefault(key, {"country": country, "names": [], "attribution": attribution})
         entry["licence"] = {"id": licence, **manifest["licences"][licence]}
-        label = {"name": re.sub(r" \d{4}$", "", name), "real_time": real_time}
+        label = {"name": name, "real_time": real_time}
         if label not in entry["names"]:
             entry["names"].append(label)
 
@@ -507,8 +612,8 @@ def app_sources(manifest: Manifest) -> dict[str, Any]:
 
 def backend_sources(manifest: Manifest) -> dict[str, Any]:
     """
-    The data sources the API documentation names, the dataset tags in manifest order and the datasets whose real-time
-    delays are estimates.
+    The data sources the API documentation names, the dataset tags (without timetable years) in manifest order and the
+    datasets whose real-time delays are estimates.
     """
     return {
         "sources": attribution_entries(manifest),
@@ -562,6 +667,8 @@ def readme_tables(manifest: Manifest) -> str:
             rt.append(text)
         attribution = "; ".join(markdown_link(item["text"], item.get("url")) for item in dataset["attribution"])
         content = dataset["description"]
+        if dataset.get("timetable_year"):
+            content += "; one dataset per timetable year, tag `" + dataset["tag"] + "-<year>`"
         if dataset.get("drop_agencies"):
             drops = ", ".join(
                 f"{drop['name']} ({', '.join(f'`{tag}`' for tag in drop['in'])})" for drop in dataset["drop_agencies"]
@@ -644,9 +751,11 @@ def main(argv: Iterable[str] | None = None) -> int:
         return docs(manifest, arguments.check)
     if arguments.region not in manifest["regions"]:
         parser.error(f"unknown region {arguments.region!r}; known: {', '.join(manifest['regions'])}")
+    today = datetime.date.today()
+    manifest = for_date(manifest, today)
     arguments.data_dir.mkdir(parents=True, exist_ok=True)
     if arguments.command == "fetch":
-        fetch(manifest, arguments.region, arguments.data_dir, os.environ)
+        fetch(manifest, arguments.region, arguments.data_dir, os.environ, today)
     else:
         write_config(manifest, arguments.region, arguments.data_dir, os.environ)
     return 0

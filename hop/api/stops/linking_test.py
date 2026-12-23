@@ -38,6 +38,13 @@ def test_the_dataset_first_in_the_manifest_is_kept():
     assert ids(groups) == [["ijpp_1", "kranjskagora_1", "de-delfi_1"]]
 
 
+def test_the_later_timetable_year_of_a_dataset_is_kept_in_any_order():
+    years = [place("at-rail-2027_1"), place("at-rail-2028_1", 5), place("de-delfi_1", 10)]
+
+    for places in (years, years[::-1]):
+        assert ids(linked_groups(places)) == [["at-rail-2028_1", "at-rail-2027_1", "de-delfi_1"]]
+
+
 def test_a_dataset_not_in_the_manifest_comes_last():
     groups = linked_groups([place("unknown_1"), place("de-delfi_1", 20)])
 

@@ -49,7 +49,7 @@
     "HR-OD": {"name": "Otvorena dozvola", "url": "https://data.gov.hr/otvorena-dozvola"},
     "MVO": {
       "name": "Datenlizenz Mobilitätsverbünde Österreich",
-      "url": "https://mobilitaetsverbuende.atlassian.net/wiki/spaces/DBP/pages/185237505/Terms+of+Use"
+      "url": "https://data.mobilitaetsverbuende.at/api/public/v1/licenses/1/versions/2/files/en"
     },
     "OTD-CH": {
       "name": "opentransportdata.swiss terms of use",
@@ -110,11 +110,12 @@
       "attribution": [{"text": "DUJPP, nap.si", "url": "https://nap.si"}]
     },
     {
-      "tag": "at-rail-2026",
+      "tag": "at-rail",
+      "timetable_year": true,
       "country": "AT",
-      "name": "ÖBB / WESTbahn / Privatbahnen 2026",
-      "description": "All rail services in Austria (ÖBB, Westbahn, regional railways and international trains), timetable year 2026",
-      "url": "https://data.mobilitaetsverbuende.at/api/public/v1/data-sets/66/2026/file",
+      "name": "ÖBB / WESTbahn / Privatbahnen",
+      "description": "All rail services in Austria (ÖBB, Westbahn, regional railways and international trains)",
+      "url": "https://data.mobilitaetsverbuende.at/api/public/v1/data-sets/66/{year}/file",
       "source": "https://data.mobilitaetsverbuende.at",
       "credentials": "mvo",
       "licence": "MVO",
@@ -126,27 +127,12 @@
       ]
     },
     {
-      "tag": "at-rail-2027",
+      "tag": "at-carinthia",
+      "timetable_year": true,
       "country": "AT",
-      "name": "ÖBB / WESTbahn / Privatbahnen 2027",
-      "description": "All rail services in Austria (ÖBB, Westbahn, regional railways and international trains), timetable year 2027",
-      "url": "https://data.mobilitaetsverbuende.at/api/public/v1/data-sets/66/2027/file",
-      "source": "https://data.mobilitaetsverbuende.at",
-      "credentials": "mvo",
-      "licence": "MVO",
-      "attribution": [
-        {
-          "text": "Data source: Mobilitätsverbünde Österreich OG - data.mobilitaetsverbuende.at",
-          "url": "https://data.mobilitaetsverbuende.at"
-        }
-      ]
-    },
-    {
-      "tag": "at-carinthia-2026",
-      "country": "AT",
-      "name": "Kärntner Linien 2026",
-      "description": "Regional buses and on-demand services of Carinthia (Kärntner Linien), timetable year 2026",
-      "url": "https://data.mobilitaetsverbuende.at/api/public/v1/data-sets/78/2026/file",
+      "name": "Kärntner Linien",
+      "description": "Regional buses and on-demand services of Carinthia (Kärntner Linien)",
+      "url": "https://data.mobilitaetsverbuende.at/api/public/v1/data-sets/78/{year}/file",
       "source": "https://data.mobilitaetsverbuende.at",
       "credentials": "mvo",
       "licence": "MVO",
@@ -159,11 +145,46 @@
       ]
     },
     {
-      "tag": "at-carinthia-2027",
+      "tag": "at-salzburg",
+      "timetable_year": true,
       "country": "AT",
-      "name": "Kärntner Linien 2027",
-      "description": "Regional buses and on-demand services of Carinthia (Kärntner Linien), timetable year 2027",
-      "url": "https://data.mobilitaetsverbuende.at/api/public/v1/data-sets/78/2027/file",
+      "name": "Salzburger Verkehrsverbund",
+      "description": "Regional and city transport of the Salzburger Verkehrsverbund",
+      "url": "https://data.mobilitaetsverbuende.at/api/public/v1/data-sets/73/{year}/file",
+      "source": "https://data.mobilitaetsverbuende.at",
+      "credentials": "mvo",
+      "licence": "MVO",
+      "attribution": [
+        {
+          "text": "Data source: Mobilitätsverbünde Österreich OG - data.mobilitaetsverbuende.at",
+          "url": "https://data.mobilitaetsverbuende.at"
+        }
+      ]
+    },
+    {
+      "tag": "at-tyrol",
+      "timetable_year": true,
+      "country": "AT",
+      "name": "Verkehrsverbund Tirol",
+      "description": "Regional and city transport of the Verkehrsverbund Tirol",
+      "url": "https://data.mobilitaetsverbuende.at/api/public/v1/data-sets/76/{year}/file",
+      "source": "https://data.mobilitaetsverbuende.at",
+      "credentials": "mvo",
+      "licence": "MVO",
+      "attribution": [
+        {
+          "text": "Data source: Mobilitätsverbünde Österreich OG - data.mobilitaetsverbuende.at",
+          "url": "https://data.mobilitaetsverbuende.at"
+        }
+      ]
+    },
+    {
+      "tag": "at-styria",
+      "timetable_year": true,
+      "country": "AT",
+      "name": "Verbund Linie",
+      "description": "Regional and city transport of the Verbund Linie (Styria)",
+      "url": "https://data.mobilitaetsverbuende.at/api/public/v1/data-sets/79/{year}/file",
       "source": "https://data.mobilitaetsverbuende.at",
       "credentials": "mvo",
       "licence": "MVO",
@@ -176,11 +197,12 @@
       ]
     },
     {
-      "tag": "at-salzburg-2026",
+      "tag": "at-upper-austria",
+      "timetable_year": true,
       "country": "AT",
-      "name": "Salzburger Verkehrsverbund 2026",
-      "description": "Regional and city transport of the Salzburger Verkehrsverbund, timetable year 2026",
-      "url": "https://data.mobilitaetsverbuende.at/api/public/v1/data-sets/73/2026/file",
+      "name": "OÖ Verkehrsverbund",
+      "description": "Regional transport of the OÖ Verkehrsverbund",
+      "url": "https://data.mobilitaetsverbuende.at/api/public/v1/data-sets/77/{year}/file",
       "source": "https://data.mobilitaetsverbuende.at",
       "credentials": "mvo",
       "licence": "MVO",
@@ -192,11 +214,12 @@
       ]
     },
     {
-      "tag": "at-salzburg-2027",
+      "tag": "at-linz",
+      "timetable_year": true,
       "country": "AT",
-      "name": "Salzburger Verkehrsverbund 2027",
-      "description": "Regional and city transport of the Salzburger Verkehrsverbund, timetable year 2027",
-      "url": "https://data.mobilitaetsverbuende.at/api/public/v1/data-sets/73/2027/file",
+      "name": "Linz AG Linien",
+      "description": "Linz city transport (Linz AG Linien)",
+      "url": "https://data.mobilitaetsverbuende.at/api/public/v1/data-sets/74/{year}/file",
       "source": "https://data.mobilitaetsverbuende.at",
       "credentials": "mvo",
       "licence": "MVO",
@@ -208,11 +231,12 @@
       ]
     },
     {
-      "tag": "at-tyrol-2026",
+      "tag": "at-east",
+      "timetable_year": true,
       "country": "AT",
-      "name": "Verkehrsverbund Tirol 2026",
-      "description": "Regional and city transport of the Verkehrsverbund Tirol, timetable year 2026",
-      "url": "https://data.mobilitaetsverbuende.at/api/public/v1/data-sets/76/2026/file",
+      "name": "Verkehrsverbund Ost-Region",
+      "description": "Vienna, Lower Austria and Burgenland (Verkehrsverbund Ost-Region)",
+      "url": "https://data.mobilitaetsverbuende.at/api/public/v1/data-sets/80/{year}/file",
       "source": "https://data.mobilitaetsverbuende.at",
       "credentials": "mvo",
       "licence": "MVO",
@@ -224,173 +248,12 @@
       ]
     },
     {
-      "tag": "at-tyrol-2027",
+      "tag": "at-vorarlberg",
+      "timetable_year": true,
       "country": "AT",
-      "name": "Verkehrsverbund Tirol 2027",
-      "description": "Regional and city transport of the Verkehrsverbund Tirol, timetable year 2027",
-      "url": "https://data.mobilitaetsverbuende.at/api/public/v1/data-sets/76/2027/file",
-      "source": "https://data.mobilitaetsverbuende.at",
-      "credentials": "mvo",
-      "licence": "MVO",
-      "attribution": [
-        {
-          "text": "Data source: Mobilitätsverbünde Österreich OG - data.mobilitaetsverbuende.at",
-          "url": "https://data.mobilitaetsverbuende.at"
-        }
-      ]
-    },
-    {
-      "tag": "at-styria-2026",
-      "country": "AT",
-      "name": "Verbund Linie 2026",
-      "description": "Regional and city transport of the Verbund Linie (Styria), timetable year 2026",
-      "url": "https://data.mobilitaetsverbuende.at/api/public/v1/data-sets/79/2026/file",
-      "source": "https://data.mobilitaetsverbuende.at",
-      "credentials": "mvo",
-      "licence": "MVO",
-      "default_timezone": "Europe/Vienna",
-      "attribution": [
-        {
-          "text": "Data source: Mobilitätsverbünde Österreich OG - data.mobilitaetsverbuende.at",
-          "url": "https://data.mobilitaetsverbuende.at"
-        }
-      ]
-    },
-    {
-      "tag": "at-styria-2027",
-      "country": "AT",
-      "name": "Verbund Linie 2027",
-      "description": "Regional and city transport of the Verbund Linie (Styria), timetable year 2027",
-      "url": "https://data.mobilitaetsverbuende.at/api/public/v1/data-sets/79/2027/file",
-      "source": "https://data.mobilitaetsverbuende.at",
-      "credentials": "mvo",
-      "licence": "MVO",
-      "default_timezone": "Europe/Vienna",
-      "attribution": [
-        {
-          "text": "Data source: Mobilitätsverbünde Österreich OG - data.mobilitaetsverbuende.at",
-          "url": "https://data.mobilitaetsverbuende.at"
-        }
-      ]
-    },
-    {
-      "tag": "at-upper-austria-2026",
-      "country": "AT",
-      "name": "OÖ Verkehrsverbund 2026",
-      "description": "Regional transport of the OÖ Verkehrsverbund, timetable year 2026",
-      "url": "https://data.mobilitaetsverbuende.at/api/public/v1/data-sets/77/2026/file",
-      "source": "https://data.mobilitaetsverbuende.at",
-      "credentials": "mvo",
-      "licence": "MVO",
-      "attribution": [
-        {
-          "text": "Data source: Mobilitätsverbünde Österreich OG - data.mobilitaetsverbuende.at",
-          "url": "https://data.mobilitaetsverbuende.at"
-        }
-      ]
-    },
-    {
-      "tag": "at-upper-austria-2027",
-      "country": "AT",
-      "name": "OÖ Verkehrsverbund 2027",
-      "description": "Regional transport of the OÖ Verkehrsverbund, timetable year 2027",
-      "url": "https://data.mobilitaetsverbuende.at/api/public/v1/data-sets/77/2027/file",
-      "source": "https://data.mobilitaetsverbuende.at",
-      "credentials": "mvo",
-      "licence": "MVO",
-      "attribution": [
-        {
-          "text": "Data source: Mobilitätsverbünde Österreich OG - data.mobilitaetsverbuende.at",
-          "url": "https://data.mobilitaetsverbuende.at"
-        }
-      ]
-    },
-    {
-      "tag": "at-linz-2026",
-      "country": "AT",
-      "name": "Linz AG Linien 2026",
-      "description": "Linz city transport (Linz AG Linien), timetable year 2026",
-      "url": "https://data.mobilitaetsverbuende.at/api/public/v1/data-sets/74/2026/file",
-      "source": "https://data.mobilitaetsverbuende.at",
-      "credentials": "mvo",
-      "licence": "MVO",
-      "attribution": [
-        {
-          "text": "Data source: Mobilitätsverbünde Österreich OG - data.mobilitaetsverbuende.at",
-          "url": "https://data.mobilitaetsverbuende.at"
-        }
-      ]
-    },
-    {
-      "tag": "at-linz-2027",
-      "country": "AT",
-      "name": "Linz AG Linien 2027",
-      "description": "Linz city transport (Linz AG Linien), timetable year 2027",
-      "url": "https://data.mobilitaetsverbuende.at/api/public/v1/data-sets/74/2027/file",
-      "source": "https://data.mobilitaetsverbuende.at",
-      "credentials": "mvo",
-      "licence": "MVO",
-      "attribution": [
-        {
-          "text": "Data source: Mobilitätsverbünde Österreich OG - data.mobilitaetsverbuende.at",
-          "url": "https://data.mobilitaetsverbuende.at"
-        }
-      ]
-    },
-    {
-      "tag": "at-east-2026",
-      "country": "AT",
-      "name": "Verkehrsverbund Ost-Region 2026",
-      "description": "Vienna, Lower Austria and Burgenland (Verkehrsverbund Ost-Region), timetable year 2026",
-      "url": "https://data.mobilitaetsverbuende.at/api/public/v1/data-sets/80/2026/file",
-      "source": "https://data.mobilitaetsverbuende.at",
-      "credentials": "mvo",
-      "licence": "MVO",
-      "attribution": [
-        {
-          "text": "Data source: Mobilitätsverbünde Österreich OG - data.mobilitaetsverbuende.at",
-          "url": "https://data.mobilitaetsverbuende.at"
-        }
-      ]
-    },
-    {
-      "tag": "at-east-2027",
-      "country": "AT",
-      "name": "Verkehrsverbund Ost-Region 2027",
-      "description": "Vienna, Lower Austria and Burgenland (Verkehrsverbund Ost-Region), timetable year 2027",
-      "url": "https://data.mobilitaetsverbuende.at/api/public/v1/data-sets/80/2027/file",
-      "source": "https://data.mobilitaetsverbuende.at",
-      "credentials": "mvo",
-      "licence": "MVO",
-      "attribution": [
-        {
-          "text": "Data source: Mobilitätsverbünde Österreich OG - data.mobilitaetsverbuende.at",
-          "url": "https://data.mobilitaetsverbuende.at"
-        }
-      ]
-    },
-    {
-      "tag": "at-vorarlberg-2026",
-      "country": "AT",
-      "name": "Verkehrsverbund Vorarlberg 2026",
-      "description": "Regional transport of the Verkehrsverbund Vorarlberg, timetable year 2026",
-      "url": "https://data.mobilitaetsverbuende.at/api/public/v1/data-sets/75/2026/file",
-      "source": "https://data.mobilitaetsverbuende.at",
-      "credentials": "mvo",
-      "licence": "MVO",
-      "attribution": [
-        {
-          "text": "Data source: Mobilitätsverbünde Österreich OG - data.mobilitaetsverbuende.at",
-          "url": "https://data.mobilitaetsverbuende.at"
-        }
-      ]
-    },
-    {
-      "tag": "at-vorarlberg-2027",
-      "country": "AT",
-      "name": "Verkehrsverbund Vorarlberg 2027",
-      "description": "Regional transport of the Verkehrsverbund Vorarlberg, timetable year 2027",
-      "url": "https://data.mobilitaetsverbuende.at/api/public/v1/data-sets/75/2027/file",
+      "name": "Verkehrsverbund Vorarlberg",
+      "description": "Regional transport of the Verkehrsverbund Vorarlberg",
+      "url": "https://data.mobilitaetsverbuende.at/api/public/v1/data-sets/75/{year}/file",
       "source": "https://data.mobilitaetsverbuende.at",
       "credentials": "mvo",
       "licence": "MVO",
@@ -431,11 +294,12 @@
       ]
     },
     {
-      "tag": "ch-2026",
+      "tag": "ch",
+      "timetable_year": true,
       "country": "CH",
-      "name": "opentransportdata.swiss 2026",
-      "description": "National timetable of Switzerland (SBB and all operators), timetable year 2026",
-      "url": "https://data.opentransportdata.swiss/de/dataset/timetable-2026-gtfs2020/permalink",
+      "name": "opentransportdata.swiss",
+      "description": "National timetable of Switzerland (SBB and all operators)",
+      "url": "https://data.opentransportdata.swiss/de/dataset/timetable-{year}-gtfs2020/permalink",
       "source": "https://opentransportdata.swiss",
       "licence": "OTD-CH",
       "attribution": [{"text": "opentransportdata.swiss", "url": "https://opentransportdata.swiss"}],
@@ -446,8 +310,8 @@
         {"name": "Südbadenbus", "in": ["de-delfi"]},
         {"name": "SWEG Südwestdeutsche Landesverkehrs-GmbH", "in": ["de-delfi"]},
         {"name": "Verkehrsverbund Hegau-Bodensee", "in": ["de-delfi"]},
-        {"name": "Verkehrsverbund Vorarlberg", "in": ["at-vorarlberg-2026", "at-vorarlberg-2027"]},
-        {"name": "Verkehrsverbund Tirol", "in": ["at-tyrol-2026", "at-tyrol-2027"]},
+        {"name": "Verkehrsverbund Vorarlberg", "in": ["at-vorarlberg"]},
+        {"name": "Verkehrsverbund Tirol", "in": ["at-tyrol"]},
         {"name": "Société Nationale des Chemins de fer Français", "in": ["fr-sncf"]}
       ],
       "rt": [
@@ -459,27 +323,6 @@
           "url": "https://api.opentransportdata.swiss/la/gtfs-sa",
           "credentials": "otd-ch"
         }
-      ]
-    },
-    {
-      "tag": "ch-2027",
-      "country": "CH",
-      "name": "opentransportdata.swiss 2027",
-      "description": "National timetable of Switzerland (SBB and all operators), timetable year 2027",
-      "url": "https://data.opentransportdata.swiss/de/dataset/timetable-2027-gtfs2020/permalink",
-      "source": "https://opentransportdata.swiss",
-      "licence": "OTD-CH",
-      "attribution": [{"text": "opentransportdata.swiss", "url": "https://opentransportdata.swiss"}],
-      "drop_agencies": [
-        {"name": "DB Regio AG Baden-Württemberg", "in": ["de-delfi"]},
-        {"name": "FPLAN VHB SBP", "in": ["de-delfi"]},
-        {"name": "FPLAN BOD RAB OMP", "in": ["de-delfi"]},
-        {"name": "Südbadenbus", "in": ["de-delfi"]},
-        {"name": "SWEG Südwestdeutsche Landesverkehrs-GmbH", "in": ["de-delfi"]},
-        {"name": "Verkehrsverbund Hegau-Bodensee", "in": ["de-delfi"]},
-        {"name": "Verkehrsverbund Vorarlberg", "in": ["at-vorarlberg-2026", "at-vorarlberg-2027"]},
-        {"name": "Verkehrsverbund Tirol", "in": ["at-tyrol-2026", "at-tyrol-2027"]},
-        {"name": "Société Nationale des Chemins de fer Français", "in": ["fr-sncf"]}
       ]
     },
     {
