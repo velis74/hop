@@ -97,6 +97,25 @@ describe('OverviewPage', () => {
     ]);
   });
 
+  it('shows the next departure at the nearest stop on the first lively overview', async () => {
+    vi.setSystemTime(new Date('2026-11-27T10:01:00+01:00'));
+    mockGeolocation(HERE);
+    mockApi('get', '/stops/nearby', [
+      { ...KRANJ, distance_m: 300 },
+      { ...LJUBLJANA, distance_m: 40 },
+    ]);
+    const requests = mockApi('get', '/departures', [departure()]);
+    const { wrapper } = await render();
+    await vi.waitFor(() => expect(wrapper.find('a.next-departure').exists()).toBe(true));
+    expect(requests[0].url.searchParams.getAll('stop_id')).toEqual([LJUBLJANA.id]);
+    const preview = wrapper.get('a.next-departure');
+    expect(preview.attributes('href')).toContain('return=overview');
+    expect(preview.text()).toContain('Ljubljana');
+    expect(preview.text()).toContain('Koper');
+    expect(preview.text()).toContain('Departs in 4 min');
+    expect(wrapper.find('[role="table"]').exists()).toBe(false);
+  });
+
   it('shows the quick start in place of the nearby stops to a rider without routes and journeys', async () => {
     mockGeolocation('denied');
     const { wrapper } = await render();

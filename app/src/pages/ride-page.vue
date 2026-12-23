@@ -3,9 +3,17 @@
     <v-btn variant="text" prepend-icon="mdi-arrow-left" class="mb-2 back-to-list" @click="emit('back')">
       {{ t('details.backToList') }}
     </v-btn>
-    <h2 :id="headingId" tabindex="-1" class="details-heading text-headline-small mb-2">
-      <v-icon v-if="trip" :icon="MODE_ICONS[trip.mode]" size="small" aria-hidden="true" class="mr-1" />
-      {{ title }}
+    <h2
+      :id="headingId"
+      tabindex="-1"
+      class="details-heading text-headline-small mb-2"
+      :class="{ 'transit-heading': trip }"
+    >
+      <span>
+        <v-icon v-if="trip" :icon="MODE_ICONS[trip.mode]" size="small" aria-hidden="true" class="mr-1" />
+        {{ title }}
+      </span>
+      <transit-scene v-if="trip" :train="trip.mode === 'rail'" :late="(trip.stops[entry]?.delay_minutes ?? 0) > 0" />
     </h2>
 
     <stale-notice :updated-at="updatedAt" :now="scheduler.now.value" />
@@ -35,6 +43,7 @@ import { useRoute } from 'vue-router';
 import type { Trip } from '../api/hop-api';
 import RideSection from '../components/ride-section.vue';
 import StaleNotice from '../components/stale-notice.vue';
+import TransitScene from '../components/transit-scene.vue';
 import { rideRoute, stopIndex } from '../composables/map-route';
 import { MODE_ICONS, useRideText } from '../composables/use-ride-text';
 import { useTimeFormat } from '../composables/use-time-format';

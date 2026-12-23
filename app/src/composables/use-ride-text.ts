@@ -2,6 +2,8 @@ import { useI18n } from 'vue-i18n';
 
 import type { DelaySource, Leg, TransportMode } from '../api/hop-api';
 
+import { countdown } from './missed-search';
+
 export const MODE_ICONS: Record<Leg['mode'], string> = {
   rail: 'mdi-train',
   bus: 'mdi-bus',
@@ -13,6 +15,18 @@ export const MODE_ICONS: Record<Leg['mode'], string> = {
 /** Texts shared by the ride and journey details. */
 export function useRideText() {
   const { t } = useI18n();
+
+  /** Compact minutes and a full screen reader label for a departure that has not passed. */
+  function departureCountdown(departure: number, now: number) {
+    if (departure < now) return null;
+    const left = countdown(departure, now);
+    if (left.kind === 'in') {
+      const params = { minutes: left.minutes };
+      return { short: t('journey.minutes', params), label: t('missed.departsIn', params) };
+    }
+    const label = t('missed.departsNow');
+    return { short: label, label };
+  }
 
   function duration(minutes: number): string {
     if (minutes < 60) return t('journey.minutes', { minutes });
@@ -53,5 +67,5 @@ export function useRideText() {
     return Math.max(0, Math.round((new Date(end).getTime() - new Date(start).getTime()) / 60000));
   }
 
-  return { duration, delayText, delaySourceText, platformText, rideName, minutesBetween };
+  return { departureCountdown, duration, delayText, delaySourceText, platformText, rideName, minutesBetween };
 }

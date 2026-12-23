@@ -323,4 +323,38 @@ function delayClass(minutes: number): string {
 .ride-stop--cancelled .ride-stop-name {
   text-decoration: line-through;
 }
+
+.experience-lively .ride-stop::before {
+  width: 3px;
+  background: rgb(var(--v-theme-secondary));
+}
+
+.experience-lively .ride-stop-dot {
+  border-color: rgb(var(--v-theme-secondary));
+  border-width: 3px;
+}
+
+.experience-lively .ride-stop--end .ride-stop-dot {
+  background: #211933;
+  box-shadow: 0 0 0 4px #b6fa73;
+}
+
+.experience-lively .ride-stop-tag {
+  background: #c6b5ff;
+  color: #211933;
+  font-weight: 700;
+  border-color: transparent;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .experience-lively .ride-stop--end .ride-stop-dot {
+    animation: mark-stop 500ms ease-out;
+  }
+}
+
+@keyframes mark-stop {
+  50% {
+    transform: scale(1.45);
+  }
+}
 </style>

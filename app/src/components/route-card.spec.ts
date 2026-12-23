@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { h } from 'vue';
 
 import type { Itinerary } from '../api/hop-api';
+import { usePreferencesStore } from '../stores/preferences';
 import { REMINDERS_KEY } from '../stores/reminders';
 import { ROUTES_KEY, type SavedRoute } from '../stores/routes';
 import { useTripDetailsStore } from '../stores/trip-details';
@@ -109,6 +110,26 @@ describe('RouteCard', () => {
     const { wrapper } = await render({ route: R1, reversed: true });
     expect(wrapper.get('h3').text()).toBe('Ljubljana to Kranj');
     expect(wrapper.find('.route-card-name').exists()).toBe(false);
+  });
+
+  it('counts down to the expected start of the first connection only in lively mode', async () => {
+    const first = direct('a', '2026-11-27T08:01:00Z', '2026-11-27T08:30:00Z');
+    mockApi(
+      'get',
+      '/journeys',
+      journeysPage([
+        { ...first, expected_departure: '2026-11-27T08:02:10Z' },
+        direct('b', '2026-11-27T08:05:00Z', '2026-11-27T08:35:00Z'),
+      ]),
+    );
+    const { wrapper } = await render();
+    expect(wrapper.findAll('.route-countdown')).toHaveLength(1);
+    expect(wrapper.get('.route-countdown').text()).toContain('Departs in 2 min');
+    await vi.advanceTimersByTimeAsync(15000);
+    expect(wrapper.get('.route-countdown').text()).toContain('Departs in 1 min');
+    usePreferencesStore().setExperience('simple');
+    await flushPromises();
+    expect(wrapper.find('.route-countdown').exists()).toBe(false);
   });
 
   it('lists the next three connections from now in the card direction', async () => {

@@ -125,6 +125,7 @@ html.experience-simple *::after {
 }
 
 .welcome-sky,
+.experience-lively .transit-banner,
 .experience-lively .transit-heading:not(.visually-hidden) {
   display: flex;
   align-items: center;
@@ -132,8 +133,8 @@ html.experience-simple *::after {
   overflow-wrap: anywhere;
   gap: 0.3rem;
   padding-inline-start: clamp(0.75rem, 3vw, 1.5rem);
-  background: linear-gradient(115deg, #372076, #6348df 64%, #9276fc);
-  color: white;
+  background: linear-gradient(155deg, #ffb5ad, #ffce99 55%, #ffed93);
+  color: #211933;
   border-radius: 1.35rem;
   font-weight: 850;
   letter-spacing: -0.035em;
@@ -142,7 +143,19 @@ html.experience-simple *::after {
   overflow: hidden;
 }
 
-.welcome-sky {
+.experience-lively .v-theme--dark .welcome-sky,
+.experience-lively .v-theme--dark :is(.transit-heading, .transit-banner):not(.visually-hidden) {
+  background: linear-gradient(150deg, #2c2552, #543a98 65%, #885591);
+  color: white;
+}
+
+.transit-banner > :first-child,
+.experience-lively .transit-heading > span:first-child {
+  min-width: 0;
+  padding-block: 0.8rem;
+}
+
+.welcome-sky:not(.overview-sky) {
   justify-content: center;
   border-radius: 0;
   min-height: 0;
@@ -152,7 +165,7 @@ html.experience-simple *::after {
   width: min(72%, 16rem);
 }
 
-.experience-simple .transit-heading .transit-scene,
+.experience-simple .transit-scene,
 .visually-hidden .transit-scene {
   display: none;
 }
@@ -161,11 +174,28 @@ html.experience-simple *::after {
   font-weight: 750;
 }
 
+@font-face {
+  font-family: Outfit;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('../assets/outfit/outfit-latin-ext-wght-normal.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: Outfit;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('../assets/outfit/outfit-latin-wght-normal.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+2000-206F;
+}
+
 .experience-lively .v-application {
-  background:
-    radial-gradient(ellipse at top left, rgba(47, 219, 169, 0.16), transparent 40rem),
-    radial-gradient(ellipse at top right, rgba(142, 90, 255, 0.14), transparent 42rem),
-    rgb(var(--v-theme-background));
+  font-family: Outfit, system-ui, sans-serif;
+  background: #fffaf0;
+}
+
+.experience-lively .v-application.v-theme--dark {
+  background: #232037;
 }
 
 .experience-lively .app-title {
@@ -177,7 +207,7 @@ html.experience-simple *::after {
 .experience-lively .v-app-bar.v-toolbar {
   box-shadow: 0 2px 12px #23165514;
   border-bottom: 3px solid transparent;
-  border-image: linear-gradient(90deg, #19c999 38%, #7951ec 38% 74%, #ffbc37 74%) 1;
+  border-image: linear-gradient(90deg, #a1ed56 38%, #aa8af9 38% 74%, #ff9973 74%) 1;
 }
 
 .experience-lively .app-navigation-list .v-list-item--active {
@@ -264,7 +294,7 @@ html.experience-simple *::after {
 }
 
 @media (max-height: 36rem) {
-  .welcome-sky {
+  .welcome-sky:not(.overview-sky) {
     display: none;
   }
 }

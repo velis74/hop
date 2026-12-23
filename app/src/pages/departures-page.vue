@@ -3,11 +3,11 @@
     <h1
       ref="pageHeading"
       tabindex="-1"
-      class="text-headline-large transit-heading mb-4"
-      :class="{ 'visually-hidden': !showForm }"
+      class="text-headline-large mb-4"
+      :class="{ 'visually-hidden': !showForm, 'transit-heading': !from }"
     >
       <span>{{ t('pages.departures.title') }}</span>
-      <transit-scene />
+      <transit-scene v-if="!from" />
     </h1>
 
     <!-- Finding transport for a journey section (D item 46). -->

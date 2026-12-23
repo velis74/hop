@@ -2,6 +2,7 @@ import { config } from '@vue/test-utils';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { Departure } from '../api/hop-api';
+import { usePreferencesStore } from '../stores/preferences';
 import { flushPromises, HttpResponse, mockApi, mountApp } from '../test-utils';
 
 import DeparturesBoard from './departures-board.vue';
@@ -86,6 +87,34 @@ describe('DeparturesBoard', () => {
   });
   afterEach(() => {
     vi.useRealTimers();
+  });
+
+  it('counts down to the earliest expected ride and links to its scheduled stop call', async () => {
+    vi.setSystemTime(new Date('2026-11-27T10:03:00+01:00'));
+    mockApi('get', '/departures', [
+      departure({ trip_id: 'gone', scheduled_departure: '2026-11-27T10:02:00+01:00' }),
+      departure({ trip_id: 'cancelled', cancelled: true, scheduled_departure: '2026-11-27T10:04:00+01:00' }),
+      departure({ trip_id: 'later', expected_departure: '2026-11-27T10:10:00+01:00' }),
+      departure({ expected_departure: '2026-11-27T10:07:00+01:00' }),
+    ]);
+    const { wrapper, router, pinia } = await render();
+    const link = wrapper.get('a.next-departure');
+    expect(link.text()).toContain('IC 502');
+    expect(link.text()).toContain('Koper');
+    expect(link.text()).toContain('10:07');
+    expect(link.text()).toContain('+2 min');
+    expect(link.text()).toContain('Departs in 4 min');
+    expect(router.resolve(link.attributes('href')!)).toMatchObject({
+      name: 'ride',
+      params: { tripId: 'trip-1' },
+      query: { from: 'si:1', at: '2026-11-27T10:05:00+01:00' },
+    });
+    await advance(1000);
+    expect(link.text()).toContain('Departs in 3 min');
+    usePreferencesStore(pinia).setExperience('simple');
+    await flushPromises();
+    expect(wrapper.find('a.next-departure').exists()).toBe(false);
+    expect(departureItems()).toHaveLength(4);
   });
 
   it('shows the departures of the stop under its name', async () => {

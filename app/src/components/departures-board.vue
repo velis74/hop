@@ -1,5 +1,11 @@
 <template>
-  <section :aria-labelledby="headingId" class="departures-board">
+  <slot
+    v-if="$slots.preview"
+    name="preview"
+    :departures="loadError ? [] : (departureList ?? [])"
+    :now="scheduler.now.value"
+  />
+  <section v-else :aria-labelledby="headingId" class="departures-board">
     <h2 :id="headingId" tabindex="-1" class="text-headline-small mb-2">{{ stop.name }}</h2>
 
     <v-alert v-if="loadError && !departureList" type="warning" variant="tonal" class="mb-4">
@@ -10,6 +16,12 @@
     <stale-notice :updated-at="updatedAt" :now="scheduler.now.value" />
 
     <template v-if="departureList">
+      <next-departure
+        v-if="!loadError"
+        :departures="departureList"
+        :now="scheduler.now.value"
+        :show-stop="showStop ?? stopIds.length > 1"
+      />
       <departures-list :departures="departureList" :label="listLabel" :show-stop="showStop ?? stopIds.length > 1" />
       <p v-if="!departureList.length" class="mt-2">{{ t('departures.empty', { minutes: WINDOW_MINUTES }) }}</p>
       <p v-if="updatedAt" class="text-body-medium text-medium-emphasis mt-2">
@@ -30,6 +42,7 @@ import { useRefreshScheduler } from '../composables/use-refresh-scheduler';
 import { useTimeFormat } from '../composables/use-time-format';
 
 import DeparturesList from './departures-list.vue';
+import NextDeparture from './next-departure.vue';
 import StaleNotice from './stale-notice.vue';
 
 /**
