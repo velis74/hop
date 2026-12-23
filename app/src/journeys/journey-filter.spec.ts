@@ -200,8 +200,18 @@ describe('journey order', () => {
     const early = at('early', '08:41', '09:27');
     const late = at('late', '10:08', '10:31');
     const changing = at('changing', '10:15', '10:50', 1);
-    expect(ids(sortJourneys([early, changing, late], 'recommended', true))).toEqual(['late', 'changing', 'early']);
-    expect(ids(sortJourneys([late, changing, early], 'arrival', true))).toEqual(['early', 'late', 'changing']);
+    expect(ids(sortJourneys([early, changing, late], 'recommended', '2026-11-27T11:00:00Z'))).toEqual([
+      'late',
+      'changing',
+      'early',
+    ]);
+    const delayed = { ...late, id: 'delayed', expected_arrival: '2026-11-27T11:31:00Z' };
+    expect(ids(sortJourneys([delayed, early], 'recommended', '2026-11-27T11:00:00Z'))).toEqual(['early', 'delayed']);
+    expect(ids(sortJourneys([late, changing, early], 'arrival', '2026-11-27T11:00:00Z'))).toEqual([
+      'early',
+      'late',
+      'changing',
+    ]);
   });
 
   it('puts the earlier departure first between journeys of the same cost', () => {

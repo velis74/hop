@@ -6,7 +6,7 @@
       v-model:max-transfers="maxTransfers"
       :journeys="result"
       :error="loadError"
-      :arrive-by="timeMode === 'arrive'"
+      :arrive-by="timeMode === 'arrive' ? time : undefined"
       :selected-id="itinerary?.id ?? null"
       @select="select"
       @details="openDetails"

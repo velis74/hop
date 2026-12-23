@@ -407,8 +407,9 @@ Requests for permission ask for redistribution through the public API, not only 
 - When the filter hides every journey of the page, the list says so; Earlier and Later stay. While a filter is
   applied, a polite live region below the list holds "<shown> of <total> journeys shown".
 - The default order uses expected arrival (scheduled if unavailable) plus 10 minutes per transfer. An
-  arrive-by search ranks by the latest scheduled departure, 10 minutes earlier per transfer. Other orders
-  are departure, arrival and transfers. Earlier departures break ties. The device saves the choice (`hop.journeySort`).
+  arrive-by search ranks by the latest scheduled departure, 10 minutes earlier per transfer, with ties by earlier
+  arrival; journeys expected after the requested arrival are last. Other orders are departure, arrival and transfers.
+  Earlier departures break their ties and those of the default order. The device saves the choice (`hop.journeySort`).
 
 ### Trip status
 

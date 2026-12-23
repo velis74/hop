@@ -45,6 +45,7 @@
               <span v-if="index" aria-hidden="true">→</span>
               <span class="journey-line-badge" :class="`mode-${ride.mode}`">
                 <v-icon :icon="MODE_ICONS[ride.mode]" size="x-small" aria-hidden="true" />
+                <span class="visually-hidden">{{ t(`departures.modes.${ride.mode}`) }}</span>
                 {{ ride.line }}
               </span>
             </template>

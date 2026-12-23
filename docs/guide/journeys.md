@@ -53,7 +53,7 @@ The filter is not kept: it is empty when hop! opens again.
 
 | Order | Sorts by |
 | --- | --- |
-| Recommended | expected arrival (scheduled if unavailable) plus 10 minutes for every transfer; the earlier departure first when two are equal. With **Arrive by**: the latest departure, 10 minutes earlier for every transfer |
+| Recommended | expected arrival (scheduled if unavailable) plus 10 minutes for every transfer; the earlier departure first when two are equal. With **Arrive by**: the latest departure, 10 minutes earlier for every transfer; journeys expected to arrive too late are last |
 | Departure | departure time |
 | Arrival | arrival time |
 | Transfers | number of transfers, the earlier departure first when two are equal |

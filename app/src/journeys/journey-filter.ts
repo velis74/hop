@@ -127,11 +127,16 @@ const ORDERS: Record<JourneySort, (a: Itinerary, b: Itinerary) => number> = {
   transfers: (a, b) => a.transfers - b.transfers || byDeparture(a, b),
 };
 
-const recommendedArriveBy = (a: Itinerary, b: Itinerary) => departureCost(a) - departureCost(b) || byArrival(a, b);
+/** The recommended order for an arrival by `deadline`: journeys expected to arrive after it are last. */
+function recommendedBy(deadline: number): (a: Itinerary, b: Itinerary) => number {
+  const late = (itinerary: Itinerary) => Number(Date.parse(arrivalOf(itinerary)) > deadline);
+  return (a, b) => late(a) - late(b) || departureCost(a) - departureCost(b) || byArrival(a, b);
+}
 
-/** The journeys in the order `sort`; `arriveBy`: they were searched by the latest arrival. */
-export function sortJourneys(itineraries: readonly Itinerary[], sort: JourneySort, arriveBy = false): Itinerary[] {
-  return [...itineraries].sort(arriveBy && sort === 'recommended' ? recommendedArriveBy : ORDERS[sort]);
+/** The journeys in the order `sort`; `arriveBy`: the latest arrival they were searched by, empty when unusable. */
+export function sortJourneys(itineraries: readonly Itinerary[], sort: JourneySort, arriveBy?: string): Itinerary[] {
+  const byDeadline = arriveBy !== undefined && sort === 'recommended';
+  return [...itineraries].sort(byDeadline ? recommendedBy(Date.parse(arriveBy)) : ORDERS[sort]);
 }
 
 /** The highest number of transfers `node` lets through; Infinity when it does not limit them. */

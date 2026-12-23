@@ -129,7 +129,7 @@ describe('MyJourneysPage', () => {
     expect(items[0].text()).toContain('2 stays');
     expect(items[1].text()).toContain('08:05 – 08:35');
     expect(items[1].text()).not.toContain('stays');
-    expect(items[1].get('.journey-line-badge').text()).toBe('LPV 2100');
+    expect(items[1].get('.journey-line-badge').text()).toBe('Train LPV 2100');
   });
 
   it('creates a journey first in the list and opens its page', async () => {

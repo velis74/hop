@@ -90,12 +90,12 @@ import {
 } from '../journeys/journey-filter';
 import { usePreferencesStore } from '../stores/preferences';
 
-/** `arriveBy`: the journeys were searched by the latest arrival, which changes the recommended order. */
+/** `arriveBy`: the latest arrival the journeys were searched by, which changes the recommended order. */
 const props = defineProps<{
   journeys: Journeys | null;
   error?: boolean;
   selectedId: string | null;
-  arriveBy?: boolean;
+  arriveBy?: string;
 }>();
 /** `select` carries the id of the journey to show on the map, null to show none. */
 const emit = defineEmits<{ select: [id: string | null]; details: [id: string]; earlier: []; later: [] }>();
