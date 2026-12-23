@@ -654,6 +654,27 @@ describe('DeparturesPage views', () => {
     expect(liveText()).toBe('Train RG 2100 to Jesenice');
   });
 
+  it('announces the name of the ride once, also when a delay changes the picture in its heading', async () => {
+    await renderApp('/departures/ride/trip-1?from=s2');
+    const spoken: string[] = [];
+    const observer = new MutationObserver(() => spoken.push(liveText()));
+    observer.observe(document.querySelector('.departures-page > [aria-live="polite"]')!, {
+      characterData: true,
+      childList: true,
+      subtree: true,
+    });
+    const picture = document.querySelector('.ride-page h2 .transit-scene')!.outerHTML;
+
+    const late = trip();
+    mockApi('get', '/trips/:id', { ...late, stops: late.stops.map((stop) => ({ ...stop, delay_minutes: 9 })) });
+    await vi.advanceTimersByTimeAsync(30_000);
+    await settle();
+
+    expect(document.querySelector('.ride-page h2 .transit-scene')!.outerHTML).not.toBe(picture);
+    expect(spoken).toEqual([]);
+    observer.disconnect();
+  });
+
   it('returns from a ride opened from the Overview to the Overview', async () => {
     const { router } = await renderApp('/departures/ride/trip-1?from=s2&return=overview');
 

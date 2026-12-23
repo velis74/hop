@@ -114,6 +114,15 @@ describe('OverviewPage', () => {
     expect(preview.text()).toContain('Koper');
     expect(preview.text()).toContain('Departs in 4 min');
     expect(wrapper.find('[role="table"]').exists()).toBe(false);
+
+    // Failed refreshes keep the link, and with it the focus, until its data are two minutes old.
+    mockApi('get', '/departures', { detail: 'down' }, { status: 503 });
+    await vi.advanceTimersByTimeAsync(60_000);
+    await settle();
+    expect(wrapper.get('a.next-departure').element).toBe(preview.element);
+    await vi.advanceTimersByTimeAsync(90_000);
+    await settle();
+    expect(wrapper.find('a.next-departure').exists()).toBe(false);
   });
 
   it('shows the quick start in place of the nearby stops to a rider without routes and journeys', async () => {

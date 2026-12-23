@@ -11,6 +11,7 @@
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 
+import { STALE_MS } from '../composables/use-refresh-scheduler';
 import { useTimeFormat } from '../composables/use-time-format';
 
 /**
@@ -19,8 +20,6 @@ import { useTimeFormat } from '../composables/use-time-format';
  * shown. The notice is never an alert.
  */
 const props = withDefaults(defineProps<{ updatedAt: number | null; now: number; live?: boolean }>(), { live: true });
-
-const STALE_MS = 2 * 60 * 1000;
 
 const { t } = useI18n();
 const formatTime = useTimeFormat();

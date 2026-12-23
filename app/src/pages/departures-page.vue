@@ -442,9 +442,15 @@ async function focusView(): Promise<void> {
   headingObserver = null;
   if (step.value === 'details') {
     const detailsHeading = heading;
-    announce(headingText(detailsHeading));
-    // The heading names the ride or journey once it has loaded; the new name is announced.
-    headingObserver = new MutationObserver(() => announce(headingText(detailsHeading)));
+    let announced = headingText(detailsHeading);
+    announce(announced);
+    // The heading names the ride or journey once it has loaded; the new name is announced, a changed picture is not.
+    headingObserver = new MutationObserver(() => {
+      const text = headingText(detailsHeading);
+      if (text === announced) return;
+      announced = text;
+      announce(text);
+    });
     headingObserver.observe(detailsHeading, { characterData: true, childList: true, subtree: true });
   } else {
     announce(t(inList ? 'home.views.list' : 'home.views.filter', { heading: headingText(heading) }));

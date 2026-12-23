@@ -11,6 +11,9 @@ export interface RefreshClock {
 /** Time between regular loads of a refreshing view, in ms. */
 export const REFRESH_INTERVAL_MS = 30000;
 
+/** Age from which loaded data counts as stale, in ms. */
+export const STALE_MS = 2 * 60 * 1000;
+
 export const systemClock: RefreshClock = {
   now: () => Date.now(),
   every(ms, tick) {

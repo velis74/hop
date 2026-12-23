@@ -111,6 +111,9 @@ describe('DeparturesBoard', () => {
     });
     await advance(1000);
     expect(link.text()).toContain('Departs in 3 min');
+    mockApi('get', '/departures', () => HttpResponse.error());
+    await advance(REFRESH_MS);
+    expect(wrapper.get('a.next-departure').element).toBe(link.element);
     usePreferencesStore(pinia).setExperience('simple');
     await flushPromises();
     expect(wrapper.find('a.next-departure').exists()).toBe(false);

@@ -1,10 +1,5 @@
 <template>
-  <slot
-    v-if="$slots.preview"
-    name="preview"
-    :departures="loadError ? [] : (departureList ?? [])"
-    :now="scheduler.now.value"
-  />
+  <slot v-if="$slots.preview" name="preview" :departures="previewDepartures" :now="scheduler.now.value" />
   <section v-else :aria-labelledby="headingId" class="departures-board">
     <h2 :id="headingId" tabindex="-1" class="text-headline-small mb-2">{{ stop.name }}</h2>
 
@@ -17,7 +12,6 @@
 
     <template v-if="departureList">
       <next-departure
-        v-if="!loadError"
         :departures="departureList"
         :now="scheduler.now.value"
         :show-stop="showStop ?? stopIds.length > 1"
@@ -38,7 +32,7 @@ import { computed, ref, useId, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 
 import { type Departure, departures as fetchDepartures, type Stop } from '../api/hop-api';
-import { useRefreshScheduler } from '../composables/use-refresh-scheduler';
+import { STALE_MS, useRefreshScheduler } from '../composables/use-refresh-scheduler';
 import { useTimeFormat } from '../composables/use-time-format';
 
 import DeparturesList from './departures-list.vue';
@@ -123,6 +117,12 @@ async function load(): Promise<void> {
 }
 
 const scheduler = useRefreshScheduler(load);
+
+/** The preview has no stale notice, so after failed refreshes it gets departures only until they are stale. */
+const previewDepartures = computed(() => {
+  const stale = updatedAt.value === null || scheduler.now.value - updatedAt.value > STALE_MS;
+  return loadError.value && stale ? [] : (departureList.value ?? []);
+});
 
 // Another stop starts over with an empty board.
 watch(
