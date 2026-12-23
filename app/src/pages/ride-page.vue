@@ -25,6 +25,17 @@
     <p v-else-if="!trip" class="mb-4">{{ t('ride.loading') }}</p>
 
     <template v-if="trip">
+      <div v-if="parts" class="ride-take mb-4">
+        <df-select
+          :model-value="String(exit)"
+          :choices="exitChoices"
+          :label="t('myRides.getOffAt')"
+          :allow-null="false"
+          class="ride-exit"
+          @update:model-value="chooseExit"
+        />
+        <take-ride-button :parts="parts" />
+      </div>
       <ride-section :trip="trip" :entry="entry" :exit="exit" />
       <p v-if="updatedAt" class="text-body-medium text-medium-emphasis mt-2">
         {{ t('departures.updatedAt', { time: formatTime(new Date(updatedAt)) }) }}
@@ -38,22 +49,26 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref, useId, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { useRoute } from 'vue-router';
+import { useRoute, useRouter } from 'vue-router';
 
 import type { Trip } from '../api/hop-api';
 import RideSection from '../components/ride-section.vue';
 import StaleNotice from '../components/stale-notice.vue';
+import TakeRideButton from '../components/take-ride-button.vue';
 import TransitScene from '../components/transit-scene.vue';
 import { rideRoute, stopIndex } from '../composables/map-route';
 import { MODE_ICONS, useRideText } from '../composables/use-ride-text';
 import { useTimeFormat } from '../composables/use-time-format';
 import { useTrip } from '../composables/use-trip';
+import { partsOfTrip, useMyRidesStore } from '../stores/my-rides';
 import { useTripDetailsStore } from '../stores/trip-details';
 
 const emit = defineEmits<{ back: [] }>();
 
 const { t } = useI18n();
 const route = useRoute();
+const router = useRouter();
+const myRides = useMyRidesStore();
 const formatTime = useTimeFormat();
 const { delayText, rideName } = useRideText();
 const details = useTripDetailsStore();
@@ -63,13 +78,20 @@ const announcement = ref('');
 const tripId = computed(() => (typeof route.params.tripId === 'string' ? route.params.tripId : null));
 const queryValue = (name: 'from' | 'to' | 'at') => (typeof route.query[name] === 'string' ? route.query[name] : null);
 
+/** The stop chosen on this page, as an index of the ride's stops; a ride can call at a stop twice. */
+const chosenExit = ref<number | null>(null);
+
 /** The boarding stop: `from`, at the departure time `at` when the ride calls there more than once. */
 function entryOf(value: Trip): number {
   return stopIndex(value, queryValue('from'), null, 0, { time: queryValue('at') });
 }
 
 function exitOf(value: Trip, start: number): number {
-  const index = stopIndex(value, queryValue('to'), null, value.stops.length - 1, { after: start });
+  if (chosenExit.value !== null && chosenExit.value > start) return chosenExit.value;
+  const last = value.stops.length - 1;
+  const ride = partsOfTrip(value, start, last);
+  const to = queryValue('to') ?? (ride && myRides.find(ride)?.parts[0].to.id);
+  const index = stopIndex(value, to, null, last, { after: start });
   return index > start ? index : value.stops.length - 1;
 }
 
@@ -90,6 +112,21 @@ const { trip, error, notFound, updatedAt, scheduler } = useTrip(tripId, announce
 
 const entry = computed(() => (trip.value ? entryOf(trip.value) : 0));
 const exit = computed(() => (trip.value ? exitOf(trip.value, entry.value) : 0));
+const parts = computed(() => (trip.value ? partsOfTrip(trip.value, entry.value, exit.value) : null));
+const exitChoices = computed(() =>
+  (trip.value?.stops ?? []).map((stop, index) => ({ id: String(index), text: stop.name })).slice(entry.value + 1),
+);
+
+/** Shows the ride to the chosen stop, also when the page is opened again; a taken ride then ends there. */
+function chooseExit(id: string | null): void {
+  if (id === null || !trip.value) return;
+  chosenExit.value = Number(id);
+  if (parts.value && myRides.find(parts.value)) myRides.take(parts.value);
+  void router.replace({ query: { ...route.query, to: trip.value.stops[exit.value].id } });
+}
+
+watch(tripId, () => (chosenExit.value = null));
+
 const title = computed(() =>
   trip.value ? rideName(trip.value.mode, trip.value.line, trip.value.headsign) : t('ride.title'),
 );
@@ -104,3 +141,17 @@ watch(
 
 onBeforeUnmount(() => details.setMapRoute(null));
 </script>
+
+<style scoped>
+.ride-take {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+}
+
+.ride-exit {
+  flex: 1 1 14rem;
+  max-width: 24rem;
+}
+</style>

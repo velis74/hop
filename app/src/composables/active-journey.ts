@@ -233,7 +233,9 @@ function sameLine(a: string | null, b: string | null): boolean {
  * The re-lookup of a ride whose trip id the timetable no longer knows (D item 51b): the departure with the same line
  * and scheduled time gives the new trip id, else the ride is no longer in the timetable. Null when the lookup failed.
  */
-export async function relookupRide(ride: RideLeg): Promise<RideStatusUpdate | null> {
+export async function relookupRide(
+  ride: Pick<RideLeg, 'id' | 'line' | 'scheduledDeparture'> & { from: Pick<RideLeg['from'], 'id' | 'timeZone'> },
+): Promise<RideStatusUpdate | null> {
   if (!ride.from.id) return { rideId: ride.id, notInTimetable: true };
   const scheduled = new Date(ride.scheduledDeparture).getTime();
   const zone = legStopZone(ride.from);

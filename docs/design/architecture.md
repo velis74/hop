@@ -694,6 +694,19 @@ Requests for permission ask for redistribution through the public API, not only 
   20 unclassified connections; at most 50 geometry points per stored leg. Place search answers at most 20 places, the
   reverse search at most 5.
 
+### My rides
+
+- A ride the rider is taking (`stores/my-rides.ts`, device key `hop.myRides`, at most 20) holds the rides of a
+  connection, or one ride from its boarding to its exit stop, with timetable times, a ticket mark and the latest known
+  expected arrival. It is separate from journeys: it has no stays, plan or report.
+- The same departure (boarding stop, line and scheduled time) is taken once; another exit stop replaces the former and
+  keeps the ticket mark. In the details of a ride that is part of a taken connection, the connection is named in place
+  of the button.
+- The Overview shows My rides under its heading (`my-rides.vue`). Statuses are read with the regular refresh from 24
+  hours before a departure; a ride whose trip id is unknown is looked up again in the departures of its boarding stop.
+- A ride is listed until 30 minutes after its expected arrival (scheduled if unknown) and then removed. Without a
+  status that confirms the arrival it stays stored, not shown, for 12 hours, as a delay can list it again.
+
 ### Journeys
 
 - A journey is kept on the device (`hop.journeys`) with a name, a currency (EUR by default) and an ordered list

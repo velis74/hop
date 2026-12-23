@@ -20,6 +20,7 @@
     <p v-if="!itinerary" class="mb-4">{{ t('journeyDetails.notAvailable') }}</p>
 
     <template v-else>
+      <div class="mb-4"><take-ride-button :parts="partsOfItinerary(itinerary)" whole-connection /></div>
       <save-route-button
         :from="itinerary.legs[0]?.from ?? null"
         :to="itinerary.legs.at(-1)?.to ?? null"
@@ -97,11 +98,13 @@ import type { Leg } from '../api/hop-api';
 import JourneyRideLeg from '../components/journey-ride-leg.vue';
 import SaveJourneyButtons from '../components/save-journey-buttons.vue';
 import SaveRouteButton from '../components/save-route-button.vue';
+import TakeRideButton from '../components/take-ride-button.vue';
 import TransitScene from '../components/transit-scene.vue';
 import { itineraryRoute } from '../composables/map-route';
 import { MODE_ICONS, useRideText } from '../composables/use-ride-text';
 import { arrivalZone, departureZone, useTimeFormat } from '../composables/use-time-format';
 import { arrivalDelay } from '../journeys/journey-filter';
+import { partsOfItinerary } from '../stores/my-rides';
 import { useTripDetailsStore } from '../stores/trip-details';
 
 type Step = { kind: 'leg'; key: string; leg: Leg } | { kind: 'transfer'; key: string; stop: string; minutes: number };

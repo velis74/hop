@@ -88,6 +88,7 @@ import {
   modeMinutes,
   sortJourneys,
 } from '../journeys/journey-filter';
+import { partsOfItinerary } from '../stores/my-rides';
 import { usePreferencesStore } from '../stores/preferences';
 
 /** `arriveBy`: the latest arrival the journeys were searched by, which changes the recommended order. */
@@ -368,6 +369,7 @@ function routeCell(itinerary: Itinerary): SimpleComponentDef {
     el(
       'div',
       { class: 'journey-actions' },
+      el('TakeRideButton', { parts: partsOfItinerary(itinerary), wholeConnection: true, size: 'small', describedBy }),
       el('SaveRouteButton', {
         from: itinerary.legs[0]?.from ?? null,
         to: itinerary.legs.at(-1)?.to ?? null,

@@ -1241,5 +1241,21 @@
     "findStop": "Haltestelle suchen",
     "useLocation": "Meinen Standort verwenden",
     "saveRoute": "Eine oft gefahrene Strecke speichern"
+  },
+  "myRides": {
+    "heading": "Meine Fahrten",
+    "takeConnection": "Ich nehme diese Verbindung",
+    "takeRide": "Ich nehme diese Fahrt",
+    "hasTicket": "Ich habe ein Ticket",
+    "getOffAt": "Ausstieg",
+    "partOf": "Teil Ihrer Fahrt {from} – {to}.",
+    "next": "Weiter: {ride}, {time} ab {stop}",
+    "remove": "Doch nicht",
+    "removeLabel": "Doch nicht: {name}",
+    "status": {
+      "taken": "Zu Meine Fahrten in der Übersicht hinzugefügt.",
+      "removed": "Aus Meine Fahrten entfernt.",
+      "full": "Meine Fahrten ist voll ({max} Fahrten). Entfernen Sie zuerst eine Fahrt."
+    }
   }
 }

@@ -1241,5 +1241,21 @@
     "findStop": "Pronađi stanicu",
     "useLocation": "Koristi moju lokaciju",
     "saveRoute": "Spremi rutu kojom često putujete"
+  },
+  "myRides": {
+    "heading": "Moje vožnje",
+    "takeConnection": "Idem ovom vezom",
+    "takeRide": "Idem ovom vožnjom",
+    "hasTicket": "Imam kartu",
+    "getOffAt": "Izlaz",
+    "partOf": "Dio vaše vožnje {from} – {to}.",
+    "next": "Sljedeća: {ride}, u {time} sa stanice {stop}",
+    "remove": "Ne idem",
+    "removeLabel": "Ne idem: {name}",
+    "status": {
+      "taken": "Dodano u Moje vožnje na pregledu.",
+      "removed": "Uklonjeno iz Mojih vožnji.",
+      "full": "Moje vožnje su pune ({max} vožnji). Najprije uklonite jednu vožnju."
+    }
   }
 }

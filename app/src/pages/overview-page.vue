@@ -1,11 +1,12 @@
 <template>
   <v-container class="overview-page">
     <div class="overview-heading mb-3">
-      <h1 class="text-headline-large">{{ t('pages.home.title') }}</h1>
+      <h1 ref="heading" tabindex="-1" class="text-headline-large">{{ t('pages.home.title') }}</h1>
       <v-btn class="replay" size="small" variant="tonal" prepend-icon="mdi-replay" @click="replay++">
         {{ t('experience.replay') }}
       </v-btn>
     </div>
+    <my-rides @left="heading?.focus()" />
     <departures-board v-if="firstStart && nearest && lively" :key="nearest.id" :stop="nearest" :stop-ids="[nearest.id]">
       <template #preview="{ departures, now }">
         <next-departure :departures="departures" :now="now" show-stop :replay="replay">
@@ -66,6 +67,7 @@ import ActiveJourney from '../components/active-journey.vue';
 import CurrentRideMap from '../components/current-ride-map.vue';
 import DeparturesBoard from '../components/departures-board.vue';
 import MissedIt from '../components/missed-it.vue';
+import MyRides from '../components/my-rides.vue';
 import NearbyStopLinks from '../components/nearby-stop-links.vue';
 import NextDeparture from '../components/next-departure.vue';
 import NextJourneyCard from '../components/next-journey-card.vue';
@@ -81,6 +83,7 @@ import { usePreferencesStore } from '../stores/preferences';
 import { useRoutesStore } from '../stores/routes';
 
 const { t } = useI18n();
+const heading = ref<HTMLElement | null>(null);
 const replay = ref(0);
 const preferences = usePreferencesStore();
 const lively = computed(() => preferences.effectiveExperience === 'lively');

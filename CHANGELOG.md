@@ -12,6 +12,8 @@ All notable changes to this project are documented in this file. The format is b
   shows the next departure at the nearest stop when there are no saved routes or journeys. Journey cards show
   the lines in travel order and highlight the selected connection. My journeys shows the lines of each journey, and
   the departure and arrival instead of the number of stays when the journey is one connection.
+- My rides: "I'm taking this connection" and "I'm taking this ride" show the chosen train or connection on the Overview
+  with its delay, platform and cancellation until it arrives, with a mark for a bought ticket.
 - Project scaffolding: Python package, linting, CI and documentation site.
 - CI runs the end-to-end tests in Chromium, Firefox and the Pixel 7 profile against MOTIS with the Slovenian
   timetable, imported once a day.

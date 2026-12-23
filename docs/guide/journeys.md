@@ -9,6 +9,19 @@ per mode (train, bus, tram, walk), the transfers and the arrival delay. The Live
 the order you ride them. Pressing a card shows the journey on the map and lists its legs; the arrow beside it opens the
 journey details.
 
+## Taking a train
+
+**I'm taking this connection** on a selected journey and in its details, or **I'm taking this ride** in the details of
+a ride, puts it in **My rides**, first on the Overview. For a single ride, choose the stop you leave it at under **Get
+off at**.
+
+My rides shows each ride with its date and times however far away it is, and from a day before the departure with its
+delay, platform and cancellation. After the first ride of a connection arrives, it names the next one. **I have a
+ticket** is your own note that you have bought it. The ride disappears 30 minutes after it arrives, a delay included,
+or when you press **Not taking it**. hop! keeps at most 20 rides, on your device.
+
+For a trip of several days with stays, costs and a report, use **Save as my journey** instead.
+
 ## Filtering the journeys
 
 The field **Filter journeys** above the list narrows the journeys of the loaded page. Type the filter and press

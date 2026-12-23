@@ -1241,5 +1241,21 @@
     "findStop": "Find a stop",
     "useLocation": "Use my location",
     "saveRoute": "Save a route you ride often"
+  },
+  "myRides": {
+    "heading": "My rides",
+    "takeConnection": "I'm taking this connection",
+    "takeRide": "I'm taking this ride",
+    "hasTicket": "I have a ticket",
+    "getOffAt": "Get off at",
+    "partOf": "Part of your ride {from} – {to}.",
+    "next": "Next: {ride}, {time} from {stop}",
+    "remove": "Not taking it",
+    "removeLabel": "Not taking it: {name}",
+    "status": {
+      "taken": "Added to My rides on the Overview.",
+      "removed": "Removed from My rides.",
+      "full": "My rides is full ({max} rides). Remove a ride first."
+    }
   }
 }
