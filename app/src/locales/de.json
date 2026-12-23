@@ -1248,6 +1248,7 @@
     "takeRide": "Ich nehme diese Fahrt",
     "hasTicket": "Ich habe ein Ticket",
     "getOffAt": "Ausstieg",
+    "exitElsewhere": "Sie steigen in {stop} um {time} aus. Der Fahrplan nennt diesen Halt unter den Halten dieser Fahrt nicht.",
     "partOf": "Teil Ihrer Fahrt {from} – {to}.",
     "next": "Weiter: {ride}, {time} ab {stop}",
     "cancelledPart": "{ride} fällt aus.",
@@ -1255,6 +1256,7 @@
     "removeLabel": "Doch nicht: {name}",
     "status": {
       "taken": "Zu Meine Fahrten in der Übersicht hinzugefügt.",
+      "ticketUnmarked": "Statt der einzelnen Fahrt zu Meine Fahrten in der Übersicht hinzugefügt. Markieren Sie Ihr Ticket erneut, wenn es für die ganze Verbindung gilt.",
       "removed": "Aus Meine Fahrten entfernt.",
       "full": "Meine Fahrten ist voll ({max} Fahrten). Entfernen Sie zuerst eine Fahrt.",
       "noRoom": "Auf diesem Gerät ist kein Platz für die Änderung."

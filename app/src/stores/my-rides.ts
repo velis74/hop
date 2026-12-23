@@ -49,7 +49,8 @@ export interface StoredMyRides {
   rides: MyRide[];
 }
 
-export type TakeRideResult = 'taken' | 'full' | 'noRoom' | 'readOnly';
+/** `ticketUnmarked`: taken in place of a single ride whose ticket mark is gone. */
+export type TakeRideResult = 'taken' | 'ticketUnmarked' | 'full' | 'noRoom' | 'readOnly';
 
 function nonEmptyString(value: unknown): value is string {
   return typeof value === 'string' && value !== '';
@@ -262,10 +263,11 @@ export const useMyRidesStore = defineStore('my-rides', () => {
 
   /**
    * Takes the ride of `parts`. A ride taken before keeps its ticket and gets the exit stop of `parts`; a connection
-   * replaces the single rides it contains.
+   * replaces the single rides it contains, without their ticket marks: a ticket for one ride does not cover the others.
    */
   function take(parts: MyRidePart[], expectedArrival: string | null = null): TakeRideResult {
     let result: TakeRideResult = 'readOnly';
+    let done: TakeRideResult = 'taken';
     const written = change((all) => {
       const taken = all.find((ride) => samePartsTaken(ride.parts, parts));
       result = 'noRoom';
@@ -273,6 +275,7 @@ export const useMyRidesStore = defineStore('my-rides', () => {
       const others = all.filter(
         (ride) => ride.parts.length > 1 || !parts.some((part) => sameDeparture(ride.parts[0], part)),
       );
+      if (all.some((ride) => ride.hasTicket && !others.includes(ride))) done = 'ticketUnmarked';
       const now = Date.now();
       const listed = others.filter((ride) => isListed(ride, now));
       if (listed.length >= MAX_MY_RIDES) {
@@ -288,7 +291,7 @@ export const useMyRidesStore = defineStore('my-rides', () => {
         { id: newId(), hasTicket: false, parts, expectedArrival },
       ];
     });
-    return written ? 'taken' : result;
+    return written ? done : result;
   }
 
   function remove(id: string): boolean {

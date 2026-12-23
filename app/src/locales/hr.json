@@ -1248,6 +1248,7 @@
     "takeRide": "Idem ovom vožnjom",
     "hasTicket": "Imam kartu",
     "getOffAt": "Izlaz",
+    "exitElsewhere": "Izlazite na stanici {stop} u {time}. U voznom redu nije među stanicama ove vožnje u nastavku.",
     "partOf": "Dio vaše vožnje {from} – {to}.",
     "next": "Sljedeća: {ride}, u {time} sa stanice {stop}",
     "cancelledPart": "{ride}: vožnja je otkazana.",
@@ -1255,6 +1256,7 @@
     "removeLabel": "Ne idem: {name}",
     "status": {
       "taken": "Dodano u Moje vožnje na pregledu.",
+      "ticketUnmarked": "Dodano u Moje vožnje na pregledu umjesto pojedinačne vožnje. Ako karta vrijedi za cijelu vezu, ponovno je označite.",
       "removed": "Uklonjeno iz Mojih vožnji.",
       "full": "Moje vožnje su pune ({max} vožnji). Najprije uklonite jednu vožnju.",
       "noRoom": "Na ovom uređaju nema mjesta za promjenu."

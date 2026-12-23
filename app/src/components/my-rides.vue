@@ -61,7 +61,7 @@ import { useI18n } from 'vue-i18n';
 import { useRoute } from 'vue-router';
 
 import { type RideStatus, tripStatus } from '../api/hop-api';
-import { announcedDelay, isTripNotFound, relookupRide } from '../composables/active-journey';
+import { announcedDelay, errorCode, relookupRide } from '../composables/active-journey';
 import { rideLocation } from '../composables/detail-locations';
 import { calendarDay, useJourneyText } from '../composables/use-journey-text';
 import { useRefreshScheduler } from '../composables/use-refresh-scheduler';
@@ -80,6 +80,8 @@ const FOLLOWED_BEFORE_MS = 24 * HOUR_MS;
 const COUNTDOWN_BEFORE_MS = 2 * HOUR_MS;
 /** An arrived ride is still read for this long: an estimated arrival can move. */
 const FOLLOWED_AFTER_ARRIVAL_MS = HOUR_MS / 6;
+/** Arrivals this close together are the same call at the stop. */
+const SAME_CALL_MS = HOUR_MS / 6;
 
 const { t } = useI18n();
 const { time } = useJourneyText();
@@ -95,7 +97,9 @@ const message = ref('');
 const statuses = reactive(new Map<string, RideStatus>());
 const notInTimetable = reactive(new Set<string>());
 
-/** The trip ids looked up again. */
+/** The parts whose exit stop their trip does not call at. */
+const withoutExit = new Set<string>();
+/** The parts looked up again, with the trip id they had. */
 const relookedUp = new Set<string>();
 /** The number of the latest load whose answer each part shows. */
 const answeredBy = new Map<string, number>();
@@ -107,19 +111,44 @@ const partKey = (ride: MyRide, index: number) => {
 };
 const zoneOf = (stop: MyRideStop) => usableZone(stop.timeZone);
 
-/**
- * The status without its exit when that is another call of the ride at the exit stop: the API gives the first call,
- * and a loop line can call there again.
- */
-function ownStatus(status: RideStatus, part: MyRidePart): RideStatus {
-  const { exit } = status;
-  if (!exit.scheduled_arrival || Date.parse(exit.scheduled_arrival) === Date.parse(part.scheduledArrival))
-    return status;
+/** Whether the exit of the status is the part's own call: a timetable change moves it by minutes only. */
+function isOwnExit(status: RideStatus, part: MyRidePart): boolean {
+  const { scheduled_arrival: arrival } = status.exit;
+  return !!arrival && Math.abs(Date.parse(arrival) - Date.parse(part.scheduledArrival)) <= SAME_CALL_MS;
+}
+
+/** The status with only its boarding side, for a ride whose own arrival the API does not give. */
+function boardingSide(status: RideStatus, part: MyRidePart): RideStatus {
   return {
     ...status,
     state: status.state === 'arrived' ? 'departed' : status.state,
-    exit: { ...exit, scheduled_arrival: part.scheduledArrival, expected_arrival: null, delay_minutes: null },
+    exit: {
+      ...status.exit,
+      scheduled_arrival: part.scheduledArrival,
+      expected_arrival: null,
+      delay_minutes: null,
+      cancelled: false,
+      passed: false,
+    },
   };
+}
+
+/**
+ * The status of the part. The API gives the first call at the exit stop, and none for through coaches, whose trip can
+ * lead to another destination than the journey; such a ride is followed by its boarding stop.
+ */
+async function statusOf(part: MyRidePart, key: string): Promise<RideStatus> {
+  const query = { fromStopId: part.from.id, at: part.scheduledDeparture };
+  if (!withoutExit.has(key)) {
+    try {
+      return await tripStatus(part.tripId, { ...query, toStopId: part.to.id });
+    } catch (failure) {
+      if (errorCode(failure) !== 'hop.stop_not_on_trip') throw failure;
+    }
+  }
+  const status = await tripStatus(part.tripId, query);
+  withoutExit.add(key);
+  return status;
 }
 
 async function follow(
@@ -131,25 +160,22 @@ async function follow(
 ): Promise<void> {
   const key = partKey(ride, index);
   try {
-    const answer = await tripStatus(part.tripId, {
-      fromStopId: part.from.id,
-      toStopId: part.to.id,
-      at: part.scheduledDeparture,
-    });
+    const status = await statusOf(part, key);
     const current = store.rides.find((entry) => entry.id === ride.id);
     if (!current || partKey(current, index) !== key || number < (answeredBy.get(key) ?? 0)) return;
     answeredBy.set(key, number);
-    const status = ownStatus(answer, part);
-    statuses.set(key, status);
+    const own = isOwnExit(status, part);
+    statuses.set(key, own ? status : boardingSide(status, part));
     notInTimetable.delete(key);
-    if (index < ride.parts.length - 1) return;
+    if (!own || index < ride.parts.length - 1) return;
     answered.add(ride.id);
     if (status.exit.expected_arrival) store.setExpectedArrival(ride.id, status.exit.expected_arrival);
   } catch (failure) {
-    if (!isTripNotFound(failure) || relookedUp.has(part.tripId)) return;
-    relookedUp.add(part.tripId);
+    const lookup = `${key}|${part.tripId}`;
+    if (errorCode(failure) !== 'hop.trip_not_found' || relookedUp.has(lookup)) return;
+    relookedUp.add(lookup);
     const found = await relookupRide({ id: key, ...part });
-    if (!found) relookedUp.delete(part.tripId);
+    if (!found) relookedUp.delete(lookup);
     else if (found.tripId && found.tripId !== part.tripId) store.setTripId(ride.id, index, found.tripId);
     else notInTimetable.add(key);
   }

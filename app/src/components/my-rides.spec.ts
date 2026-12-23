@@ -203,6 +203,77 @@ describe('MyRides', () => {
     expect(stored()[0].expectedArrival).toBeNull();
   });
 
+  it('follows through coaches, whose trip does not call at the exit stop, by their boarding stop', async () => {
+    seed({});
+    const requests = mockApi('get', '/trips/:id/status', ({ request }: { request: Request }) =>
+      new URL(request.url).searchParams.has('to_stop_id')
+        ? HttpResponse.json(apiError('hop.stop_not_on_trip') as never, { status: 404 })
+        : HttpResponse.json(status({ exit: { ...TRAIN.stops[3], cancelled: true } }, 6) as never),
+    );
+    const wrapper = await render();
+    expect(wrapper.get('.my-ride-facts').text()).toContain('+6 min');
+    expect(wrapper.get('.my-ride-facts').text()).toContain('Platform 2');
+    expect(wrapper.find('.my-ride-cancelled').exists()).toBe(false);
+    expect(stored()[0].expectedArrival).toBeNull();
+    await vi.advanceTimersByTimeAsync(30_000);
+    await settle();
+    expect(requests).toHaveLength(3);
+  });
+
+  it('keeps a late ride whose arrival the timetable has moved by minutes', async () => {
+    const [ride] = partsOfTrip(TRAIN, 1, 2)!;
+    seed({ parts: [{ ...ride, scheduledArrival: new Date(ARRIVAL - 2 * MINUTE).toISOString() }] });
+    mockApi('get', '/trips/:id/status', status({ state: 'departed' }, 45));
+    vi.setSystemTime(ARRIVAL + 31 * MINUTE);
+    const wrapper = await render();
+    expect(wrapper.findAll('li')).toHaveLength(1);
+  });
+
+  it('looks up every ride of a train whose trip id has changed', async () => {
+    const [first, second] = partsOfItinerary(itinerary())!;
+    seed({ parts: [first, second] }, { parts: [first, { ...second, line: '2' }] });
+    vi.setSystemTime(Date.parse(first.scheduledDeparture) - 20 * MINUTE);
+    mockApi('get', '/trips/:id/status', apiError('hop.trip_not_found'), { status: 404 });
+    mockApi('get', '/departures', [
+      {
+        trip_id: 'trip-new',
+        line: first.line,
+        headsign: first.headsign,
+        scheduled_departure: first.scheduledDeparture,
+      },
+    ]);
+    await render();
+    expect(stored().map((ride) => ride.parts[0].tripId)).toEqual(['trip-new', 'trip-new']);
+  });
+
+  it('moves the arrival of a ride said to have arrived', async () => {
+    seed({});
+    vi.setSystemTime(ARRIVAL + MINUTE);
+    let answer = status({ state: 'arrived' });
+    mockApi('get', '/trips/:id/status', () => HttpResponse.json(answer as never));
+    await render();
+    answer = status({ state: 'departed' }, 6);
+    await vi.advanceTimersByTimeAsync(30_000);
+    await settle();
+    expect(Date.parse(stored()[0].expectedArrival!)).toBe(ARRIVAL + 6 * MINUTE);
+  });
+
+  it('announces every removal', async () => {
+    const [ride] = partsOfTrip(TRAIN, 1, 2)!;
+    seed({}, { parts: [{ ...ride, line: '2', tripId: 'b' }] }, { parts: [{ ...ride, line: '3', tripId: 'c' }] });
+    mockApi('get', '/trips/:id/status', status());
+    const wrapper = await render();
+    await wrapper.get('.my-ride-remove').trigger('click');
+    await settle();
+    const changes: string[] = [];
+    const observer = new MutationObserver(() => changes.push(wrapper.get('[role="status"]').text()));
+    observer.observe(wrapper.get('[role="status"]').element, { childList: true, characterData: true, subtree: true });
+    await wrapper.get('.my-ride-remove').trigger('click');
+    await settle();
+    observer.disconnect();
+    expect(changes.at(-1)).toBe('Removed from My rides.');
+  });
+
   it('looks a ride up once when the timetable no longer has it', async () => {
     seed({});
     mockApi('get', '/trips/:id/status', apiError('hop.trip_not_found'), { status: 404 });

@@ -90,8 +90,9 @@ describe('my rides', () => {
   it('replaces a single ride by the connection that contains it', () => {
     const store = freshStore();
     store.take([part(5)]);
-    store.take([part(5), part(40, { line: 'other' })]);
-    expect(store.rides.map((ride) => ride.parts.length)).toEqual([2]);
+    store.setTicket(store.rides[0].id, true);
+    expect(store.take([part(5), part(40, { line: 'other' })])).toBe('ticketUnmarked');
+    expect(store.rides.map((ride) => [ride.parts.length, ride.hasTicket])).toEqual([[2, false]]);
   });
 
   it('refuses a ride the device has no room for and keeps the others', () => {
