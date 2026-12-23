@@ -3,6 +3,7 @@ import datetime
 import http.server
 import json
 import threading
+import zipfile
 
 import motis_feeds
 import pytest
@@ -130,6 +131,37 @@ def test_the_dataset_of_the_next_year_has_the_year_in_its_url_and_all_settings_o
     config = motis_config(manifest, "eu", ALL_FILES, env)["timetable"]["datasets"]
     assert len(config["ch-2028"]["rt"]) == 2
     assert dropped_agencies(datasets["ch-2028"], ["at-tyrol-2028"]) == ["Verkehrsverbund Tirol"]
+    assert dropped_agencies(datasets["ch-2029"], ["at-tyrol-2028", "at-vorarlberg-2028"]) == []
+
+
+@pytest.mark.parametrize(
+    ("change", "problem"),
+    [
+        (lambda _files: None, None),
+        (lambda files: files.pop("stops.txt"), "without stops.txt"),
+        (lambda files: files.pop("calendar.txt"), "without calendar.txt"),
+        (lambda files: files.update({"trips.txt": "trip_id\n"}), "with an empty trips.txt"),
+    ],
+)
+def test_a_file_that_would_stop_the_import_is_recognised(tmp_path, change, problem):
+    files = dict.fromkeys((*motis_feeds.GTFS_FILES, "calendar.txt"), "id\n1\n")
+    change(files)
+    with zipfile.ZipFile(tmp_path / "feed.zip", "w") as archive:
+        for name, content in files.items():
+            archive.writestr(name, content)
+
+    found = motis_feeds.feed_problem(tmp_path / "feed.zip")
+    assert found is None if problem is None else problem in found
+
+
+def test_a_damaged_file_is_recognised(tmp_path):
+    path = tmp_path / "feed.zip"
+    with zipfile.ZipFile(path, "w") as archive:
+        for name in (*motis_feeds.GTFS_FILES, "calendar.txt"):
+            archive.writestr(name, "id\nvalue-of-" + name)
+    path.write_bytes(path.read_bytes().replace(b"value-of-trips", b"VALUE-of-trips"))
+
+    assert "damaged trips.txt" in motis_feeds.feed_problem(path)
 
 
 def test_the_next_timetable_year_is_no_failure_until_it_has_been_downloaded(tmp_path, monkeypatch, capsys):
@@ -151,7 +183,7 @@ def test_the_next_timetable_year_is_no_failure_until_it_has_been_downloaded(tmp_
         return capsys.readouterr()
 
     output = fetch(datetime.date(2027, 5, 1))
-    assert "Next timetable year not available yet: ch-2028" in output.out
+    assert "Not available yet: ch-2028: " in output.out
     assert "Failed" not in output.err
     assert "Warning: no timetable" not in output.err
     assert tries["ch-2027"] is True

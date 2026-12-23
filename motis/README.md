@@ -25,7 +25,8 @@ docker compose -f motis/docker-compose.yml down                    # stop
 The region is the script's argument, else `HOP_MOTIS_REGION`, else `eu`. The script runs
 `scripts/motis_feeds.py fetch`; `uv run python scripts/motis_feeds.py config --region <region>` writes the
 configuration again from the files already downloaded. A dataset whose file is missing (failed download, credentials
-not set) is left out of the configuration and reported; a download that is not a zip archive keeps the previous file.
+not set) is left out of the configuration and reported; a download that is not a usable GTFS feed keeps the
+previous file.
 The fetch removes zip files in `data/gtfs/` that belong to no current dataset of the manifest and OSM files directly in
 `data/`.
 

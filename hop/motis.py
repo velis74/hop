@@ -65,10 +65,13 @@ def stop_dataset(stop_id: str) -> str:
     return stop_id.partition("_")[0]
 
 
-def dataset_rank(stop_id: str) -> int:
-    """Position of the id's dataset in the manifest; datasets not in the manifest come after all listed ones."""
-    dataset = re.sub(r"-\d{4}$", "", stop_dataset(stop_id))  # `at-rail-2027`: the dataset of one timetable year
-    return DATASET_ORDER.get(dataset, len(DATASET_ORDER))
+def dataset_rank(stop_id: str) -> tuple[int, int]:
+    """
+    Sort key of the id's dataset: its position in the manifest, datasets not in the manifest after all listed ones,
+    then the later timetable year first (`at-rail-2028` before `at-rail-2027`), whose ids stay valid longer.
+    """
+    dataset, year = re.fullmatch(r"(.*?)(?:-(\d{4}))?", stop_dataset(stop_id), re.DOTALL).groups()
+    return DATASET_ORDER.get(dataset, len(DATASET_ORDER)), -int(year or 0)
 
 
 MAP_ATTRIBUTION = (

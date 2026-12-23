@@ -12,6 +12,7 @@ environment variables; a dataset or real-time feed whose credentials are not set
 import argparse
 import datetime
 import hashlib
+import itertools
 import json
 import os
 import re
@@ -23,6 +24,7 @@ import textwrap
 import urllib.parse
 import urllib.request
 import zipfile
+import zlib
 
 from collections.abc import Callable, Iterable, Mapping
 from pathlib import Path
@@ -40,6 +42,8 @@ MVO_TOKEN_URL = "https://user.mobilitaetsverbuende.at/auth/realms/dbp-public/pro
 USER_AGENT = "velis-hop"
 # curl exit code when the server does not answer a range request with the range.
 CURL_RANGE_ERROR = 33
+# Files MOTIS needs in every GTFS feed, besides a calendar.
+GTFS_FILES = ("agency.txt", "stops.txt", "routes.txt", "trips.txt", "stop_times.txt")
 # How long before the end of the timetable year a missing dataset of the next year is reported.
 NEXT_YEAR_WARNING = datetime.timedelta(days=30)
 
@@ -107,26 +111,33 @@ def for_date(manifest: Manifest, today: datetime.date) -> Manifest:
     """
     `manifest` with every dataset of `timetable_year` replaced by the dataset of the timetable year of `today` and the
     one of the next year (marked `next_year`, as it may not be published yet): the year is added to the tag and put
-    into the URL. Past years are in no dataset, so `remove_stale_files` deletes their files.
+    into the URL. Agencies of a yearly dataset are dropped only for a dataset of the same year. Past years are in no
+    dataset, so `remove_stale_files` deletes their files.
     """
     year = today.year if today <= timetable_year_end(today.year) else today.year + 1
     years = (year, year + 1)
     yearly = {dataset["tag"] for dataset in manifest["datasets"] if dataset.get("timetable_year")}
 
-    def tags(tag: str) -> list[str]:
-        return [f"{tag}-{item}" for item in years] if tag in yearly else [tag]
+    def with_drops(dataset: dict[str, Any], in_years: tuple[int, ...]) -> dict[str, Any]:
+        """`dataset` with the yearly tags of `drop_agencies` replaced by the ones of `in_years`."""
+        drops = [
+            {
+                **drop,
+                "in": [t for tag in drop["in"] for t in ([f"{tag}-{y}" for y in in_years] if tag in yearly else [tag])],
+            }
+            for drop in dataset.get("drop_agencies", [])
+        ]
+        return {**dataset, "drop_agencies": drops} if drops else dataset
 
     datasets = []
     for dataset in manifest["datasets"]:
-        if drops := dataset.get("drop_agencies"):
-            drops = [{**drop, "in": [tag for name in drop["in"] for tag in tags(name)]} for drop in drops]
-            dataset = {**dataset, "drop_agencies": drops}
         if dataset["tag"] not in yearly:
-            datasets.append(dataset)
+            datasets.append(with_drops(dataset, years))
             continue
         for item in years:
             url = dataset["url"].replace("{year}", str(item))
-            datasets.append({**dataset, "tag": f"{dataset['tag']}-{item}", "url": url, "next_year": item != year})
+            tag = f"{dataset['tag']}-{item}"
+            datasets.append({**with_drops(dataset, (item,)), "tag": tag, "url": url, "next_year": item != year})
     return {**manifest, "datasets": datasets}
 
 
@@ -364,13 +375,35 @@ def static_headers(name: str | None, env: Env) -> dict[str, str]:
     return credential_headers(name, env)
 
 
+def feed_problem(path: Path) -> str | None:
+    """What makes the file `path` unusable as a GTFS feed, or None. One such file makes the whole MOTIS import fail."""
+    if not zipfile.is_zipfile(path):
+        return "not a zip archive"
+    with zipfile.ZipFile(path) as archive:
+        names = set(archive.namelist())
+        if missing := [name for name in GTFS_FILES if name not in names]:
+            return f"without {', '.join(missing)}"
+        if not names & {"calendar.txt", "calendar_dates.txt"}:
+            return "without calendar.txt and calendar_dates.txt"
+        try:
+            if damaged := archive.testzip():
+                return f"with a damaged {damaged}"
+            for name in GTFS_FILES:
+                with archive.open(name) as file:
+                    if sum(1 for line in itertools.islice(file, 3) if line.strip()) < 2:
+                        return f"with an empty {name}"
+        except (zipfile.BadZipFile, zlib.error, EOFError) as error:
+            return f"damaged ({error})"
+    return None
+
+
 def download(
     url: str, target: Path, headers: Mapping[str, str] | None = None, *, archive: bool = True, retry: bool = True
 ) -> None:
     """
     Downloads `url` to `target` with curl, sending If-Modified-Since (the server's time of `target`) when `target`
     exists; headers go through a private file, so credentials do not appear on the command line. With `archive`, a
-    body that is not a zip file raises ValueError and keeps `target`. Without `archive`, an interrupted download
+    body that is not a usable GTFS feed raises ValueError and keeps `target`. Without `archive`, an interrupted download
     continues from the `.part` file while the server's Last-Modified is the one the part was downloaded with (checked
     with a HEAD request and with If-Range).
     """
@@ -419,9 +452,9 @@ def download(
         raise subprocess.CalledProcessError(result.returncode, command[0])
     validator.unlink(missing_ok=True)
     if part.exists() and part.stat().st_size > 0:
-        if archive and not zipfile.is_zipfile(part):
+        if archive and (problem := feed_problem(part)):
             part.unlink()
-            raise ValueError(f"{url} answered with a file that is not a zip archive")
+            raise ValueError(f"{url} answered with a file {problem}")
         part.replace(target)
     else:
         part.unlink(missing_ok=True)
@@ -473,11 +506,13 @@ def fetch_osm(extracts: list[str], data_dir: Path) -> None:
 
 def remove_stale_files(manifest: Manifest, data_dir: Path) -> None:
     """
-    Removes timetable files in `gtfs/`, partial downloads included, that belong to no dataset of `manifest` and OSM
-    files outside `osm/`.
+    Removes timetable files in `gtfs/`, partial downloads included, and import scripts that belong to no dataset of
+    `manifest`, and OSM files outside `osm/`.
     """
     known = {f"{dataset['tag']}.zip" for dataset in manifest["datasets"]}
     stale = [path for path in (data_dir / "gtfs").glob("*.zip*") if re.sub(r"\.zip.*$", ".zip", path.name) not in known]
+    tags = {dataset["tag"] for dataset in manifest["datasets"]}
+    stale += [path for path in (data_dir / "scripts").glob("*.lua") if path.stem not in tags]
     stale += list(data_dir.glob("*.osm.pbf"))
     for path in stale:
         print(f"Removing {path.relative_to(data_dir)} (no current dataset)")
@@ -504,6 +539,7 @@ def fetch(manifest: Manifest, region: str, data_dir: Path, env: Env, today: date
             download(resolve_url(dataset), target, static_headers(name, env), retry=expected)
         except (subprocess.CalledProcessError, OSError, KeyError, IndexError, TypeError, ValueError) as error:
             if not expected:
+                print(f"Not available yet: {dataset['tag']}: {error}")
                 unpublished.append(dataset["tag"])
                 continue
             print(f"Failed {dataset['tag']}: {error}", file=sys.stderr)
@@ -516,7 +552,6 @@ def fetch(manifest: Manifest, region: str, data_dir: Path, env: Env, today: date
     remove_stale_files(manifest, data_dir)
     write_config(manifest, region, data_dir, env)
     if unpublished:
-        print(f"Next timetable year not available yet: {', '.join(unpublished)}")
         last_day = timetable_year_end(today.year)
         if last_day - NEXT_YEAR_WARNING <= today <= last_day:
             start = last_day + datetime.timedelta(days=1)

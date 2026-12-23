@@ -50,7 +50,8 @@ keys come from environment variables.
 - A stop is one station: stops of different datasets within 100 m are one stop, whose id is the one of the dataset
   listed first in the manifest (datasets not in the manifest last); stops of one dataset stay apart. Stop search
   replaces each match by that stop (from the map stops within 100 m of it) and nearby stops list each station once,
-  with the transport modes of all its stops. Saved stop ids therefore stay the same when datasets are added. The
+  with the transport modes of all its stops. Saved stop ids therefore stay the same when datasets are added. A
+  stop id of a dataset per timetable year (Austria, Switzerland) contains the year and is valid until the year ends. The
   dataset order is in `hop/data_sources.json`.
 - Delays are `estimate` for datasets whose real-time feed predicts them from vehicle positions (`delays` in the
   manifest), otherwise `official`; the dataset is the one in the trip id, so a merged trip is labelled by the dataset
