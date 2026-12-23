@@ -154,6 +154,80 @@ describe('MyRides', () => {
     expect(wrapper.get('a').attributes('href')).toContain('trip-2');
   });
 
+  it('names the next ride only until it departs', async () => {
+    const parts = partsOfItinerary(itinerary())!;
+    vi.setSystemTime(Date.parse(parts[1].scheduledDeparture) + MINUTE);
+    seed({ parts });
+    mockApi('get', '/trips/:id/status', { detail: 'down' }, { status: 503 });
+    expect((await render()).get('li').text()).not.toContain('Next:');
+  });
+
+  it('names the cancelled ride of a connection and keeps the delay of the current one', async () => {
+    const parts = partsOfItinerary(itinerary())!;
+    vi.setSystemTime(Date.parse(parts[0].scheduledDeparture) - 20 * MINUTE);
+    seed({ parts });
+    mockApi('get', '/trips/:id/status', ({ params }: { params: Record<string, unknown> }) => {
+      const part = parts.find((entry) => entry.tripId === params.id)!;
+      const known = status({}, 7);
+      const exit = { ...known.exit, scheduled_arrival: part.scheduledArrival };
+      return HttpResponse.json({ ...known, exit, cancelled: part === parts[1] } as never);
+    });
+    const wrapper = await render();
+    expect(wrapper.findAll('.my-ride-cancelled').map((text) => text.text())).toEqual(['Bus 1 to Koper is cancelled.']);
+    expect(wrapper.get('.my-ride-facts').text()).toContain('+7 min');
+  });
+
+  it('keeps the newer of two answers', async () => {
+    seed({});
+    const answers: ((value: Response) => void)[] = [];
+    mockApi('get', '/trips/:id/status', () => new Promise<never>((resolve) => answers.push(resolve as never)));
+    const wrapper = await render();
+    await vi.advanceTimersByTimeAsync(30_000);
+    await settle();
+    expect(answers).toHaveLength(2);
+    answers[1](HttpResponse.json(status({}, 25) as never));
+    await settle();
+    answers[0](HttpResponse.json(status({}, 1) as never));
+    await settle();
+    expect(wrapper.get('li').text()).toContain('+25 min');
+    expect(Date.parse(stored()[0].expectedArrival!)).toBe(ARRIVAL + 25 * MINUTE);
+  });
+
+  it('does not take the first call at the exit stop for a later one', async () => {
+    const [ride] = partsOfTrip(TRAIN, 1, 2)!;
+    seed({ parts: [{ ...ride, scheduledArrival: new Date(ARRIVAL + 40 * MINUTE).toISOString() }] });
+    mockApi('get', '/trips/:id/status', status({ state: 'arrived' }, 2));
+    vi.setSystemTime(ARRIVAL + 35 * MINUTE);
+    const wrapper = await render();
+    expect(wrapper.findAll('li')).toHaveLength(1);
+    expect(stored()[0].expectedArrival).toBeNull();
+  });
+
+  it('looks a ride up once when the timetable no longer has it', async () => {
+    seed({});
+    mockApi('get', '/trips/:id/status', apiError('hop.trip_not_found'), { status: 404 });
+    const lookups = mockApi('get', '/departures', []);
+    const wrapper = await render();
+    await vi.advanceTimersByTimeAsync(60_000);
+    await settle();
+    expect(lookups).toHaveLength(1);
+    expect(wrapper.get('li').text()).toContain('timetable');
+  });
+
+  it('describes the ticket and the removal by the ride and its times', async () => {
+    seed({});
+    mockApi('get', '/trips/:id/status', status());
+    const wrapper = await render();
+    const described = (selector: string) =>
+      (wrapper.get(selector).attributes('aria-describedby') ?? '')
+        .split(' ')
+        .map((id) => wrapper.find(`[id="${id}"]`))
+        .map((element) => (element.exists() ? element.text() : ''))
+        .join(' ');
+    expect(described('input[type="checkbox"]')).toMatch(/Kranj to Lesce-Bled.*10:27/u);
+    expect(described('.my-ride-remove')).toContain('10:27');
+  });
+
   it('stores the ticket, and removing a ride moves the focus to the heading or away', async () => {
     const [train] = partsOfTrip(TRAIN, 1, 2)!;
     seed({}, { parts: [{ ...train, line: 'other' }] });
@@ -212,6 +286,23 @@ describe('TakeRideButton', () => {
     seed({ parts });
     const wrapper = await button({ parts: [parts[1]] });
     expect(wrapper.text()).toBe('Part of your ride Ljubljana – Koper.');
+  });
+
+  it('offers the same train to another stop, which replaces the exit and keeps the ticket', async () => {
+    seed({ hasTicket: true });
+    const wrapper = await button({ parts: partsOfTrip(TRAIN, 1, 3), wholeConnection: true });
+    expect(wrapper.get('button').attributes('aria-pressed')).toBe('false');
+    await wrapper.get('button').trigger('click');
+    expect(wrapper.get('button').attributes('aria-pressed')).toBe('true');
+    expect(stored().map((ride) => [ride.parts[0].to.name, ride.hasTicket])).toEqual([[TRAIN.stops[3].name, true]]);
+  });
+
+  it('is shown for a late ride after its scheduled arrival', async () => {
+    vi.setSystemTime(ARRIVAL + 31 * MINUTE);
+    const expectedArrival = new Date(ARRIVAL + 60 * MINUTE).toISOString();
+    const wrapper = await button({ parts: partsOfTrip(TRAIN, 1, 2), expectedArrival });
+    await wrapper.get('button').trigger('click');
+    expect(stored()[0].expectedArrival).toBe(expectedArrival);
   });
 
   it('is not shown for a ride that has arrived', async () => {

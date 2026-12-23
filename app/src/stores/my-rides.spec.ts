@@ -70,6 +70,42 @@ describe('my rides', () => {
     expect(store.take([part(40, { scheduledArrival: '2026-11-27T13:00:00+01:00' })])).toBe('taken');
   });
 
+  it('tells two vehicles of one line that leave at the same minute apart', () => {
+    const store = freshStore();
+    store.take([part(5, { tripId: 's1-a', headsign: 'Freising' })]);
+    const airport = part(5, { tripId: 's1-b', headsign: 'Flughafen' });
+    expect(store.find([airport])).toBeNull();
+    store.take([airport]);
+    expect(store.rides).toHaveLength(2);
+  });
+
+  it('keeps a late ride without a status when another ride is taken', () => {
+    const store = freshStore();
+    store.take([part(0)]);
+    vi.setSystemTime(new Date('2026-11-27T10:31:00Z'));
+    store.take([part(40, { scheduledArrival: '2026-11-27T13:00:00+01:00' })]);
+    expect(store.rides).toHaveLength(2);
+  });
+
+  it('replaces a single ride by the connection that contains it', () => {
+    const store = freshStore();
+    store.take([part(5)]);
+    store.take([part(5), part(40, { line: 'other' })]);
+    expect(store.rides.map((ride) => ride.parts.length)).toEqual([2]);
+  });
+
+  it('refuses a ride the device has no room for and keeps the others', () => {
+    const store = freshStore();
+    store.take([part(5)]);
+    const write = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new DOMException('full', 'QuotaExceededError');
+    });
+    expect(store.take([part(9)])).toBe('noRoom');
+    expect(store.setTicket(store.rides[0].id, true)).toBe(false);
+    write.mockRestore();
+    expect(store.rides.map((ride) => ride.hasTicket)).toEqual([false]);
+  });
+
   it('removes a ride 30 minutes after its arrival, and waits for a delayed one', () => {
     const store = freshStore();
     store.take([part(0)]);

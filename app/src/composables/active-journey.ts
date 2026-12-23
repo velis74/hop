@@ -219,7 +219,7 @@ export function statusUpdate(
   return Object.keys(update).length > 1 ? update : null;
 }
 
-function isTripNotFound(failure: unknown): boolean {
+export function isTripNotFound(failure: unknown): boolean {
   const response = (failure as { response?: { status?: number; data?: { detail_code?: string } } }).response;
   return response?.status === 404 && response.data?.detail_code === 'hop.trip_not_found';
 }
@@ -231,10 +231,13 @@ function sameLine(a: string | null, b: string | null): boolean {
 
 /**
  * The re-lookup of a ride whose trip id the timetable no longer knows (D item 51b): the departure with the same line
- * and scheduled time gives the new trip id, else the ride is no longer in the timetable. Null when the lookup failed.
+ * and scheduled time gives the new trip id, else the ride is no longer in the timetable. Of several such departures
+ * (branches of one line) only the one with the ride's headsign counts. Null when the lookup failed.
  */
 export async function relookupRide(
-  ride: Pick<RideLeg, 'id' | 'line' | 'scheduledDeparture'> & { from: Pick<RideLeg['from'], 'id' | 'timeZone'> },
+  ride: Pick<RideLeg, 'id' | 'line' | 'headsign' | 'scheduledDeparture'> & {
+    from: Pick<RideLeg['from'], 'id' | 'timeZone'>;
+  },
 ): Promise<RideStatusUpdate | null> {
   if (!ride.from.id) return { rideId: ride.id, notInTimetable: true };
   const scheduled = new Date(ride.scheduledDeparture).getTime();
@@ -249,10 +252,11 @@ export async function relookupRide(
   } catch {
     return null;
   }
-  const match = found.find(
+  const matches = found.filter(
     (departure) =>
       sameLine(departure.line, ride.line) && new Date(departure.scheduled_departure).getTime() === scheduled,
   );
+  const match = matches.length > 1 ? matches.find((departure) => departure.headsign === ride.headsign) : matches.at(0);
   return match ? { rideId: ride.id, tripId: match.trip_id } : { rideId: ride.id, notInTimetable: true };
 }
 

@@ -1250,12 +1250,14 @@
     "getOffAt": "Get off at",
     "partOf": "Part of your ride {from} – {to}.",
     "next": "Next: {ride}, {time} from {stop}",
+    "cancelledPart": "{ride} is cancelled.",
     "remove": "Not taking it",
     "removeLabel": "Not taking it: {name}",
     "status": {
       "taken": "Added to My rides on the Overview.",
       "removed": "Removed from My rides.",
-      "full": "My rides is full ({max} rides). Remove a ride first."
+      "full": "My rides is full ({max} rides). Remove a ride first.",
+      "noRoom": "This device has no room for the change."
     }
   }
 }

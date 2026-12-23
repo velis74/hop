@@ -25,12 +25,17 @@ test('a ride taken to a chosen stop shows on the Overview until it is removed', 
   const trip = await loaded;
   const from = new URL(page.url()).searchParams.get('from');
   const entry = trip.stops.findIndex((stop) => stop.id === from);
-  const exit = trip.stops[entry + 1].name;
+  // The last stop is chosen at first; the menu draws only the options near the chosen one.
+  const exits = trip.stops.slice(entry + 1).map((stop) => stop.name);
+  const exit = exits.findLast(
+    (name, index) => index < exits.length - 1 && exits.indexOf(name) === exits.lastIndexOf(name),
+  );
+  test.skip(!exit, 'the first departure has no stop before its last one');
 
   await chooseOption(
     page,
     page.getByRole('combobox', { name: 'Get off at' }),
-    new RegExp(`^${escapeRegExp(exit)}$`, 'u'),
+    new RegExp(`^${escapeRegExp(exit!)}$`, 'u'),
   );
   const take = page.getByRole('button', { name: "I'm taking this ride" });
   await expect(take).toHaveAttribute('aria-pressed', 'false');

@@ -1250,12 +1250,14 @@
     "getOffAt": "Ausstieg",
     "partOf": "Teil Ihrer Fahrt {from} – {to}.",
     "next": "Weiter: {ride}, {time} ab {stop}",
+    "cancelledPart": "{ride} fällt aus.",
     "remove": "Doch nicht",
     "removeLabel": "Doch nicht: {name}",
     "status": {
       "taken": "Zu Meine Fahrten in der Übersicht hinzugefügt.",
       "removed": "Aus Meine Fahrten entfernt.",
-      "full": "Meine Fahrten ist voll ({max} Fahrten). Entfernen Sie zuerst eine Fahrt."
+      "full": "Meine Fahrten ist voll ({max} Fahrten). Entfernen Sie zuerst eine Fahrt.",
+      "noRoom": "Auf diesem Gerät ist kein Platz für die Änderung."
     }
   }
 }

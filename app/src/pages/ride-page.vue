@@ -34,7 +34,7 @@
           class="ride-exit"
           @update:model-value="chooseExit"
         />
-        <take-ride-button :parts="parts" />
+        <take-ride-button :parts="parts" :expected-arrival="expectedArrival" />
       </div>
       <ride-section :trip="trip" :entry="entry" :exit="exit" />
       <p v-if="updatedAt" class="text-body-medium text-medium-emphasis mt-2">
@@ -90,8 +90,11 @@ function exitOf(value: Trip, start: number): number {
   if (chosenExit.value !== null && chosenExit.value > start) return chosenExit.value;
   const last = value.stops.length - 1;
   const ride = partsOfTrip(value, start, last);
-  const to = queryValue('to') ?? (ride && myRides.find(ride)?.parts[0].to.id);
-  const index = stopIndex(value, to, null, last, { after: start });
+  const taken = ride && myRides.find(ride)?.parts[0];
+  const to = queryValue('to') ?? taken?.to.id;
+  // The arrival of a taken ride tells its call apart when the ride calls at the stop twice.
+  const time = taken?.to.id === to ? taken?.scheduledArrival : null;
+  const index = stopIndex(value, to, null, last, { after: start, time, which: 'arrival' });
   return index > start ? index : value.stops.length - 1;
 }
 
@@ -113,6 +116,7 @@ const { trip, error, notFound, updatedAt, scheduler } = useTrip(tripId, announce
 const entry = computed(() => (trip.value ? entryOf(trip.value) : 0));
 const exit = computed(() => (trip.value ? exitOf(trip.value, entry.value) : 0));
 const parts = computed(() => (trip.value ? partsOfTrip(trip.value, entry.value, exit.value) : null));
+const expectedArrival = computed(() => trip.value?.stops[exit.value]?.expected_arrival ?? null);
 const exitChoices = computed(() =>
   (trip.value?.stops ?? []).map((stop, index) => ({ id: String(index), text: stop.name })).slice(entry.value + 1),
 );
@@ -121,7 +125,7 @@ const exitChoices = computed(() =>
 function chooseExit(id: string | null): void {
   if (id === null || !trip.value) return;
   chosenExit.value = Number(id);
-  if (parts.value && myRides.find(parts.value)) myRides.take(parts.value);
+  if (parts.value && myRides.find(parts.value)) myRides.take(parts.value, expectedArrival.value);
   void router.replace({ query: { ...route.query, to: trip.value.stops[exit.value].id } });
 }
 

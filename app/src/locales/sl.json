@@ -1250,12 +1250,14 @@
     "getOffAt": "Izstop",
     "partOf": "Del vaše vožnje {from} – {to}.",
     "next": "Naslednja: {ride}, ob {time} s postaje {stop}",
+    "cancelledPart": "{ride}: vožnja je odpovedana.",
     "remove": "Ne grem",
     "removeLabel": "Ne grem: {name}",
     "status": {
       "taken": "Dodano med Moje vožnje na pregledu.",
       "removed": "Odstranjeno iz Mojih voženj.",
-      "full": "Moje vožnje so polne ({max} voženj). Najprej odstranite eno vožnjo."
+      "full": "Moje vožnje so polne ({max} voženj). Najprej odstranite eno vožnjo.",
+      "noRoom": "Na tej napravi ni prostora za spremembo."
     }
   }
 }

@@ -49,7 +49,7 @@ export interface StoredMyRides {
   rides: MyRide[];
 }
 
-export type TakeRideResult = 'taken' | 'full' | 'readOnly';
+export type TakeRideResult = 'taken' | 'full' | 'noRoom' | 'readOnly';
 
 function nonEmptyString(value: unknown): value is string {
   return typeof value === 'string' && value !== '';
@@ -144,6 +144,11 @@ export function partsOfItinerary(itinerary: Itinerary): MyRidePart[] | null {
   return parts.length ? parts : null;
 }
 
+/** The expected arrival of the last ride of a journey; null without real-time data. */
+export function expectedArrivalOf(itinerary: Itinerary): string | null {
+  return itinerary.legs.findLast((leg) => leg.mode !== 'walk')?.to.expected ?? null;
+}
+
 /** The ride of `trip` between the stops at the indices `entry` and `exit`; null when it has no such ride. */
 export function partsOfTrip(trip: Trip, entry: number, exit: number): MyRidePart[] | null {
   const from = trip.stops[entry];
@@ -165,17 +170,26 @@ export function partsOfTrip(trip: Trip, entry: number, exit: number): MyRidePart
   ];
 }
 
-/** Whether both are the same departure; a new timetable can give a ride another trip id. */
+/**
+ * Whether both are the same departure. A new timetable can give a ride another trip id; the headsign then tells
+ * vehicles of one line apart that leave a stop at the same minute.
+ */
 function sameDeparture(a: MyRidePart, b: MyRidePart): boolean {
   return (
     a.from.id === b.from.id &&
-    a.line === b.line &&
-    Date.parse(a.scheduledDeparture) === Date.parse(b.scheduledDeparture)
+    Date.parse(a.scheduledDeparture) === Date.parse(b.scheduledDeparture) &&
+    (a.tripId === b.tripId || (a.line === b.line && a.headsign === b.headsign))
   );
 }
 
 function samePartsTaken(a: readonly MyRidePart[], b: readonly MyRidePart[]): boolean {
   return a.length === b.length && a.every((part, index) => sameDeparture(part, b[index]));
+}
+
+/** Whether both end at the same stop; the platforms of a station have ids of their own and share its name. */
+export function sameExit(a: readonly MyRidePart[], b: readonly MyRidePart[]): boolean {
+  const [one, other] = [a[a.length - 1].to, b[b.length - 1].to];
+  return one.id === other.id || one.name === other.name;
 }
 
 /** The arrival of the ride in ms: expected when known, else scheduled. */
@@ -211,7 +225,7 @@ export const useMyRidesStore = defineStore('my-rides', () => {
   /** The value was written by a newer version of the app; it is shown and never written. */
   const readOnly = computed(() => stored.value.version > MY_RIDES_VERSION);
 
-  /** Writes the rides `apply` returns; null leaves them as they are. */
+  /** Writes the rides `apply` returns; null leaves them as they are. False when nothing changed, also without room. */
   function change(apply: (current: MyRide[]) => MyRide[] | null): boolean {
     const current = read();
     stored.value = current;
@@ -221,7 +235,7 @@ export const useMyRidesStore = defineStore('my-rides', () => {
     const departure = (ride: MyRide) => Date.parse(ride.parts[0].scheduledDeparture);
     const value = { version: MY_RIDES_VERSION, rides: [...next].sort((a, b) => departure(a) - departure(b)) };
     const text = JSON.stringify(value);
-    writeDeviceValue(MY_RIDES_KEY, text);
+    if (writeDeviceValue(MY_RIDES_KEY, text) === 'full') return false;
     memory = readDeviceValue(MY_RIDES_KEY) === text ? null : value;
     stored.value = value;
     return true;
@@ -233,7 +247,7 @@ export const useMyRidesStore = defineStore('my-rides', () => {
     );
   }
 
-  /** The taken ride with the departures of `parts`. */
+  /** The taken ride with the departures of `parts`, to any exit stop. */
   function find(parts: readonly MyRidePart[]): MyRide | null {
     return rides.value.find((ride) => samePartsTaken(ride.parts, parts)) ?? null;
   }
@@ -246,23 +260,35 @@ export const useMyRidesStore = defineStore('my-rides', () => {
     );
   }
 
-  /** Takes the ride of `parts`; a ride taken before keeps its ticket and gets the exit stop of `parts`. */
-  function take(parts: MyRidePart[]): TakeRideResult {
+  /**
+   * Takes the ride of `parts`. A ride taken before keeps its ticket and gets the exit stop of `parts`; a connection
+   * replaces the single rides it contains.
+   */
+  function take(parts: MyRidePart[], expectedArrival: string | null = null): TakeRideResult {
     let result: TakeRideResult = 'readOnly';
-    change((all) => {
-      const current = all.filter((ride) => isListed(ride, Date.now()));
-      const taken = current.find((ride) => samePartsTaken(ride.parts, parts));
-      result = 'taken';
-      if (taken) {
-        return current.map((ride) => (ride === taken ? { ...taken, parts, expectedArrival: null } : ride));
-      }
-      if (current.length >= MAX_MY_RIDES) {
+    const written = change((all) => {
+      const taken = all.find((ride) => samePartsTaken(ride.parts, parts));
+      result = 'noRoom';
+      if (taken) return all.map((ride) => (ride === taken ? { ...taken, parts, expectedArrival } : ride));
+      const others = all.filter(
+        (ride) => ride.parts.length > 1 || !parts.some((part) => sameDeparture(ride.parts[0], part)),
+      );
+      const now = Date.now();
+      const listed = others.filter((ride) => isListed(ride, now));
+      if (listed.length >= MAX_MY_RIDES) {
         result = 'full';
         return null;
       }
-      return [...current, { id: newId(), hasTicket: false, parts, expectedArrival: null }];
+      // Rides past their arrival wait for a status (`prune`); the oldest of them make room.
+      const waiting = others.filter((ride) => !isListed(ride, now));
+      const room = MAX_MY_RIDES - 1 - listed.length;
+      return [
+        ...waiting.slice(Math.max(0, waiting.length - room)),
+        ...listed,
+        { id: newId(), hasTicket: false, parts, expectedArrival },
+      ];
     });
-    return result;
+    return written ? 'taken' : result;
   }
 
   function remove(id: string): boolean {

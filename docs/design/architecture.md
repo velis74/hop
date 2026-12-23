@@ -699,8 +699,9 @@ Requests for permission ask for redistribution through the public API, not only 
 - A ride the rider is taking (`stores/my-rides.ts`, device key `hop.myRides`, at most 20) holds the rides of a
   connection, or one ride from its boarding to its exit stop, with timetable times, a ticket mark and the latest known
   expected arrival. It is separate from journeys: it has no stays, plan or report.
-- The same departure (boarding stop, line and scheduled time) is taken once; another exit stop replaces the former and
-  keeps the ticket mark. In the details of a ride that is part of a taken connection, the connection is named in place
+- The same departure is taken once: the same boarding stop and scheduled time with the same trip id, or the same line and
+  headsign. Another exit stop replaces the former and keeps the ticket mark. A connection replaces the single rides it
+  contains. In the details of a ride that is part of a taken connection, the connection is named in place
   of the button.
 - The Overview shows My rides under its heading (`my-rides.vue`). Statuses are read with the regular refresh from 24
   hours before a departure; a ride whose trip id is unknown is looked up again in the departures of its boarding stop.
