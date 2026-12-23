@@ -556,6 +556,14 @@ onMounted(() => {
   flex: 1 1 0;
   flex-direction: column;
   min-height: 0;
+  container: departures / size;
+}
+
+/* The first departure is also in the table. Reserve room for its scrollable rows. */
+@container departures (height < 32em) {
+  .departures-page--wide :deep(.next-departure) {
+    display: none;
+  }
 }
 
 .departures-page--wide .departures-list-column > :first-child > .departures-board:has(> .departures-list) > :deep(*) {

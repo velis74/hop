@@ -206,8 +206,16 @@ html.experience-simple *::after {
 
 .experience-lively .v-app-bar.v-toolbar {
   box-shadow: 0 2px 12px #23165514;
-  border-bottom: 3px solid transparent;
-  border-image: linear-gradient(90deg, #a1ed56 38%, #aa8af9 38% 74%, #ff9973 74%) 1;
+}
+
+/* Keep the stripe inside the height Vuetify reserves for the app bar. */
+.experience-lively .v-app-bar.v-toolbar::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: 3px;
+  pointer-events: none;
+  background: linear-gradient(90deg, #a1ed56 38%, #aa8af9 38% 74%, #ff9973 74%);
 }
 
 .experience-lively .app-navigation-list .v-list-item--active {
