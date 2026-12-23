@@ -159,6 +159,7 @@ All notable changes to this project are documented in this file. The format is b
 
 ### Changed
 
+- Recommended journeys now rank by expected arrival plus 10 minutes per transfer, including the wait before departure.
 - Departures: "From" is the first nearby stop chip, checked, and can be unchecked while another chip is checked;
   chips show no distance; chips of stops that share a name show their direction (`→ Bled`), also in the nearby stops
   API (`direction`); the map shows the nearby stops and "You are here" when the location permission is granted.

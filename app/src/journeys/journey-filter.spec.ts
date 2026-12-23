@@ -166,13 +166,25 @@ describe('journey filter', () => {
 
 describe('journey order', () => {
   it.each<[JourneySort, string[]]>([
-    // Duration plus 10 minutes per transfer: 70, 80 and 100.
-    ['recommended', ['it-2', 'it-3', 'it-1']],
+    // Expected arrival plus 10 minutes per transfer gives 11:27, 11:40 and 11:45.
+    ['recommended', ['it-3', 'it-2', 'it-1']],
     ['departure', ['it-3', 'it-1', 'it-2']],
     ['arrival', ['it-3', 'it-1', 'it-2']],
     ['transfers', ['it-2', 'it-1', 'it-3']],
   ])('%s', (sort, expected) => {
     expect(ids(sortJourneys(ALL, sort))).toEqual(expected);
+  });
+
+  it('recommends an earlier direct train even when a later one has a shorter ride', () => {
+    const later = itinerary({
+      id: 'later',
+      transfers: 0,
+      scheduled_departure: '2026-11-27T12:00:00Z',
+      scheduled_arrival: '2026-11-27T13:00:00Z',
+      expected_arrival: null,
+      duration_minutes: 60,
+    });
+    expect(ids(sortJourneys([later, direct], 'recommended'))).toEqual(['it-2', 'later']);
   });
 
   it('puts the earlier departure first between journeys of the same cost', () => {

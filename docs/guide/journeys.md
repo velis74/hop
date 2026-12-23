@@ -52,7 +52,7 @@ The filter is not kept: it is empty when hop! opens again.
 
 | Order | Sorts by |
 | --- | --- |
-| Recommended | travel time plus 10 minutes for every transfer; the earlier departure first when two are equal |
+| Recommended | expected arrival (scheduled if unavailable) plus 10 minutes for every transfer; the earlier departure first when two are equal |
 | Departure | departure time |
 | Arrival | arrival time |
 | Transfers | number of transfers, the earlier departure first when two are equal |

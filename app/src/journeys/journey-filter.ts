@@ -8,7 +8,7 @@ export const JOURNEY_SORTS = ['recommended', 'departure', 'arrival', 'transfers'
 export type JourneySort = (typeof JOURNEY_SORTS)[number];
 export const DEFAULT_JOURNEY_SORT: JourneySort = 'recommended';
 
-/** Minutes a transfer adds to a journey's duration in the recommended order. */
+/** Minutes a transfer adds to the arrival time in the recommended order. */
 export const TRANSFER_COST_MINUTES = 10;
 
 /** Modes with a duration field, in the order of the field list. */
@@ -114,7 +114,8 @@ export function filterJourneys(
 }
 
 const byDeparture = (a: Itinerary, b: Itinerary) => Date.parse(departureOf(a)) - Date.parse(departureOf(b));
-const cost = (itinerary: Itinerary) => itinerary.duration_minutes + TRANSFER_COST_MINUTES * itinerary.transfers;
+const cost = (itinerary: Itinerary) =>
+  Date.parse(arrivalOf(itinerary)) + TRANSFER_COST_MINUTES * 60_000 * itinerary.transfers;
 
 const ORDERS: Record<JourneySort, (a: Itinerary, b: Itinerary) => number> = {
   recommended: (a, b) => cost(a) - cost(b) || byDeparture(a, b),

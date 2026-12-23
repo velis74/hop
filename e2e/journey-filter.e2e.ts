@@ -136,14 +136,14 @@ function itinerary(id: string, transfers: number, legs: AnyLeg[]): Itinerary {
  *
  * | Key | Departure | Arrival | Duration | Transfers | Rail | Bus | Walk | Delay | Recommended |
  * | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
- * | A | 08:05 | 08:35 | 30 min | 0 | 30 min | 0 | 0 | 0 | 30 |
- * | B | 08:10 (08:17) | 09:25 (09:32) | 75 min | 0 | 0 | 75 min | 0 | 7 min | 75 |
- * | C | 08:02 | 08:40 | 38 min | 2 | 20 min | 10 min | 0 | 0 | 58 |
- * | D | 08:00 | 08:30 | 30 min | 1 | 12 min | 10 min | 6 min | 0 | 40 |
- * | E | 08:20 | 08:45 | 25 min | 1 | 20 min | 0 | 0 | 0 | 35 |
- * | F | 08:30 (08:33) | 09:00 (09:03) | 30 min | 0 | 30 min | 0 | 0 | 3 min | 30 |
+ * | A | 08:05 | 08:35 | 30 min | 0 | 30 min | 0 | 0 | 0 | 08:35 |
+ * | B | 08:10 (08:17) | 09:25 (09:32) | 75 min | 0 | 0 | 75 min | 0 | 7 min | 09:32 |
+ * | C | 08:02 | 08:40 | 38 min | 2 | 20 min | 10 min | 0 | 0 | 09:00 |
+ * | D | 08:00 | 08:30 | 30 min | 1 | 12 min | 10 min | 6 min | 0 | 08:40 |
+ * | E | 08:20 | 08:45 | 25 min | 1 | 20 min | 0 | 0 | 0 | 08:55 |
+ * | F | 08:30 (08:33) | 09:00 (09:03) | 30 min | 0 | 30 min | 0 | 0 | 3 min | 09:03 |
  *
- * Recommended is the duration plus 10 minutes per transfer; A and F tie and A departs earlier.
+ * Recommended is the expected arrival plus 10 minutes per transfer.
  * Transfer stops: C at Medvode and Škofja Loka, D at Ljubljana AP, E at Vižmarje. Only B is run by Arriva (line N7).
  */
 const ITINERARIES = {
@@ -169,7 +169,7 @@ const ITINERARIES = {
 type Key = keyof typeof ITINERARIES;
 
 const ALL: Key[] = ['A', 'B', 'C', 'D', 'E', 'F'];
-const RECOMMENDED: Key[] = ['A', 'F', 'E', 'D', 'C', 'B'];
+const RECOMMENDED: Key[] = ['A', 'D', 'E', 'C', 'F', 'B'];
 const BY_DEPARTURE: Key[] = ['D', 'C', 'A', 'B', 'E', 'F'];
 const BY_ARRIVAL: Key[] = ['D', 'A', 'C', 'E', 'F', 'B'];
 
@@ -307,7 +307,7 @@ test.describe('the journey filter', () => {
     await expectShown(page, ['A', 'F']);
 
     await applyFilter(page, 'bus:0');
-    await expectShown(page, ['A', 'F', 'E']);
+    await expectShown(page, ['A', 'E', 'F']);
 
     await applyFilter(page, 'rail:>1h');
     await expectShown(page, []);
@@ -317,20 +317,20 @@ test.describe('the journey filter', () => {
     await planJourneys(page);
 
     await applyFilter(page, 'transfers:<=1');
-    await expectShown(page, ['A', 'F', 'E', 'D', 'B']);
+    await expectShown(page, ['A', 'D', 'E', 'F', 'B']);
     await expect(filterField(page)).toHaveAccessibleDescription(/≤ 1/u);
 
     await applyFilter(page, 'transfers:0');
     await expectShown(page, ['A', 'F', 'B']);
 
     await applyFilter(page, 'departure:>=8:20');
-    await expectShown(page, ['F', 'E']);
+    await expectShown(page, ['E', 'F']);
 
     await applyFilter(page, 'arrival:<8:40');
     await expectShown(page, ['A', 'D']);
 
     await applyFilter(page, 'delay:<5min');
-    await expectShown(page, ['A', 'F', 'E', 'D', 'C']);
+    await expectShown(page, ['A', 'D', 'E', 'C', 'F']);
 
     await applyFilter(page, 'transfers:<=1 bus:0 departure:<8:30');
     await expectShown(page, ['A', 'E']);
@@ -410,7 +410,7 @@ test.describe('the journey filter', () => {
       .toBe(true);
     const filtered = replayed.journeysRequests.find((url) => url.searchParams.get('max_transfers') === '1')!;
     expect(filtered.searchParams.get('to_stop_id')).toBe(POINTS.kranj.id);
-    await expectShown(page, ['A', 'F', 'E', 'D', 'B']);
+    await expectShown(page, ['A', 'D', 'E', 'F', 'B']);
 
     const sent = replayed.journeysRequests.length;
     await applyFilter(page, '');
@@ -425,7 +425,7 @@ test.describe('the journey filter', () => {
   test('a polite live region tells how many journeys are shown', async ({ page }) => {
     await planJourneys(page);
     await applyFilter(page, 'bus:0');
-    await expectShown(page, ['A', 'F', 'E']);
+    await expectShown(page, ['A', 'E', 'F']);
     await expectAnnounced(page, /\b3 of 6\b/);
 
     await applyFilter(page, 'walk:>=5min');
@@ -471,7 +471,7 @@ test.describe('the journey filter', () => {
     await page.clock.fastForward(10 * 60_000);
     // 10 minutes later Enter on the unchanged text gives arrivals before about 08:47.
     await filterField(page).press('Enter');
-    await expectShown(page, ['A', 'E', 'D', 'C']);
+    await expectShown(page, ['A', 'D', 'E', 'C']);
   });
 
   test('the search button applies the text as Enter does, and the applied filter is announced', async ({ page }) => {
@@ -571,7 +571,7 @@ test.describe('with a Slovenian browser', () => {
     await expect(journeyRows(page, 'Povezave').first()).toBeVisible();
 
     await applyFilter(page, 'transfers:<=1');
-    await expectShown(page, ['A', 'F', 'E', 'D', 'B'], 'Povezave');
+    await expectShown(page, ['A', 'D', 'E', 'F', 'B'], 'Povezave');
     await expect(filterField(page)).toHaveAccessibleDescription(/≤ 1/u);
 
     // The decimal comma of Slovenian.
