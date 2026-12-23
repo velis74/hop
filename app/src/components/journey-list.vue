@@ -41,7 +41,7 @@
         selection-mode="non-select"
         :recently-added="recentlyAdded"
         :row-class="rowClass"
-        :estimated-row-height="96"
+        :estimated-row-height="lively ? 150 : 96"
         :aria-labelledby="headingId"
         class="journey-grid"
       />
@@ -111,6 +111,7 @@ const { t, locale } = useI18n();
 const { delaySourceText, platformText } = useRideText();
 const formatTime = useTimeFormat();
 const preferences = usePreferencesStore();
+const lively = computed(() => preferences.effectiveExperience === 'lively');
 const headingId = `${useId()}-heading`;
 const root = ref<HTMLElement | null>(null);
 
@@ -236,12 +237,30 @@ function summaryId(itinerary: Itinerary): string {
   return `${headingId}-${itinerary.id}`;
 }
 
-/**
- * The card: a button that selects the journey, in two lines (times, boarding and alighting stop; the time per mode,
- * the transfers and the arrival delay), and the button to the details.
- */
+/** Named services in boarding order, including repeated line numbers after a transfer. */
+function lineBadges(legs: Leg[]): SimpleComponentDef | null {
+  const rides = legs.filter((leg) => leg.mode !== 'walk' && leg.line?.trim());
+  if (!rides.length) return null;
+  return el(
+    'span',
+    { class: 'journey-lines' },
+    ...rides.flatMap((leg, index) => [
+      index > 0 && el('span', { 'aria-hidden': 'true' }, ' → '),
+      el(
+        'span',
+        { class: ['journey-line-badge', `mode-${leg.mode}`], title: modeName(leg.mode) },
+        el('VIcon', { icon: LEG_ICONS[leg.mode], size: 'x-small', 'aria-hidden': 'true' }),
+        leg.line,
+      ),
+    ]),
+  );
+}
+
+/** The summary selects the journey. The separate arrow opens its details. */
 function summaryCell(itinerary: Itinerary): SimpleComponentDef {
   const selected = itinerary.id === props.selectedId;
+  const mode = itinerary.legs.find((leg) => leg.mode !== 'walk')?.mode;
+  const illustrated = lively.value && (mode === 'rail' || mode === 'bus');
   const times = t('journey.times', {
     departure: formatTime(itinerary.scheduled_departure, departureZone(itinerary)),
     arrival: formatTime(itinerary.scheduled_arrival, arrivalZone(itinerary)),
@@ -251,7 +270,7 @@ function summaryCell(itinerary: Itinerary): SimpleComponentDef {
   const transfersText = t('journey.transfers', { count: itinerary.transfers }, itinerary.transfers);
   return el(
     'div',
-    { class: 'journey-card-content' },
+    { class: { 'journey-card-content': true, 'has-scene': illustrated, 'by-rail': mode === 'rail' } },
     el(
       'button',
       {
@@ -261,6 +280,7 @@ function summaryCell(itinerary: Itinerary): SimpleComponentDef {
         'aria-pressed': selected ? 'true' : 'false',
         onClick: () => emit('select', selected ? null : itinerary.id),
       },
+      lively.value && lineBadges(itinerary.legs),
       el(
         'span',
         { class: 'journey-card-line journey-summary' },
@@ -304,6 +324,13 @@ function summaryCell(itinerary: Itinerary): SimpleComponentDef {
             delayText(delay),
           ),
       ),
+      illustrated &&
+        el('TransitScene', {
+          train: mode === 'rail',
+          late: (delay ?? 0) > 0,
+          happy: selected,
+          cityOnly: itinerary.id !== (props.selectedId ?? visible.value[0]?.id),
+        }),
     ),
     el('VBtn', {
       icon: 'mdi-chevron-right',
@@ -637,14 +664,115 @@ defineExpose({ focusFirst });
   font-variant-numeric: tabular-nums;
 }
 
-.experience-lively .journey-grid :deep(.journey-card-select) {
-  border-radius: 12px;
-  gap: 5px;
+.experience-lively .journey-grid :deep(.journey-card-select:focus-visible) {
+  outline-offset: 2px;
 }
-
+.experience-lively .journey-grid :deep(.journey-cell) {
+  padding-inline: 5px;
+}
+.experience-lively .journey-grid :deep(.journey-card) {
+  border: none;
+}
+.experience-lively .journey-grid :deep(.journey-card-content) {
+  position: relative;
+  margin-block: 4px;
+  border-radius: 1.15rem;
+  background: linear-gradient(112deg, #fff4e3, #ffd1ab);
+  color: #211933;
+  box-shadow: inset 0 -3px #24193714;
+}
+.experience-lively .journey-grid :deep(.by-rail) {
+  background: linear-gradient(112deg, #f8f2ff, #d2c2ff);
+}
+.experience-lively .journey-grid :deep(.journey-card-content:has([aria-pressed='true'])) {
+  background: linear-gradient(112deg, #e8ffd9, #9ceac9);
+  box-shadow: inset 0 0 0 2px #237957;
+}
+.experience-lively .v-theme--dark .journey-grid :deep(.journey-card-content) {
+  background: linear-gradient(112deg, #392741, #744152);
+  color: #fff;
+}
+.experience-lively .v-theme--dark .journey-grid :deep(.by-rail) {
+  background: linear-gradient(112deg, #302a52, #55418e);
+}
+.experience-lively .v-theme--dark .journey-grid :deep(.journey-card-content:has([aria-pressed='true'])) {
+  background: linear-gradient(112deg, #16363a, #285954);
+  box-shadow: inset 0 0 0 2px #98edcc;
+}
+.experience-lively .journey-grid :deep(.journey-card-content:has([aria-pressed='true']) .dragon) {
+  width: 51%;
+  right: 2%;
+}
+.experience-lively .journey-grid :deep(.journey-card-select) {
+  padding: 0.8rem 3rem 0.8rem 0.85rem;
+  border-radius: inherit;
+  gap: 0.35rem;
+  width: 100%;
+}
+.experience-lively .journey-grid :deep(.journey-details-button) {
+  position: absolute;
+  right: 0.45rem;
+  top: 0.55rem;
+  background: rgb(var(--v-theme-surface));
+  color: rgb(var(--v-theme-on-surface));
+  width: 2rem;
+  height: 2rem;
+}
+.experience-lively .journey-grid :deep(.journey-summary) {
+  flex-direction: column;
+  align-items: start;
+}
+.experience-lively .journey-grid :deep(.journey-stops) {
+  flex: auto;
+  width: 100%;
+  font-weight: 620;
+}
 .experience-lively .journey-grid :deep(.journey-times) {
-  font-weight: 800;
-  color: rgb(var(--v-theme-primary));
+  font-size: clamp(1.25rem, 5vw, 1.65rem);
+  font-weight: 830;
+  letter-spacing: -0.025em;
+  line-height: 1.15;
+  white-space: normal;
+}
+.experience-lively .journey-grid :deep(.has-scene .journey-card-select) {
+  padding-right: min(32%, 9rem);
+}
+.experience-lively .journey-grid :deep(.transit-scene) {
+  position: absolute;
+  right: 2px;
+  bottom: 3px;
+  width: min(30%, 8.5rem);
+  max-height: calc(100% - 3rem);
+  border-bottom-right-radius: 1rem;
+  overflow: hidden;
+  pointer-events: none;
+}
+.journey-grid :deep(.journey-lines) {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.2rem;
+}
+.journey-grid :deep(.journey-line-badge) {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.28rem;
+  padding: 0.15rem 0.45rem;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  border-radius: 0.55rem;
+  color: #211933;
+  background: #ffbe7c;
+  font-size: 0.875rem;
+  font-weight: 780;
+}
+.journey-grid :deep(.mode-rail) {
+  background: #c3afff;
+}
+.experience-lively .journey-grid :deep(.journey-delay.text-error) {
+  background: rgb(var(--v-theme-surface));
+  padding-inline: 0.35rem;
+  border-radius: 0.45rem;
 }
 
 .experience-lively .journey-grid :deep(.journey-mode-total),

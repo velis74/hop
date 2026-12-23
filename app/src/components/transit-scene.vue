@@ -58,6 +58,7 @@
         </g>
       </g></svg
     ><svg
+      v-if="!cityOnly"
       class="dragon"
       viewBox="0 0 210 206"
       fill="none"
@@ -114,7 +115,7 @@
 <script setup lang="ts">
 import { useId } from 'vue';
 
-defineProps<{ train?: boolean; late?: boolean; happy?: boolean }>();
+defineProps<{ train?: boolean; late?: boolean; happy?: boolean; cityOnly?: boolean }>();
 const windows = useId();
 const heights = [23, 40, 28, 30, 17];
 const houses = ['#f28370', '#ffc885', '#ad8af9', '#ec667d'];

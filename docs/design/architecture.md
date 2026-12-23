@@ -376,11 +376,12 @@ Requests for permission ask for redistribution through the public API, not only 
 
 ### Journey results
 
-- Each journey of `GET /api/v1/journeys` is a card of two lines: departure – arrival and the boarding stop of the
+- Each journey of `GET /api/v1/journeys` shows departure – arrival and the boarding stop of the
   first ride → the alighting stop of the last ride (the start and the end of a journey on foot); then the time per
   mode in the order of first use (from the scheduled times of the legs), the transfers and the arrival delay (expected
   minus scheduled arrival, none without real-time data). Long stop names are cut on narrow screens; the button's
-  accessible name holds them whole.
+  accessible name holds them whole. Lively cards show named lines in boarding order. The first ride sets the
+  illustration for bus and rail journeys. The dragon marks the selected journey or the first result before selection.
 - The card is a toggle button (`aria-pressed`): pressing it selects the journey, which the map draws and whose card
   shows its legs, expected times, "Save route" and the journey save buttons; a second press removes the selection. No
   journey is selected before the user selects one, and a selected journey that a refresh no longer lists or the
