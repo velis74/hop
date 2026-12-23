@@ -626,6 +626,7 @@
     "timetablesHeading": "Fahrpläne und Echtzeitdaten",
     "timetables": "Fahrpläne und Echtzeitdaten stammen aus den folgenden Quellen, jeweils unter der dort genannten Lizenz.",
     "estimatedDelays": "Einige Echtzeitquellen schätzen Verspätungen aus den Fahrzeugpositionen; die Fahrtdetails kennzeichnen eine solche Verspätung als Schätzung. Ein verspätetes Fahrzeug kann einige Minuten aufholen und etwas früher als zur angezeigten erwarteten Zeit abfahren. Die Verspätung kann auch plötzlich steigen, besonders auf eingleisigen Strecken.",
+    "dataNotice": "hop! führt die Daten dieser Quellen zusammen und wandelt sie in eine eigene Form um; die angezeigten Daten sind daher gegenüber dem Original verändert. Die Daten werden ohne jede Gewähr bereitgestellt; die Datenanbieter übernehmen dafür keine Haftung.",
     "europeWide": "Europaweit",
     "source": "{name}: {attribution}, lizenziert unter {licence}.",
     "realTime": "{name} Echtzeit",

@@ -75,6 +75,15 @@ MAP_ATTRIBUTION = (
 )
 """The source of the street network and its licence, a Markdown list item."""
 
+DATA_NOTICE = (
+    "**Using the data.** hop! combines the data of the sources below and converts it into its own form, so the answers "
+    "are changed from the original data. The data comes without a warranty of any kind; the data providers accept no "
+    "liability for it. Whoever passes the data on, also in changed form, must credit the sources, link their licences, "
+    "say that the data was changed and bind the recipients to the same licence terms. The Austrian data (Data source: "
+    "Mobilitätsverbünde Österreich OG) must not be used to sell tickets or after its period of validity."
+)
+"""The notices the data licences require next to the attributions, a Markdown paragraph."""
+
 
 def attribution_section(*items: str) -> str:
     """The Markdown section "Data sources and licences" with the lists `items`."""

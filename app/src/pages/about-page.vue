@@ -18,6 +18,7 @@
       <h3 class="text-title-large mb-2">{{ t('about.timetablesHeading') }}</h3>
       <p class="text-body-large mb-4">{{ t('about.timetables') }}</p>
       <p class="text-body-large mb-4">{{ t('about.estimatedDelays') }}</p>
+      <p class="text-body-large mb-4">{{ t('about.dataNotice') }}</p>
       <template v-for="country in countries" :key="country.code">
         <h4 class="text-body-large font-weight-bold mb-1">{{ country.name }}</h4>
         <ul class="about-sources text-body-large mb-4">

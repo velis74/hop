@@ -49,7 +49,7 @@
     "HR-OD": {"name": "Otvorena dozvola", "url": "https://data.gov.hr/otvorena-dozvola"},
     "MVO": {
       "name": "Datenlizenz Mobilitätsverbünde Österreich",
-      "url": "https://mobilitaetsverbuende.atlassian.net/wiki/spaces/DBP/pages/185237505/Terms+of+Use"
+      "url": "https://data.mobilitaetsverbuende.at/api/public/v1/licenses/1/versions/2/files/en"
     },
     "OTD-CH": {
       "name": "opentransportdata.swiss terms of use",
@@ -111,6 +111,7 @@
     },
     {
       "tag": "at-rail-2026",
+      "valid_until": "2026-12-12",
       "country": "AT",
       "name": "ÖBB / WESTbahn / Privatbahnen 2026",
       "description": "All rail services in Austria (ÖBB, Westbahn, regional railways and international trains), timetable year 2026",
@@ -127,6 +128,7 @@
     },
     {
       "tag": "at-rail-2027",
+      "valid_until": "2027-12-11",
       "country": "AT",
       "name": "ÖBB / WESTbahn / Privatbahnen 2027",
       "description": "All rail services in Austria (ÖBB, Westbahn, regional railways and international trains), timetable year 2027",
@@ -143,6 +145,7 @@
     },
     {
       "tag": "at-carinthia-2026",
+      "valid_until": "2026-12-12",
       "country": "AT",
       "name": "Kärntner Linien 2026",
       "description": "Regional buses and on-demand services of Carinthia (Kärntner Linien), timetable year 2026",
@@ -160,6 +163,7 @@
     },
     {
       "tag": "at-carinthia-2027",
+      "valid_until": "2027-12-11",
       "country": "AT",
       "name": "Kärntner Linien 2027",
       "description": "Regional buses and on-demand services of Carinthia (Kärntner Linien), timetable year 2027",
@@ -177,6 +181,7 @@
     },
     {
       "tag": "at-salzburg-2026",
+      "valid_until": "2026-12-12",
       "country": "AT",
       "name": "Salzburger Verkehrsverbund 2026",
       "description": "Regional and city transport of the Salzburger Verkehrsverbund, timetable year 2026",
@@ -193,6 +198,7 @@
     },
     {
       "tag": "at-salzburg-2027",
+      "valid_until": "2027-12-11",
       "country": "AT",
       "name": "Salzburger Verkehrsverbund 2027",
       "description": "Regional and city transport of the Salzburger Verkehrsverbund, timetable year 2027",
@@ -209,6 +215,7 @@
     },
     {
       "tag": "at-tyrol-2026",
+      "valid_until": "2026-12-12",
       "country": "AT",
       "name": "Verkehrsverbund Tirol 2026",
       "description": "Regional and city transport of the Verkehrsverbund Tirol, timetable year 2026",
@@ -225,6 +232,7 @@
     },
     {
       "tag": "at-tyrol-2027",
+      "valid_until": "2027-12-11",
       "country": "AT",
       "name": "Verkehrsverbund Tirol 2027",
       "description": "Regional and city transport of the Verkehrsverbund Tirol, timetable year 2027",
@@ -241,6 +249,7 @@
     },
     {
       "tag": "at-styria-2026",
+      "valid_until": "2026-12-12",
       "country": "AT",
       "name": "Verbund Linie 2026",
       "description": "Regional and city transport of the Verbund Linie (Styria), timetable year 2026",
@@ -258,6 +267,7 @@
     },
     {
       "tag": "at-styria-2027",
+      "valid_until": "2027-12-11",
       "country": "AT",
       "name": "Verbund Linie 2027",
       "description": "Regional and city transport of the Verbund Linie (Styria), timetable year 2027",
@@ -275,6 +285,7 @@
     },
     {
       "tag": "at-upper-austria-2026",
+      "valid_until": "2026-12-12",
       "country": "AT",
       "name": "OÖ Verkehrsverbund 2026",
       "description": "Regional transport of the OÖ Verkehrsverbund, timetable year 2026",
@@ -291,6 +302,7 @@
     },
     {
       "tag": "at-upper-austria-2027",
+      "valid_until": "2027-12-11",
       "country": "AT",
       "name": "OÖ Verkehrsverbund 2027",
       "description": "Regional transport of the OÖ Verkehrsverbund, timetable year 2027",
@@ -307,6 +319,7 @@
     },
     {
       "tag": "at-linz-2026",
+      "valid_until": "2026-12-12",
       "country": "AT",
       "name": "Linz AG Linien 2026",
       "description": "Linz city transport (Linz AG Linien), timetable year 2026",
@@ -323,6 +336,7 @@
     },
     {
       "tag": "at-linz-2027",
+      "valid_until": "2027-12-11",
       "country": "AT",
       "name": "Linz AG Linien 2027",
       "description": "Linz city transport (Linz AG Linien), timetable year 2027",
@@ -339,6 +353,7 @@
     },
     {
       "tag": "at-east-2026",
+      "valid_until": "2026-12-12",
       "country": "AT",
       "name": "Verkehrsverbund Ost-Region 2026",
       "description": "Vienna, Lower Austria and Burgenland (Verkehrsverbund Ost-Region), timetable year 2026",
@@ -355,6 +370,7 @@
     },
     {
       "tag": "at-east-2027",
+      "valid_until": "2027-12-11",
       "country": "AT",
       "name": "Verkehrsverbund Ost-Region 2027",
       "description": "Vienna, Lower Austria and Burgenland (Verkehrsverbund Ost-Region), timetable year 2027",
@@ -371,6 +387,7 @@
     },
     {
       "tag": "at-vorarlberg-2026",
+      "valid_until": "2026-12-12",
       "country": "AT",
       "name": "Verkehrsverbund Vorarlberg 2026",
       "description": "Regional transport of the Verkehrsverbund Vorarlberg, timetable year 2026",
@@ -387,6 +404,7 @@
     },
     {
       "tag": "at-vorarlberg-2027",
+      "valid_until": "2027-12-11",
       "country": "AT",
       "name": "Verkehrsverbund Vorarlberg 2027",
       "description": "Regional transport of the Verkehrsverbund Vorarlberg, timetable year 2027",
@@ -432,6 +450,7 @@
     },
     {
       "tag": "ch-2026",
+      "valid_until": "2026-12-12",
       "country": "CH",
       "name": "opentransportdata.swiss 2026",
       "description": "National timetable of Switzerland (SBB and all operators), timetable year 2026",
@@ -463,6 +482,7 @@
     },
     {
       "tag": "ch-2027",
+      "valid_until": "2027-12-11",
       "country": "CH",
       "name": "opentransportdata.swiss 2027",
       "description": "National timetable of Switzerland (SBB and all operators), timetable year 2027",

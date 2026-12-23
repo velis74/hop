@@ -135,7 +135,7 @@
           "licence": {
             "id": "MVO",
             "name": "Datenlizenz Mobilitätsverbünde Österreich",
-            "url": "https://mobilitaetsverbuende.atlassian.net/wiki/spaces/DBP/pages/185237505/Terms+of+Use"
+            "url": "https://data.mobilitaetsverbuende.at/api/public/v1/licenses/1/versions/2/files/en"
           }
         }
       ]

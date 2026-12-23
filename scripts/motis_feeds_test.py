@@ -1,4 +1,5 @@
 import copy
+import datetime
 import http.server
 import json
 import threading
@@ -10,12 +11,14 @@ from motis_feeds import (
     app_sources,
     backend_sources,
     config_text,
+    current,
     drop_script,
     dropped_agencies,
     load_manifest,
     motis_config,
     readme_tables,
     region_datasets,
+    remove_stale_files,
     to_yaml,
     validate,
     with_readme_tables,
@@ -89,6 +92,22 @@ def test_datasets_without_a_downloaded_file_are_left_out():
     config = motis_config(MANIFEST, "si", lambda path: path == "gtfs/ijpp.zip", NO_ENV)
 
     assert tags(config) == ["ijpp"]
+
+
+def test_a_dataset_is_used_through_its_last_valid_day_and_its_file_is_deleted_afterwards(tmp_path):
+    (tmp_path / "gtfs").mkdir()
+    for tag in ("at-rail-2026", "at-rail-2027", "ijpp"):
+        (tmp_path / "gtfs" / f"{tag}.zip").touch()
+
+    def files_after(day):
+        remove_stale_files(current(MANIFEST, day), tmp_path)
+        return {path.stem for path in (tmp_path / "gtfs").iterdir()}
+
+    assert files_after(datetime.date(2026, 12, 12)) == {"at-rail-2026", "at-rail-2027", "ijpp"}
+    assert files_after(datetime.date(2026, 12, 13)) == {"at-rail-2027", "ijpp"}
+    config = motis_config(current(MANIFEST, datetime.date(2026, 12, 13)), "eu", ALL_FILES, NO_ENV)
+    assert not {"at-rail-2026", "ch-2026"} & set(tags(config))
+    assert {"at-rail-2027", "ch-2027", "ijpp"} <= set(tags(config))
 
 
 def test_real_time_feeds_with_credentials_need_them_set():
@@ -193,6 +212,7 @@ def test_config_text_is_yaml_with_a_header():
         (lambda m: m["datasets"][0].update(licence="none"), "unknown licence"),
         (lambda m: m["datasets"][0].pop("attribution"), "missing attribution"),
         (lambda m: m["datasets"][0].update(credentials="nobody"), "unknown credentials"),
+        (lambda m: m["datasets"][0].update(valid_until="13.12.2026"), "valid_until is a date"),
         (lambda m: m["licences"].update(unused={"name": "x", "url": "y"}), "unused licences"),
         (lambda m: m["datasets"][0].update(drop_agencies=[{"name": "x", "in": ["mars"]}]), "dropped agency"),
     ],

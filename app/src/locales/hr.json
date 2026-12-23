@@ -626,6 +626,7 @@
     "timetablesHeading": "Vozni redovi i podaci u stvarnom vremenu",
     "timetables": "Vozni redovi i podaci u stvarnom vremenu potječu iz sljedećih izvora, svaki pod licencom navedenom uz njega.",
     "estimatedDelays": "Neki izvori podataka u stvarnom vremenu procjenjuju kašnjenja iz položaja vozila; pojedinosti vožnje takvo kašnjenje označavaju kao procjenu. Vozilo koje kasni može nadoknaditi nekoliko minuta i krenuti malo prije prikazanog očekivanog vremena. Kašnjenje se može i naglo povećati, osobito na jednokolosiječnim prugama.",
+    "dataNotice": "hop! objedinjuje podatke iz ovih izvora i pretvara ih u vlastiti oblik, pa su prikazani podaci izmijenjeni u odnosu na izvornik. Podaci se pružaju bez ikakvog jamstva; pružatelji podataka za njih ne odgovaraju.",
     "europeWide": "Diljem Europe",
     "source": "{name}: {attribution}, pod licencom {licence}.",
     "realTime": "{name} u stvarnom vremenu",

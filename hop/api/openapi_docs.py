@@ -13,7 +13,7 @@ from fastapi_viewsets.action_configuration import resolve_action_configuration
 from fastapi_viewsets.middleware.auth import Session
 
 from hop.accounts.bridge import CLIENT_TYPE_HEADER, SESSION_TOKEN_HEADER
-from hop.motis import attribution_section, DATA_ATTRIBUTION, MAP_ATTRIBUTION
+from hop.motis import attribution_section, DATA_ATTRIBUTION, DATA_NOTICE, MAP_ATTRIBUTION
 
 SWAGGER_UI_PATH = "/api/docs"
 REDOC_PATH = "/api/redoc"
@@ -97,6 +97,8 @@ the value of the `csrftoken` cookie that `GET /api/v1/account/session` sets. An 
 authorizations is public.
 
 {ERRORS_SECTION}
+
+{DATA_NOTICE}
 
 {attribution_section(DATA_ATTRIBUTION, MAP_ATTRIBUTION)}
 

@@ -10,6 +10,7 @@ environment variables; a dataset or real-time feed whose credentials are not set
 """
 
 import argparse
+import datetime
 import hashlib
 import json
 import os
@@ -67,6 +68,10 @@ def validate(manifest: Manifest) -> None:
         for field in ("country", "name", "description", "url", "source", "licence", "attribution"):
             if not dataset.get(field):
                 raise ValueError(f"{tag}: missing {field}")
+        try:
+            datetime.date.fromisoformat(dataset.get("valid_until", "2000-01-01"))
+        except (TypeError, ValueError) as error:
+            raise ValueError(f"{tag}: valid_until is a date (YYYY-MM-DD)") from error
         for feed in [dataset, *dataset.get("rt", [])]:
             if feed.get("licence", dataset["licence"]) not in manifest["licences"]:
                 raise ValueError(f"{tag}: unknown licence {feed.get('licence')}")
@@ -88,6 +93,19 @@ def validate(manifest: Manifest) -> None:
     for name, region in manifest["regions"].items():
         if not region.get("osm"):
             raise ValueError(f"region {name}: no OSM extract")
+
+
+def current(manifest: Manifest, today: datetime.date) -> Manifest:
+    """
+    `manifest` without the datasets whose `valid_until`, the last day of their timetable, is before `today`: they are
+    neither downloaded nor configured, and `remove_stale_files` deletes their files.
+    """
+    datasets = [
+        dataset
+        for dataset in manifest["datasets"]
+        if "valid_until" not in dataset or datetime.date.fromisoformat(dataset["valid_until"]) >= today
+    ]
+    return {**manifest, "datasets": datasets}
 
 
 def region_datasets(manifest: Manifest, region: str) -> list[dict[str, Any]]:
@@ -428,12 +446,12 @@ def fetch_osm(extracts: list[str], data_dir: Path) -> None:
 
 
 def remove_stale_files(manifest: Manifest, data_dir: Path) -> None:
-    """Removes timetable files in `gtfs/` that belong to no dataset of the manifest and OSM files outside `osm/`."""
+    """Removes timetable files in `gtfs/` that belong to no dataset of `manifest` and OSM files outside `osm/`."""
     known = {data_dir / dataset_path(dataset) for dataset in manifest["datasets"]}
     stale = [path for path in (data_dir / "gtfs").glob("*.zip") if path not in known]
     stale += list(data_dir.glob("*.osm.pbf"))
     for path in stale:
-        print(f"Removing {path.relative_to(data_dir)} (not in motis/feeds.json)")
+        print(f"Removing {path.relative_to(data_dir)} (no current dataset in motis/feeds.json)")
         path.unlink()
 
 
@@ -562,6 +580,8 @@ def readme_tables(manifest: Manifest) -> str:
             rt.append(text)
         attribution = "; ".join(markdown_link(item["text"], item.get("url")) for item in dataset["attribution"])
         content = dataset["description"]
+        if dataset.get("valid_until"):
+            content += f"; valid until {dataset['valid_until']}"
         if dataset.get("drop_agencies"):
             drops = ", ".join(
                 f"{drop['name']} ({', '.join(f'`{tag}`' for tag in drop['in'])})" for drop in dataset["drop_agencies"]
@@ -644,6 +664,7 @@ def main(argv: Iterable[str] | None = None) -> int:
         return docs(manifest, arguments.check)
     if arguments.region not in manifest["regions"]:
         parser.error(f"unknown region {arguments.region!r}; known: {', '.join(manifest['regions'])}")
+    manifest = current(manifest, datetime.date.today())
     arguments.data_dir.mkdir(parents=True, exist_ok=True)
     if arguments.command == "fetch":
         fetch(manifest, arguments.region, arguments.data_dir, os.environ)
