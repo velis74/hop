@@ -375,20 +375,23 @@ def static_headers(name: str | None, env: Env) -> dict[str, str]:
     return credential_headers(name, env)
 
 
-def feed_problem(path: Path) -> str | None:
-    """What makes the file `path` unusable as a GTFS feed, or None. One such file makes the whole MOTIS import fail."""
+def feed_problem(path: Path, required: Iterable[str] = GTFS_FILES) -> str | None:
+    """
+    What makes `path` unusable as a feed with the files `required` (none for NeTEx), or None. One such file makes the
+    whole MOTIS import fail.
+    """
     if not zipfile.is_zipfile(path):
         return "not a zip archive"
     with zipfile.ZipFile(path) as archive:
         names = set(archive.namelist())
-        if missing := [name for name in GTFS_FILES if name not in names]:
+        if missing := [name for name in required if name not in names]:
             return f"without {', '.join(missing)}"
-        if not names & {"calendar.txt", "calendar_dates.txt"}:
+        if required and not names & {"calendar.txt", "calendar_dates.txt"}:
             return "without calendar.txt and calendar_dates.txt"
         try:
             if damaged := archive.testzip():
                 return f"with a damaged {damaged}"
-            for name in GTFS_FILES:
+            for name in required:
                 with archive.open(name) as file:
                     if sum(1 for line in itertools.islice(file, 3) if line.strip()) < 2:
                         return f"with an empty {name}"
@@ -398,14 +401,20 @@ def feed_problem(path: Path) -> str | None:
 
 
 def download(
-    url: str, target: Path, headers: Mapping[str, str] | None = None, *, archive: bool = True, retry: bool = True
+    url: str,
+    target: Path,
+    headers: Mapping[str, str] | None = None,
+    *,
+    archive: bool = True,
+    retry: bool = True,
+    required: Iterable[str] = GTFS_FILES,
 ) -> None:
     """
     Downloads `url` to `target` with curl, sending If-Modified-Since (the server's time of `target`) when `target`
     exists; headers go through a private file, so credentials do not appear on the command line. With `archive`, a
-    body that is not a usable GTFS feed raises ValueError and keeps `target`. Without `archive`, an interrupted download
-    continues from the `.part` file while the server's Last-Modified is the one the part was downloaded with (checked
-    with a HEAD request and with If-Range).
+    body that is not a usable feed with the files `required` raises ValueError and keeps `target`. Without `archive`,
+    an interrupted download continues from the `.part` file while the server's Last-Modified is the one the part was
+    downloaded with (checked with a HEAD request and with If-Range).
     """
     target.parent.mkdir(parents=True, exist_ok=True)
     part = target.with_name(target.name + ".part")
@@ -446,13 +455,13 @@ def download(
         print(f"  {target.name} changed on the server, downloading it again")
         part.unlink(missing_ok=True)
         validator.unlink(missing_ok=True)
-        download(url, target, headers, archive=archive, retry=retry)
+        download(url, target, headers, archive=archive, retry=retry, required=required)
         return
     if result.returncode:
         raise subprocess.CalledProcessError(result.returncode, command[0])
     validator.unlink(missing_ok=True)
     if part.exists() and part.stat().st_size > 0:
-        if archive and (problem := feed_problem(part)):
+        if archive and (problem := feed_problem(part, required)):
             part.unlink()
             raise ValueError(f"{url} answered with a file {problem}")
         part.replace(target)
@@ -536,7 +545,8 @@ def fetch(manifest: Manifest, region: str, data_dir: Path, env: Env, today: date
         target = data_dir / dataset_path(dataset)
         expected = target.exists() or not dataset.get("next_year")
         try:
-            download(resolve_url(dataset), target, static_headers(name, env), retry=expected)
+            required = () if dataset.get("format") == "netex" else GTFS_FILES
+            download(resolve_url(dataset), target, static_headers(name, env), retry=expected, required=required)
         except (subprocess.CalledProcessError, OSError, KeyError, IndexError, TypeError, ValueError) as error:
             if not expected:
                 print(f"Not available yet: {dataset['tag']}: {error}")

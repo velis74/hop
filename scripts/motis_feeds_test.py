@@ -150,8 +150,23 @@ def test_a_file_that_would_stop_the_import_is_recognised(tmp_path, change, probl
         for name, content in files.items():
             archive.writestr(name, content)
 
+    assert motis_feeds.feed_problem(tmp_path / "feed.zip", ()) is None  # NeTEx has other files
     found = motis_feeds.feed_problem(tmp_path / "feed.zip")
     assert found is None if problem is None else problem in found
+
+
+def test_only_the_netex_feed_is_not_checked_for_gtfs_files(tmp_path, monkeypatch):
+    checked = {}
+    monkeypatch.setattr(
+        motis_feeds, "download", lambda _url, target, *_, required, **__: checked.update({target.stem: required})
+    )
+    monkeypatch.setattr(motis_feeds, "resolve_url", lambda dataset: dataset["url"])
+    monkeypatch.setattr(motis_feeds, "fetch_osm", lambda *_args: None)
+    today = datetime.date(2027, 5, 1)
+
+    motis_feeds.fetch(for_date(SOURCES, today), "eu", tmp_path, NO_ENV, today)
+
+    assert [tag for tag, required in checked.items() if not required] == ["fr-sncf"]
 
 
 def test_a_damaged_file_is_recognised(tmp_path):
@@ -167,7 +182,7 @@ def test_a_damaged_file_is_recognised(tmp_path):
 def test_the_next_timetable_year_is_no_failure_until_it_has_been_downloaded(tmp_path, monkeypatch, capsys):
     tries = {}
 
-    def download(url, target, _headers, *, retry):
+    def download(url, target, _headers, *, retry, **_options):
         tries[target.stem] = retry
         if "2028" in url:
             raise motis_feeds.subprocess.CalledProcessError(22, "curl")
