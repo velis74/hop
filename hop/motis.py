@@ -2,6 +2,7 @@
 
 import asyncio
 import json
+import re
 import time
 import weakref
 
@@ -56,7 +57,7 @@ ESTIMATED_DELAY_DATASETS = frozenset(DATA_SOURCES["estimated_delays"])
 """Dataset tags whose real-time delays are predictions from vehicle positions, not the operator's data."""
 
 DATASET_ORDER: dict[str, int] = {tag: index for index, tag in enumerate(DATA_SOURCES["datasets"])}
-"""Position of each dataset tag in the manifest."""
+"""Position of each dataset tag of the manifest, without the timetable year."""
 
 
 def stop_dataset(stop_id: str) -> str:
@@ -66,7 +67,8 @@ def stop_dataset(stop_id: str) -> str:
 
 def dataset_rank(stop_id: str) -> int:
     """Position of the id's dataset in the manifest; datasets not in the manifest come after all listed ones."""
-    return DATASET_ORDER.get(stop_dataset(stop_id), len(DATASET_ORDER))
+    dataset = re.sub(r"-\d{4}$", "", stop_dataset(stop_id))  # `at-rail-2027`: the dataset of one timetable year
+    return DATASET_ORDER.get(dataset, len(DATASET_ORDER))
 
 
 MAP_ATTRIBUTION = (

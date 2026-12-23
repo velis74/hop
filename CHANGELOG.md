@@ -165,7 +165,8 @@ All notable changes to this project are documented in this file. The format is b
 - The About page and the API description say that the data is changed from the original and comes without a warranty; the
   API description also states what the Austrian licence requires of whoever passes the data on. The Austrian licence
   links to its text.
-- Timetables of a past timetable year (Austria, Switzerland) are no longer downloaded and their files are deleted.
+- Timetables published per timetable year (Austria, Switzerland): the next year is downloaded as soon as it is published,
+  and the files of a past year are deleted.
 - Recommended journeys now rank by expected arrival plus 10 minutes per transfer, including the wait before departure;
   an arrive-by search ranks by the latest departure, 10 minutes earlier per transfer.
 - Departures: "From" is the first nearby stop chip, checked, and can be unchecked while another chip is checked;
