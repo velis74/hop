@@ -17,6 +17,7 @@ import App from './app.vue';
 import OperatorName from './components/operator-name.vue';
 import SaveJourneyButtons from './components/save-journey-buttons.vue';
 import SaveRouteButton from './components/save-route-button.vue';
+import TransitScene from './components/transit-scene.vue';
 import i18n, { VUETIFY_MESSAGES } from './i18n';
 import { ICONS } from './icons';
 import router from './router';
@@ -58,6 +59,7 @@ createApp(App)
   .use(DynamicFormsModalFormKit, { registerComponents: true, registerVuetifyComponents: true })
   .use(DynamicFormsVueGrid, { registerComponents: true })
   // Grid cell content names these components.
+  .component('TransitScene', TransitScene)
   .component('OperatorName', OperatorName)
   .component('SaveRouteButton', SaveRouteButton)
   .component('SaveJourneyButtons', SaveJourneyButtons)

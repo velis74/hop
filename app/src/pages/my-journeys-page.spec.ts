@@ -3,7 +3,7 @@ import { config } from '@vue/test-utils';
 import { describe, expect, it } from 'vitest';
 import { defineComponent, h } from 'vue';
 
-import { exampleValue, journey, stay } from '../journeys/test-data';
+import { connection, exampleValue, journey, ride, stay } from '../journeys/test-data';
 import { type Journey, JOURNEYS_KEY, type StoredJourneys } from '../journeys/types';
 import { flushPromises, mountApp, TEXT_INPUT } from '../test-utils';
 
@@ -113,6 +113,23 @@ describe('MyJourneysPage', () => {
     expect(items[1].text()).toContain('Ended');
     expect(buttonNamed('Rename Day trip')?.textContent?.trim()).toBe('Rename');
     expect(buttonNamed('Delete Day trip')?.textContent?.trim()).toBe('Delete');
+  });
+
+  it('shows the line and times of a journey that is one connection, not a number of stays', async () => {
+    const train = ride('2100', 'ljubljana', 'kranj', '08:05', '08:35');
+    seed({
+      journeys: [
+        named('j1', 'No transport yet'),
+        journey([stay('ljubljana'), stay('kranj')], [connection(train)], { id: 'j2', name: 'Train' }),
+      ],
+    });
+    const { wrapper } = await render();
+
+    const items = wrapper.get('ul[aria-label="My journeys"]').findAll('li');
+    expect(items[0].text()).toContain('2 stays');
+    expect(items[1].text()).toContain('08:05 – 08:35');
+    expect(items[1].text()).not.toContain('stays');
+    expect(items[1].get('.journey-line-badge').text()).toBe('Train LPV 2100');
   });
 
   it('creates a journey first in the list and opens its page', async () => {

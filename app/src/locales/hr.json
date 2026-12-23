@@ -18,7 +18,8 @@
     "simple": "Jednostavno i krupno",
     "simpleDescription": "Veći tekst i gumbi, mirni zasloni bez animacija.",
     "lively": "Živahno",
-    "livelyDescription": "Zbijen prikaz s nenametljivim animacijama.",
+    "replay": "Ponovi",
+    "livelyDescription": "Zbijen prikaz sa šarenim ilustracijama i animacijama.",
     "continue": "Nastavi"
   },
   "theme": {

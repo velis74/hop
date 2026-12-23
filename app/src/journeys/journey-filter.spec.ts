@@ -166,13 +166,52 @@ describe('journey filter', () => {
 
 describe('journey order', () => {
   it.each<[JourneySort, string[]]>([
-    // Duration plus 10 minutes per transfer: 70, 80 and 100.
-    ['recommended', ['it-2', 'it-3', 'it-1']],
+    // Expected arrival plus 10 minutes per transfer gives 11:27, 11:40 and 11:45.
+    ['recommended', ['it-3', 'it-2', 'it-1']],
     ['departure', ['it-3', 'it-1', 'it-2']],
     ['arrival', ['it-3', 'it-1', 'it-2']],
     ['transfers', ['it-2', 'it-1', 'it-3']],
   ])('%s', (sort, expected) => {
     expect(ids(sortJourneys(ALL, sort))).toEqual(expected);
+  });
+
+  it('recommends an earlier direct train even when a later one has a shorter ride', () => {
+    const later = itinerary({
+      id: 'later',
+      transfers: 0,
+      scheduled_departure: '2026-11-27T12:00:00Z',
+      scheduled_arrival: '2026-11-27T13:00:00Z',
+      expected_arrival: null,
+      duration_minutes: 60,
+    });
+    expect(ids(sortJourneys([later, direct], 'recommended'))).toEqual(['it-2', 'later']);
+  });
+
+  it('recommends the latest departure when searched by arrival, with a transfer costing 10 minutes', () => {
+    const at = (id: string, departure: string, arrival: string, transfers = 0) =>
+      itinerary({
+        id,
+        transfers,
+        scheduled_departure: `2026-11-27T${departure}:00Z`,
+        scheduled_arrival: `2026-11-27T${arrival}:00Z`,
+        expected_departure: null,
+        expected_arrival: null,
+      });
+    const early = at('early', '08:41', '09:27');
+    const late = at('late', '10:08', '10:31');
+    const changing = at('changing', '10:15', '10:50', 1);
+    expect(ids(sortJourneys([early, changing, late], 'recommended', '2026-11-27T11:00:00Z'))).toEqual([
+      'late',
+      'changing',
+      'early',
+    ]);
+    const delayed = { ...late, id: 'delayed', expected_arrival: '2026-11-27T11:31:00Z' };
+    expect(ids(sortJourneys([delayed, early], 'recommended', '2026-11-27T11:00:00Z'))).toEqual(['early', 'delayed']);
+    expect(ids(sortJourneys([late, changing, early], 'arrival', '2026-11-27T11:00:00Z'))).toEqual([
+      'early',
+      'late',
+      'changing',
+    ]);
   });
 
   it('puts the earlier departure first between journeys of the same cost', () => {

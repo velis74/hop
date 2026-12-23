@@ -1,6 +1,9 @@
 <template>
   <v-container class="about-page">
-    <h1 class="text-headline-large mb-6">{{ t('pages.about.title') }}</h1>
+    <h1 class="text-headline-large transit-heading mb-6">
+      <span>{{ t('pages.about.title') }}</span>
+      <transit-scene train />
+    </h1>
     <p class="text-body-large mb-6">{{ t('about.summary') }}</p>
 
     <section aria-labelledby="about-contact-heading" class="mb-6">
@@ -68,6 +71,7 @@ import { I18nT, useI18n } from 'vue-i18n';
 
 import { COMPANY } from '../company';
 import CompanyContact from '../components/company-contact.vue';
+import TransitScene from '../components/transit-scene.vue';
 import sourceFile from '../data-sources.json';
 
 interface DataSource {

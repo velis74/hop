@@ -3,7 +3,19 @@
     <v-btn variant="text" prepend-icon="mdi-arrow-left" class="mb-2 back-to-list" @click="emit('back')">
       {{ t('details.backToList') }}
     </v-btn>
-    <h2 :id="headingId" tabindex="-1" class="details-heading text-headline-small mb-2">{{ title }}</h2>
+    <h2
+      :id="headingId"
+      tabindex="-1"
+      class="details-heading text-headline-small mb-2"
+      :class="{ 'transit-heading': illustrated }"
+    >
+      <span>{{ title }}</span>
+      <transit-scene
+        v-if="illustrated"
+        :train="mode === 'rail'"
+        :late="!!itinerary && (arrivalDelay(itinerary) ?? 0) > 0"
+      />
+    </h2>
 
     <p v-if="!itinerary" class="mb-4">{{ t('journeyDetails.notAvailable') }}</p>
 
@@ -85,9 +97,11 @@ import type { Leg } from '../api/hop-api';
 import JourneyRideLeg from '../components/journey-ride-leg.vue';
 import SaveJourneyButtons from '../components/save-journey-buttons.vue';
 import SaveRouteButton from '../components/save-route-button.vue';
+import TransitScene from '../components/transit-scene.vue';
 import { itineraryRoute } from '../composables/map-route';
 import { MODE_ICONS, useRideText } from '../composables/use-ride-text';
 import { arrivalZone, departureZone, useTimeFormat } from '../composables/use-time-format';
+import { arrivalDelay } from '../journeys/journey-filter';
 import { useTripDetailsStore } from '../stores/trip-details';
 
 type Step = { kind: 'leg'; key: string; leg: Leg } | { kind: 'transfer'; key: string; stop: string; minutes: number };
@@ -107,6 +121,9 @@ const itinerary = computed(() => {
   const id = route.query.id;
   return value && (typeof id !== 'string' || id === value.id) ? value : null;
 });
+
+const mode = computed(() => itinerary.value?.legs.find((leg) => leg.mode !== 'walk')?.mode);
+const illustrated = computed(() => mode.value === 'rail' || mode.value === 'bus');
 
 const title = computed(() => {
   const legs = itinerary.value?.legs;
@@ -184,5 +201,23 @@ onBeforeUnmount(() => details.setMapRoute(null));
   display: flex;
   align-items: center;
   gap: 8px;
+}
+
+.experience-lively .journey-totals {
+  border-radius: 1rem;
+  padding: 1rem;
+  background: rgb(var(--v-theme-surface));
+}
+.experience-lively .journey-totals dd {
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+.experience-lively .journey-step {
+  border-inline-start: 4px solid rgb(var(--v-theme-secondary));
+  padding-inline: 0.8rem;
+}
+.experience-lively .journey-step--transfer {
+  background: rgba(255, 195, 32, 0.16);
+  font-weight: 700;
 }
 </style>

@@ -64,6 +64,28 @@ describe('JourneyList', () => {
     expect(rows(wrapper)[0].find('.journey-legs').exists()).toBe(false);
   });
 
+  it('shows only named ride lines in travel order on a collapsed lively card', async () => {
+    const legs = [
+      leg({ line: 'IC 502' }),
+      leg({ mode: 'walk', line: 'Footpath' }),
+      leg({ mode: 'bus', line: null }),
+      leg({ mode: 'bus', line: 'B12' }),
+    ];
+    const wrapper = await render({ journeys: journeysPage([itinerary({ legs, transfers: 2 })]) });
+
+    const badges = wrapper.get('.journey-card-select').findAll('.journey-line-badge');
+    expect(badges.map((badge) => badge.text())).toEqual(['IC 502', 'B12']);
+  });
+
+  it('keeps the simple card free of line badges', async () => {
+    window.localStorage.setItem('hop.experience', 'simple');
+    const wrapper = await render({ journeys: journeysPage([itinerary()]) });
+
+    const card = wrapper.get('.journey-card-select');
+    expect(card.find('.journey-line-badge').exists()).toBe(false);
+    expect(card.text()).not.toContain('IC 502');
+  });
+
   it('names the stops of the first and the last ride, and the ends of a journey on foot', async () => {
     const walkLeg = (from: string, to: string) =>
       leg({

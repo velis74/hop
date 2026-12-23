@@ -17,6 +17,7 @@
       :located="located"
       :heading-level="3"
       class="mb-4"
+      @nearest="emit('nearest', $event)"
     />
     <ul class="quick-start-links">
       <li>
@@ -44,7 +45,7 @@ const props = defineProps<{
   locationFailure: LocationFailure | null;
 }>();
 /** `locate`: the rider asks for the location again. */
-const emit = defineEmits<{ locate: [] }>();
+const emit = defineEmits<{ locate: []; nearest: [stop: Stop | null] }>();
 
 const { t } = useI18n();
 const router = useRouter();

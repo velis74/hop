@@ -258,6 +258,10 @@ Requests for permission ask for redistribution through the public API, not only 
   a stop search that opens the departures of the chosen stop and "Use my location" (it moves focus to "Start here").
   The stop search stays once shown, also when a position arrives later. The Overview reads the location once on
   opening and hands the position to every section.
+- In Lively the departures board links to the earliest upcoming non-cancelled ride in its window, using expected times
+  when available. The same link above "Start here" uses the nearest stop. With no upcoming departure, or when
+  refreshes fail for more than 2 minutes, the Overview shows the illustration alone. Replay restarts the illustration
+  when the device permits motion. Both the board and saved route cards count down to departure.
 - Departures has a form, the list and the map. Without "To" the list is the departures board of "From" with the nearby
   stops and "Did I miss it?"; with "From" and "To" it is the journeys between them, and clearing "To" shows the board
   again. `?stop=<id>` fills "From" with that stop (`GET /api/v1/stops/{id}`; an unknown stop says "This stop is not
@@ -326,7 +330,7 @@ Requests for permission ask for redistribution through the public API, not only 
   than once and the boarding stop when `from` is a station the ride calls at by another stop id; without them the
   ride from its first to its last stop) and `/departures/journey` (query `id`: the itinerary chosen in the journeys list,
   kept in a store for the browser tab and replaced by its newer version on every refresh of the list). Details opened
-  from the Overview (a ride of the active journey, a route card's connection) carry `return=overview`, and "Back to
+  from the Overview (the next departure, an active ride or a connection) carry `return=overview`, and "Back to
   the list" returns to the Overview. The addresses `/ride/:tripId`, `/plan/ride/:tripId`, `/journey`, `/plan/journey`
   and `/plan` redirect to `/departures/ride/:tripId`, `/departures/journey` and `/departures` with their query and
   hash. A route card's refresh
@@ -372,11 +376,12 @@ Requests for permission ask for redistribution through the public API, not only 
 
 ### Journey results
 
-- Each journey of `GET /api/v1/journeys` is a card of two lines: departure – arrival and the boarding stop of the
+- Each journey of `GET /api/v1/journeys` shows departure – arrival and the boarding stop of the
   first ride → the alighting stop of the last ride (the start and the end of a journey on foot); then the time per
   mode in the order of first use (from the scheduled times of the legs), the transfers and the arrival delay (expected
   minus scheduled arrival, none without real-time data). Long stop names are cut on narrow screens; the button's
-  accessible name holds them whole.
+  accessible name holds them whole. Lively cards show named lines in boarding order. The first ride sets the
+  illustration for bus and rail journeys. The dragon marks the selected journey or the first result before selection.
 - The card is a toggle button (`aria-pressed`): pressing it selects the journey, which the map draws and whose card
   shows its legs, expected times, "Save route" and the journey save buttons; a second press removes the selection. No
   journey is selected before the user selects one, and a selected journey that a refresh no longer lists or the
@@ -401,8 +406,10 @@ Requests for permission ask for redistribution through the public API, not only 
   sent. A new limit starts at the first page.
 - When the filter hides every journey of the page, the list says so; Earlier and Later stay. While a filter is
   applied, a polite live region below the list holds "<shown> of <total> journeys shown".
-- Order: recommended (duration plus 10 minutes per transfer, ties by earlier departure; the default), departure,
-  arrival, transfers (ties by earlier departure). The choice is kept on the device (`hop.journeySort`).
+- The default order uses expected arrival (scheduled if unavailable) plus 10 minutes per transfer. An
+  arrive-by search ranks by the latest scheduled departure, 10 minutes earlier per transfer, with ties by earlier
+  arrival; journeys expected after the requested arrival are last. Other orders are departure, arrival and transfers.
+  Earlier departures break their ties and those of the default order. The device saves the choice (`hop.journeySort`).
 
 ### Trip status
 

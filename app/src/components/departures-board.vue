@@ -1,5 +1,6 @@
 <template>
-  <section :aria-labelledby="headingId" class="departures-board">
+  <slot v-if="$slots.preview" name="preview" :departures="previewDepartures" :now="scheduler.now.value" />
+  <section v-else :aria-labelledby="headingId" class="departures-board">
     <h2 :id="headingId" tabindex="-1" class="text-headline-small mb-2">{{ stop.name }}</h2>
 
     <v-alert v-if="loadError && !departureList" type="warning" variant="tonal" class="mb-4">
@@ -10,6 +11,11 @@
     <stale-notice :updated-at="updatedAt" :now="scheduler.now.value" />
 
     <template v-if="departureList">
+      <next-departure
+        :departures="departureList"
+        :now="scheduler.now.value"
+        :show-stop="showStop ?? stopIds.length > 1"
+      />
       <departures-list :departures="departureList" :label="listLabel" :show-stop="showStop ?? stopIds.length > 1" />
       <p v-if="!departureList.length" class="mt-2">{{ t('departures.empty', { minutes: WINDOW_MINUTES }) }}</p>
       <p v-if="updatedAt" class="text-body-medium text-medium-emphasis mt-2">
@@ -26,10 +32,11 @@ import { computed, ref, useId, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 
 import { type Departure, departures as fetchDepartures, type Stop } from '../api/hop-api';
-import { useRefreshScheduler } from '../composables/use-refresh-scheduler';
+import { STALE_MS, useRefreshScheduler } from '../composables/use-refresh-scheduler';
 import { useTimeFormat } from '../composables/use-time-format';
 
 import DeparturesList from './departures-list.vue';
+import NextDeparture from './next-departure.vue';
 import StaleNotice from './stale-notice.vue';
 
 /**
@@ -111,6 +118,12 @@ async function load(): Promise<void> {
 
 const scheduler = useRefreshScheduler(load);
 
+/** The preview has no stale notice, so after failed refreshes it gets departures only until they are stale. */
+const previewDepartures = computed(() => {
+  const stale = updatedAt.value === null || scheduler.now.value - updatedAt.value > STALE_MS;
+  return loadError.value && stale ? [] : (departureList.value ?? []);
+});
+
 // Another stop starts over with an empty board.
 watch(
   [() => props.stop.id, stopKey],
@@ -125,3 +138,41 @@ watch(
   { immediate: true },
 );
 </script>
+
+<style scoped>
+.departures-board h2 {
+  overflow-wrap: anywhere;
+}
+
+html.experience-lively .departures-board h2 {
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+}
+
+/* Station roundel with a short stretch of route on either side. */
+html.experience-lively .departures-board h2::before {
+  content: '';
+  flex: none;
+  width: 1.55em;
+  height: 1em;
+  border-radius: 1em;
+  background:
+    radial-gradient(circle, #ffdb57 26%, #211844 28% 42%, transparent 44%),
+    linear-gradient(#9981ff, #9981ff) center / 100% 24% no-repeat;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html.experience-lively .departures-board h2::before {
+    animation: station-arrival 480ms cubic-bezier(0.3, 1.6, 0.5, 1);
+  }
+}
+
+@keyframes station-arrival {
+  from {
+    transform: translateX(-30%) scale(0.5);
+  }
+}
+</style>

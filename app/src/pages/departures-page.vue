@@ -1,7 +1,13 @@
 <template>
   <v-container class="departures-page" :class="{ 'departures-page--wide': wide }">
-    <h1 ref="pageHeading" tabindex="-1" class="text-headline-large mb-4" :class="{ 'visually-hidden': !showForm }">
-      {{ t('pages.departures.title') }}
+    <h1
+      ref="pageHeading"
+      tabindex="-1"
+      class="text-headline-large mb-4"
+      :class="{ 'visually-hidden': !showForm, 'transit-heading': !from }"
+    >
+      <span>{{ t('pages.departures.title') }}</span>
+      <transit-scene v-if="!from" />
     </h1>
 
     <!-- Finding transport for a journey section (D item 46). -->
@@ -104,6 +110,7 @@ import JourneyResults from '../components/journey-results.vue';
 import MissedIt from '../components/missed-it.vue';
 import NearbyStops, { type NearbyChip } from '../components/nearby-stops.vue';
 import StopMap from '../components/stop-map.vue';
+import TransitScene from '../components/transit-scene.vue';
 import { RETURN_TO_OVERVIEW } from '../composables/detail-locations';
 import {
   plannerPrefill,
@@ -435,9 +442,15 @@ async function focusView(): Promise<void> {
   headingObserver = null;
   if (step.value === 'details') {
     const detailsHeading = heading;
-    announce(headingText(detailsHeading));
-    // The heading names the ride or journey once it has loaded; the new name is announced.
-    headingObserver = new MutationObserver(() => announce(headingText(detailsHeading)));
+    let announced = headingText(detailsHeading);
+    announce(announced);
+    // The heading names the ride or journey once it has loaded; the new name is announced, a changed picture is not.
+    headingObserver = new MutationObserver(() => {
+      const text = headingText(detailsHeading);
+      if (text === announced) return;
+      announced = text;
+      announce(text);
+    });
     headingObserver.observe(detailsHeading, { characterData: true, childList: true, subtree: true });
   } else {
     announce(t(inList ? 'home.views.list' : 'home.views.filter', { heading: headingText(heading) }));
@@ -549,6 +562,14 @@ onMounted(() => {
   flex: 1 1 0;
   flex-direction: column;
   min-height: 0;
+  container: departures / size;
+}
+
+/* The first departure is also in the table. Reserve room for its scrollable rows. */
+@container departures (height < 32em) {
+  .departures-page--wide :deep(.next-departure) {
+    display: none;
+  }
 }
 
 .departures-page--wide .departures-list-column > :first-child > .departures-board:has(> .departures-list) > :deep(*) {

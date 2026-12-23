@@ -41,7 +41,7 @@
         selection-mode="non-select"
         :recently-added="recentlyAdded"
         :row-class="rowClass"
-        :estimated-row-height="96"
+        :estimated-row-height="lively ? 150 : 96"
         :aria-labelledby="headingId"
         class="journey-grid"
       />
@@ -90,7 +90,13 @@ import {
 } from '../journeys/journey-filter';
 import { usePreferencesStore } from '../stores/preferences';
 
-const props = defineProps<{ journeys: Journeys | null; error?: boolean; selectedId: string | null }>();
+/** `arriveBy`: the latest arrival the journeys were searched by, which changes the recommended order. */
+const props = defineProps<{
+  journeys: Journeys | null;
+  error?: boolean;
+  selectedId: string | null;
+  arriveBy?: string;
+}>();
 /** `select` carries the id of the journey to show on the map, null to show none. */
 const emit = defineEmits<{ select: [id: string | null]; details: [id: string]; earlier: []; later: [] }>();
 /** The most transfers the applied filter lets through, for the journeys query; undefined for no limit. */
@@ -111,6 +117,7 @@ const { t, locale } = useI18n();
 const { delaySourceText, platformText } = useRideText();
 const formatTime = useTimeFormat();
 const preferences = usePreferencesStore();
+const lively = computed(() => preferences.effectiveExperience === 'lively');
 const headingId = `${useId()}-heading`;
 const root = ref<HTMLElement | null>(null);
 
@@ -146,6 +153,7 @@ const visible = computed(() => {
   return sortJourneys(
     filterJourneys(filter.value, filterFields.value, itineraries, appliedAt.value),
     preferences.journeySort,
+    props.arriveBy,
   );
 });
 
@@ -236,12 +244,30 @@ function summaryId(itinerary: Itinerary): string {
   return `${headingId}-${itinerary.id}`;
 }
 
-/**
- * The card: a button that selects the journey, in two lines (times, boarding and alighting stop; the time per mode,
- * the transfers and the arrival delay), and the button to the details.
- */
+/** Named services in boarding order, including repeated line numbers after a transfer. */
+function lineBadges(legs: Leg[]): SimpleComponentDef | null {
+  const rides = legs.filter((leg) => leg.mode !== 'walk' && leg.line?.trim());
+  if (!rides.length) return null;
+  return el(
+    'span',
+    { class: 'journey-lines' },
+    ...rides.flatMap((leg, index) => [
+      index > 0 && el('span', { 'aria-hidden': 'true' }, ' → '),
+      el(
+        'span',
+        { class: ['journey-line-badge', `mode-${leg.mode}`], title: modeName(leg.mode) },
+        el('VIcon', { icon: LEG_ICONS[leg.mode], size: 'x-small', 'aria-hidden': 'true' }),
+        leg.line,
+      ),
+    ]),
+  );
+}
+
+/** The summary selects the journey. The separate arrow opens its details. */
 function summaryCell(itinerary: Itinerary): SimpleComponentDef {
   const selected = itinerary.id === props.selectedId;
+  const mode = itinerary.legs.find((leg) => leg.mode !== 'walk')?.mode;
+  const illustrated = lively.value && (mode === 'rail' || mode === 'bus');
   const times = t('journey.times', {
     departure: formatTime(itinerary.scheduled_departure, departureZone(itinerary)),
     arrival: formatTime(itinerary.scheduled_arrival, arrivalZone(itinerary)),
@@ -251,7 +277,7 @@ function summaryCell(itinerary: Itinerary): SimpleComponentDef {
   const transfersText = t('journey.transfers', { count: itinerary.transfers }, itinerary.transfers);
   return el(
     'div',
-    { class: 'journey-card-content' },
+    { class: { 'journey-card-content': true, 'has-scene': illustrated, 'by-rail': mode === 'rail' } },
     el(
       'button',
       {
@@ -261,6 +287,7 @@ function summaryCell(itinerary: Itinerary): SimpleComponentDef {
         'aria-pressed': selected ? 'true' : 'false',
         onClick: () => emit('select', selected ? null : itinerary.id),
       },
+      lively.value && lineBadges(itinerary.legs),
       el(
         'span',
         { class: 'journey-card-line journey-summary' },
@@ -304,6 +331,13 @@ function summaryCell(itinerary: Itinerary): SimpleComponentDef {
             delayText(delay),
           ),
       ),
+      illustrated &&
+        el('TransitScene', {
+          train: mode === 'rail',
+          late: (delay ?? 0) > 0,
+          happy: selected,
+          cityOnly: itinerary.id !== (props.selectedId ?? visible.value[0]?.id),
+        }),
     ),
     el('VBtn', {
       icon: 'mdi-chevron-right',
@@ -630,5 +664,148 @@ defineExpose({ focusFirst });
   flex-wrap: wrap;
   align-items: center;
   gap: 2px 12px;
+}
+
+.journey-grid :deep(.journey-times),
+.journey-grid :deep(.journey-leg-times) {
+  font-variant-numeric: tabular-nums;
+}
+
+.experience-lively .journey-grid :deep(.journey-card-select:focus-visible) {
+  outline-offset: 2px;
+}
+.experience-lively .journey-grid :deep(.journey-cell) {
+  padding-inline: 5px;
+}
+.experience-lively .journey-grid :deep(.journey-card) {
+  border: none;
+}
+.experience-lively .journey-grid :deep(.journey-card-content) {
+  position: relative;
+  margin-block: 4px;
+  border-radius: 1.15rem;
+  background: linear-gradient(112deg, #fff4e3, #ffd1ab);
+  color: #211933;
+  box-shadow: inset 0 -3px #24193714;
+}
+.experience-lively .journey-grid :deep(.by-rail) {
+  background: linear-gradient(112deg, #f8f2ff, #d2c2ff);
+}
+.experience-lively .journey-grid :deep(.journey-card-content:has([aria-pressed='true'])) {
+  background: linear-gradient(112deg, #e8ffd9, #9ceac9);
+  box-shadow: inset 0 0 0 2px #237957;
+}
+.experience-lively .v-theme--dark .journey-grid :deep(.journey-card-content) {
+  background: linear-gradient(112deg, #392741, #744152);
+  color: #fff;
+}
+.experience-lively .v-theme--dark .journey-grid :deep(.by-rail) {
+  background: linear-gradient(112deg, #302a52, #55418e);
+}
+.experience-lively .v-theme--dark .journey-grid :deep(.journey-card-content:has([aria-pressed='true'])) {
+  background: linear-gradient(112deg, #16363a, #285954);
+  box-shadow: inset 0 0 0 2px #98edcc;
+}
+.experience-lively .journey-grid :deep(.journey-card-content:has([aria-pressed='true']) .dragon) {
+  width: 51%;
+  right: 2%;
+}
+.experience-lively .journey-grid :deep(.journey-card-select) {
+  padding: 0.8rem 3rem 0.8rem 0.85rem;
+  border-radius: inherit;
+  gap: 0.35rem;
+  width: 100%;
+}
+.experience-lively .journey-grid :deep(.journey-details-button) {
+  position: absolute;
+  right: 0.45rem;
+  top: 0.55rem;
+  background: rgb(var(--v-theme-surface));
+  color: rgb(var(--v-theme-on-surface));
+  width: 2rem;
+  height: 2rem;
+}
+.experience-lively .journey-grid :deep(.journey-summary) {
+  flex-direction: column;
+  align-items: start;
+}
+.experience-lively .journey-grid :deep(.journey-stops) {
+  flex: auto;
+  width: 100%;
+  font-weight: 620;
+}
+.experience-lively .journey-grid :deep(.journey-times) {
+  font-size: clamp(1.25rem, 5vw, 1.65rem);
+  font-weight: 830;
+  letter-spacing: -0.025em;
+  line-height: 1.15;
+  white-space: normal;
+}
+.experience-lively .journey-grid :deep(.has-scene .journey-card-select) {
+  padding-right: min(32%, 9rem);
+}
+.experience-lively .journey-grid :deep(.transit-scene) {
+  position: absolute;
+  right: 2px;
+  bottom: 3px;
+  width: min(30%, 8.5rem);
+  max-height: calc(100% - 3rem);
+  border-bottom-right-radius: 1rem;
+  overflow: hidden;
+  pointer-events: none;
+}
+.experience-lively .journey-grid :deep(.journey-delay.text-error) {
+  background: rgb(var(--v-theme-surface));
+  padding-inline: 0.35rem;
+  border-radius: 0.45rem;
+}
+
+.experience-lively .journey-grid :deep(.journey-mode-total),
+.experience-lively .journey-grid :deep(.journey-transfers) {
+  padding-inline: 6px;
+  border-radius: 8px;
+  background: rgba(var(--v-theme-secondary), 0.12);
+  font-weight: 600;
+}
+
+.experience-lively .journey-grid :deep(.journey-transfers) {
+  background: rgba(255, 195, 32, 0.2);
+}
+
+.experience-lively .journey-grid :deep(.journey-legs) {
+  border-inline-start: 3px solid rgb(var(--v-theme-secondary));
+  margin-inline-start: 6px;
+  padding-inline-start: 14px;
+}
+
+.experience-lively .journey-grid :deep(.journey-leg) {
+  position: relative;
+  padding-block: 3px;
+}
+
+.experience-lively .journey-grid :deep(.journey-leg::before) {
+  content: '';
+  position: absolute;
+  inset-inline-start: -21px;
+  top: 0.6em;
+  width: 11px;
+  height: 11px;
+  box-sizing: border-box;
+  background: rgb(var(--v-theme-surface));
+  border: 3px solid rgb(var(--v-theme-secondary));
+  border-radius: 50%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .experience-lively .journey-grid :deep(.journey-legs) {
+    animation: unfold-legs 250ms ease-out;
+  }
+
+  @keyframes unfold-legs {
+    from {
+      transform: translateY(-5px);
+      opacity: 0.6;
+    }
+  }
 }
 </style>

@@ -66,7 +66,7 @@ const props = withDefaults(
   { headingLevel: 2, locationFailure: null },
 );
 /** `locate`: the rider asks for the location again. */
-const emit = defineEmits<{ locate: [] }>();
+const emit = defineEmits<{ locate: []; nearest: [stop: NearbyStop | null] }>();
 
 /** The first search radius; the wider one applies when it holds no stop. */
 const RADIUS_M = 1000;
@@ -88,6 +88,7 @@ function locateAgain(): void {
 }
 
 const stops = ref<NearbyStop[]>([]);
+watch(stops, (found) => emit('nearest', found[0] ?? null));
 const state = ref<'idle' | 'loading' | 'loaded' | 'failed'>('idle');
 /** The location is still being read, also past the wait while its request stays open, or the stops are loading. */
 const locating = computed(

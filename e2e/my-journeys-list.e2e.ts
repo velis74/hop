@@ -243,7 +243,10 @@ test.describe('the list', () => {
     await expect(journeyItem(page, 'Three days')).toContainText(/1\s?–\s?3 Dec 2026/u);
     await expect(journeyItem(page, 'Three days')).toContainText('2 stays');
     await expect(journeyItem(page, 'One day')).toContainText('1 Dec 2026');
-    await expect(journeyItem(page, 'One day')).not.toContainText(/\d\s?–\s?\d/u);
+    await expect(journeyItem(page, 'One day')).not.toContainText(/–\s?\d+ Dec/u);
+    // One connection shows its times; its two ends are not counted as stays.
+    await expect(journeyItem(page, 'One day')).toContainText('08:05 – 08:35');
+    await expect(journeyItem(page, 'One day')).not.toContainText('stays');
     await expect(journeyItem(page, 'Across months')).toContainText(/30 Nov\s–\s2 Dec 2026/u);
     await expect(journeyItem(page, 'Undated')).toContainText('No dates yet');
     await expect(journeyItem(page, 'Undated')).toContainText('1 stay');

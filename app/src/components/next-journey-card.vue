@@ -17,6 +17,7 @@
           }}
         </p>
       </v-card-text>
+      <span class="ticket-stub" aria-hidden="true" />
     </v-card>
   </section>
 </template>
@@ -68,3 +69,45 @@ const next = computed<{ journey: Journey; start: ZonedTime; stop: string | null 
   return best;
 });
 </script>
+
+<style scoped>
+.next-journey-card {
+  overflow-wrap: anywhere;
+}
+
+.next-journey-start {
+  font-variant-numeric: tabular-nums;
+}
+
+.experience-lively .next-journey-card .v-card {
+  display: flex;
+  align-items: stretch;
+  border: 1px solid rgb(var(--v-theme-line));
+  border-inline-start: 8px solid #ffcd42;
+  border-radius: 18px;
+  background: rgb(var(--v-theme-select));
+}
+
+.experience-lively .next-journey-name {
+  font-weight: 800;
+  color: rgb(var(--v-theme-primary));
+  text-underline-offset: 3px;
+}
+
+@media (min-width: 360px) {
+  .experience-lively .ticket-stub {
+    flex: 0 0 46px;
+    border-inline-start: 2px dashed rgb(var(--v-theme-primary));
+    padding: 10px;
+    background: repeating-linear-gradient(
+        rgb(var(--v-theme-secondary)) 0 2px,
+        transparent 2px 4px,
+        rgb(var(--v-theme-secondary)) 4px 5px,
+        transparent 5px 7px,
+        rgb(var(--v-theme-secondary)) 7px 11px,
+        transparent 11px 14px
+      )
+      content-box;
+  }
+}
+</style>

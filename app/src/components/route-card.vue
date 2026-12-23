@@ -38,6 +38,10 @@
     <p v-else-if="!connections.length" class="my-2">{{ t('routes.connectionsEmpty') }}</p>
     <ul v-else role="list" class="route-card-connections" :aria-label="t('routes.connectionsLabel')">
       <li v-for="(connection, position) in connections" :key="connection.itinerary.id" class="route-connection-item">
+        <span v-if="position === 0 && departureCountdown" class="route-countdown">
+          <span aria-hidden="true">{{ departureCountdown.short }}</span>
+          <span class="visually-hidden">{{ departureCountdown.label }}</span>
+        </span>
         <v-btn
           variant="text"
           height="auto"
@@ -109,7 +113,7 @@ interface Connection {
 }
 
 const { t, locale } = useI18n();
-const { platformText } = useRideText();
+const { platformText, departureCountdown: formatCountdown } = useRideText();
 const formatTime = useTimeFormat();
 const router = useRouter();
 const routes = useRoutesStore();
@@ -172,6 +176,12 @@ async function load(): Promise<void> {
 }
 
 const scheduler = useRefreshScheduler(load);
+
+const departureCountdown = computed(() => {
+  const first = itineraries.value?.[0];
+  if (!first || loadError.value || preferences.effectiveExperience !== 'lively') return null;
+  return formatCountdown(departureInstant(first), scheduler.now.value);
+});
 
 /** The first ride's trip and scheduled departure from its stop; a leading walk moves with the ride's delay. */
 function connectionKey(itinerary: Itinerary): string {
@@ -401,6 +411,7 @@ function openDetails(itinerary: Itinerary): void {
 }
 
 .route-connection-times {
+  font-variant-numeric: tabular-nums;
   font-size: 1.125rem;
   font-weight: 600;
 }
@@ -414,5 +425,73 @@ function openDetails(itinerary: Itinerary): void {
   background: color-mix(in srgb, rgb(var(--v-theme-primary)) 12%, transparent);
   color: rgb(var(--v-theme-on-surface));
   font-weight: 500;
+}
+
+.route-card-title,
+.route-connection-content {
+  overflow-wrap: anywhere;
+}
+
+.experience-lively .route-card {
+  background: rgb(var(--v-theme-surface));
+  border-color: rgb(var(--v-theme-line));
+  border-radius: 20px;
+  box-shadow: 0 4px 0 rgba(var(--v-theme-secondary), 0.12);
+}
+
+.experience-lively .route-card-header {
+  padding-bottom: 10px;
+  border-bottom: 2px dashed rgb(var(--v-theme-line));
+}
+
+.experience-lively .route-card-swap {
+  color: rgb(var(--v-theme-secondary));
+  border-radius: 24px;
+}
+
+.experience-lively .route-connection-item:first-child {
+  background: rgb(var(--v-theme-select));
+  border-radius: 14px;
+}
+
+.route-countdown {
+  padding: 6px 12px;
+  color: rgb(var(--v-theme-primary));
+  font-size: clamp(1.75rem, 5vw, 2.5rem);
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.04em;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+
+.experience-lively .route-connection-times {
+  font-weight: 800;
+}
+
+.experience-lively .route-connection-ride {
+  padding: 1px 9px;
+  border-radius: 8px;
+  color: rgb(var(--v-theme-on-secondary));
+  background: rgb(var(--v-theme-secondary));
+  font-weight: 700;
+}
+
+.experience-lively .favourite-tag {
+  background: #ffe478;
+  color: #382805;
+  border-color: transparent;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .experience-lively .route-card-swap:is(:hover, :focus-visible) :deep(.v-icon) {
+    animation: swap-directions 420ms ease-out;
+  }
+
+  @keyframes swap-directions {
+    to {
+      transform: rotate(180deg);
+    }
+  }
 }
 </style>

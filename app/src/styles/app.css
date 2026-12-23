@@ -123,3 +123,244 @@ html.experience-simple *::after {
     scroll-behavior: auto !important;
   }
 }
+
+.welcome-sky,
+.experience-lively .transit-banner,
+.experience-lively .transit-heading:not(.visually-hidden) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  overflow-wrap: anywhere;
+  gap: 0.3rem;
+  padding-inline-start: clamp(0.75rem, 3vw, 1.5rem);
+  background: linear-gradient(155deg, #ffb5ad, #ffce99 55%, #ffed93);
+  color: #211933;
+  border-radius: 1.35rem;
+  font-weight: 850;
+  letter-spacing: -0.035em;
+  line-height: 1.12;
+  min-height: 4.5rem;
+  overflow: hidden;
+}
+
+.experience-lively .v-theme--dark .welcome-sky,
+.experience-lively .v-theme--dark :is(.transit-heading, .transit-banner):not(.visually-hidden) {
+  background: linear-gradient(150deg, #2c2552, #543a98 65%, #885591);
+  color: white;
+}
+
+.transit-banner > :first-child,
+.experience-lively .transit-heading > span:first-child {
+  min-width: 0;
+  padding-block: 0.8rem;
+}
+
+.welcome-sky:not(.overview-sky) {
+  justify-content: center;
+  border-radius: 0;
+  min-height: 0;
+}
+
+.welcome-sky .transit-scene {
+  width: min(72%, 16rem);
+}
+
+.experience-simple .transit-scene,
+.visually-hidden .transit-scene {
+  display: none;
+}
+
+.transit-heading {
+  font-weight: 750;
+}
+
+/* Rubik covers the Latin and Cyrillic of the app's languages; a file loads when its characters are shown. */
+@font-face {
+  font-family: Rubik;
+  font-weight: 300 900;
+  font-display: swap;
+  src: url('../assets/rubik/rubik-cyrillic-ext-wght-normal.woff2') format('woff2');
+  unicode-range: U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;
+}
+
+@font-face {
+  font-family: Rubik;
+  font-weight: 300 900;
+  font-display: swap;
+  src: url('../assets/rubik/rubik-cyrillic-wght-normal.woff2') format('woff2');
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+
+@font-face {
+  font-family: Rubik;
+  font-weight: 300 900;
+  font-display: swap;
+  src: url('../assets/rubik/rubik-latin-ext-wght-normal.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329,
+    U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: Rubik;
+  font-weight: 300 900;
+  font-display: swap;
+  src: url('../assets/rubik/rubik-latin-wght-normal.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* Vuetify's typography classes read these variables, also in the dialogs outside the application element. */
+html.experience-lively {
+  --v-font-body: Rubik, system-ui, sans-serif;
+  --v-font-heading: var(--v-font-body);
+}
+
+.experience-lively .v-application {
+  font-family: var(--v-font-body);
+  background: #fffaf0;
+}
+
+.experience-lively .v-application.v-theme--dark {
+  background: #232037;
+}
+
+.experience-lively .app-title {
+  font-size: 1.5rem;
+  letter-spacing: -0.04em;
+  font-weight: 900;
+}
+
+.experience-lively .v-app-bar.v-toolbar {
+  box-shadow: 0 2px 12px #23165514;
+}
+
+/* Keep the stripe inside the height Vuetify reserves for the app bar. */
+.experience-lively .v-app-bar.v-toolbar::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: 3px;
+  pointer-events: none;
+  background: linear-gradient(90deg, #a1ed56 38%, #aa8af9 38% 74%, #ff9973 74%);
+}
+
+.experience-lively .app-navigation-list .v-list-item--active {
+  background: rgb(var(--v-theme-primary));
+  color: rgb(var(--v-theme-on-primary));
+}
+
+.experience-lively .app-navigation-list .v-list-item--active .v-icon {
+  opacity: 1;
+}
+
+.experience-lively .v-main :is(h2, h3) {
+  font-weight: 750;
+  letter-spacing: -0.02em;
+}
+
+.experience-lively .v-main .v-btn:not(.v-btn--icon, .v-btn-group .v-btn) {
+  border-radius: 1rem;
+  font-weight: 700;
+}
+
+.experience-lively :is(.quick-start, .overview-page > .nearby-stop-links, .routes-item) {
+  padding: clamp(0.85rem, 3vw, 1.4rem);
+  border-radius: 1.35rem;
+  background: rgb(var(--v-theme-surface));
+  box-shadow: 0 4px 0 rgb(var(--v-theme-line)), 0 12px 28px #2716460c;
+}
+
+.experience-lively .quick-start-links a {
+  background: #ffda57;
+  color: #242046;
+  padding: 0.5rem 1rem;
+  border-radius: 1rem;
+  font-weight: 750;
+  text-decoration: none;
+  box-shadow: 0 3px 0 #c88d23;
+}
+
+.nearby-stop-link-distance {
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}
+
+/* The named rides of a journey in boarding order. */
+.journey-lines {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.2rem;
+}
+
+.journey-line-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.28rem;
+  padding: 0.15rem 0.45rem;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  border-radius: 0.55rem;
+  color: #211933;
+  background: #ffbe7c;
+  font-size: 0.875rem;
+  font-weight: 780;
+}
+
+.journey-line-badge.mode-rail {
+  background: #c3afff;
+}
+
+.experience-lively .nearby-stop-link {
+  border-radius: 0.9rem;
+  background: rgb(var(--v-theme-raise));
+  padding: 0.5rem 0.75rem;
+  margin-bottom: 0.4rem;
+  flex-wrap: wrap;
+  overflow-wrap: break-word;
+}
+
+/* With enlarged text the icons and the distance move below the name instead of narrowing it. */
+.experience-lively .nearby-stop-link-name {
+  flex-basis: min(8em, 100%);
+}
+
+.experience-lively .nearby-stop-link-modes {
+  color: rgb(var(--v-theme-secondary));
+}
+
+.experience-lively .nearby-stop-link:is(:hover, :focus-visible) {
+  background: rgb(var(--v-theme-select));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .experience-lively .app-navigation-list .v-list-item--active .v-icon,
+  .experience-lively .app-title:hover .app-logo {
+    animation: hop-bounce 450ms ease-out;
+  }
+
+  .experience-lively :is(.quick-start-links a, .nearby-stop-link, .v-main .v-btn) {
+    transition: translate 160ms ease-out, background-color 200ms;
+  }
+
+  .experience-lively :is(.quick-start-links a, .nearby-stop-link, .v-main .v-btn):active {
+    translate: 0 2px;
+  }
+}
+
+@keyframes hop-bounce {
+  40% { transform: translateY(-4px) rotate(-12deg); }
+  75% { transform: translateY(1px) rotate(5deg); }
+}
+
+@media (max-width: 32rem) {
+  .experience-lively .transit-heading:not(.visually-hidden) {
+    font-size: clamp(1.35rem, 6.5vw, 2rem);
+  }
+}
+
+@media (max-height: 36rem) {
+  .welcome-sky:not(.overview-sky) {
+    display: none;
+  }
+}

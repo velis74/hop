@@ -8,7 +8,7 @@ export const JOURNEY_SORTS = ['recommended', 'departure', 'arrival', 'transfers'
 export type JourneySort = (typeof JOURNEY_SORTS)[number];
 export const DEFAULT_JOURNEY_SORT: JourneySort = 'recommended';
 
-/** Minutes a transfer adds to a journey's duration in the recommended order. */
+/** Minutes a transfer costs in the recommended order. */
 export const TRANSFER_COST_MINUTES = 10;
 
 /** Modes with a duration field, in the order of the field list. */
@@ -114,18 +114,29 @@ export function filterJourneys(
 }
 
 const byDeparture = (a: Itinerary, b: Itinerary) => Date.parse(departureOf(a)) - Date.parse(departureOf(b));
-const cost = (itinerary: Itinerary) => itinerary.duration_minutes + TRANSFER_COST_MINUTES * itinerary.transfers;
+const byArrival = (a: Itinerary, b: Itinerary) => Date.parse(arrivalOf(a)) - Date.parse(arrivalOf(b));
+const transferCost = (itinerary: Itinerary) => TRANSFER_COST_MINUTES * 60_000 * itinerary.transfers;
+const arrivalCost = (itinerary: Itinerary) => Date.parse(arrivalOf(itinerary)) + transferCost(itinerary);
+/** The later the departure, the lower the cost; scheduled, so that a delay does not improve a journey's place. */
+const departureCost = (itinerary: Itinerary) => transferCost(itinerary) - Date.parse(itinerary.scheduled_departure);
 
 const ORDERS: Record<JourneySort, (a: Itinerary, b: Itinerary) => number> = {
-  recommended: (a, b) => cost(a) - cost(b) || byDeparture(a, b),
+  recommended: (a, b) => arrivalCost(a) - arrivalCost(b) || byDeparture(a, b),
   departure: byDeparture,
-  arrival: (a, b) => Date.parse(arrivalOf(a)) - Date.parse(arrivalOf(b)) || byDeparture(a, b),
+  arrival: (a, b) => byArrival(a, b) || byDeparture(a, b),
   transfers: (a, b) => a.transfers - b.transfers || byDeparture(a, b),
 };
 
-/** The journeys in the order `sort`. */
-export function sortJourneys(itineraries: readonly Itinerary[], sort: JourneySort): Itinerary[] {
-  return [...itineraries].sort(ORDERS[sort]);
+/** The recommended order for an arrival by `deadline`: journeys expected to arrive after it are last. */
+function recommendedBy(deadline: number): (a: Itinerary, b: Itinerary) => number {
+  const late = (itinerary: Itinerary) => Number(Date.parse(arrivalOf(itinerary)) > deadline);
+  return (a, b) => late(a) - late(b) || departureCost(a) - departureCost(b) || byArrival(a, b);
+}
+
+/** The journeys in the order `sort`; `arriveBy`: the latest arrival they were searched by, empty when unusable. */
+export function sortJourneys(itineraries: readonly Itinerary[], sort: JourneySort, arriveBy?: string): Itinerary[] {
+  const byDeadline = arriveBy !== undefined && sort === 'recommended';
+  return [...itineraries].sort(byDeadline ? recommendedBy(Date.parse(arriveBy)) : ORDERS[sort]);
 }
 
 /** The highest number of transfers `node` lets through; Infinity when it does not limit them. */

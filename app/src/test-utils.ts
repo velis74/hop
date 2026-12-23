@@ -16,6 +16,7 @@ import { createVuetify } from 'vuetify';
 import OperatorName from './components/operator-name.vue';
 import SaveJourneyButtons from './components/save-journey-buttons.vue';
 import SaveRouteButton from './components/save-route-button.vue';
+import TransitScene from './components/transit-scene.vue';
 import i18n, { type SupportedLocale, VUETIFY_MESSAGES } from './i18n';
 import { ICONS } from './icons';
 import { DARK_THEME, LIGHT_THEME } from './theme';
@@ -572,7 +573,7 @@ export async function mountApp<C extends Component>(component: C, options: Mount
         [DynamicFormsModalFormKit, { registerComponents: true, registerVuetifyComponents: true }],
         [DynamicFormsVueGrid, { registerComponents: true }],
       ] as never,
-      components: { OperatorName, SaveRouteButton, SaveJourneyButtons },
+      components: { OperatorName, SaveRouteButton, SaveJourneyButtons, TransitScene },
     },
   });
   mounted.wrapper = wrapper as never;
