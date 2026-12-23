@@ -1241,5 +1241,25 @@
     "findStop": "Find a stop",
     "useLocation": "Use my location",
     "saveRoute": "Save a route you ride often"
+  },
+  "myRides": {
+    "heading": "My rides",
+    "takeConnection": "I'm taking this connection",
+    "takeRide": "I'm taking this ride",
+    "hasTicket": "I have a ticket",
+    "getOffAt": "Get off at",
+    "exitElsewhere": "You get off at {stop} at {time}. The timetable does not list that stop among the stops of this ride below.",
+    "partOf": "Part of your ride {from} – {to}.",
+    "next": "Next: {ride}, {time} from {stop}",
+    "cancelledPart": "{ride} is cancelled.",
+    "remove": "Not taking it",
+    "removeLabel": "Not taking it: {name}",
+    "status": {
+      "taken": "Added to My rides on the Overview.",
+      "ticketUnmarked": "Added to My rides on the Overview in place of the single ride. Mark your ticket again if it covers the whole connection.",
+      "removed": "Removed from My rides.",
+      "full": "My rides is full ({max} rides). Remove a ride first.",
+      "noRoom": "This device has no room for the change."
+    }
   }
 }

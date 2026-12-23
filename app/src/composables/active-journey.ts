@@ -219,9 +219,9 @@ export function statusUpdate(
   return Object.keys(update).length > 1 ? update : null;
 }
 
-function isTripNotFound(failure: unknown): boolean {
-  const response = (failure as { response?: { status?: number; data?: { detail_code?: string } } }).response;
-  return response?.status === 404 && response.data?.detail_code === 'hop.trip_not_found';
+/** The `detail_code` of a failed API request; undefined without an answer. */
+export function errorCode(failure: unknown): string | undefined {
+  return (failure as { response?: { data?: { detail_code?: string } } }).response?.data?.detail_code;
 }
 
 function sameLine(a: string | null, b: string | null): boolean {
@@ -231,9 +231,15 @@ function sameLine(a: string | null, b: string | null): boolean {
 
 /**
  * The re-lookup of a ride whose trip id the timetable no longer knows (D item 51b): the departure with the same line
- * and scheduled time gives the new trip id, else the ride is no longer in the timetable. Null when the lookup failed.
+ * and scheduled time gives the new trip id, else the ride is no longer in the timetable. Of several such departures
+ * (branches of one line) only the one with the ride's headsign counts; when none has it, the update is empty. Null when
+ * the lookup failed.
  */
-export async function relookupRide(ride: RideLeg): Promise<RideStatusUpdate | null> {
+export async function relookupRide(
+  ride: Pick<RideLeg, 'id' | 'line' | 'headsign' | 'scheduledDeparture'> & {
+    from: Pick<RideLeg['from'], 'id' | 'timeZone'>;
+  },
+): Promise<RideStatusUpdate | null> {
   if (!ride.from.id) return { rideId: ride.id, notInTimetable: true };
   const scheduled = new Date(ride.scheduledDeparture).getTime();
   const zone = legStopZone(ride.from);
@@ -247,10 +253,12 @@ export async function relookupRide(ride: RideLeg): Promise<RideStatusUpdate | nu
   } catch {
     return null;
   }
-  const match = found.find(
+  const matches = found.filter(
     (departure) =>
       sameLine(departure.line, ride.line) && new Date(departure.scheduled_departure).getTime() === scheduled,
   );
+  const match = matches.length > 1 ? matches.find((departure) => departure.headsign === ride.headsign) : matches.at(0);
+  if (matches.length && !match) return { rideId: ride.id };
   return match ? { rideId: ride.id, tripId: match.trip_id } : { rideId: ride.id, notInTimetable: true };
 }
 
@@ -356,11 +364,11 @@ export function useActiveJourneyScheduler(options: ActiveJourneySchedulerOptions
           if (update) updates.push(update);
         } catch (failure) {
           failures.add(ride.id);
-          if (isTripNotFound(failure) && !relookedUp.has(ride.id)) {
+          if (errorCode(failure) === 'hop.trip_not_found' && !relookedUp.has(ride.id)) {
             relookedUp.add(ride.id);
             const update = await relookupRide(ride);
-            if (update) updates.push(update);
-            else relookedUp.delete(ride.id);
+            if (!update) relookedUp.delete(ride.id);
+            else if (update.tripId || update.notInTimetable) updates.push(update);
           }
         }
       }),

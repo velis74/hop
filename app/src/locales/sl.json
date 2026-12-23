@@ -1241,5 +1241,25 @@
     "findStop": "Poišči postajo",
     "useLocation": "Uporabi mojo lokacijo",
     "saveRoute": "Shrani pot, po kateri se pogosto vozite"
+  },
+  "myRides": {
+    "heading": "Moje vožnje",
+    "takeConnection": "Grem s to povezavo",
+    "takeRide": "Grem s to vožnjo",
+    "hasTicket": "Imam vozovnico",
+    "getOffAt": "Izstop",
+    "exitElsewhere": "Izstopite na postaji {stop} ob {time}. V voznem redu je med spodnjimi postajami te vožnje ni.",
+    "partOf": "Del vaše vožnje {from} – {to}.",
+    "next": "Naslednja: {ride}, ob {time} s postaje {stop}",
+    "cancelledPart": "{ride}: vožnja je odpovedana.",
+    "remove": "Ne grem",
+    "removeLabel": "Ne grem: {name}",
+    "status": {
+      "taken": "Dodano med Moje vožnje na pregledu.",
+      "ticketUnmarked": "Dodano med Moje vožnje na pregledu namesto posamezne vožnje. Če vozovnica velja za celo povezavo, jo znova označite.",
+      "removed": "Odstranjeno iz Mojih voženj.",
+      "full": "Moje vožnje so polne ({max} voženj). Najprej odstranite eno vožnjo.",
+      "noRoom": "Na tej napravi ni prostora za spremembo."
+    }
   }
 }

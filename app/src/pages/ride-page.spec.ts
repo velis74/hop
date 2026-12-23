@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { MY_RIDES_KEY, type MyRidePart, partsOfTrip } from '../stores/my-rides';
 import { useTripDetailsStore } from '../stores/trip-details';
 import { trip, tripStop } from '../test-journeys';
 import { apiError, flushPromises, HttpResponse, mockApi, mountApp } from '../test-utils';
@@ -274,6 +275,74 @@ describe('RidePage', () => {
 
     wrapper.unmount();
     expect(details.mapRoute).toBeNull();
+  });
+
+  describe('a taken ride', () => {
+    const take = (value: ReturnType<typeof trip>, exit: number, to: Partial<MyRidePart> = {}) =>
+      window.localStorage.setItem(
+        MY_RIDES_KEY,
+        JSON.stringify({
+          version: 1,
+          rides: [
+            {
+              id: 'r',
+              hasTicket: true,
+              parts: [{ ...partsOfTrip(value, 1, exit)![0], ...to }],
+              expectedArrival: null,
+            },
+          ],
+        }),
+      );
+    const stored = () => JSON.parse(window.localStorage.getItem(MY_RIDES_KEY)!).rides;
+    beforeEach(() => window.localStorage.clear());
+
+    it('ends at its own call at a stop the ride calls at twice', async () => {
+      const [a, b, c, d] = trip().stops;
+      const again = { ...c, scheduled_arrival: '2026-11-27T11:20:00+01:00', scheduled_departure: null };
+      const loop = trip({ stops: [a, b, c, d, again] });
+      take(loop, 4);
+      mockApi('get', '/trips/:id', loop);
+      const { wrapper } = await render(`/departures/ride/trip-1?from=s2&to=${c.id}`);
+      expect(timeline(wrapper)).toHaveLength(4);
+      expect(wrapper.get('.take-ride-button').attributes('aria-pressed')).toBe('true');
+    });
+
+    it('keeps an exit stop its trip does not call at', async () => {
+      const salzburg = { id: 'sbg', name: 'Salzburg Hbf', timeZone: 'Europe/Vienna' };
+      take(trip(), 3, { to: salzburg, scheduledArrival: '2026-11-27T14:45:00+01:00' });
+      const [a, b, c, d] = trip().stops;
+      const late = trip({ stops: [a, b, c, { ...d, expected_arrival: '2026-11-27T22:14:00+01:00' }] });
+      mockApi('get', '/trips/:id', late);
+      const { wrapper } = await render('/departures/ride/trip-1?from=s2&to=sbg');
+      expect(wrapper.get('.ride-exit-elsewhere').text()).toContain('You get off at Salzburg Hbf at 14:45.');
+      expect(wrapper.find('.ride-exit').exists()).toBe(false);
+      expect(wrapper.get('.take-ride-button').attributes('aria-pressed')).toBe('true');
+      // Left and taken again, it still ends there.
+      await wrapper.get('.take-ride-button').trigger('click');
+      expect(stored()).toHaveLength(0);
+      expect(wrapper.find('.ride-exit').exists()).toBe(false);
+      await wrapper.get('.take-ride-button').trigger('click');
+      expect(stored()[0].parts[0].to.name).toBe('Salzburg Hbf');
+      expect(stored()[0].expectedArrival).toBeNull();
+    });
+
+    it('names the exit its trip does not call at also as a part of a connection', async () => {
+      const salzburg = { id: 'sbg', name: 'Salzburg Hbf', timeZone: 'Europe/Vienna' };
+      take(trip(), 3, { to: salzburg, scheduledArrival: '2026-11-27T14:45:00+01:00' });
+      const [ride] = stored();
+      const onward = {
+        ...ride.parts[0],
+        tripId: 'x',
+        from: salzburg,
+        to: { ...salzburg, id: 'm', name: 'München Hbf' },
+      };
+      ride.parts.push({ ...onward, scheduledDeparture: '2026-11-27T15:00:00+01:00' });
+      window.localStorage.setItem(MY_RIDES_KEY, JSON.stringify({ version: 1, rides: [ride] }));
+      mockApi('get', '/trips/:id', trip());
+      const { wrapper } = await render('/departures/ride/trip-1?from=s2&to=sbg');
+      expect(wrapper.get('.ride-exit-elsewhere').text()).toContain('Salzburg Hbf at 14:45');
+      expect(wrapper.get('.ride-take').text()).toContain('Part of your ride Kranj – München Hbf.');
+    });
   });
 
   it('asks to go back to the list', async () => {

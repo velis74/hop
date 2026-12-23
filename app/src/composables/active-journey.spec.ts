@@ -173,6 +173,17 @@ describe('rideDeparture', () => {
 });
 
 describe('relookupRide', () => {
+  it('chooses the headsign among departures of one line at the same minute', async () => {
+    const { line, headsign, scheduledDeparture } = ride();
+    const departure = { line, scheduled_departure: scheduledDeparture };
+    mockApi('get', '/departures', [
+      { ...departure, trip_id: 'other-branch', headsign: 'Elsewhere' },
+      { ...departure, trip_id: 'own-branch', headsign },
+    ]);
+    expect(await relookupRide(ride())).toEqual({ rideId: 'r1', tripId: 'own-branch' });
+    expect(await relookupRide({ ...ride(), headsign: 'Unknown' })).toEqual({ rideId: 'r1' });
+  });
+
   it('replaces the trip id with the departure of the same line and scheduled time', async () => {
     const requests = mockApi('get', '/departures', [
       { trip_id: 'other', line: 'LPV 2418', scheduled_departure: '2026-12-01T08:04:00+01:00' },
