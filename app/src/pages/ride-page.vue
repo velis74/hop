@@ -27,7 +27,7 @@
     <template v-if="trip">
       <div v-if="parts" class="ride-take mb-4">
         <p v-if="exitElsewhere" class="ride-exit-elsewhere">
-          {{ t('myRides.exitElsewhere', exitElsewhere) }}
+          {{ t('myRides.exitElsewhere', { stop: exitElsewhere.stop, time: exitElsewhere.time }) }}
         </p>
         <df-select
           v-else
@@ -38,7 +38,7 @@
           class="ride-exit"
           @update:model-value="chooseExit"
         />
-        <take-ride-button :parts="exitElsewhere ? taken!.parts : parts" :expected-arrival="expectedArrival" />
+        <take-ride-button :parts="exitElsewhere ? [exitElsewhere.part] : parts" :expected-arrival="expectedArrival" />
       </div>
       <ride-section :trip="trip" :entry="entry" :exit="exit" />
       <p v-if="updatedAt" class="text-body-medium text-medium-emphasis mt-2">
@@ -64,7 +64,7 @@ import { rideRoute, stopIndex } from '../composables/map-route';
 import { MODE_ICONS, useRideText } from '../composables/use-ride-text';
 import { useTimeFormat } from '../composables/use-time-format';
 import { useTrip } from '../composables/use-trip';
-import { type MyRide, partsOfTrip, useMyRidesStore } from '../stores/my-rides';
+import { type MyRidePart, partsOfTrip, sameDeparture, useMyRidesStore } from '../stores/my-rides';
 import { useTripDetailsStore } from '../stores/trip-details';
 
 const emit = defineEmits<{ back: [] }>();
@@ -90,16 +90,18 @@ function entryOf(value: Trip): number {
   return stopIndex(value, queryValue('from'), null, 0, { time: queryValue('at') });
 }
 
-/** The taken ride of this departure, to any exit stop. */
-function takenOf(value: Trip, start: number): MyRide | null {
+/** The taken ride of this departure to any exit stop, on its own or as a part of a connection. */
+function takenOf(value: Trip, start: number): MyRidePart | null {
   const ride = partsOfTrip(value, start, value.stops.length - 1);
-  return ride && myRides.find(ride);
+  if (!ride) return null;
+  const taken = myRides.find(ride) ?? myRides.connectionWith(ride[0]);
+  return taken?.parts.find((part) => sameDeparture(part, ride[0])) ?? null;
 }
 
 function exitOf(value: Trip, start: number): number {
   if (chosenExit.value !== null && chosenExit.value > start) return chosenExit.value;
   const last = value.stops.length - 1;
-  const own = takenOf(value, start)?.parts[0];
+  const own = takenOf(value, start);
   const to = queryValue('to') ?? own?.to.id;
   // The arrival of a taken ride tells its call apart when the ride calls at the stop twice.
   const time = own?.to.id === to ? own?.scheduledArrival : null;
@@ -125,15 +127,18 @@ const { trip, error, notFound, updatedAt, scheduler } = useTrip(tripId, announce
 const entry = computed(() => (trip.value ? entryOf(trip.value) : 0));
 const exit = computed(() => (trip.value ? exitOf(trip.value, entry.value) : 0));
 const taken = computed(() => (trip.value ? takenOf(trip.value, entry.value) : null));
+/** The ride taken last on this page, so that the button takes it to the same exit again after it is left. */
+const lastTaken = ref<MyRidePart | null>(null);
+watch(taken, (part) => (lastTaken.value = part ?? lastTaken.value), { immediate: true });
 /**
  * The exit of a taken ride that its trip does not call at (through coaches: the trip can lead to another destination
  * than the journey). The ride keeps that exit, as the trip's stops offer no choice for it.
  */
 const exitElsewhere = computed(() => {
-  const own = taken.value?.parts[0];
+  const own = taken.value ?? lastTaken.value;
   if (!own || !trip.value || (queryValue('to') ?? own.to.id) !== own.to.id) return null;
   if (trip.value.stops.some((stop, index) => index > entry.value && stop.id === own.to.id)) return null;
-  return { stop: own.to.name, time: formatTime(own.scheduledArrival, own.to.timeZone ?? undefined) };
+  return { part: own, stop: own.to.name, time: formatTime(own.scheduledArrival, own.to.timeZone ?? undefined) };
 });
 const parts = computed(() => (trip.value ? partsOfTrip(trip.value, entry.value, exit.value) : null));
 const expectedArrival = computed(() => trip.value?.stops[exit.value]?.expected_arrival ?? null);
@@ -149,7 +154,10 @@ function chooseExit(id: string | null): void {
   void router.replace({ query: { ...route.query, to: trip.value.stops[exit.value].id } });
 }
 
-watch(tripId, () => (chosenExit.value = null));
+watch(tripId, () => {
+  chosenExit.value = null;
+  lastTaken.value = null;
+});
 
 const title = computed(() =>
   trip.value ? rideName(trip.value.mode, trip.value.line, trip.value.headsign) : t('ride.title'),

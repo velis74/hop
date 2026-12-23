@@ -232,8 +232,8 @@ function sameLine(a: string | null, b: string | null): boolean {
 /**
  * The re-lookup of a ride whose trip id the timetable no longer knows (D item 51b): the departure with the same line
  * and scheduled time gives the new trip id, else the ride is no longer in the timetable. Of several such departures
- * (branches of one line) only the one with the ride's headsign counts. Null when the lookup failed or none of several
- * departures has that headsign.
+ * (branches of one line) only the one with the ride's headsign counts; when none has it, the update is empty. Null when
+ * the lookup failed.
  */
 export async function relookupRide(
   ride: Pick<RideLeg, 'id' | 'line' | 'headsign' | 'scheduledDeparture'> & {
@@ -258,7 +258,7 @@ export async function relookupRide(
       sameLine(departure.line, ride.line) && new Date(departure.scheduled_departure).getTime() === scheduled,
   );
   const match = matches.length > 1 ? matches.find((departure) => departure.headsign === ride.headsign) : matches.at(0);
-  if (matches.length && !match) return null;
+  if (matches.length && !match) return { rideId: ride.id };
   return match ? { rideId: ride.id, tripId: match.trip_id } : { rideId: ride.id, notInTimetable: true };
 }
 
@@ -367,8 +367,8 @@ export function useActiveJourneyScheduler(options: ActiveJourneySchedulerOptions
           if (errorCode(failure) === 'hop.trip_not_found' && !relookedUp.has(ride.id)) {
             relookedUp.add(ride.id);
             const update = await relookupRide(ride);
-            if (update) updates.push(update);
-            else relookedUp.delete(ride.id);
+            if (!update) relookedUp.delete(ride.id);
+            else if (update.tripId || update.notInTimetable) updates.push(update);
           }
         }
       }),

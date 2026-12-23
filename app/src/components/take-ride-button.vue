@@ -107,6 +107,18 @@ function toggle(): void {
   gap: 4px 12px;
 }
 
+/* A long label wraps at large text sizes. */
+.take-ride-button {
+  height: auto;
+  min-height: var(--v-btn-height);
+  max-width: 100%;
+  padding-block: 4px;
+}
+
+.take-ride-button :deep(.v-btn__content) {
+  white-space: normal;
+}
+
 /* Vuetify draws the box and label of a checkbox 8px below the middle of its row. */
 .take-ride-ticket {
   position: relative;

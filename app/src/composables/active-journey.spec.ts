@@ -181,7 +181,7 @@ describe('relookupRide', () => {
       { ...departure, trip_id: 'own-branch', headsign },
     ]);
     expect(await relookupRide(ride())).toEqual({ rideId: 'r1', tripId: 'own-branch' });
-    expect(await relookupRide({ ...ride(), headsign: 'Unknown' })).toBeNull();
+    expect(await relookupRide({ ...ride(), headsign: 'Unknown' })).toEqual({ rideId: 'r1' });
   });
 
   it('replaces the trip id with the departure of the same line and scheduled time', async () => {

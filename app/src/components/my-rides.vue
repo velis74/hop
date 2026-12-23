@@ -97,7 +97,7 @@ const message = ref('');
 const statuses = reactive(new Map<string, RideStatus>());
 const notInTimetable = reactive(new Set<string>());
 
-/** The parts whose exit stop their trip does not call at. */
+/** The parts, with their trip ids, whose exit stop that trip does not call at. */
 const withoutExit = new Set<string>();
 /** The parts looked up again, with the trip id they had. */
 const relookedUp = new Set<string>();
@@ -139,7 +139,8 @@ function boardingSide(status: RideStatus, part: MyRidePart): RideStatus {
  */
 async function statusOf(part: MyRidePart, key: string): Promise<RideStatus> {
   const query = { fromStopId: part.from.id, at: part.scheduledDeparture };
-  if (!withoutExit.has(key)) {
+  const tripKey = `${key}|${part.tripId}`;
+  if (!withoutExit.has(tripKey)) {
     try {
       return await tripStatus(part.tripId, { ...query, toStopId: part.to.id });
     } catch (failure) {
@@ -147,7 +148,7 @@ async function statusOf(part: MyRidePart, key: string): Promise<RideStatus> {
     }
   }
   const status = await tripStatus(part.tripId, query);
-  withoutExit.add(key);
+  withoutExit.add(tripKey);
   return status;
 }
 
@@ -177,7 +178,7 @@ async function follow(
     const found = await relookupRide({ id: key, ...part });
     if (!found) relookedUp.delete(lookup);
     else if (found.tripId && found.tripId !== part.tripId) store.setTripId(ride.id, index, found.tripId);
-    else notInTimetable.add(key);
+    else if (found.tripId || found.notInTimetable) notInTimetable.add(key);
   }
 }
 

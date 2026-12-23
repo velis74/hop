@@ -175,7 +175,7 @@ export function partsOfTrip(trip: Trip, entry: number, exit: number): MyRidePart
  * Whether both are the same departure. A new timetable can give a ride another trip id; the headsign then tells
  * vehicles of one line apart that leave a stop at the same minute.
  */
-function sameDeparture(a: MyRidePart, b: MyRidePart): boolean {
+export function sameDeparture(a: MyRidePart, b: MyRidePart): boolean {
   return (
     a.from.id === b.from.id &&
     Date.parse(a.scheduledDeparture) === Date.parse(b.scheduledDeparture) &&

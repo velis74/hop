@@ -3,7 +3,7 @@ import { defineComponent, h } from 'vue';
 import type { RouteRecordRaw } from 'vue-router';
 
 import type { RideStatus } from '../api/hop-api';
-import { MY_RIDES_KEY, type MyRide, partsOfItinerary, partsOfTrip } from '../stores/my-rides';
+import { MY_RIDES_KEY, type MyRide, partsOfItinerary, partsOfTrip, useMyRidesStore } from '../stores/my-rides';
 import { itinerary, trip } from '../test-journeys';
 import { apiError, flushPromises, HttpResponse, mockApi, mountApp } from '../test-utils';
 
@@ -272,6 +272,47 @@ describe('MyRides', () => {
     await settle();
     observer.disconnect();
     expect(changes.at(-1)).toBe('Removed from My rides.');
+  });
+
+  it('looks a ride up once when several trains could be it, and asks a new trip for the exit stop again', async () => {
+    const [ride] = partsOfTrip(TRAIN, 1, 2)!;
+    seed({ parts: [{ ...ride, tripId: 'coach' }] });
+    let gone = false;
+    const withExit: string[] = [];
+    mockApi(
+      'get',
+      '/trips/:id/status',
+      ({ request, params }: { request: Request; params: Record<string, unknown> }) => {
+        if (params.id === 'gone' || gone)
+          return HttpResponse.json(apiError('hop.trip_not_found') as never, { status: 404 });
+        const exit = new URL(request.url).searchParams.has('to_stop_id');
+        if (exit) withExit.push(String(params.id));
+        return exit && params.id === 'coach'
+          ? HttpResponse.json(apiError('hop.stop_not_on_trip') as never, { status: 404 })
+          : HttpResponse.json(status({}, 3) as never);
+      },
+    );
+    const departure = { line: ride.line, scheduled_departure: ride.scheduledDeparture };
+    const lookups = mockApi('get', '/departures', [
+      { ...departure, trip_id: 'a', headsign: 'A' },
+      { ...departure, trip_id: 'b', headsign: 'B' },
+    ]);
+    const next = async () => {
+      await vi.advanceTimersByTimeAsync(30_000);
+      await settle();
+    };
+    const wrapper = await render();
+    gone = true;
+    await next();
+    await next();
+    expect(lookups).toHaveLength(1);
+    expect(wrapper.get('li').text()).not.toContain('timetable');
+
+    gone = false;
+    useMyRidesStore().setTripId('r0', 0, 'new');
+    await next();
+    expect(withExit).toEqual(['coach', 'new']);
+    expect(Date.parse(stored()[0].expectedArrival!)).toBe(ARRIVAL + 3 * MINUTE);
   });
 
   it('looks a ride up once when the timetable no longer has it', async () => {
