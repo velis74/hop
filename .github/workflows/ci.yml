@@ -24,7 +24,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: astral-sh/setup-uv@v10.4.0
+      - uses: astral-sh/setup-uv@v10.4.2
         with:
           python-version: '3.13'
       - run: uv sync --locked
@@ -112,7 +112,7 @@ jobs:
             ${{ steps.key.outputs.prefix }}-
             motis-si-
       - if: steps.cache.outputs.cache-hit != 'true'
-        uses: astral-sh/setup-uv@v10.4.0
+        uses: astral-sh/setup-uv@v10.4.2
         with:
           python-version: '3.13'
       - id: fetch
@@ -172,7 +172,7 @@ jobs:
           path: ${{ env.MOTIS_CACHE_PATH }}
           key: ${{ needs.motis.outputs.key }}
           fail-on-cache-miss: true
-      - uses: astral-sh/setup-uv@v10.4.0
+      - uses: astral-sh/setup-uv@v10.4.2
         with:
           python-version: '3.13'
       - run: uv sync --locked
